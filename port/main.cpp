@@ -5026,7 +5026,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
         ((x==975 && y==1704 && z==3000) || (x==1000 && y==1726 && z==2800) ||
          (x==1050 && y==1741 && z==2600) || (x==1100 && y==1742 && z==2500) ||
          (x==1075 && y==1500 && z==2300) || (x==975 && y==1500 && z==2150));
-    const bool maintain_uphill=igloo_mound || (uphill_push && !std::strcmp(uphill_push,"1") && precise && has_y &&
+    const bool igloo_outer_traverse=level==19 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE") &&
+        ((x==600 && y==3219 && z==-450) || (x==850 && y==3200 && z==-50) ||
+         (x==850 && y==3133 && z==150) || (x==1000 && y==3100 && z==-50) ||
+         (x==1000 && y==3008 && z==150));
+    const bool maintain_uphill=igloo_mound || igloo_outer_traverse || (uphill_push && !std::strcmp(uphill_push,"1") && precise && has_y &&
         approach_dy>10*4096.0 && approach_horizontal<180*4096.0 &&
         player->mFloorNormalY<0x0f00 && player->mFloorClass>=2 && player->mFloorClass<5);
     const bool fortress_lower_gap=fortress_lower_started && fortress_lower && x==-2075 &&
@@ -5127,8 +5131,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
     // QA-only approach to either surveyed Spindrift.
     const bool pond_spindrift=level==19 && x==-4100 && y==949 && z==2900;
     const bool snowfield_spindrift=level==19 && x==1500 && y==1000 && z==3300;
+    const bool snowfield_luigi_igloo_test=snowfield_spindrift &&
+        player->mCharacter==1 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
     if (!route_override && (pond_spindrift || snowfield_spindrift) &&
-        player->mCharacter==3 && std::getenv("SM64DS_PC_TEST_SPINDRIFT_STOMP")) {
+        (player->mCharacter==3 || snowfield_luigi_igloo_test) &&
+        std::getenv("SM64DS_PC_TEST_SPINDRIFT_STOMP")) {
         static unsigned uid=0;
         static uint64_t launch=0, pond_bounce=0;
         const auto now=ntr::rt_frame();
@@ -7922,8 +7929,225 @@ static bool replay_course_route(const char *route_override=nullptr) {
             (z==4150 || z==4680) && jump==2;
         const bool snow_silver_backflip=level==19 && x==4300 && y==1345 && z==-4900 && jump==2;
         const bool snow_igloo_route=level==19 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
-        const bool snow_igloo_backflip=snow_igloo_route && jump==2 && horizontal<380*4096.0 &&
-            ((x==1075 && y==1500 && z==1980) || (x==1540 && y==2058 && z==1000));
+        if(snow_igloo_route && y==2100 && ((x==650 && z==1350) || (x==400 && z==1300) || (x==500 && z==1320))) {
+            static uint64_t crawl_start=0;
+            if(!crawl_start)crawl_start=tick;
+            if(horizontal<=radius*4096.0 && std::abs(dy)<50*4096.0) {
+                ++waypoint;settle_until=tick;
+                ntr::input_test_controls(true,0x100,0,0);return true;
+            }
+            const double a=std::atan2(dx,dz)-GetAngleToCamera(0)*(6.283185307179586/65536.0);
+            const int strength=tick-crawl_start<40?0:22000;
+            ntr::input_test_controls(true,0x100,int16_t(std::sin(a)*strength),int16_t(-std::cos(a)*strength));
+            if(tick%30==0)std::fprintf(stderr,"[native igloo crawl] tick=%llu state=%s pos=%d,%d,%d\n",
+                static_cast<unsigned long long>(tick),state,player->mPosX,player->mPosY,player->mPosZ);
+            return true;
+        }
+        if(snow_igloo_route && x==500 && y==2100 && (z==1100 || z==1101) && jump==1) {
+            static uint64_t recovery_tick=0;
+            static unsigned recovery_phase=0;
+            static bool recovery_air=false,recovery_done=false;
+            static unsigned recovery_count=0;
+            static uint64_t snow_escape_tick=0;
+            constexpr double au=6.283185307179586/65536.0;
+            if((!recovery_tick || (recovery_done && recovery_count==1)) && !std::strcmp(state,"St_ButtSlide_Main") &&
+               player->mStatePhase==0 && player->mStateWaitTimer==0 &&
+               player->mMeshClsn.IsOnGround() && !player->mIsAirborne &&
+               player->mPosY>(recovery_count?2600:3000)*4096 &&
+               std::abs(int(int16_t(player->mAngleY-player->mFloorAngle)))<0x4000) {
+                recovery_tick=tick;
+                ++recovery_count; recovery_phase=0; recovery_air=false; recovery_done=false;
+                std::fprintf(stderr,"[native igloo recovery] launch tick=%llu pos=%d,%d,%d speed=%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed);
+            }
+            if(recovery_tick && !recovery_done) {
+                recovery_air=recovery_air || player->mIsAirborne;
+                if(recovery_air && !player->mIsAirborne) {
+                    recovery_done=true;
+                    std::fprintf(stderr,"[native igloo recovery] landed tick=%llu pos=%d,%d,%d state=%s\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,state);
+                } else {
+                    const double recovery_dx=recovery_count==2?(z==1101?250:650)*4096.0-player->mPosX:500*4096.0-player->mPosX;
+                    const double recovery_dz=recovery_count==2?(z==1101?1350:1150)*4096.0-player->mPosZ:1100*4096.0-player->mPosZ;
+                    const double speed=std::abs(player->mHorzSpeed)/4096.0;
+                    const double distance=std::hypot(recovery_dx,recovery_dz)/4096.0;
+                    if((recovery_phase==0 || recovery_phase==3) && speed<=2)++recovery_phase;
+                    if(recovery_phase==1 && player->mHorzSpeed==0)recovery_phase=2;
+                    if(recovery_phase==2 && distance<=speed*speed/(2*.8125)+2*speed+20)recovery_phase=3;
+                    if(recovery_phase==4 && player->mHorzSpeed==0 && distance>65)recovery_phase=2;
+                    double heading=std::atan2(recovery_dx,recovery_dz)/au;
+                    if(recovery_phase==0 || recovery_phase==3)heading=int16_t(player->mPrevAngleY+0x8000);
+                    const int strength=(recovery_phase==1 || recovery_phase==4)?0:32767;
+                    const double a=(heading-GetAngleToCamera(0))*au;
+                    ntr::input_test_controls(true,(recovery_phase==4 && distance<=65 && speed==0)?0:2,
+                        int16_t(std::sin(a)*strength),int16_t(-std::cos(a)*strength));
+                    if(tick%10==0)std::fprintf(stderr,"[native igloo recovery] air tick=%llu phase=%u pos=%d,%d,%d speed=%d state=%s\n",
+                        static_cast<unsigned long long>(tick),recovery_phase,player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed,state);
+                    return true;
+                }
+            }
+            if(recovery_done && recovery_count==2) {
+                if(z==1101) {
+                    ++waypoint;settle_until=tick;
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                if(horizontal<=radius*4096.0 && std::abs(dy)<50*4096.0 &&
+                   player->mMeshClsn.IsOnGround() && !player->mIsAirborne) {
+                    std::fprintf(stderr,"[native igloo recovery] approach reached tick=%llu pos=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                    ++waypoint;settle_until=tick;
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                if(!std::strcmp(state,"St_StuckInGround_Main")) {
+                    if(!snow_escape_tick)snow_escape_tick=tick;
+                    const bool press=player->mStateWork==1 && (tick-snow_escape_tick)%12>=6;
+                    ntr::input_test_controls(true,press?2:0,0,0);
+                    if(tick%10==0)std::fprintf(stderr,"[native igloo snow escape] tick=%llu work=%u step=%u jump=%u\n",
+                        static_cast<unsigned long long>(tick),unsigned(player->mStateWork),unsigned(player->mStateStep),unsigned(press));
+                    return true;
+                }
+                // Walk on the entrance floor after escaping; no extra jump
+                // into the low roof just because this waypoint uses mode 1.
+                const double a=std::atan2(dx,dz)-GetAngleToCamera(0)*au;
+                ntr::input_test_controls(true,0,int16_t(std::sin(a)*14000),int16_t(-std::cos(a)*14000));
+                return true;
+            }
+        }
+        // Observe the original slide recovery gate without altering input or state.
+        if(snow_igloo_route && x==500 && y==2100 && z==1100 && tick<10800) {
+            std::fprintf(stderr,"[native igloo recovery gate] tick=%llu state=%s phase=%u wait=%u ground=%u air=%u pos=%d,%d,%d body=%d move=%d floor=%d diff=%d speed=%d\n",
+                static_cast<unsigned long long>(tick),state,unsigned(player->mStatePhase),
+                unsigned(player->mStateWaitTimer),unsigned(player->mMeshClsn.IsOnGround()),
+                unsigned(player->mIsAirborne),player->mPosX,player->mPosY,player->mPosZ,
+                int(player->mAngleY),int(player->mPrevAngleY),int(player->mFloorAngle),
+                int(int16_t(player->mAngleY-player->mFloorAngle)),player->mHorzSpeed);
+        }
+        // Ordinary-input running jump from the flat 3000 shelf. A backflip
+        // strikes the vertical face beginning at 3500; leave the flat before
+        // the ice redirects takeoff, and release Jump to keep this arc lower.
+        const bool igloo_low_south=x==900 && y==3133 && z==50;
+        if(snow_igloo_route && jump==1 && ((x==600 && y==3219 && z==-450) || igloo_low_south)) {
+            static uint64_t low_takeoff=0;
+            static bool low_air=false,low_failed=false,low_released=false;
+            constexpr double au=6.283185307179586/65536.0;
+            auto low_aim=[&](double tx,double tz,int strength,uint16_t keys) {
+                const double a=std::atan2(tx*4096-player->mPosX,tz*4096-player->mPosZ)-GetAngleToCamera(0)*au;
+                ntr::input_test_controls(true,keys,int16_t(std::sin(a)*strength),int16_t(-std::cos(a)*strength));
+            };
+            if(low_failed) {ntr::input_test_controls(true,0,0,0);return true;}
+            if(!low_takeoff) {
+                const bool flat=player->mMeshClsn.IsOnGround() && player->mFloorNormalY>=0xff0 &&
+                    std::abs(player->mPosY-3000*4096)<2*4096;
+                const int heading=int(std::atan2(dx,dz)/au);
+                const bool aligned=std::abs(int(int16_t(heading-player->mPrevAngleY)))<0x600 &&
+                    std::abs(int(int16_t(heading-player->mAngleY)))<0x600;
+                const bool ready=flat && !std::strcmp(state,"St_Walk_Main") &&
+                    (igloo_low_south?player->mPosZ>=-450*4096:player->mPosX<=1080*4096) &&
+                    player->mHorzSpeed>=18*4096 && aligned;
+                if(ready) {
+                    low_takeoff=tick;
+                    std::fprintf(stderr,"[native igloo low jump] command tick=%llu pos=%d,%d,%d speed=%d move=%d body=%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,
+                        player->mHorzSpeed,int(player->mPrevAngleY),int(player->mAngleY));
+                } else if(!flat || (igloo_low_south?player->mPosZ>-380*4096:player->mPosX<1020*4096)) {
+                    low_failed=true;
+                    std::fprintf(stderr,"[native igloo low jump] unsafe run-up tick=%llu pos=%d,%d,%d state=%s speed=%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,state,player->mHorzSpeed);
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                low_aim(x,z,22000,ready?2:0);return true;
+            }
+            low_air=low_air || player->mIsAirborne;
+            if(!low_released && (player->mPosY>=3280*4096 || tick>=low_takeoff+28)) {
+                low_released=true;
+                std::fprintf(stderr,"[native igloo low jump] release tick=%llu pos=%d,%d,%d vy=%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,player->mVertSpeed);
+            }
+            if(low_air && !player->mIsAirborne && tick>low_takeoff+6) {
+                const bool landed=player->mMeshClsn.IsOnGround() && player->mFloorNormalY>=0xb00 &&
+                    player->mPosY>=(igloo_low_south?3060:3120)*4096 && player->mPosY<3400*4096 &&
+                    (igloo_low_south ? (player->mPosX>850*4096 && player->mPosX<1100*4096 &&
+                        player->mPosZ> -300*4096 && player->mPosZ<200*4096) :
+                        (player->mPosX>550*4096 && player->mPosX<950*4096 &&
+                         player->mPosZ> -650*4096 && player->mPosZ< -250*4096));
+                std::fprintf(stderr,"[native igloo low jump] %s tick=%llu pos=%d,%d,%d normal=%d state=%s\n",
+                    landed?"landed":"missed",static_cast<unsigned long long>(tick),
+                    player->mPosX,player->mPosY,player->mPosZ,int(player->mFloorNormalY),state);
+                if(landed) {++waypoint;settle_until=tick;low_aim(igloo_low_south?500:1000,igloo_low_south?1100:-50,32767,0);}
+                else {low_failed=true;ntr::input_test_controls(true,0,0,0);}
+                return true;
+            }
+            if(!std::strcmp(state,"St_SlopeJump_Main") || tick>low_takeoff+180) {
+                low_failed=true;
+                std::fprintf(stderr,"[native igloo low jump] failed tick=%llu state=%s\n",static_cast<unsigned long long>(tick),state);
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            if(tick%10==0)std::fprintf(stderr,"[native igloo low jump] air tick=%llu pos=%d,%d,%d speed=%d vy=%d state=%s\n",
+                static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,
+                player->mHorzSpeed,player->mVertSpeed,state);
+            low_aim(x,z,22000,low_released?0:2);return true;
+        }
+        // Input-only lower igloo approach. The cave floor is behind the
+        // ridge's south tip; steer around that tip before turning into it.
+        if(snow_igloo_route && jump==2 && x==750 && y==2100 && z==1500) {
+            static uint64_t cave_takeoff=0;
+            static bool cave_turn=false,cave_failed=false;
+            constexpr double au=6.283185307179586/65536.0;
+            auto cave_aim=[&](double tx,double tz,int strength,uint16_t keys) {
+                const double a=std::atan2(tx*4096-player->mPosX,tz*4096-player->mPosZ)-GetAngleToCamera(0)*au;
+                ntr::input_test_controls(true,keys,int16_t(std::sin(a)*strength),int16_t(-std::cos(a)*strength));
+            };
+            if(cave_failed) {ntr::input_test_controls(true,0,0,0);return true;}
+            if(player->mState==&data_ov002_0211052c && !cave_takeoff) {
+                cave_takeoff=tick;
+                std::fprintf(stderr,"[native igloo lower jump] launch tick=%llu pos=%d,%d,%d heading=%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,int(player->mPrevAngleY));
+            }
+            if(!cave_takeoff) {
+                const int facing=int(std::atan2(player->mPosX-850*4096.0,player->mPosZ-1700*4096.0)/au);
+                if(std::abs(int(int16_t(facing-player->mAngleY)))>0x500) {
+                    const double a=(facing-GetAngleToCamera(0))*au;
+                    ntr::input_test_controls(true,0,int16_t(std::sin(a)*11000),int16_t(-std::cos(a)*11000));
+                } else {
+                    const bool ready=!player->mIsAirborne && player->mHorzSpeed==0;
+                    ntr::input_test_controls(true,ready ? (!std::strcmp(state,"St_Crouch_Main")?0x102:
+                        !std::strcmp(state,"St_Wait_Main")?0x100:0):0,0,0);
+                }
+                return true;
+            }
+            if(!cave_turn && player->mPosX<=1200*4096) {
+                cave_turn=true;
+                std::fprintf(stderr,"[native igloo lower jump] turn tick=%llu pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+            }
+            if(!std::strcmp(state,"St_LedgeHang_Main")) {
+                ntr::input_test_controls(true,tick%12<6?2:0,0,0);return true;
+            }
+            if(tick>cave_takeoff+6 && !player->mIsAirborne) {
+                const bool landed=player->mMeshClsn.IsOnGround() && player->mFloorNormalY>=0xff0 &&
+                    std::abs(player->mPosY-2100*4096)<2*4096 && player->mPosX<850*4096;
+                // The low fence in front of the cave is original KCL. Walk
+                // off its inner face before accepting the actual cave floor.
+                if(!landed && tick<cave_takeoff+180 && player->mMeshClsn.IsOnGround() &&
+                   player->mPosX<900*4096 && player->mPosZ>1450*4096 &&
+                   player->mPosY>=2100*4096 && player->mPosY<2240*4096) {
+                    cave_aim(650,1450,14000,0);return true;
+                }
+                std::fprintf(stderr,"[native igloo lower jump] %s tick=%llu pos=%d,%d,%d state=%s\n",
+                    landed?"landed":"missed",static_cast<unsigned long long>(tick),
+                    player->mPosX,player->mPosY,player->mPosZ,state);
+                if(landed) {++waypoint;settle_until=tick+20;} else cave_failed=true;
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            if(tick>cave_takeoff+180) {
+                cave_failed=true;ntr::input_test_controls(true,0,0,0);return true;
+            }
+            cave_aim(cave_turn?650:850,cave_turn?1500:1700,32767,0);
+            return true;
+        }
+        const bool snow_igloo_cross_slope=x==600 && y==3219 && z==-450;
+        const bool snow_igloo_backflip=snow_igloo_route && jump==2 && horizontal<(snow_igloo_cross_slope?560:380)*4096.0 &&
+            ((x==1075 && y==1500 && z==1980) || (x==1540 && y==2058 && z==1000) || (x==1700 && y==2750 && z==-750) || (x==1550 && y==2782 && z==-650) || (x==1250 && y==3000 && z==-650) || snow_igloo_cross_slope);
         // Input-only pilot: the authored moving ice crosses the narrow dry
         // corridor. Jump before contact instead of walking onto its slippery KCL.
         if(snow_igloo_route && x==1075 && y==1500 && z==1980 && !snow_igloo_backflip) {
@@ -7967,8 +8191,22 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 launched_waypoint=~0u;
             }
             const bool launched=launched_waypoint==waypoint;
-            if(cage_backflip && !std::strcmp(state,"St_LedgeHang_Main")) {
+            if((cage_backflip || snow_igloo_backflip) && launched &&
+               !std::strcmp(state,"St_LedgeHang_Main")) {
+                if(snow_igloo_backflip && tick%12==0)
+                    std::fprintf(stderr,"[native igloo bank] pull-up input tick=%llu pos=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
                 ntr::input_test_controls(true,tick%12<6 ? 2 : 0,0,0);
+                return true;
+            }
+            if(snow_igloo_backflip && launched && !std::strcmp(state,"St_Wait_Main") &&
+               player->mMeshClsn.IsOnGround() && player->mFloorNormalY>=0x0ff0 &&
+               std::abs(int64_t(player->mPosY)-int64_t(y)*4096)<=2*4096) {
+                ++waypoint;
+                settle_until=tick+20;
+                std::fprintf(stderr,"[native igloo bank] climbed to grounded top tick=%llu pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                ntr::input_test_controls(true,0,0,0);
                 return true;
             }
             if(cage_backflip && launched && !std::strcmp(state,"St_Wait_Main") &&
@@ -8749,6 +8987,67 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     static_cast<unsigned long long>(tick),player->mHorzSpeed);
             }
         }
+        // The wooden walkway starts behind a 100-unit raised face. Start
+        // Yoshi's ordinary held jump close to the face, then use his original
+        // flutter and air braking to land on the small base. This opt-in QA
+        // pilot only sends stick and button input; retail movement is unchanged.
+        if(level==19 && player->mCharacter==3 && x==1300 && y==2158 && z==300 &&
+           jump==2 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+            static uint64_t takeoff_tick=0;
+            static unsigned air_phase=0,logged_phase=~0u;
+            static bool failed=false;
+            constexpr double angle_unit=6.283185307179586/65536.0;
+            auto steer=[&](double heading,int strength,uint16_t keys) {
+                const double angle=heading-GetAngleToCamera(0)*angle_unit;
+                ntr::input_test_controls(true,keys,int16_t(std::sin(angle)*strength),
+                    int16_t(-std::cos(angle)*strength));
+                return true;
+            };
+            if(failed) {ntr::input_test_controls(true,0,0,0);return true;}
+            if(!takeoff_tick) {
+                const double tx=1300*4096.0-player->mPosX;
+                const double tz=535*4096.0-player->mPosZ;
+                const double distance=std::hypot(tx,tz)/4096.0;
+                if(distance>12) return steer(std::atan2(tx,tz),11000,0);
+                if(player->mHorzSpeed!=0 || std::strcmp(state,"St_Wait_Main")) {
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                takeoff_tick=tick;
+                std::fprintf(stderr,"[native igloo walkway] takeoff tick=%llu pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                ntr::input_test_controls(true,2,0,0);return true;
+            }
+            const uint64_t elapsed=tick-takeoff_tick;
+            if(!player->mIsAirborne && elapsed>6) {
+                // Accept support on the measured flat base, including a
+                // safe landing before its center; the next marker walks north.
+                const bool landed=player->mMeshClsn.IsOnGround() &&
+                    player->mFloorNormalY>=0x0ff0 &&
+                    std::abs(player->mPosY-2158*4096)<=2*4096 &&
+                    player->mPosX>=1270*4096 && player->mPosX<=1330*4096 &&
+                    player->mPosZ>=270*4096 && player->mPosZ<=410*4096;
+                std::fprintf(stderr,"[native igloo walkway] %s tick=%llu pos=%d,%d,%d state=%s\n",
+                    landed?"landed":"missed",static_cast<unsigned long long>(tick),
+                    player->mPosX,player->mPosY,player->mPosZ,state);
+                if(landed) {++waypoint;settle_until=tick+20;}
+                else failed=true;
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            const double distance=horizontal/4096.0;
+            const double speed=std::abs(player->mHorzSpeed)/4096.0;
+            if(air_phase==0 && player->mIsAirborne)air_phase=1;
+            if(air_phase==1 && distance<=speed*speed/(2*.8125)+2*speed+20)air_phase=2;
+            if(air_phase==2 && speed<=2)air_phase=3;
+            if(air_phase==3 && player->mHorzSpeed==0 && distance>45)air_phase=1;
+            if(air_phase!=logged_phase) {
+                logged_phase=air_phase;
+                std::fprintf(stderr,"[native igloo walkway] air tick=%llu phase=%u distance=%.1f speed=%.1f\n",
+                    static_cast<unsigned long long>(tick),air_phase,distance,speed);
+            }
+            const bool neutral=air_phase==0 || air_phase==3;
+            const double heading=air_phase==2 ? int16_t(player->mPrevAngleY+0x8000)*angle_unit : std::atan2(dx,dz);
+            return steer(heading,neutral?0:16000,elapsed<55?2:0);
+        }
         // Route mode 2 takes off with a neutral stick. Retail Wait prioritizes
         // entering Walk over the jump edge when both arrive together. Keep
         // the input neutral through takeoff; never alter the player state.
@@ -8833,7 +9132,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // to request the normal jump, then steer toward the flat lower deck.
         // This opt-in pilot sends only normal stick/jump inputs.
         const bool igloo_descent=igloo_mound && jump==1 &&
-            ((x==1075 && z==2300) || (x==975 && z==2150));
+            ((x==1075 && z==2300) || (x==975 && z==2150) ||
+             (player->mCharacter==1 && x==1000 && y==1726 && z==2800));
         if(igloo_descent) {
             static uint64_t launch_tick=0;
             static bool landed=false;

@@ -6250,13 +6250,13 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "3484865375ee3b08c34fa7da4ade0986ff24dc5b4ef0cc1e5e8656f15f569f87",
-      "bytes": 459146
+      "sha256": "460665530e8faed0ecbad233b932034d8fa3449acd481972ca913a771c653c6e",
+      "bytes": 464912
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "2357d20b5c5821c07cf944aa92d15a811e4934300b5893b9f22309c2a0f91c54",
-      "bytes": 256254
+      "sha256": "16e2c633e301237f1b208898fc72450c947409903938c6cb12c24882d662507c",
+      "bytes": 256646
     },
     {
       "path": "port/build-support/README.md",
@@ -7314,6 +7314,11 @@
       "bytes": 3215
     },
     {
+      "path": "port/docs/native-snow-land-2026-11-28.txt",
+      "sha256": "24603096c70e93cba11c7e21fc4e9be1e9f28c17664dbaec81039184fc157f0e",
+      "bytes": 7985
+    },
+    {
       "path": "port/docs/native-sound-actor-verified-2026-10-20.txt",
       "sha256": "8773abc8f95d6720278e551ce5e3942358989260901870c6f4d4856d0a149d8e",
       "bytes": 2481
@@ -8140,8 +8145,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "a4ddf220de984d45fde70cc9a15e44412d44832fa872032016902f0b345e8a13",
-      "bytes": 864706
+      "sha256": "098a5acec8145d5de1bcfac1f515b4fb634af88b599fee001ce72fb1e1700af7",
+      "bytes": 885498
     },
     {
       "path": "port/ntr/audio.cpp",

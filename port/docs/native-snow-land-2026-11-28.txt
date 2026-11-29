@@ -1,0 +1,141 @@
+SNOWMAN'S LAND: YOSHI WOODEN WALKWAY QA CHECKPOINT, 2026-11-28
+
+Scope
+-----
+Selected original Mission 6 entrance and ordinary-input traversal from the
+previously verified mound/lower-deck/eastern-ramp route to the raised wooden
+walkway's flat 2500-unit tip. The igloo interior and its Star are NOT verified.
+This is a development checkpoint, not full-course or stable-release acceptance.
+
+Implementation
+--------------
+The opt-in SNOW_IGLOO_ROUTE test pilot in main.cpp positions Yoshi on the
+platform near the 100-unit raised wooden base before requesting an ordinary
+held jump. His original flutter, steering and braking land on the base. The
+pilot accepts actual grounded flat support inside measured safe base bounds,
+then resumes normal route steering. It writes only test input. Native actor,
+player physics, collision geometry and normal gameplay are unchanged.
+
+Earlier route failures
+----------------------
+R25's generic neutral jump started too far back and landed before the edge.
+R26 physically landed on the base, but its narrower target-circle check
+incorrectly labeled the landing as a miss and stopped. R27 corrected that
+success check and traversed the first ramp section. Its higher waypoint
+steered into the mountain-side wall. R28 moved remaining waypoints toward
+the walkway center using measured original floor heights. These are test
+route corrections; they do not establish a retail collision defect.
+
+Build and runtime evidence
+--------------------------
+Native executable SHA256:
+6f6013c103e879883b4cbcfe96d7f178d027864fd8f32ff658991a8b6f4c0f18
+Native build passed. smoke_replay_path, smoke_input_state and
+smoke_scene_clock passed. The final route-only correction uses that same EXE.
+
+Fresh isolated R28 replay: original castle transitions 1->2->5->19, original
+menu selects zero-based mission5 (Mission 6), Yoshi with 50 Stars. Jump input
+starts at9393; real flat base contact9461. All eleven ramp markers57..67
+passed. Final marker10041 at1675,2500,-625. There are52 measured flat base
+contacts and1976 measured flat tip contacts. At12000 Yoshi is in grounded
+St_Wait_Main, control enabled, position1675.171,2500.005,-624.785, 50 Stars.
+Both isolated save copies are byte-identical to their seed. Exit0, audio
+errors0, muted device submission with0 nonzero samples. Runtime screenshots
+9500 and10300 were reviewed in chat; images and logs remain private.
+
+Screenshots and detailed logs remain in local QA evidence and are not part of
+the public source export.
+
+Remaining
+---------
+The next snow bank is above the flat tip. Test its original jump/backflip
+approach, then qualify a real route to the igloo EXIT plane, load level20,
+collect the Mission6 reward, save, reload and check duplicate credit.
+Other characters, course re-entry, complete Mission6 traversal, higher
+mountain clearances and physical controller input are outside this checkpoint.
+No fresh ROM-free kit reconstruction or F: installation was made here.
+
+2026-11-28 R29/R30: WOODEN WALKWAY TO UPPER SNOW BANK VERIFIED.
+
+R29 first attempt reached the 2750-height bank edge but was not a safe
+landing: the player became stuck in St_LedgeHang_Main. That replay exposed a
+false-positive route marker, so the position alone was not accepted.
+
+R30 adds only opt-in QA input handling for the exact Mission 6 bank waypoint.
+It uses the original jump/backflip and, if the player catches a ledge, the
+original jump button to climb. Runtime acceptance requires original grounded
+collision, an upward floor normal and stable Wait state. No retail movement,
+actor, collision or save code is changed.
+
+Fresh R30 replay on the original Yoshi 50-Star save reaches flat bank contact
+at tick10087 near (1702.3,2749.6,-737.4). Contact trace records 34 grounded
+samples at approximately 2750 with floor normal Y=4096. From tick10150 through
+14495, 870 samples remain in St_Wait_Main at that location. Both isolated save
+payloads are byte-identical to their seeds. Runtime exits0; audio backend
+errors0; device output muted with0 submitted nonzero samples. The local
+9-check verifier passes.
+
+R29 executable SHA256:
+66a02fe0b9e3ad3b3b4ad8df82fe107e8ceb698b6cfae7d54bac97a4f7e66547
+R30 executable SHA256:
+5b66162597f57be72c3c18c1151d8f17fa7dbe0e79105341105c6d3c9bedf80
+R30 build and smoke_replay_path, smoke_input_state, smoke_scene_clock pass.
+Screenshots of the walkway launch and bank arrival were reviewed in chat and
+remain local.
+
+NEXT: measure and test a safe route from the bank to original EXIT349, then
+verify level20 loading, Mission6 Power Star pickup, save/reload and no duplicate
+credit. None of those later steps is verified by this checkpoint.
+
+2026-11-28 diagnostic continuation: upper flat3000 shelf remains repeatable.
+Further igloo entrance routes are unverified. A lower-deck curved backflip
+collided with runtime KCL243; an upper backflip struck KCL735, whose vertical
+face begins at y~3500, near the jump peak3547. Ordinary-input test harness
+changes preserve retail collision/movement. Both completed muted replays
+exited0 with unchanged isolated saves; focused build/tests pass. Next assess
+a lower forward running-jump arc with full 3D collider clearance. Keep detailed
+replay traces local; do not promote as gameplay acceptance or a verified
+entrance route.
+
+2026-11-28 low-arc test correction verified: two fresh normal running jumps
+from flat shelf3000 clear the wall without contact, peak below3285 and land
+on the upper slope. The input pilot releases Jump early and preserves native
+movement. Both builds/runs pass focused build, mute and isolated-save checks.
+The following ice descent still carries Yoshi east of the entrance: igloo
+entry, interior reward and save/reload remain unverified. Latest diagnostic
+build must not be promoted as a verified course route. Original slide jump
+recovery timing is the next investigation.
+
+2026-11-28 R49 update: igloo entry now VERIFIED, superseding the earlier
+entry-unverified status. The ordinary running jump and two slide-recovery
+jumps reach the west approach; original crawl crosses the transition plane
+when the final waypoint radius is 2 rather than 20. Fresh original 50-Star
+Yoshi run transitions level 19 -> 20 at tick 11335, loads the interior and
+remains stable through tick 13000. Muted output, zero audio errors, clean exit,
+and both isolated saves unchanged. No retail physics or collision changes.
+Interior Star collection, saving 51 Stars, and duplicate-credit tests remain
+unverified. This milestone does not establish full-course acceptance.
+
+2026-11-29 LUIGI MISSION 6 IGLOO APPROACH — DIAGNOSTIC, NOT ACCEPTED.
+The verified Yoshi route crosses the original igloo transition plane into level20,
+but reaches the grated reward floor, which requires Luigi's invisibility ability.
+An isolated Luigi Mission6 route remains under investigation.
+
+A new opt-in Luigi-only waypoint probe reuses the measured cross-slope jump
+controller at the last grounded approach point. Build and focused replay/input/
+scene-clock tests pass. The muted replay launches the normal jump but lands on a
+steep exterior floor (floor class2, normalY3048) instead of the lower deck; it
+never enters level20 or collects the Star. Luigi remains at 50 Stars and all
+isolated save copies match their seeds. The previous generic uphill jump probe
+also produced an unsteerable SlopeJump and is not accepted.
+
+No retail movement, actor, collision, reward or save logic was changed. The
+Yoshi entry path remains verified; Luigi's lower-room route, Power Flower,
+Star pickup, save/reload and duplicate-credit check are unverified. No ROM-free
+build kit or stable installation is claimed for this diagnostic result.
+
+Build-support metadata update: the refreshed symbol-only link map grows from
+5366 to 5374 names (+8 overlay-data symbol aliases, none removed). The
+symbol-only unresolved-link request list was regenerated from the current
+native link history. This metadata contains names only; ROM-derived data and
+its generated objects remain private.

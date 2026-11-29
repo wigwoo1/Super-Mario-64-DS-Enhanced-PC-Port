@@ -3207,55 +3207,58 @@ unresolved external symbol _data_ov098_0213c4e0 referenced in function "void __c
 unresolved external symbol _data_ov098_0213c4f0 referenced in function "void __cdecl pc_crate_dispatch_4(struct daObjBlockS_c *)" (?pc_crate_dispatch_4@@YAXPAUdaObjBlockS_c@@@Z)
 unresolved external symbol _data_ov002_0210d8b4 referenced in function "public: virtual int __thiscall daObjHatenaSwitch_c::InitResources(void)" (?InitResources@daObjHatenaSwitch_c@@UAEHXZ)
 unresolved external symbol _data_ov002_0210d774 referenced in function "public: virtual int __thiscall daObjHatenaSwitch_c::InitResources(void)" (?InitResources@daObjHatenaSwitch_c@@UAEHXZ)
-unresolved external symbol _data_ov002_0210d734
 unresolved external symbol _data_ov002_0210d914
-unresolved external symbol _data_ov063_0211eb10
+unresolved external symbol _data_ov002_0210d734
+unresolved external symbol _data_ov063_0211eb10 referenced in function "public: virtual int __thiscall daObjTh_Fall_Block_c::CleanupResources(void)" (?CleanupResources@daObjTh_Fall_Block_c@@UAEHXZ)
 unresolved external symbol _data_ov063_0211ec98
-unresolved external symbol _data_ov063_0211ebf8
-unresolved external symbol _data_ov063_0211ec18
 unresolved external symbol _data_ov063_0211ec58
+unresolved external symbol _data_ov063_0211ebf8
 unresolved external symbol _data_ov063_0211ec78
+unresolved external symbol _data_ov063_0211ec18
 unresolved external symbol _data_ov055_02111a90
 unresolved external symbol _data_ov055_02111b60
-unresolved external symbol "char data_ov063_0211ecb8" (?data_ov063_0211ecb8@@3DA)
-
+unresolved external symbol "char data_ov063_0211ecb8" (?data_ov063_0211ecb8@@3DA) referenced in function "public: virtual int __thiscall daPiano_c::InitResources(void)" (?InitResources@daPiano_c@@UAEHXZ)
 unresolved external symbol _data_ov063_0211ec38
-
 unresolved external symbol _data_ov021_02113aa0
-
 unresolved external symbol _data_ov036_02112aa8
-
 unresolved external symbol _data_ov063_0211ebd8
 unresolved external symbol _data_ov036_02112bc8
 unresolved external symbol _data_ov036_02113b18
 unresolved external symbol _data_ov036_02113b1c
-unresolved external symbol _data_ov094_02136a1c
-unresolved external symbol _data_ov043_02111c00 referenced in function daObjKm1_Ukishima_c::InitResources
-unresolved external symbol ?data_ov060_0211a734@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a73c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a744@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a74c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a754@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a75c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a764@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a76c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a774@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a77c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a784@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a78c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a794@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a79c@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a7a4@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol ?data_ov060_0211a7ac@@3P8dActor_c@@AEXXZQ1@
-unresolved external symbol _data_ov060_0211934c
-unresolved external symbol _data_ov060_02119358
-unresolved external symbol _data_ov060_02119364
-unresolved external symbol _data_ov043_02111b80
-unresolved external symbol _data_ov043_02111bc0
-unresolved external symbol _data_ov002_0210ddd0
-unresolved external symbol _data_ov043_02111be0
-unresolved external symbol _data_ov091_02134504
-unresolved external symbol _data_ov091_02134514
+unresolved external symbol _data_ov094_02136a1c referenced in function "public: virtual int __thiscall daOwl_c::Behavior(void)" (?Behavior@daOwl_c@@UAEHXZ)
+unresolved external symbol _data_ov036_02112b48 referenced in function "public: virtual int __thiscall daObjRc_Tikuwa_c::InitResources(void)" (?InitResources@daObjRc_Tikuwa_c@@UAEHXZ)
+unresolved external symbol _data_ov036_02112b68 referenced in function "public: virtual int __thiscall daObjRcBuranko_c::InitResources(void)" (?InitResources@daObjRcBuranko_c@@UAEHXZ)
+unresolved external symbol _data_ov036_02112ba8 referenced in function "public: virtual int __thiscall daObjSeesaw_c::InitResources(void)" (?InitResources@daObjSeesaw_c@@UAEHXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a734)(void)" (?data_ov060_0211a734@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a73c)(void)" (?data_ov060_0211a73c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a744)(void)" (?data_ov060_0211a744@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a74c)(void)" (?data_ov060_0211a74c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a754)(void)" (?data_ov060_0211a754@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a75c)(void)" (?data_ov060_0211a75c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a764)(void)" (?data_ov060_0211a764@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a76c)(void)" (?data_ov060_0211a76c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a774)(void)" (?data_ov060_0211a774@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a77c)(void)" (?data_ov060_0211a77c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a784)(void)" (?data_ov060_0211a784@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a78c)(void)" (?data_ov060_0211a78c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a794)(void)" (?data_ov060_0211a794@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211afb4''(void)" (??__Edata_ov060_0211afb4@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a79c)(void)" (?data_ov060_0211a79c@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a7a4)(void)" (?data_ov060_0211a7a4@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol "void (__thiscall dActor_c::* data_ov060_0211a7ac)(void)" (?data_ov060_0211a7ac@@3P8dActor_c@@AEXXZQ1@) referenced in function "void __cdecl `dynamic initializer for 'data_ov060_0211af74''(void)" (??__Edata_ov060_0211af74@@YAXXZ)
+unresolved external symbol __ZN8Particle6System12FromUniqueIDEj referenced in function _func_ov060_02116518
+unresolved external symbol __ZNK15dExtFrameCtrl_c13GetFrameCountEv referenced in function _func_ov060_0211747c
+unresolved external symbol __ZN6Player4BurnEv referenced in function "public: virtual int __thiscall daKpaFire_c::Behavior(void)" (?Behavior@daKpaFire_c@@UAEHXZ)
+unresolved external symbol _data_ov060_02119358 referenced in function _func_ov060_02116b68
+unresolved external symbol _data_ov060_0211934c referenced in function _func_ov060_02116c68
+unresolved external symbol _data_ov060_02119364 referenced in function _func_ov060_0211747c
+unresolved external symbol _data_ov043_02111c00 referenced in function "public: virtual int __thiscall daObjKm1_Ukishima_c::InitResources(void)" (?InitResources@daObjKm1_Ukishima_c@@UAEHXZ)
+unresolved external symbol _data_ov002_0210ddd0 referenced in function "public: virtual int __thiscall daObjKurumajiku_c::Behavior(void)" (?Behavior@daObjKurumajiku_c@@UAEHXZ)
+unresolved external symbol _data_ov043_02111b80 referenced in function "public: virtual int __thiscall daObjKm1_Kuruma_c::InitResources(void)" (?InitResources@daObjKm1_Kuruma_c@@UAEHXZ)
+unresolved external symbol _data_ov043_02111bc0 referenced in function "public: virtual int __thiscall daObjKm1_Kurumajiku_c::InitResources(void)" (?InitResources@daObjKm1_Kurumajiku_c@@UAEHXZ)
+unresolved external symbol _daObjSimpleLift_c_classInit_KM1_DERU
+unresolved external symbol _data_ov091_02134504 referenced in function "public: virtual int __thiscall daObjSimpleLift_c::Behavior(void)" (?Behavior@daObjSimpleLift_c@@UAEHXZ)
+unresolved external symbol _data_ov091_02134514 referenced in function "public: virtual int __thiscall daObjSimpleLift_c::InitResources(void)" (?InitResources@daObjSimpleLift_c@@UAEHXZ)
+unresolved external symbol _data_ov043_02111be0 referenced in function "public: virtual int __thiscall daObjSimpleLift_c::InitResources(void)" (?InitResources@daObjSimpleLift_c@@UAEHXZ)
 unresolved external symbol _data_ov043_02111c20
 unresolved external symbol _data_ov043_02111b60
 unresolved external symbol _data_ov043_02111ba0
@@ -3264,7 +3267,15 @@ unresolved external symbol _data_ov043_02111c60
 unresolved external symbol _data_ov043_02111c80
 unresolved external symbol _data_ov002_0210d814
 unresolved external symbol _data_ov026_02112fd4
+unresolved external symbol _data_ov065_0211cf64
+unresolved external symbol _data_ov065_0211cf44
+unresolved external symbol _data_ov065_0211cf24
+unresolved external symbol _data_ov065_0211cf04
+unresolved external symbol _data_ov065_0211cee4
+unresolved external symbol _data_ov065_0211cec4
+unresolved external symbol _data_ov065_0211cf84
 unresolved external symbol _data_ov064_0211bb8c
 unresolved external symbol _data_ov064_0211bbac
 unresolved external symbol _data_ov064_0211baec
 unresolved external symbol _data_ov064_0211bacc
+unresolved external symbol _daObjIceBlock_c_classInit
