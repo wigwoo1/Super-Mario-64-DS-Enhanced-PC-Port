@@ -314,6 +314,7 @@ extern void *data_ov089_02132894[];
 extern void *data_ov089_021328b4[];
 extern int data_ov089_02132c68, data_ov089_02132c78, data_ov089_02132c58;
 extern unsigned char data_ov002_0210da40[], data_ov002_0210d9a0[], data_ov002_0210d9c0[];
+extern "C" void pc_objkey_prepare();
 #endif
 }
 
@@ -1352,6 +1353,11 @@ s32 daDoor_c::InitResources()
                 if (param1 == 0xc)
                     mKeyModelIdx = 0;
             } else {
+#if defined(SM64DS_PLATFORM_PC)
+                /* This fallback key model is a raw overlay descriptor, and
+                   does not pass through LoadKeyModels' lazy handle setup. */
+                pc_objkey_prepare();
+#endif
                 mKeyFile = &data_ov089_02132c50;
             }
         }

@@ -4105,6 +4105,34 @@ int func_ov002_020c25a8(void *arg0, int arg1)
         func_020355b4(c + 0x380);
 
     func_020383e4(c + 0x380);
+#if defined(SM64DS_PLATFORM_PC)
+    // Recheck a stationary hang that wall resolution displaced off the lip.
+    // The previous position still holds the accepted top at this point.
+    {
+        extern s16 data_02082214[];
+        extern Player::State data_ov002_0210ffec;
+        Player *p = (Player*)c;
+        if (p->mState == &data_ov002_0210ffec && !p->mMeshClsn.IsOnGround() &&
+            p->mHorzSpeed == 0 && p->mPrevPosY-p->mPosY == 4*4096 &&
+            (p->mPrevPosX != p->mPosX || p->mPrevPosZ != p->mPosZ)) {
+            const int index = ((u16)p->mAngleY >> 4) * 2;
+            Vector3 probe;
+            probe.x = p->mPrevPosX + 40 * data_02082214[index];
+            probe.z = p->mPrevPosZ + 40 * data_02082214[index+1];
+            probe.y = p->mPrevPosY + 10 * 4096;
+            dBgCh_Gnd ground;
+            ground.SetObjAndPos(probe,p);
+            if (ground.DetectClsn() && ground.clsnY == p->mPrevPosY) {
+                p->mPosX=probe.x;
+                p->mPosZ=probe.z;
+                // Approach the verified top from above for the ordinary floor query.
+                p->mPosY=ground.clsnY;
+                p->mVertSpeed=0;
+                func_020383e4(c + 0x380);
+            }
+        }
+    }
+#endif
 
     if (*(unsigned char*)(c + 0x703))
         func_ov002_020eed24(c + 0x380, c);

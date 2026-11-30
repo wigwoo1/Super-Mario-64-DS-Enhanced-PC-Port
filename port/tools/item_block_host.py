@@ -155,6 +155,12 @@ def trace_player_collision(text):
         ('((Player *)(c))->func_ov002_020c1234();','collision-return'),
         ('((Player *)(c))->func_ov002_020c61ac();','collision-post-state'),
     ):
-        assert text.count(anchor)==1, label
-        text=text.replace(anchor,anchor+'\n    pc_trace_jump_input(c,"'+label+'");',1)
+        count=text.count(anchor)
+        if label=='collision-query':
+            # Recent Player recovery code has a second query in its retry
+            # branch. Trace both sites; both are real collision checks.
+            assert count >= 1, label
+        else:
+            assert count == 1, label
+        text=text.replace(anchor,anchor+'\n    pc_trace_jump_input(c,"'+label+'");')
     return '#include <cstdio>\n#include <cstdlib>\n#include "ntr/rt.h"\nextern "C" void pc_trace_jump_input(const void *,const char *);\n'+text

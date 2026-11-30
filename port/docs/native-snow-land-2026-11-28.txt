@@ -139,3 +139,48 @@ Build-support metadata update: the refreshed symbol-only link map grows from
 symbol-only unresolved-link request list was regenerated from the current
 native link history. This metadata contains names only; ROM-derived data and
 its generated objects remain private.
+
+2026-11-29 LUIGI LOWER-DECK HANDOFF VERIFIED; FINAL IGLOO APPROACH DIAGNOSTIC.
+The input replay's early takeoff marker remained active after Luigi landed on
+an icy slope, causing it to steer him back uphill. Consuming that action marker
+on actual landing and continuing toward the following deck marker fixes the
+reversal. The deck marker now requires genuine grounded flat-floor support.
+A fresh muted Mission 6 replay reached that deck and remained there through
+the end. Three subsequent full approach replays repeated the crossing; Luigi
+also traversed the wooden walkway. This changes only the opt-in Luigi test
+pilot, not ordinary movement, collision, actors or save handling.
+
+The final recovery jump catches an upper ledge but loses support. Two focused
+corrections tested inward-stick climbing and a neutral-stick fresh Jump edge.
+Neither entered the igloo. The latter loses support before the Jump edge can
+start the fast climb; further timing guesses are not accepted. The next step
+is to inspect the original ledge probe/snap against actual floor and wall
+contacts. The added upper-shelf/drop route remains unverified and diagnostic.
+
+Current native build and focused replay/input/scene-clock checks pass. The
+muted approach tests exit normally with no audio errors, unchanged isolated
+save hashes and 50 Stars. Luigi's interior transition, Power Flower pickup,
+Star reward, new save credit and duplicate-credit reload remain unverified.
+Yoshi's previously verified entry was not rerun on this latest diagnostic build.
+No stable installation, ROM-free build-kit reconstruction or release is claimed.
+
+2026-11-30 CURRENT-BUILD RECHECK: HMC RETURN FIX PASSES; IGLOO STAR PATH
+REMAINS DIAGNOSTIC.
+The PC-only key-model fallback initializer fixes the HMC door's raw overlay
+descriptor. A muted 33,000-frame lifecycle replay exits HMC, returns through
+the castle and re-enters HMC on the rebuilt executable without the earlier
+0x044d key-model load crash. This is not a full HMC lift or course acceptance.
+
+The earlier isolated Luigi Mission 6 Star-save replay on executable
+19ef544c81d805161db1d2190044a62b28d4d4d6dfdf14574c7078ff0921e981 collected
+Star 6 (50 to 51), saved it, then reloaded and repeated the Star interaction
+without duplicate credit. That exact result is not yet reproduced on the
+newer executable 07f56c6ad124fecdb8ded470cb309ecbad2a968b6ed95ae741330b7fd7c44573.
+The muted current-build replay confirms Mission 6 but does not complete the
+upper approach: Luigi remains below the intended route geometry, stays at 50
+Stars and leaves the isolated save unchanged. The input trace diverges from
+the earlier accepted replay near the uphill jump. This is diagnostic and the
+latest build is not accepted for this Star route. Next inspect the route
+driver's jump edge and the player's floor/wall contacts before changing
+movement or collision behavior. No fresh-folder native kit or release is
+claimed for this build.

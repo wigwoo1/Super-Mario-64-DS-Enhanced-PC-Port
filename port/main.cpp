@@ -7928,6 +7928,84 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const bool deep_freeze_backflip=level==19 && x==3700 && y==1500 &&
             (z==4150 || z==4680) && jump==2;
         const bool snow_silver_backflip=level==19 && x==4300 && y==1345 && z==-4900 && jump==2;
+        if(level==20 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+            if(tick%10==0)
+                std::fprintf(stderr,"[native igloo ability] tick=%llu vanish=%u timer=%u pos=%d,%d,%d state=%s\n",
+                    static_cast<unsigned long long>(tick),unsigned(player->mIsVanish),unsigned(player->mPowerupTimer),
+                    player->mPosX,player->mPosY,player->mPosZ,state);
+            if(data_0209d660) {
+                ntr::input_test_controls(true,tick%30<3?1:0,0,0);return true;
+            }
+        }
+        // Input-only crossings of the igloo's narrow ice channels.
+        if(level==20 && player->mCharacter==1 &&
+           y==0 && ((x==-1650 && z==-650) || (x==-1700 && z==-1350) ||
+                    (x==-1700 && z==-650) || (x==-1050 && z==-650) ||
+                    (x==-1050 && z==1500)) &&
+           std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+            static unsigned gap_phase=0,last_gap_waypoint=~0u;
+            static uint64_t launched_at=0;
+            if(last_gap_waypoint!=waypoint) {
+                last_gap_waypoint=waypoint;gap_phase=0;launched_at=0;
+            }
+            const bool west=x==-1650,south=z==-1350,east=x==-1050 && z==-650;
+            const bool north_flower=x==-1700 && z==-650;
+            const int direction=west || south?-1:1;
+            const double progress=direction*(west || east?player->mPosX:player->mPosZ)/4096.0;
+            const int launch_plane=west?1100:south?720:east?-1580:north_flower?-1250:700;
+            const int brake_plane=west?1580:south?1260:east?-1240:north_flower?-780:1320;
+            const double speed=std::abs(player->mHorzSpeed)/4096.0;
+            const bool supported=!player->mIsAirborne && player->mMeshClsn.IsOnGround();
+            if(gap_phase==0 && supported && speed==0)gap_phase=1;
+            if(gap_phase==1 && supported && progress>=launch_plane && speed>=12) {
+                launched_at=tick;gap_phase=2;
+                std::fprintf(stderr,"[native igloo channel] launch tick=%llu pos=%d,%d,%d speed=%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed);
+            }
+            if(gap_phase==2 && progress>=brake_plane)gap_phase=3;
+            if(gap_phase==3 && (supported || speed<=1))gap_phase=4;
+            if(gap_phase==4 && supported && speed==0) {
+                std::fprintf(stderr,"[native igloo channel] landed tick=%llu pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                ++waypoint;settle_until=tick;
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            constexpr double au=6.283185307179586/65536.0;
+            const double heading=(gap_phase==3 ? int16_t(player->mPrevAngleY+0x8000) : west?-16384:south?-32768:east?16384:0);
+            const double angle=(heading-GetAngleToCamera(0))*au;
+            const int strength=gap_phase==0 || gap_phase==4?0:32767;
+            const uint16_t held=0x800 | (launched_at && tick-launched_at<48?2:0);
+            ntr::input_test_controls(true,held,int16_t(std::sin(angle)*strength),int16_t(-std::cos(angle)*strength));
+            return true;
+        }
+        if(level==20 && player->mCharacter==1 && x==-1700 && y==250 && z==-1350 &&
+           std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+            static uint64_t flower_jump=0,next_flower_jump=0;
+            if(player->mIsVanish) {
+                std::fprintf(stderr,"[native igloo flower] acquired tick=%llu timer=%u pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),unsigned(player->mPowerupTimer),
+                    player->mPosX,player->mPosY,player->mPosZ);
+                ++waypoint;settle_until=tick;
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            double aim_x=-1700*4096.0,aim_z=-1350*4096.0;
+            for(auto *a=dActor_c::FindWithActorID(306,nullptr);a;a=dActor_c::FindWithActorID(306,a))
+                if(a->aliveState==1 && std::hypot(a->mPosX-aim_x,a->mPosZ-aim_z)<600*4096.0) {
+                    aim_x=a->mPosX;aim_z=a->mPosZ;break;
+                }
+            const double fx=aim_x-player->mPosX,fz=aim_z-player->mPosZ;
+            const double distance=std::hypot(fx,fz)/4096.0;
+            if(distance<45 && !player->mIsAirborne && player->mHorzSpeed==0 && tick>=next_flower_jump) {
+                flower_jump=tick;next_flower_jump=tick+120;
+            }
+            const double angle=std::atan2(fx,fz)-GetAngleToCamera(0)*(6.283185307179586/65536.0);
+            const int strength=distance>30?12000:0;
+            const bool pound=flower_jump && tick-flower_jump>20 &&
+                player->mIsAirborne && player->mPosY>400*4096;
+            const uint16_t held=pound?0x100:flower_jump && tick-flower_jump<48?2:0;
+            ntr::input_test_controls(true,held,int16_t(std::sin(angle)*strength),int16_t(-std::cos(angle)*strength));
+            return true;
+        }
         const bool snow_igloo_route=level==19 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
         if(snow_igloo_route && y==2100 && ((x==650 && z==1350) || (x==400 && z==1300) || (x==500 && z==1320))) {
             static uint64_t crawl_start=0;
@@ -7941,6 +8019,49 @@ static bool replay_course_route(const char *route_override=nullptr) {
             ntr::input_test_controls(true,0x100,int16_t(std::sin(a)*strength),int16_t(-std::cos(a)*strength));
             if(tick%30==0)std::fprintf(stderr,"[native igloo crawl] tick=%llu state=%s pos=%d,%d,%d\n",
                 static_cast<unsigned long long>(tick),state,player->mPosX,player->mPosY,player->mPosZ);
+            return true;
+        }
+        // Luigi can climb the shelf caught by his second recovery jump.
+        // Walk off its west edge, then brake over the lower entrance floor;
+        // a jump here would lift him back toward the upper ice wall.
+        if(snow_igloo_route && player->mCharacter==1 && x==250 && y==2100 && z==1350) {
+            static unsigned drop_phase=0;
+            constexpr double au=6.283185307179586/65536.0;
+            const double distance=horizontal/4096.0;
+            const double speed=std::abs(player->mHorzSpeed)/4096.0;
+            if(!player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
+               player->mFloorNormalY>=0xff0 && std::abs(dy)<2*4096 &&
+               horizontal<=radius*4096.0) {
+                std::fprintf(stderr,"[native Luigi igloo drop] entrance floor tick=%llu pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                ++waypoint;settle_until=tick;
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            double heading=std::atan2(dx,dz)/au;
+            int strength=11000;
+            // The drop can leave Luigi behind the hut. Follow the entrance
+            // floor between its curved outer wall and the angled fence.
+            static unsigned hut_corner=0;
+            constexpr int corners[][2]={{697,1450},{628,1480},{543,1517},{431,1525},{310,1480}};
+            if(player->mMeshClsn.IsOnGround() && std::abs(dy)<2*4096 &&
+               hut_corner<sizeof(corners)/sizeof(corners[0])) {
+                const double corner_x=corners[hut_corner][0]-player->mPosX/4096.0;
+                const double corner_z=corners[hut_corner][1]-player->mPosZ/4096.0;
+                heading=std::atan2(corner_x,corner_z)/au;
+                if(std::hypot(corner_x,corner_z)<16)++hut_corner;
+            }
+            if(player->mIsAirborne) {
+                if(!drop_phase)drop_phase=1;
+                if(drop_phase==1 && distance<=speed*speed/(2*1.625)+2*speed+20)drop_phase=2;
+                if(drop_phase==2 && speed<=2)drop_phase=3;
+                if(drop_phase==3 && player->mHorzSpeed==0 && distance>45)drop_phase=1;
+                if(drop_phase==2)heading=int16_t(player->mPrevAngleY+0x8000);
+                strength=drop_phase==3?0:32767;
+            } else drop_phase=0;
+            const double a=(heading-GetAngleToCamera(0))*au;
+            ntr::input_test_controls(true,0,int16_t(std::sin(a)*strength),int16_t(-std::cos(a)*strength));
+            if(tick%20==0)std::fprintf(stderr,"[native Luigi igloo drop] tick=%llu phase=%u pos=%d,%d,%d speed=%d state=%s\n",
+                static_cast<unsigned long long>(tick),drop_phase,player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed,state);
             return true;
         }
         if(snow_igloo_route && x==500 && y==2100 && (z==1100 || z==1101) && jump==1) {
@@ -7962,7 +8083,23 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
             if(recovery_tick && !recovery_done) {
                 recovery_air=recovery_air || player->mIsAirborne;
-                if(recovery_air && !player->mIsAirborne) {
+                if(player->mCharacter==1 && (!std::strcmp(state,"St_LedgeHang_Main") ||
+                   !std::strcmp(state,"St_LedgeGrab_Main") || !std::strcmp(state,"St_Headstand_Main"))) {
+                    static uint64_t ledge_tick=0;
+                    if(!ledge_tick) {
+                        ledge_tick=tick;
+                        std::fprintf(stderr,"[native Luigi igloo ledge] climb tick=%llu pos=%d,%d,%d\n",
+                            static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                    }
+                    const bool hanging=!std::strcmp(state,"St_LedgeHang_Main");
+                    // Inward stick immediately starts the slow climb. Leave
+                    // it neutral while releasing Jump, then request the
+                    // original fast climb with a fresh Jump edge instead.
+                    ntr::input_test_controls(true,hanging && tick-ledge_tick>=4?2:0,0,0);
+                    return true;
+                }
+                if(recovery_air && !player->mIsAirborne &&
+                   (player->mCharacter!=1 || player->mMeshClsn.IsOnGround())) {
                     recovery_done=true;
                     std::fprintf(stderr,"[native igloo recovery] landed tick=%llu pos=%d,%d,%d state=%s\n",
                         static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,state);
@@ -8867,8 +9004,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
             !route_override && replay_lava_bridge_reentered && evading &&
             player->mIsAirborne && !std::strcmp(state,"St_Jump_Main") &&
             dy<=0 && dy>=-350*4096.0;
-        const bool height_reached=!has_y || crossing_jump ||
-            (!player->mIsAirborne && std::abs(dy)<=vertical_tolerance);
+        const bool luigi_igloo_deck=igloo_mound && player->mCharacter==1 &&
+            x==975 && y==1500 && z==2150;
+        const bool luigi_deck_contact=!luigi_igloo_deck ||
+            (player->mMeshClsn.IsOnGround() && player->mFloorNormalY>=0xff0 &&
+             std::abs(player->mPosY-1500*4096)<=10*4096 &&
+             player->mPosX>=854*4096 && player->mPosX<=1154*4096 &&
+             player->mPosZ>=1534*4096 && player->mPosZ<=2234*4096);
+        const bool height_reached=luigi_deck_contact && (!has_y || crossing_jump ||
+            (!player->mIsAirborne && std::abs(dy)<=vertical_tolerance));
         if(fine_settle && horizontal<400*4096.0 && !player->mIsAirborne) {
             // Brief ordinary stick pulses, each followed by a full natural
             // stop. Low analog input alone retains substantial DS inertia.
@@ -9171,6 +9315,23 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     landed=true;
                     std::fprintf(stderr,"[native igloo deck jump] landed tick=%llu pos=%d,%d,%d state=%s\n",
                         static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,state);
+                    // Luigi's early takeoff marker describes the launch,
+                    // not its lower landing. Keeping that marker active
+                    // steers him back uphill after the real slope contact.
+                    // Continue ordinary input toward the following deck
+                    // marker, which still requires its own grounded arrival.
+                    if(player->mCharacter==1 && x==1000 && y==1726 && z==2800) {
+                        ++waypoint;
+                        settle_until=tick;
+                        const double heading=std::atan2(975*4096.0-player->mPosX,
+                            2150*4096.0-player->mPosZ)/angle_unit;
+                        const double angle=(heading-GetAngleToCamera(0))*angle_unit;
+                        std::fprintf(stderr,"[native igloo deck jump] early marker consumed tick=%llu next=%u\n",
+                            static_cast<unsigned long long>(tick),waypoint);
+                        ntr::input_test_controls(true,0,int16_t(std::sin(angle)*32767),
+                            int16_t(-std::cos(angle)*32767));
+                        return true;
+                    }
                 } else {
                     const double deck_dx=975*4096.0-player->mPosX;
                     const double deck_dz=2150*4096.0-player->mPosZ;
@@ -9209,7 +9370,10 @@ static bool replay_course_route(const char *route_override=nullptr) {
            (!fortress_reward_gap || (player->mMeshClsn.IsOnGround() && player->mHorzSpeed>=20*4096)) &&
            (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main") ||
             (!player->mIsAirborne && !std::strcmp(state,"St_OnWall_Main")))) {
-            jump_until=tick+(fortress_reward_gap?55:12);next_jump=tick+75;
+            // Hold the ordinary jump input for this opt-in igloo gap test.
+            const bool igloo_gap=level==20 && player->mCharacter==1 &&
+                x==-1050 && z==650 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
+            jump_until=tick+(igloo_gap?48:fortress_reward_gap?55:12);next_jump=tick+75;
         }
         // These QA waypoints cross rising gaps. Keep the run-up on the near
         // block and wait until Mario can cover the gap before his apex.

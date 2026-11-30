@@ -295,12 +295,24 @@ void *pc_fs_load_file(u32 handle)
         void *result = Memory::Allocate(decoded);
         if (result) DecompressLZ16(raw + 4, result);
         ntr::texture_model_register(result,decoded,file_id<MAX_FILES?g_paths[file_id]:nullptr);
+        if (handle == 0x044d && result)
+            fprintf(stderr, "[key model fs] handle=%04x file=%04x compressed=%ld decoded=%u ptr=%p header=%08x/%08x/%08x/%08x/%08x/%08x/%08x/%08x\n",
+                    handle, file_id, size, decoded, result,
+                    ((u32 *)result)[0], ((u32 *)result)[1], ((u32 *)result)[2],
+                    ((u32 *)result)[3], ((u32 *)result)[4], ((u32 *)result)[5],
+                    ((u32 *)result)[6], ((u32 *)result)[7]);
         free(raw);
         return result;
     }
     void *result = Memory::Allocate(static_cast<u32>(size), 0x20);
     if (result) memcpy(result, raw, static_cast<size_t>(size));
     ntr::texture_model_register(result,static_cast<size_t>(size),file_id<MAX_FILES?g_paths[file_id]:nullptr);
+    if (handle == 0x044d && result)
+        fprintf(stderr, "[key model fs] handle=%04x file=%04x raw=%ld ptr=%p header=%08x/%08x/%08x/%08x/%08x/%08x/%08x/%08x\n",
+                handle, file_id, size, result,
+                ((u32 *)result)[0], ((u32 *)result)[1], ((u32 *)result)[2],
+                ((u32 *)result)[3], ((u32 *)result)[4], ((u32 *)result)[5],
+                ((u32 *)result)[6], ((u32 *)result)[7]);
     free(raw);
     return result;
 }
@@ -551,6 +563,10 @@ void *_ZN13SharedFilePtr4LoadEv(struct SharedFilePtrC *self)
     u8 *raw;
     void *dst;
     size_t model_size;
+    /* SharedFilePtr::Construct resolves handles before storing fileID. Keep
+       this load path on the stored FAT ID; translating it again can turn a
+       valid player model ID into an unrelated handle-table entry. */
+    const u16 file_id = self->fileID;
 
     data_0209d3bc = self->fileID;
     if (self->fileID == 0 && getenv("SM64DS_PC_TRACE")) {
@@ -561,19 +577,19 @@ void *_ZN13SharedFilePtr4LoadEv(struct SharedFilePtrC *self)
             fprintf(stderr, "%s%p", i ? "," : "", frames[i]);
         fputc('\n', stderr);
     }
-    if (self->fileID >= 0x8000) {
-        if (!load_archive_member(self->fileID, &raw, &fsize)) {
-            fprintf(stderr, "fs: cannot read archive member %04x\n", self->fileID);
+    if (file_id >= 0x8000) {
+        if (!load_archive_member(file_id, &raw, &fsize)) {
+            fprintf(stderr, "fs: cannot read archive member %04x\n", file_id);
             return 0;
         }
     } else {
         catalog_load();
-        if (self->fileID >= MAX_FILES || g_paths[self->fileID][0] == 0) {
-            fprintf(stderr, "FATAL: fs fileID %u not in catalog\n", self->fileID);
+        if (file_id >= MAX_FILES || g_paths[file_id][0] == 0) {
+            fprintf(stderr, "FATAL: fs fileID %u not in catalog\n", file_id);
             abort();
         }
         snprintf(path, sizeof path, "%s/extracted/dsd/files/%s",
-                 asset_root(), g_paths[self->fileID]);
+                 asset_root(), g_paths[file_id]);
         f = fopen(path, "rb");
         if (!f) {
             /* Regional variants may omit otherwise cataloged files. */
@@ -606,7 +622,7 @@ void *_ZN13SharedFilePtr4LoadEv(struct SharedFilePtrC *self)
     }
     free(raw);
     self->filePtr = dst;
-    ntr::texture_model_register(dst,model_size,self->fileID<MAX_FILES?g_paths[self->fileID]:nullptr);
+    ntr::texture_model_register(dst,model_size,file_id<MAX_FILES?g_paths[file_id]:nullptr);
     return dst;
 }
 

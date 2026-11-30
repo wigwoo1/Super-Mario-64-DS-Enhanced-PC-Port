@@ -304,7 +304,7 @@ def transform_key(root,text):
     init='\nstatic void pc_key_files() {\n    static bool ready=false;if(ready)return;\n'
     for kind,name,fid in handles:
         init+=f'    if(!{name}.ptr)pc_sharedfile_handle_construct(&{name},{fid});\n'
-    init+='    ready=true;\n}\n'
+    init+='    ready=true;\n}\nextern "C" void pc_objkey_prepare() { pc_key_files(); }\n'
     text+=init
     anchor='extern "C" void LoadKeyModels(int kind)\n{'
     assert text.count(anchor)==1

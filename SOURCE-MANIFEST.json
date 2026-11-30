@@ -7315,8 +7315,8 @@
     },
     {
       "path": "port/docs/native-snow-land-2026-11-28.txt",
-      "sha256": "24603096c70e93cba11c7e21fc4e9be1e9f28c17664dbaec81039184fc157f0e",
-      "bytes": 7985
+      "sha256": "9daf90d301aa118a1b25d0ddc811455eaa8930cf5afbd5445804e2f0b481f6e5",
+      "bytes": 10924
     },
     {
       "path": "port/docs/native-sound-actor-verified-2026-10-20.txt",
@@ -7820,8 +7820,8 @@
     },
     {
       "path": "port/hal/fs.cpp",
-      "sha256": "ae57fa5f143d0482821ce204d89ff99489beea8c4f1aa961759c7597db86169d",
-      "bytes": 22556
+      "sha256": "81a979032d700e85c90d4ef4edd6b47a060ba6579cfc76669efe61d6e1fbd222",
+      "bytes": 23663
     },
     {
       "path": "port/hal/game_api_bridge.cpp",
@@ -8145,8 +8145,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "098a5acec8145d5de1bcfac1f515b4fb634af88b599fee001ce72fb1e1700af7",
-      "bytes": 885498
+      "sha256": "82dcd22c09939803aa75f00b89a0e3c31721391dc89748e9930f7df16b7dfb5c",
+      "bytes": 896320
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8725,8 +8725,8 @@
     },
     {
       "path": "port/tests/smoke_pause_settings.cpp",
-      "sha256": "b20f3d985ae8f1672d749a6972d28d2ab82baeff8274c2840145b31b8db61e88",
-      "bytes": 22995
+      "sha256": "03293d4a6b8251047dfeeb02a2504edf7a65335ae884c4a7d131a3d397307836",
+      "bytes": 23666
     },
     {
       "path": "port/tests/smoke_pc_session.cpp",
@@ -9165,8 +9165,8 @@
     },
     {
       "path": "port/tools/bowser_host.py",
-      "sha256": "c16e497cc49bcfd8bb5a4a180d4ee2d6495a9345de71a1b6a3fab831a0541c0b",
-      "bytes": 18064
+      "sha256": "3fb1c3b5a7c4f12d1afb7a1adf2ecef754d8ae4f626562024777acb4240f6087",
+      "bytes": 18121
     },
     {
       "path": "port/tools/buddy_host.py",
@@ -9630,8 +9630,8 @@
     },
     {
       "path": "port/tools/item_block_host.py",
-      "sha256": "0d5353ed54a98cc33b0b75b225a9e950b190460a8a5eff81e1bc1f656747b3c4",
-      "bytes": 9310
+      "sha256": "9917091939b7097c556ba84eb50a2f5eca0ac3c5734b2160ab40ce064784dc2e",
+      "bytes": 9568
     },
     {
       "path": "port/tools/jump_input_host.py",
@@ -11325,8 +11325,8 @@
     },
     {
       "path": "src/_ZN5Model17UpdateFileOffsetsER8BMD_File.cpp",
-      "sha256": "0d4bef6b2ff72f216fc08b61c6531ce8a289b3ada7e226ec10ba6fed45ca4f22",
-      "bytes": 2371
+      "sha256": "238b2205423436ce0f70906e4042f29a785269077780383a84f97e643eb32447",
+      "bytes": 4681
     },
     {
       "path": "src/_ZN5Model23AddToCommonModelDataArrER8BMD_File.cpp",
@@ -11340,8 +11340,8 @@
     },
     {
       "path": "src/_ZN5Model8LoadFileER13SharedFilePtr.cpp",
-      "sha256": "c1da70a8cb0ba49669c90c36505a1ba3965fecae4dd2f55dd9e361d76cb232a3",
-      "bytes": 658
+      "sha256": "1fd0f9b5a0f916762bd240c6db9023a85f850d76e369c27c8fcbcf9afd007f29",
+      "bytes": 1381
     },
     {
       "path": "src/_ZN5Sound13Func_02048eb4Ev.cpp",
@@ -12630,8 +12630,8 @@
     },
     {
       "path": "src/actors/daDoor_c.cpp",
-      "sha256": "fe777813a679034fa9fcdef697289ca25d8a55435e30c71db758a2f2a5c73cb3",
-      "bytes": 64582
+      "sha256": "851a196092cf44b9244f16ed6bb24d789c6508b8ba9ec40b228c2f6fdb4a5e38",
+      "bytes": 64849
     },
     {
       "path": "src/actors/daDossy_c.cpp",
@@ -13565,8 +13565,8 @@
     },
     {
       "path": "src/actors/Player.cpp",
-      "sha256": "46410ac4e0ebd8dc2d98462146a66ca2ba932d1a19ae5b62e4c3b204f19e4668",
-      "bytes": 599055
+      "sha256": "ea50973af2e9bbe14130ae4aff525aff6678dfd39c5a7d60d12f4423b3ad42c0",
+      "bytes": 600290
     },
     {
       "path": "src/actors/Scuttlebug.cpp",

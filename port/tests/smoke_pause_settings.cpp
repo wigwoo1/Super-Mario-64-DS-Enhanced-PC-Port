@@ -196,7 +196,20 @@ int main() {
     if(press(1)!=Action::Changed || !settings.stay_in_stage_after_star)return 69;
     menu.line(0,settings,gameplay_label,sizeof(gameplay_label));
     if(std::strcmp(gameplay_label,"STAY AFTER STAR ON"))return 70;
+    constexpr const char *star_settings="smoke-pause-star.ini";
+    ntr::video_set_settings(settings);
+    if(!ntr::video_save_settings(star_settings))return 123;
+    ntr::video_set_settings(ntr::VideoSettings{});
+    if(!ntr::video_load_settings(star_settings) ||
+       !ntr::video_get_settings().stay_in_stage_after_star)return 124;
+    std::remove(star_settings);
     if(press(0x20)!=Action::Changed || settings.stay_in_stage_after_star)return 71;
+    ntr::video_set_settings(settings);
+    if(!ntr::video_save_settings(star_settings))return 125;
+    ntr::video_set_settings(ntr::VideoSettings{});
+    if(!ntr::video_load_settings(star_settings) ||
+       ntr::video_get_settings().stay_in_stage_after_star)return 126;
+    std::remove(star_settings);
     press(0x80);
     for(unsigned i=1;i<=4;++i) if(press(1)!=Action::Changed || settings.camera_zoom!=i%4)return 73;
     if(press(0x20)!=Action::Changed || settings.camera_zoom!=3)return 74;
