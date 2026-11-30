@@ -184,3 +184,40 @@ latest build is not accepted for this Star route. Next inspect the route
 driver's jump edge and the player's floor/wall contacts before changing
 movement or collision behavior. No fresh-folder native kit or release is
 claimed for this build.
+
+2026-11-30 CURRENT-BUILD IGLOO STAR SAVE/RELOAD VERIFIED.
+The incomplete approach above was a replay setup error: the old test JSON
+omitted SpindriftStomp, although its runtime log records the required enemy
+bounce at tick 8367. Re-enabling that existing input-only pilot reproduces
+the jump at 8329 and the deck takeoff at 8465 exactly. No new player movement
+or collision change was needed for this correction.
+
+Two fresh muted processes on executable
+07f56c6ad124fecdb8ded470cb309ecbad2a968b6ed95ae741330b7fd7c44573 confirm
+Mission 6, igloo entry at 12245, the Power Flower at 13381, invisible descent
+below the grate, native Star 6 collection at 14161 and the original save flow.
+The first run changes 50 to 51 Stars and mask 62 to 126. The second loads 51,
+collects again, keeps 51/126 and leaves the saved profile byte-identical.
+Both processes exit 0 with normal Wait/control, audio errors 0 and zero
+audible output samples. Original synthetic seed remains unchanged. The
+saved profile also matches the earlier accepted build's result exactly.
+
+The private test runner now records SpindriftStomp and the igloo route flag;
+a reusable wrapper preserves the full test recipe. Three focused replay,
+pause-settings and scene-clock checks pass using the installed CTest path.
+This supersedes the latest-build approach failure above; it does not prove
+the full campaign, other character paths or a fresh ROM-free kit reconstruction.
+
+2026-11-30 DEFAULT STAR EXIT AND FRESH-PROCESS RE-ENTRY VERIFIED.
+Two additional muted 17,000-frame runs on the same current executable test
+Stay after Star OFF. Luigi enters the igloo, obtains the Power Flower,
+crosses the grate invisibly, collects Star 6 and returns to the upstairs
+castle (level 5). Save & Continue commits the 51-Star profile and ordinary
+Wait/control is restored. A fresh process loads that saved profile, enters
+Mission 6 through the original menu, repeats collection and returns again.
+Credit stays at 51, the saved profile is byte-identical after the repeat,
+and its SHA256 matches the accepted Stay after Star ON result. Both exits
+are clean with zero audio errors/audible output; original seed is preserved.
+The private runner and verifier now cover both setting values explicitly.
+This is a fresh-process re-entry check, not a same-process course cycle or
+full castle rendering acceptance. No gameplay code change was needed.

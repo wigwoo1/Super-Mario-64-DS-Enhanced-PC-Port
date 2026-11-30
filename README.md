@@ -15,6 +15,12 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Selected Luigi Snowman's Land Mission 6 checks cover the original entrance,
+  igloo entry, Power Flower, invisible grate crossing, Star collection and
+  saving 50 to 51 Stars. Fresh-process repeats keep 51 without duplicate
+  credit. Both Stay after Star setting values have selected muted checks:
+  remain in the igloo or return to the castle. These use isolated prerequisite
+  saves; they do not establish a complete campaign or all character routes.
 - Native attacking books and hidden book generators now use their original
   profiles. Selected muted tests cover all four corridor generators firing,
   one attacking book's activation/damage and Mario defeating it for a blue coin

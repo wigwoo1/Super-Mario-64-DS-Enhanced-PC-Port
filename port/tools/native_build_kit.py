@@ -205,6 +205,10 @@ def main():
         'and a second ride with a fresh Hoot instance. Dialogue controller icons and '
         'card contrast have selected checks. High drops cause fall damage. Earned unlock '
         'progression, full hold timeout and broader placements remain unverified. '
+        'Selected isolated Luigi Snowman Mission6 checks cover the original entrance, igloo, '
+        'Power Flower, invisible grate crossing, Star6 collection, saving50to51 and '
+        'fresh-process repeats without duplicate credit, with Stay after Star on and off. '
+        'Other character paths and full campaign remain unverified. '
         'High-refresh presentation repeats original-rate game frames; interpolation, '
         'HD texture packs, online/browser VS and other roadmap features remain unfinished.')
     validate_manifest(metadata)
