@@ -378,3 +378,149 @@ This scheduled source sync does not resume that investigation. Native player
 physics, coin callbacks and collision data are unchanged. The existing
 verified Mission6 ROM-free kit is unchanged; no fresh reconstruction/runtime
 acceptance or new kit is claimed for this diagnostic source revision.
+
+2026-11-30 FIFTH RED COIN AND SAFE LEDGE RECOVERY VERIFIED.
+Gameplay review of the second fifth-coin replay now supersedes the pending
+review above. The first attempt collected UID357 but continued air steering
+during the original ledge pull-up, walked off the platform and later died.
+The input-only correction releases controls once that animation restores
+solid floor. It does not change the native ledge animation or collision.
+
+On executable6531d62f458c9fe1368b45df67714465b3fc178912178fcf157c0ce8189b823c,
+the fresh muted original Mission7 replay preserves the earlier four pickups
+at13007/13663/14281/14615 and collects UID357 at15369. Each red pays2coins;
+three remain. Luigi completes the original ledge climb and ends in normal
+Wait/control on solid ground through20000, with no death. All four isolated
+save copies are byte-identical to their seeds,51Stars, exit0/audioerrors0/
+audible output0. The five-coin verifier passes every check. Screenshot16000
+shows Luigi back on the ledge with16coins. Native build and focused input/
+replay tests pass. The remaining three reds, Mission7 Star creation and
+collection, saving52Stars and duplicate-credit reload are still unverified.
+No fresh kit, stable promotion or F installation is claimed for this QA edit.
+
+2026-11-30 SIX MISSION7 RED COINS AND SOUTHERN RETURN VERIFIED.
+The same opt-in backflip pilot now handles the original sixth red coin at
+(650,300,250). A static floor survey selects the connected approach via
+(1100,0,-200) and takeoff/return point(650,0,-150). The QA branch supports
+a return Z coordinate as well as X; original movement, collision, actor
+positions and reward callbacks remain unchanged.
+
+Fresh muted original Mission7 replay on executable
+14b3a52442f4b59a101022c465e3fbd630ad1265ac15aab8e23ab56eb67efed4
+preserves all five earlier pickups at13007/13663/14281/14615/15369. The
+sixth native backflip begins16021 and collects UID360 at16103. Each red
+removal awards exactly2coins, leaving two reds alive and19total coins with
+incidental yellows. Luigi finishes on original solid floor, grounded and
+stopped in Wait with normal control through21000. No deaths, all four
+isolated saves unchanged at51Stars, exit0/audioerrors0/audible output0.
+Native build and focused input/replay tests pass. The verifier additionally
+requires final original floor contact, zero horizontal speed and no airborne
+flag; both earlier four/five-coin results pass that stronger landing check.
+Screenshot17000 reviewed and shown.
+
+Next collect the two original underwater reds at(350,-250,-500) and
+(-1400,-250,-1750) using normal swimming controls, then verify the actual
+Mission7 Star spawn, collection, original save52 and fresh-process repeat
+without duplicate credit. This six-coin route does not prove those steps
+or full campaign acceptance. No fresh kit or F installation is claimed.
+
+2026-11-30 SEVENTH RED COIN, ORIGINAL SWIMMING AND BANK RETURN VERIFIED.
+The private runner now records/enables the existing swimming input pilot.
+The native swim-to-water-jump helper func_ov002_020ce324 requires a fresh
+jump press, sufficient forward input or a suitable wall, surface proximity
+and clear overhead space. The opt-in return waypoint(350,0,-150) uses
+ordinary forward stick plus pulsed Jump from the water north of the bank.
+Only QA controls change; original swimming, jump, health and coin code do not.
+
+Fresh muted original Mission7 replay on executable
+2edb817b5e65ad0045c63e06a0b2ee3bbabeef8c479cde4e528ef94bb8296c30
+repeats the six prior red pickups at13007/13663/14281/14615/15369/16103.
+Luigi enters original St_Swim_Main at16305 and removes underwater redUID354
+at16309, awarding2coins. A surface jump lands at16475; the generic ground
+jump waypoint then causes an extra hop and another short water entry at
+16525. A second surface jump returns him to land at16690, and he reaches
+the bank target16755 before normal Wait at16775. Final grounded contact,
+zero speed and normal control persist through21000. One red remains and
+displayed coin total22 includes incidental yellows. Health is7 in screenshot
+17000; this is not a damage-free or single-jump return claim.
+
+All seven original removals award exactly2coins. No deaths,51Stars, all four
+isolated save copies byte-identical, exit0/audioerrors0/audible output0.
+Build and focused input/replay checks pass; seven-coin verifier passes every
+check including original floor contact at the final landing. Screenshot17000
+reviewed and shown. Remaining redUID353 at(-1400,-250,-1750), the resulting
+Mission7 Star, saving52Stars and duplicate-credit reload remain unverified.
+No fresh kit, F installation or broad gameplay acceptance is claimed.
+
+2026-11-30 ALL EIGHT RED COINS AND ORIGINAL MISSION7 STAR SPAWN VERIFIED.
+A private survey of original vertical KCL walls at height-180 finds no
+continuous underwater path from the seventh coin to the last northern water
+pocket with70units clearance. It finds a2400unit path to the south side of
+the intervening ice strip. The QA route swims through(350,-250,-1050),
+(50,-250,-1100) and(-1400,-130,-1100), uses the original surface jump onto
+(-1400,0,-1350), then dives north for the last coin. The opt-in bank controls
+now support this strip from both sides. Generic ground jumping is suppressed
+at these specific bank-exit waypoints, preventing the earlier extra hop.
+Native player, coin, Star and collision behavior remain unchanged.
+
+Fresh muted original Mission7 replay on executable
+80d96869755353faa24e47d629f8826253ac624fd32f5948911e0451f749066f
+preserves pickups358/355/356/359/357/360/354 at frames13007/13663/14281/
+14615/15369/16103/16309. The first bank now completes at16501 without the
+previous extra jump. The northern bank completes17225. Last redUID353 is
+removed17301 and awards2coins; all eight native removals each pay exactly2.
+The same frame creates original StarUID378, param0x47, starID7/kind4 at
+(1800,220,-50), flags0x1002 and markerUID361. It progresses through states
+0/3/4 and waits for collection. Marker361 is original STARBASE180/param7
+at(1800,100,-50). No synthetic Star fixture or credit write is used.
+
+Luigi returns to the northern strip at17751, ending grounded in normal Wait
+with zero speed/control restored through23500. All reds are gone, displayed
+coins24,51Stars, no deaths, all four isolated saves unchanged, exit0 with
+audioerrors0/audible output0. Native build and two focused input/replay tests
+pass. The eight-coin verifier additionally requires one correctly linked
+coin-reward Star appearing only after the eighth removal and reaching Idle;
+every check passes. Earlier seven-coin verifier regression also passes.
+Screenshot17500 shows the northern water after the last pickup. The parked
+bank camera is obscured by the nearby PowerFlower block in screenshot18000;
+this is not broad camera/rendering acceptance. Health5 there also means this
+route is not damage-free. Star collection, original save52 and fresh-process
+repeat without duplicate credit remain unverified. No kit/install promotion.
+
+2026-11-30 MISSION7 REWARD APPROACH: TWO FOCUSED QA ATTEMPTS FAILED.
+The proposed route leaves the northern strip eastward, crosses to the known
+right-hand platform, takes two original yellow healing coins and swims the
+short700unit channel to the Star bank. A direct4850unit underwater route
+was rejected after inspecting the original cold-water health drain: one
+health unit per0x50 swim frames in levels19/20. No health rules were changed.
+
+Attempt1 executablea36ad26af3b305f5feebfd4a48dd43f4b58299bd9e3b8fa79747902c40a93411
+collects all eight reds but the new(650,0,-1350) crossing also matches the
+older south=z==-1350 predicate. Wrong heading takes Luigi into the outer
+wall. The QA predicate is narrowed to the original south waypoint's X and Z.
+
+Attempt2 corrects heading, but the preceding target(0,0,-1350) arrives with
+eastward speed. Neutral braking coasts to aboutx137 before the run-up begins.
+At17980 Luigi is atx173/speed8 on original solid floor. At17990 he reaches
+x199/speed0 at the edge without satisfying the speed>=12 launch guard.
+He falls into water and the guard fires only at18145 from(450,-300,-1007),
+the underwater floor. The failed crossing later loses health and returns
+Luigi to the castle after death, still51Stars. Reward collection remains
+unverified; this is not a death-free route.
+
+Both diagnostic processes were deliberately stopped, giving exit-1; these
+are not crash or normal-exit acceptance claims. All four isolated save copies
+remain unchanged,51Stars. The first eight red pickups and native Star spawn
+are preserved. Both rebuilt variants pass focused input/replay smoke tests.
+Screenshots18300(first) and18100(second) reviewed/shown. Native gameplay,
+collision, health and reward callbacks were unchanged; only opt-in QA input.
+
+Stop further attempts after these two focused failures. Next review earlier
+braking/staging, available bank run-up and the native jump input guard, using
+the actual contact trace. A more western staging target may leave enough
+space to reach speed12 before the edge, but is not yet tested. Require a
+solid-bank launch rather than accepting underwater-floor support. The private
+reward verifier requires actual original Star collision, collection sequence,
+CRC-valid51to52 save and castle control; it correctly rejects the known
+spawn-only run. Star collection/save/reload/repeat and later route segments
+remain unverified. No new kit, F installation or stable promotion.

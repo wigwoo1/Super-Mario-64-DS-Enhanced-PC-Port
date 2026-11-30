@@ -7942,14 +7942,16 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // air braking; a normal jump cannot reach this elevated coin.
         if(level==20 && player->mCharacter==1 &&
            ((y==450 && ((x==-1050 && z==-200) || (x==-350 && z==600) || (x==1700 && z==-1750))) ||
-            (y==350 && x==1650 && z==-700)) &&
+            (y==350 && x==1650 && z==-700) || (y==300 && x==650 && z==250)) &&
            std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
             static unsigned coin_uid=0,phase=0;
             static uint64_t jump_at=0;
             static unsigned air_phase=0;
             static bool collected=false;
-            const bool over_channel=(x==1700 && z==-1750) || (x==1650 && z==-700);
-            const int ledge_x=x==1650?1100:1300;
+            const bool south_coin=x==650 && z==250;
+            const bool over_channel=(x==1700 && z==-1750) || (x==1650 && z==-700) || south_coin;
+            const int ledge_x=south_coin?650:x==1650?1100:1300;
+            const int ledge_z=south_coin?-150:z;
             static unsigned last_coin_waypoint=~0u;
             if(last_coin_waypoint!=waypoint) {
                 last_coin_waypoint=waypoint;coin_uid=0;phase=0;jump_at=0;
@@ -7967,7 +7969,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                         static_cast<unsigned long long>(tick),coin_uid);
                 }
                 const bool safe_return=!over_channel || (player->mMeshClsn.IsOnGround() &&
-                    player->mPosY>=-2*4096 && std::hypot(player->mPosX-ledge_x*4096.0,player->mPosZ-z*4096.0)<200*4096.0);
+                    player->mPosY>=-2*4096 && std::hypot(player->mPosX-ledge_x*4096.0,player->mPosZ-ledge_z*4096.0)<200*4096.0);
                 if(safe_return && !player->mIsAirborne && player->mHorzSpeed==0 && !std::strcmp(state,"St_Wait_Main")) {
                     ++waypoint;settle_until=tick;
                     ntr::input_test_controls(true,0,0,0);return true;
@@ -7980,7 +7982,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
             }
             const bool aim_at_ledge=over_channel && (phase<3 || collected);
-            const double cx=(aim_at_ledge?ledge_x:x)*4096.0-player->mPosX,cz=z*4096.0-player->mPosZ;
+            const double cx=(aim_at_ledge?ledge_x:x)*4096.0-player->mPosX,
+                         cz=(aim_at_ledge?ledge_z:z)*4096.0-player->mPosZ;
             const double distance=std::hypot(cx,cz)/4096.0;
             const double speed=std::abs(player->mHorzSpeed)/4096.0;
             constexpr double au=6.283185307179586/65536.0;
@@ -8050,7 +8053,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
            y==0 && ((x==-1650 && z==-650) || (x==-1700 && z==-1350) ||
                     (x==-1700 && z==-650) || (x==-1050 && z==-650) ||
                     (x==-1050 && z==1500) || (x==-350 && z==600) ||
-                    (x==-300 && z==-500) || (x==650 && z==-850) || (x==1300 && z==-1500) ||
+                    (x==-300 && z==-500) || (x==650 && (z==-850 || z==-1350)) || (x==1300 && z==-1500) ||
                     (x==1200 && z==-700)) &&
            std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
             static unsigned gap_phase=0,last_gap_waypoint=~0u;
@@ -8058,11 +8061,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(last_gap_waypoint!=waypoint) {
                 last_gap_waypoint=waypoint;gap_phase=0;launched_at=0;
             }
-            const bool west=x==-1650,south=z==-1350,east=x==-1050 && z==-650;
+            const bool west=x==-1650,south=x==-1700 && z==-1350,east=x==-1050 && z==-650;
             const bool north_flower=x==-1700 && z==-650;
             const bool central=x==-350 && z==600;
             const bool central_north=x==-300 && z==-500;
-            const bool north_row=x==650 && z==-850;
+            const bool north_row=x==650 && (z==-850 || z==-1350);
             const bool right_top=x==1300 && z==-1500;
             const bool right_middle=x==1200 && z==-700;
             const int direction=west || south || central_north?-1:1;
@@ -8660,11 +8663,19 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     return true;
                 }
             }
-            // Use the ordinary surface jump at the Downtown shaft lip.
+            // Use the ordinary surface jump at opted-in bank exit waypoints.
             // The forward stick enables the jump even before wall contact.
             const bool cannon_ramp=level==21 && x==-2625 && z==3650 && jump==1 &&
                 std::abs(player->mPosX+2625*4096)<135*4096 && player->mPosZ>3740*4096;
-            if(cannon_ramp && player->mPosY>=2610*4096 &&
+            const bool igloo_bank=level==20 && y==0 && jump==1 &&
+                std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE") &&
+                std::abs(player->mPosX-x*4096)<135*4096 && player->mPosY>=-140*4096 &&
+                ((x==350 && z==-150 && player->mPosZ<-300*4096 && player->mPosZ>-550*4096) ||
+                 (x==1800 && z==-50 && player->mPosZ<-200*4096 && player->mPosZ>-500*4096) ||
+                 (x==-1400 && z==-1350 &&
+                  ((player->mPosZ>-1200*4096 && player->mPosZ<-950*4096) ||
+                   (player->mPosZ<-1500*4096 && player->mPosZ>-1800*4096))));
+            if(((cannon_ramp && player->mPosY>=2610*4096) || igloo_bank) &&
                std::abs(int(delta))<0x900) {
                 const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
                 ntr::input_test_controls(true,tick%12<6 ? 2 : 0,
@@ -9480,7 +9491,10 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
             }
         }
-        if(jump==1 && !fortress_lower_gap && !(wdw_secret_star && x==3305 && y==1250 && z==825) &&
+        const bool igloo_bank_exit=level==20 && y==0 &&
+            ((x==350 && z==-150) || (x==-1400 && z==-1350) || (x==1800 && z==-50)) &&
+            std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
+        if(jump==1 && !igloo_bank_exit && !fortress_lower_gap && !(wdw_secret_star && x==3305 && y==1250 && z==825) &&
            horizontal<jump_range*4096.0 && tick>=next_jump && !igloo_descent &&
            (!fortress_reward_gap || (player->mMeshClsn.IsOnGround() && player->mHorzSpeed>=20*4096)) &&
            (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main") ||
