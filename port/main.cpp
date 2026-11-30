@@ -7937,11 +7937,121 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 ntr::input_test_controls(true,tick%30<3?1:0,0,0);return true;
             }
         }
+        // An elevated red-coin QA waypoint completes only after the original
+        // coin disappears. Reuse the original crouch/backflip controls and
+        // air braking; a normal jump cannot reach this elevated coin.
+        if(level==20 && player->mCharacter==1 &&
+           ((y==450 && ((x==-1050 && z==-200) || (x==-350 && z==600) || (x==1700 && z==-1750))) ||
+            (y==350 && x==1650 && z==-700)) &&
+           std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+            static unsigned coin_uid=0,phase=0;
+            static uint64_t jump_at=0;
+            static unsigned air_phase=0;
+            static bool collected=false;
+            const bool over_channel=(x==1700 && z==-1750) || (x==1650 && z==-700);
+            const int ledge_x=x==1650?1100:1300;
+            static unsigned last_coin_waypoint=~0u;
+            if(last_coin_waypoint!=waypoint) {
+                last_coin_waypoint=waypoint;coin_uid=0;phase=0;jump_at=0;
+                air_phase=0;collected=false;
+            }
+            dActor_c *coin=nullptr;
+            for(auto *a=dActor_c::FindWithActorID(289,nullptr);a;a=dActor_c::FindWithActorID(289,a))
+                if(a->aliveState==1 && std::abs(a->mPosX-x*4096)<5*4096 &&
+                   std::abs(a->mPosZ-z*4096)<5*4096) {coin=a;coin_uid=a->uniqueID;break;}
+            if(coin_uid && !coin) {
+                if(!collected) {
+                    collected=true;
+                    if(over_channel)air_phase=0;
+                    std::fprintf(stderr,"[native igloo red] collected tick=%llu uid=%u\n",
+                        static_cast<unsigned long long>(tick),coin_uid);
+                }
+                const bool safe_return=!over_channel || (player->mMeshClsn.IsOnGround() &&
+                    player->mPosY>=-2*4096 && std::hypot(player->mPosX-ledge_x*4096.0,player->mPosZ-z*4096.0)<200*4096.0);
+                if(safe_return && !player->mIsAirborne && player->mHorzSpeed==0 && !std::strcmp(state,"St_Wait_Main")) {
+                    ++waypoint;settle_until=tick;
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                // A native ledge pull-up can restore the floor while still
+                // playing its landing animation. End air steering at that
+                // contact rather than walking back off the narrow platform.
+                if(over_channel && safe_return && !player->mIsAirborne) {
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+            }
+            const bool aim_at_ledge=over_channel && (phase<3 || collected);
+            const double cx=(aim_at_ledge?ledge_x:x)*4096.0-player->mPosX,cz=z*4096.0-player->mPosZ;
+            const double distance=std::hypot(cx,cz)/4096.0;
+            const double speed=std::abs(player->mHorzSpeed)/4096.0;
+            constexpr double au=6.283185307179586/65536.0;
+            double heading=std::atan2(cx,cz);
+            int strength=distance>250?22000:12000;
+            uint16_t keys=0;
+            if(phase==0 && distance<=speed*speed/(2*.8125)+2*speed+45)phase=1;
+            // Do not wait for an exact zero on ice beside active enemies.
+            // The previous trace reached this low-speed takeoff envelope
+            // before contact; crouch starts the original higher jump setup.
+            if((phase==1 || phase==2) && distance<160 && speed<=4 && !player->mIsAirborne &&
+               (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main"))) {
+                phase=3;jump_at=tick;
+                std::fprintf(stderr,"[native igloo red] crouch-start tick=%llu distance=%.1f speed=%.1f pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),distance,speed,player->mPosX,player->mPosY,player->mPosZ);
+            }
+            if(phase==1) {
+                heading=int16_t(player->mPrevAngleY+0x8000)*au;strength=32767;
+                if(speed<=2)phase=2;
+            }
+            if(phase==2) {
+                strength=0;
+                if(speed==0 && !player->mIsAirborne) {
+                    if(distance>100)phase=0;
+                    else if(!std::strcmp(state,"St_Wait_Main")) {
+                        phase=3;jump_at=tick;
+                        std::fprintf(stderr,"[native igloo red] jump tick=%llu distance=%.1f pos=%d,%d,%d\n",
+                            static_cast<unsigned long long>(tick),distance,player->mPosX,player->mPosY,player->mPosZ);
+                    }
+                }
+            }
+            if(phase==3) {
+                strength=0;
+                keys=!std::strcmp(state,"St_Crouch_Main")?0x102:
+                    (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))?0x100:0;
+                if(player->mState==&data_ov002_0211052c) {
+                    phase=5;jump_at=tick;keys=0;
+                    std::fprintf(stderr,"[native igloo red] backflip tick=%llu pos=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                } else if(tick-jump_at>100) {
+                    phase=4;
+                    std::fprintf(stderr,"[native igloo red] takeoff-failed tick=%llu pos=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                }
+            }
+            if(phase==5) {
+                if((air_phase==0 || air_phase==3) && speed<=2)++air_phase;
+                if(air_phase==1 && speed==0)air_phase=2;
+                if(air_phase==2 && ((collected && !over_channel) || distance<=speed*speed/(2*.8125)+2*speed+30))air_phase=3;
+                if(air_phase==4 && speed==0 && (!collected || over_channel) && distance>60)air_phase=2;
+                const bool neutral=air_phase==1 || air_phase==4;
+                if(air_phase==0 || air_phase==3)heading=int16_t(player->mPrevAngleY+0x8000)*au;
+                strength=neutral?0:22000;keys=0;
+                if(tick-jump_at>160 && !player->mIsAirborne && !collected) {
+                    phase=4;
+                    std::fprintf(stderr,"[native igloo red] backflip-missed tick=%llu pos=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                }
+            }
+            if(phase==4) {strength=0;keys=0;}
+            const double angle=heading-GetAngleToCamera(0)*au;
+            ntr::input_test_controls(true,keys,int16_t(std::sin(angle)*strength),int16_t(-std::cos(angle)*strength));
+            return true;
+        }
         // Input-only crossings of the igloo's narrow ice channels.
         if(level==20 && player->mCharacter==1 &&
            y==0 && ((x==-1650 && z==-650) || (x==-1700 && z==-1350) ||
                     (x==-1700 && z==-650) || (x==-1050 && z==-650) ||
-                    (x==-1050 && z==1500)) &&
+                    (x==-1050 && z==1500) || (x==-350 && z==600) ||
+                    (x==-300 && z==-500) || (x==650 && z==-850) || (x==1300 && z==-1500) ||
+                    (x==1200 && z==-700)) &&
            std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
             static unsigned gap_phase=0,last_gap_waypoint=~0u;
             static uint64_t launched_at=0;
@@ -7950,10 +8060,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
             const bool west=x==-1650,south=z==-1350,east=x==-1050 && z==-650;
             const bool north_flower=x==-1700 && z==-650;
-            const int direction=west || south?-1:1;
-            const double progress=direction*(west || east?player->mPosX:player->mPosZ)/4096.0;
-            const int launch_plane=west?1100:south?720:east?-1580:north_flower?-1250:700;
-            const int brake_plane=west?1580:south?1260:east?-1240:north_flower?-780:1320;
+            const bool central=x==-350 && z==600;
+            const bool central_north=x==-300 && z==-500;
+            const bool north_row=x==650 && z==-850;
+            const bool right_top=x==1300 && z==-1500;
+            const bool right_middle=x==1200 && z==-700;
+            const int direction=west || south || central_north?-1:1;
+            const double progress=direction*(west || east || central || north_row || right_top?player->mPosX:player->mPosZ)/4096.0;
+            const int launch_plane=right_middle?-1300:right_top?700:central_north?-350:north_row?100:central?-1010:west?1100:south?720:east?-1580:north_flower?-1250:700;
+            const int brake_plane=right_middle?-800:right_top?1150:central_north?400:north_row?550:central?-400:west?1580:south?1260:east?-1240:north_flower?-780:1320;
             const double speed=std::abs(player->mHorzSpeed)/4096.0;
             const bool supported=!player->mIsAirborne && player->mMeshClsn.IsOnGround();
             if(gap_phase==0 && supported && speed==0)gap_phase=1;
@@ -7971,7 +8086,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 ntr::input_test_controls(true,0,0,0);return true;
             }
             constexpr double au=6.283185307179586/65536.0;
-            const double heading=(gap_phase==3 ? int16_t(player->mPrevAngleY+0x8000) : west?-16384:south?-32768:east?16384:0);
+            const double heading=(gap_phase==3 ? int16_t(player->mPrevAngleY+0x8000) : west?-16384:(south || central_north)?-32768:(east || central || north_row || right_top)?16384:0);
             const double angle=(heading-GetAngleToCamera(0))*au;
             const int strength=gap_phase==0 || gap_phase==4?0:32767;
             const uint16_t held=0x800 | (launched_at && tick-launched_at<48?2:0);

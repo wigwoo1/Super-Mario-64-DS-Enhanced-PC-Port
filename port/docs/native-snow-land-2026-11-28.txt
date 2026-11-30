@@ -221,3 +221,160 @@ are clean with zero audio errors/audible output; original seed is preserved.
 The private runner and verifier now cover both setting values explicitly.
 This is a fresh-process re-entry check, not a same-process course cycle or
 full castle rendering acceptance. No gameplay code change was needed.
+
+2026-11-30 MISSION 7 ORIGINAL ENTRY AND RED-COIN SPAWN VERIFIED.
+The saved 51-Star Luigi profile shows six credited mission plates and selects
+the original seventh mission, RED COINS IN THE HOUSE. A muted fresh process
+confirms Mission 7 in level19, follows the established Spindrift/deck/wooden
+walkway/crawl route and enters level20 at tick12245. All eight original red
+coin actors (profile289, parameter0x71) are live in the igloo at ticks12800
+and13500. Luigi ends with ordinary Wait/control at the entrance, 51 Stars
+and the prior mask126. All four isolated primary/backup save copies are
+unchanged; exit0, audioerrors0 and audible output0. No code fix was needed.
+
+Next test collecting the authored red coins and the resulting Mission7 Star,
+then saving, reloading and repeating without duplicate credit. Spawn and
+mission entry alone do not verify collection/reward/mission completion.
+Detailed actor coordinates and screenshots remain in private QA artifacts.
+
+2026-11-30 FIRST MISSION7 RED-COIN COLLECTION PILOT: TWO ATTEMPTS FAILED.
+The target at (-1050,450,-200) sits above a real flat floor at height0.
+The original Star-base actor180/param7 is present at (1800,100,-50).
+Attempt1 traverses the verified channel jump and walks beneath the coin,
+but stops about135units past its center. Single-frame Jump rises only129
+units and misses. Attempt2 uses fine position settling plus a64-frame held
+Jump scheduled later. Nearby Spindrifts damage Luigi during the slow settle,
+and he dies before the jump schedule. Neither collects a red coin: all eight
+are still alive at the last interior census before death. Zero actor counts
+during loading/unloading are not collection. Both tests exit cleanly/muted with
+audioerrors0 and preserve all four isolated save copies and51Star credit.
+
+Stop further fixed-time guesses. Next implement an input-only pilot that
+reacts to actual arrival/stop and nearby enemies, jumps immediately with a
+full hold, and checks the original coin disappearance/count increment.
+No change to native coin callbacks, collision or player physics is justified
+by these two input-pilot failures. Full Mission7 collection remains unverified.
+
+2026-11-30 REACTIVE RED-COIN PILOT: TAKEOFF FIXED, HEIGHT STILL INSUFFICIENT.
+An opt-in elevated waypoint now observes the original red coin, brakes using
+actual speed and holds Jump on arrival. It changes input only. First reactive
+test waits for exact zero speed on ice and is interrupted by Spindrifts.
+Second permits a neutral jump from Walk at low speed. It launches at12929,
+distance59.9 and speed3.6, before the earlier enemy interference. The held
+normal jump reaches feet height252.324 at12955 and still misses the coin at
+height450. After the miss, the pilot stops; enemies later kill Luigi. Neither
+run collected a coin or saved progress. Both exit0/muted/audioerrors0 and
+preserve all four isolated save copies and51Star credit. Build and focused
+input/replay checks pass. This latest pilot is diagnostic, not a release.
+
+Stop additional normal-jump timing guesses. Next inspect the original higher
+jump inputs and clearance. Player's crouch helper func_ov002_020d12b0 selects
+different native states below/above its character-scaled0xa000 speed guard;
+verify its processed-input mapping against a working backflip replay before
+using it. Reuse the now-observed low-speed arrival. Do not increase jump
+height or change coin placement/collision to make this test pass. Collection
+and the full Mission7 reward/save flow remain unverified.
+
+2026-11-30 FIRST MISSION7 RED COIN COLLECTED WITH ORIGINAL BACKFLIP.
+The original crouch/backflip input sequence is already used by the successful
+igloo-bank route. Its native initializer supplies Luigi's higher launch speed;
+the test reuses that sequence and established air braking instead of changing
+jump constants or moving the coin. The elevated collection waypoint observes
+the original coin and completes only after removal and a grounded Wait/stop.
+
+Fresh muted original Mission7/igloo replay on executable
+d2f69d90685eb6406566bd43c6700e5d1b296a3216d613b5b660d6cfc5b9218d
+starts crouch at12929, enters the original backflip at12997, and collects
+profile289/UID358 at13007. The coin counter changes2to4 and live red actors
+change8to7. Luigi lands with normal Wait/control and no death through14000.
+All four isolated save copies remain unchanged and credit stays51Stars;
+exit0, audioerrors0 and audible output0. Native build and focused input/replay
+tests pass. Screenshot13100 shows the absent coin and4coin credit.
+
+This verifies one red coin and the input-pilot correction only. Seven red
+coins, Mission7 Star spawn/collection, saving52Stars and duplicate-credit
+reload remain unverified. The changed branch runs only for the opt-in igloo
+QA waypoint; native player, coin, collision and reward behavior is unchanged.
+No new ROM-free kit, stable promotion or F installation is claimed here.
+
+2026-11-30 TWO MISSION7 RED COINS AND CENTRAL CHANNEL CROSSING VERIFIED.
+The opt-in elevated-coin pilot now resets its local state for each target
+waypoint, preserving the first pickup while reusing the native backflip for
+the second coin at(-350,450,600). The existing input-only channel controller
+adds the eastward crossing from the left corridor to that platform. Its
+launch/brake positions use the original floor boundaries; no gameplay or
+collision geometry is changed.
+
+Fresh original Mission7 replay on executable
+cee8c2a998f4009100322a97a34c13474d644fb56a7f60a0ac91d65408e664f5
+collects the first red UID358 at13007 again, jumps across the channel at13453
+and lands at13529. The second native backflip begins13653 and collects
+UID355 at13663. Live red coins change8to6; coin credit goes2to6. Both original
+actors disappear, with no Star credit or save change. Luigi ends in normal
+Wait/control at16000 without a death; exit0/muted/audioerrors0, all four
+isolated saves unchanged. Native build, focused input/replay checks and the
+earlier single-coin verifier regression pass. Screenshot14200 shows6coins.
+
+Six red coins, the resulting Mission7 Star, saving52Stars and duplicate-credit
+reload remain unverified. This is selected two-coin route acceptance only;
+no fresh kit, public release or stable installation is claimed for this QA edit.
+
+2026-11-30 THREE MISSION7 RED COINS AND NORTHERN PLATFORM ROUTE VERIFIED.
+Static floor-component checks show two water-channel gaps between the second
+coin's platform and the northern right-hand platform. The opt-in channel
+pilot adds northward and eastward crossings using original launch/brake
+positions. The verifier now observes each native red actor's alive1to2
+transition and its own +2 coin credit, so incidental yellow coins do not
+invalidate or falsely count a red pickup. The previous two-coin replay still
+passes this updated verifier.
+
+Fresh original Mission7 replay on executable
+6ddf0e417712130be50796d3690c2e87e069431c0b595ac7c978c1be389b036b
+preserves pickups358/355 at13007/13663, jumps north at13869 and lands13947,
+then jumps east14141 and lands14213. Luigi collects the ground-level red
+UID356 at14281. All three actors receive their original removal and each
+pays exactly2 coins. Five reds remain; total coin credit is9 including one
+incidental yellow. Luigi remains in level20 with normal Wait/control and no
+death through18000. Native build and input/replay checks pass; exit0,
+muted output0, audioerrors0 and all four isolated saves unchanged at51Stars.
+Screenshot15000 reviewed. No native movement, actor, collision or reward
+behavior changed; only the opt-in QA route was extended.
+
+Five red coins, Mission7 Star creation/collection, saving52Stars and repeat
+credit remain unverified. No new kit, stable install or full-course acceptance
+is claimed by this selected three-coin result.
+
+2026-11-30 FOUR MISSION7 RED COINS, FAR LEDGE AND AIR RETURN VERIFIED.
+The fourth red coin at(1700,450,-1750) is above open water. The opt-in pilot
+uses a surveyed floor staging/return point at(1300,0,-1750), jumps using the
+original crouch/backflip sequence, observes original coin removal, then
+steers back to the solid ledge. Completion requires grounded Wait, zero
+speed, nonnegative floor height and proximity to that safe point. The same
+channel controller adds the crossing from the third coin to the far ledge.
+Only QA input logic changes; native physics, coin placement/callbacks and
+collision data remain untouched.
+
+Fresh original Mission7 replay on executable
+c6cd4053d54e78b66a6858bdad21bf43f81e07cdfa2c4a4bc647ce144bb3350d
+repeats the first three native red pickups at13007/13663/14281. The far-ledge
+jump starts14359 and lands14431. Luigi starts crouch14481, backflips14549,
+collects UID359 at14615 and returns to solid floor with normal Wait/control.
+Four reds remain, each of the four removals pays exactly2 coins, and the
+displayed total is12 including incidental yellows. No deaths through19000;
+all four isolated save copies unchanged,51Stars, exit0/muted/audioerrors0.
+Native build and focused input/replay checks pass. Screenshot15000 reviewed.
+
+Four red coins, Mission7 Star creation/collection, saving52Stars and repeat
+credit remain unverified. No new build kit, stable installation or full-game
+acceptance is claimed for this selected four-coin route.
+
+2026-11-30 PUBLICATION SCOPE: LATEST FIFTH-COIN RETURN IS DIAGNOSTIC.
+The source also includes an opt-in fifth-coin approach and a neutral-input
+guard when the original ledge pull-up restores solid floor. These later QA
+changes do not inherit the four-coin executable's runtime acceptance. The
+first fifth-coin replay collected the coin but subsequently walked off the
+return ledge and died; a second replay awaits separate gameplay review.
+This scheduled source sync does not resume that investigation. Native player
+physics, coin callbacks and collision data are unchanged. The existing
+verified Mission6 ROM-free kit is unchanged; no fresh reconstruction/runtime
+acceptance or new kit is claimed for this diagnostic source revision.
