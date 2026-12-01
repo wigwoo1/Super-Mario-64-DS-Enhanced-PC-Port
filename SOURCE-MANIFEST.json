@@ -9330,8 +9330,8 @@
     },
     {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
-      "sha256": "06daf81391de4892db8b450c45c6c5f11fde9b413960ac941a929a6107f56977",
-      "bytes": 5360
+      "sha256": "74b7e872dd86db17ffcb953b6953024ecbf519d7c23c505cafcbbadcf1e0af25",
+      "bytes": 6077
     },
     {
       "path": "port/tools/check_native_actor_data.py",

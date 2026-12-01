@@ -81,6 +81,17 @@ def verify(case: Path) -> None:
             f"coin counter did not advance once per reward coin: {sorted(final_counts)}")
 
     last_pickup_tick = max(int(rows[-1]["tick"]) for rows in coins_by_id.values())
+    player_rows = read_csv(case / "state.csv")
+    recovered = [row for row in player_rows
+                 if int(row["tick"]) > last_pickup_tick and row["script_active"] == "0"]
+    require(len(recovered) >= 20,
+            "not enough post-reward gameplay samples to verify control recovery")
+    require(all(row["player_disabled"] == "0" and row["player_no_control"] == "0"
+                and row["pause_active"] == "0"
+                and row["player_state"] in {"St_Wait_Main", "St_Walk_Main"}
+                for row in recovered),
+            "Yoshi did not return to normal controllable movement after the payout")
+
     configured_captures = config.get("capture_ticks", "")
     capture_ticks = sorted({int(value) for value in str(configured_captures).split(",")
                             if value.strip().isdigit()})
@@ -92,6 +103,7 @@ def verify(case: Path) -> None:
     print("PASS: Moneybags reset, Yoshi swallowed the second one, and the five-coin egg payout was collected.")
     print(f"  first UID {first_uid}; re-entry UID {second['uid']}; payout egg UID {payout_egg_id}; coins {sorted(coins_by_id)}")
     print(f"  five coin-count increments through tick {last_pickup_tick}; post-pickup screenshot: {screenshot}")
+    print(f"  normal control recovered for {len(recovered)} post-reward gameplay samples")
 
 
 def main() -> int:
