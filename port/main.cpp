@@ -7937,6 +7937,21 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 ntr::input_test_controls(true,tick%30<3?1:0,0,0);return true;
             }
         }
+        // Finish the reward waypoint after its real collection, so an opt-in
+        // stay-in-course replay does not keep jumping at the consumed Star.
+        if(level==20 && player->mCharacter==1 && x==1800 && y==194 && z==-50 &&
+           std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+            static unsigned reward_uid=0;
+            daStar_c *reward=nullptr;
+            for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+                auto *s=static_cast<daStar_c *>(a);
+                if(s->mStarID==7 && (s->mStarFlags&0x1000)) {reward=s;reward_uid=s->uniqueID;break;}
+            }
+            if(reward_uid && (!reward || reward->mState>=5)) {
+                ++waypoint;settle_until=tick;
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+        }
         // An elevated red-coin QA waypoint completes only after the original
         // coin disappears. Reuse the original crouch/backflip controls and
         // air braking; a normal jump cannot reach this elevated coin.

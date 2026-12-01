@@ -7315,8 +7315,8 @@
     },
     {
       "path": "port/docs/native-snow-land-2026-11-28.txt",
-      "sha256": "04a49fea6b6f98cdbbe53d9fe9312d54ad1e360ad4a893d177a03cd02865a110",
-      "bytes": 32775
+      "sha256": "9690b4738b1c7a61cb75e55f7ab09709355b007fba6981481b24826c6149d986",
+      "bytes": 37918
     },
     {
       "path": "port/docs/native-sound-actor-verified-2026-10-20.txt",
@@ -8145,8 +8145,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "3fb590446654063726b9a5799f01195d08885313ae3b2f5f034f8b82f96b533e",
-      "bytes": 904687
+      "sha256": "0c04906cb12ad105b4847a90d79d0d87bbdb3023f1bee6357d1aa407af8d93d1",
+      "bytes": 905532
     },
     {
       "path": "port/ntr/audio.cpp",

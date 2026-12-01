@@ -524,3 +524,81 @@ reward verifier requires actual original Star collision, collection sequence,
 CRC-valid51to52 save and castle control; it correctly rejects the known
 spawn-only run. Star collection/save/reload/repeat and later route segments
 remain unverified. No new kit, F installation or stable promotion.
+
+2026-11-30 ORIGINAL MISSION7 STAR COLLECTION AND SAVE52 VERIFIED.
+After Sol Medium confirmation, the third replay moves the preceding staging
+waypoint from(0,0,-1350) to(-300,0,-1350). This supplies enough original
+bank run-up after neutral braking. No compiled code or native physics changes
+were needed beyond the prior predicate correction. Executable remains
+8585029fef495a156b457bf3a88af24ee5f401fea3132d937a248d892da4b4e4.
+
+Fresh muted original castle/Mission7 replay repeats all eight native red
+pickups through17301. The new crossing launches17983 from original floor0
+atx111.7/speed23 and lands18053. The next channel launches18159 and lands
+18229. The route takes original healing coins and the short swim to the
+reward bank. Real player collision collects original Star378 at18723;
+credit appears18725,51to52Stars and course9 mask126to254. The Star completes
+original states5/6/7. Castle return begins18980, original course-clear/save
+menu is visible in screenshot19700, and Save & Continue commits to disk.
+
+The26000frame replay exits0 with no deaths, zero audible output and audio
+errors0, final castle5 Wait/control restored. The CRC-valid save contains
+52Stars and only the expected Snowman's Land Star bit changes among course
+flags. Luigi remains saved, the backup preserves the51Star seed and both
+minigame saves are unchanged. Every check in the private original reward
+verifier passes; its negative control rejects the older spawn-only run.
+Build is up to date and prior focused input/replay tests pass. This resolves
+the two failed approach attempts above. Fresh-process reload/repeat without
+duplicate credit and Stay after Star ON remain unverified for Mission7.
+No fresh kit, F installation, stable promotion or full-campaign acceptance.
+
+2026-11-30 MISSION7 FRESH RELOAD AND REPEAT WITHOUT DUPLICATE VERIFIED.
+A separate process uses a copy of the earned R3 52Star saves and the same
+verified route/executable8585029fef495a156b457bf3a88af24ee5f401fea3132d937a248d892da4b4e4.
+It loads52Stars from disk before original Mission7 entry, with Snowman's
+Land mask254 already set. All eight original red pickups repeat at the same
+frames through17301, and original reward Star378 recognizes prior collection
+(initial flags0x1006). Real player contact collects it again18723, original
+states5/6/7 complete, and castle return begins18980. Credit remains52 and
+the mission mask254 throughout; no duplicate Star is added.
+
+Original Save & Continue commits again. The checksum-valid saved profile is
+byte-identical to its earned52 seed, backup preserves the seed, and minigame
+saves remain unchanged. Final castle5 Wait/control is restored through26000,
+no deaths, exit0/audioerrors0/audible output0. The repeat verifier checks
+actual collection and saved progress independently of first-clear acceptance;
+every repeat check passes. First-clear verifier regression still passes.
+Screenshot19700 shows the original repeat course-clear/save menu at52Stars.
+This verifies Stay after Star OFF. Mission7 Stay after Star ON, same-process
+re-entry and the full campaign remain outside acceptance. No kit/F promotion.
+
+2026-11-30 STAY AFTER STAR ON: FEATURE OBSERVED, PILOT ENDPOINT DIAGNOSTIC.
+The private wrapper now passes StayAfterStar to the main runner. A muted
+earned52 repeat on8585029f collects all8reds and original reward18723,
+commits an unchanged52Star save and remains in level20 through26000, exit0,
+no deaths/audio errors/audible output. All repeat/setting/retained-course
+checks pass except final neutral Wait. The unchanged elevated Star waypoint
+keeps requesting jumps after consumption; traces show repeated Jump/Land
+with normal control plus Wait/Walk/Punch states. Screenshot19700 reviewed.
+This does not establish complete ON acceptance.
+
+The opt-in pilot now remembers the real coin-reward StarID7's UID at that
+specific waypoint and advances after native collection state5 or subsequent
+removal, then releases controls. Native Star, physics, saving and feature
+code are unchanged. Rebuild and focused input/replay tests pass. Runtime
+retest of this QA correction remains pending; no ON verification, fresh
+kit, F installation or stable promotion is claimed yet.
+
+2026-11-30 STAY ON SECOND ATTEMPT: NEUTRAL FINISH STILL FAILS.
+Fresh R2 on5c6244b247d8a508fd28fb4d869b009451c72992dbb5b01e564b64a5529d4813
+includes the UID/collection-state waypoint correction. The original eight
+pickups and repeat Star contact18723 still pass. It commits the unchanged
+52Star profile and remains in20 through24000, no deaths, normal muted exit0
+and audioerrors0. Every --repeat --stay check except final_control passes.
+Post-collection traces still alternate Jump/Land, so neutral final Wait is
+not established. Screenshot22000 reviewed/shown. The correction alone has
+not resolved input ownership; do not relax acceptance or claim full ON pass.
+Stop after these two focused attempts. Next instrument reward UID/state,
+waypoint advancement and the selected replay-control owner across collection
+and route completion, including later replay fallbacks. No third attempt,
+new kit, F installation or stable promotion is claimed here.
