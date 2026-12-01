@@ -602,3 +602,47 @@ Stop after these two focused attempts. Next instrument reward UID/state,
 waypoint advancement and the selected replay-control owner across collection
 and route completion, including later replay fallbacks. No third attempt,
 new kit, F installation or stable promotion is claimed here.
+
+2026-11-30 STAY ON NEUTRAL RETURN VERIFIED AFTER SOL HIGH REVIEW.
+Existing R2 traces identify the missed observation: collection occurs18723,
+the reward actor's last record is19126, but the preceding bank waypoint only
+finishes19185. The old final-waypoint helper therefore never captures its UID.
+An opt-in read-only observer now runs before replay-control dispatch, records
+the original reward state5/6/7, and retains that observation after removal.
+The final waypoint advances only after this observed native collection.
+Absence alone is not accepted; native Star/player/save code remains unchanged.
+
+Fresh muted R3 on3694a417cc52452c8aa712be3c792aa8ee21b124716cdd9443bc798e80f958eb
+repeats all8reds and real Star378 pickup18723 without duplicate credit.
+The observer logs collection at waypoint118/tick18723 and final target
+completion at waypoint119/tick19205. Luigi remains inside20 and restores
+normal Wait/control. All401 sampled states22000through24000 are neutral
+Wait with control enabled, proving the previous jump loop has stopped.
+Save & Continue commits the same checksum-valid52Star profile, mask254,
+backup seed and minigame saves unchanged. No deaths, exit0/audioerrors0/
+audible output0. Build and focused input/replay tests pass; every repeat/ON
+verifier check and separate sustained-idle/order check pass. Screenshot19700
+reviewed/shown. This supersedes the two failed endpoint attempts above.
+ON first-clear51to52, same-process re-entry and full campaign still require
+separate acceptance. No fresh kit, F installation or stable promotion.
+
+2026-11-30 STAY ON FIRST MISSION7 CLEAR AND SAVE52 VERIFIED.
+Fresh first-clear ON run uses a copy of the earned51Star seed and the same
+3694a417cc52452c8aa712be3c792aa8ee21b124716cdd9443bc798e80f958eb
+executable. All8native reds are collected through17301, original reward378
+is contacted18723, and actual credit increases51to52 at18725 with course9
+mask126to254. The observed native collection completes the input target at
+19205. Luigi remains in level20 and restores normal control, with401 idle
+Wait samples22000through24000, no deaths and normal muted exit0/audioerrors0.
+
+The checksum-valid save adds only the expected course Star flag, preserves
+Luigi, backs up the51Star seed and leaves minigame saves unchanged. Every
+first-clear --stay verifier check passes. Screenshot19700 reviewed/shown.
+Saved slot1 SHA256342aea8cf48179b409525daddd628800b3dc7c8e3c97c8ba4266bfb3891601ee
+is byte-identical to the52Star file used in the already verified fresh-process
+ON repeat. The selected first-save/reload/repeat data chain is therefore
+covered without an extra redundant replay. No gameplay or executable change
+was needed for this milestone. OFF first-clear/repeat and ON first-clear/
+repeat now have selected checks; same-process course cycles,100coin Star,
+other characters and full campaign remain separate acceptance work.
+No fresh kit, F installation or stable promotion is claimed here.

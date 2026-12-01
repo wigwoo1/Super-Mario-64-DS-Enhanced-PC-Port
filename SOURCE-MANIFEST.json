@@ -7315,8 +7315,8 @@
     },
     {
       "path": "port/docs/native-snow-land-2026-11-28.txt",
-      "sha256": "9690b4738b1c7a61cb75e55f7ab09709355b007fba6981481b24826c6149d986",
-      "bytes": 37918
+      "sha256": "c9d6b2cb22ce6cda3df5b639b4f0dc0fbb6da7b589c3e9ddd9e7ab3324bef035",
+      "bytes": 40876
     },
     {
       "path": "port/docs/native-sound-actor-verified-2026-10-20.txt",
@@ -7520,8 +7520,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "95fb2ae7812a5761eb4e8f447f787623f2c2e5580bd1a7e73385ab0b9ff44741",
-      "bytes": 31024
+      "sha256": "b8f5ca4de67bb307f219133426d8d4c6815a531b509d698e92df3db6d191e352",
+      "bytes": 31544
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8145,8 +8145,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "0c04906cb12ad105b4847a90d79d0d87bbdb3023f1bee6357d1aa407af8d93d1",
-      "bytes": 905532
+      "sha256": "73414a840e62ba2b5481b6a76b209e0b40d55b555e144e802521833d1c7fff22",
+      "bytes": 906385
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9720,8 +9720,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "5e897d0022915ddd931d7136106c90bf04ff57a66ad32152831e5db331a83557",
-      "bytes": 16892
+      "sha256": "c094258a05d822b41769f8b24e24425c57ad5bca0f3f7869a97be0e14bd8a090",
+      "bytes": 17336
     },
     {
       "path": "port/tools/native_kit_data.py",

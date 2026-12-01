@@ -4237,6 +4237,27 @@ static void replay_volcano_slab_contact(Player *player)
     ntr::input_test_controls(true, keys, sx, sy);
 }
 
+// Observe collection before replay controllers can claim the frame during
+// the celebration. The final route waypoint may begin after this actor dies.
+static bool replay_igloo_reward_collected() {
+    static unsigned uid=0;
+    static bool collected=false;
+    if(data_0209f2f8!=20 || !std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
+        uid=0;collected=false;return false;
+    }
+    for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+        auto *s=static_cast<daStar_c *>(a);
+        if(s->mStarID!=7 || !(s->mStarFlags&0x1000))continue;
+        if(uid!=s->uniqueID) {uid=s->uniqueID;collected=false;}
+        if(!collected && s->mState>=5 && s->mState<=7) {
+            collected=true;
+            std::fprintf(stderr,"[native igloo reward] collected tick=%llu uid=%u state=%u waypoint=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),uid,unsigned(s->mState),replay_course_route_waypoint);
+        }
+    }
+    return collected;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
     const char *route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
@@ -7941,13 +7962,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // stay-in-course replay does not keep jumping at the consumed Star.
         if(level==20 && player->mCharacter==1 && x==1800 && y==194 && z==-50 &&
            std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
-            static unsigned reward_uid=0;
-            daStar_c *reward=nullptr;
-            for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
-                auto *s=static_cast<daStar_c *>(a);
-                if(s->mStarID==7 && (s->mStarFlags&0x1000)) {reward=s;reward_uid=s->uniqueID;break;}
-            }
-            if(reward_uid && (!reward || reward->mState>=5)) {
+            if(replay_igloo_reward_collected()) {
+                std::fprintf(stderr,"[native igloo reward] route-finished tick=%llu waypoint=%u\n",
+                    static_cast<unsigned long long>(tick),waypoint);
                 ++waypoint;settle_until=tick;
                 ntr::input_test_controls(true,0,0,0);return true;
             }
@@ -14504,6 +14521,7 @@ static bool trace_script_progress(uint64_t)
     static uint64_t last_controls_tick=~uint64_t(0);
     if(last_controls_tick!=ntr::rt_frame()) {
         last_controls_tick=ntr::rt_frame();
+        replay_igloo_reward_collected();
         if(!replay_goomboss_second_hit())
         if(!replay_big_mri_approach())
         if(!replay_mri_circle())

@@ -15,6 +15,13 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Selected Luigi Snowman's Land Mission 7 tests collect all eight original
+  red coins and the resulting Power Star, save from 51 to 52 Stars, and
+  reload/repeat without duplicate credit. Both Stay after Star settings have
+  selected checks, including restored igloo control when enabled. These are
+  isolated development tests; each downloadable kit has its own narrower
+  reconstruction/runtime record. Same-process course cycles, the 100-coin
+  Star, other characters and full campaign completion remain unverified.
 - Selected Luigi Snowman's Land Mission 6 checks cover the original entrance,
   igloo entry, Power Flower, invisible grate crossing, Star collection and
   saving 50 to 51 Stars. Fresh-process repeats keep 51 without duplicate

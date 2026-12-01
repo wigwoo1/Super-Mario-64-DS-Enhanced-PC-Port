@@ -208,6 +208,11 @@ def main():
         'Selected isolated Luigi Snowman Mission6 checks cover the original entrance, igloo, '
         'Power Flower, invisible grate crossing, Star6 collection, saving50to51 and '
         'fresh-process repeats without duplicate credit, with Stay after Star on and off. '
+        'Selected Luigi Mission7 development tests also collect all eight original red coins '
+        'and the original reward, save51to52 and repeat without duplicate credit. Both '
+        'Stay after Star settings have selected checks with normal control restored. '
+        'Each downloadable kit has its own reconstruction/runtime verification record. '
+        'The100coin Star and same-process course cycles are outside these checks. '
         'Other character paths and full campaign remain unverified. '
         'High-refresh presentation repeats original-rate game frames; interpolation, '
         'HD texture packs, online/browser VS and other roadmap features remain unfinished.')
