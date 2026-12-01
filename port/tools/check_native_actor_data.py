@@ -117,7 +117,8 @@ def main():
     snow_base, snow_rom = overlay(81)
     for profile, factory, address in (
             ('pc_snowman_profile', 'daSnowman_c_classInit', 0x021289cc),
-            ('pc_snowball_profile', 'daSnowball_c_classInit', 0x02128a98)):
+            ('pc_snowball_profile', 'daSnowball_c_classInit', 0x02128a98),
+            ('pc_moneybags_profile', 'daGmch_c_classInit', 0x02128be0)):
         expected = struct.unpack_from('<IHHIiiii', snow_rom, address - snow_base)
         actual = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named(profile), 28))
         if actual != (named(factory), *expected[1:]):
@@ -127,6 +128,16 @@ def main():
             symbols.get(f'?{model_handle}@@3UdaSnowmanModelFilePtr@@A') != named(model_handle)):
         raise ValueError('Snowman and snowball must share a native model handle')
     print('PASS: original Mr. Blizzard and snowball profiles and the shared model handle')
+    moneybags_states = struct.unpack('<18I', pe_bytes(args.exe, named('data_ov081_02128f40'), 72))
+    for n in range(9):
+        for half, suffix in enumerate(('enter', 'update')):
+            if moneybags_states[2*n+half] != named(f'pc_moneybags_{suffix}_{n}'):
+                raise ValueError(f'Moneybags state {n} {suffix}: wrong native callback')
+    animations = struct.unpack('<4I', pe_bytes(args.exe, named('data_ov081_021280d8'), 16))
+    expected = tuple(named('data_ov081_02128' + suffix) for suffix in ('edc', 'ee4', 'ecc', 'ec4'))
+    if animations != expected:
+        raise ValueError('Moneybags animation table must use the four live native handles in original order')
+    print('PASS: original Moneybags profile, nine native state pairs and four canonical animation handles')
     descriptor = struct.unpack('<3I', pe_bytes(args.exe, named('data_ov022_02112c9c'), 12))
     if descriptor != tuple(named(name) for name in ('logModel', 'logCollision', 'data_ov064_0211bbcc')):
         raise ValueError('Rolling log resource handles or collision surface mismatch')

@@ -617,6 +617,10 @@ static PcNativeActorProfile pc_lava_mesh_lift_profile = {
 static PcNativeActorProfile pc_moving_ice_profile = {
     (void *)&daObjEwmIceBlock_c_classInit, 173, 15, 2, 0, 0x400000, 0x2000000, 0
 };
+extern "C" void *daGmch_c_classInit();
+static PcNativeActorProfile pc_moneybags_profile = {
+    (void *)&daGmch_c_classInit, 261, 119, 0x10000007, 0x3f000, 0x50000, 0x1000000, 0xa28000
+};
 extern "C" void *daHuwa_c_classInit();
 static PcNativeActorProfile pc_spindrift_profile = {
     (void *)&daHuwa_c_classInit, 312, 311, 0x10000003, 0x50000, 0x50000, 0x1000000, 0x7d0000
@@ -1150,6 +1154,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[51] = &pc_fortress_rotating_bar_profile;
     data_020a4bb8_storage[52] = &pc_fortress_tower_step_profile;
     data_020a4bb8_storage[230] = &pc_skeeter_profile;
+    data_020a4bb8_storage[261] = &pc_moneybags_profile;
     data_020a4bb8_storage[312] = &pc_spindrift_profile;
     data_020a4bb8_storage[270] = g_profile_KERONPA;
     data_020a4bb8_storage[271] = g_profile_KERONPA_FIRE;

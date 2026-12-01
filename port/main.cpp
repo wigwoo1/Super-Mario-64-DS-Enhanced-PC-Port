@@ -36,6 +36,7 @@
 #include "daObjBC_Switch_c.h"
 #include "daIbl_c.h"
 #include "daYegg_c.h"
+#include "daGmch_c.h"
 #include "daCoin_c.h"
 #include "daStar_c.h"
 #include "daObjWc_Mizu_c.h"
@@ -5149,6 +5150,131 @@ static bool replay_course_route(const char *route_override=nullptr) {
             return true;
         }
     }
+    // Opt-in QA: pursue the original Moneybags using ordinary controller input.
+    // After its real defeat, gather the live nearby coin actors; no state writes.
+    if (!route_override && level==19 && x==2100 && y==1000 && z==5600 &&
+        std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT")) {
+        static unsigned uid=0;
+        static std::vector<unsigned> existing_coins;
+        static int reward_x=0, reward_y=0, reward_z=0;
+        static uint64_t press_until=0, retry_at=0, cleared_at=0;
+        static uint64_t moneybags_gone_at=0, egg_attack_until=0;
+        static bool egg_attack_started=false, egg_attack_done=false, egg_flight_logged=false;
+        static uint16_t press=0;
+        const auto now=ntr::rt_frame();
+        static bool saw_course_reentry=false;
+        if(replay_lava_bridge_reentered && !saw_course_reentry) {
+            uid=0;existing_coins.clear();reward_x=reward_y=reward_z=0;
+            press_until=retry_at=cleared_at=0;press=0;saw_course_reentry=true;
+            moneybags_gone_at=egg_attack_until=0;egg_attack_started=egg_attack_done=egg_flight_logged=false;
+            std::fprintf(stderr,"[native Moneybags replay] reset after course re-entry tick=%llu\n",
+                static_cast<unsigned long long>(now));
+        }
+        dActor_c *target=uid ? dActor_c::FindWithID(uid) : nullptr;
+        if (!uid) {
+            double best=1000*4096.0;
+            for (auto *a=dActor_c::FindWithActorID(261,nullptr); a;
+                 a=dActor_c::FindWithActorID(261,a)) {
+                const double distance=std::hypot(a->mPosX-x*4096.0,a->mPosZ-z*4096.0);
+                if (a->aliveState==1 && distance<best) {target=a;best=distance;}
+            }
+            if (target) {
+                uid=target->uniqueID;
+                for (auto *a=dActor_c::FindWithActorID(288,nullptr); a;
+                     a=dActor_c::FindWithActorID(288,a))existing_coins.push_back(a->uniqueID);
+            }
+        }
+        const bool enemy=target && target->aliveState==1;
+        if (enemy) {
+            reward_x=target->mPosX;reward_y=target->mPosY;reward_z=target->mPosZ;
+        } else if (uid) {
+            target=nullptr;
+            double best=3000*4096.0;
+            for (auto *a=dActor_c::FindWithActorID(288,nullptr); a;
+                 a=dActor_c::FindWithActorID(288,a)) {
+                if (std::find(existing_coins.begin(),existing_coins.end(),a->uniqueID)!=existing_coins.end())continue;
+                if (a->aliveState!=1 || std::abs(a->mPosY-reward_y)>600*4096 ||
+                    std::hypot(a->mPosX-reward_x*1.0,a->mPosZ-reward_z*1.0)>2500*4096.0)continue;
+                const double distance=std::hypot(a->mPosX-player->mPosX*1.0,a->mPosZ-player->mPosZ*1.0);
+                if (distance<best) {target=a;best=distance;}
+            }
+            if (!target) {
+                if (!cleared_at)cleared_at=now;
+                const uint64_t clear_delay=(saw_course_reentry &&
+                    std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT")) ? 270 : 90;
+                if (now-cleared_at==clear_delay) {
+                    std::fprintf(stderr,"[native Moneybags replay] no remaining reward actors tick=%llu uid=%u; advancing route\n",
+                        static_cast<unsigned long long>(now),uid);
+                    ++waypoint;
+                    uid=0;existing_coins.clear();reward_x=reward_y=reward_z=0;
+                    press_until=retry_at=cleared_at=0;press=0;
+                    return false;
+                }
+            } else cleared_at=0;
+        }
+        // Optional follow-up acceptance: use the same ordinary Yoshi attack
+        // input as the verified crate egg test to spit the Moneybags reward
+        // egg after re-entry. Never write actor, player, reward or save data.
+        if (!enemy && saw_course_reentry && uid &&
+            std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT") && !egg_attack_done) {
+            if (!moneybags_gone_at) moneybags_gone_at=now;
+            auto *reward_egg=static_cast<daYegg_c *>(dActor_c::FindWithActorID(9,nullptr));
+            if (!egg_attack_started && now-moneybags_gone_at>=180 &&
+                !std::strcmp(pc_player_state_name(player),"St_Wait_Main")) {
+                egg_attack_started=true;
+                egg_attack_until=now+8;
+                std::fprintf(stderr,"[native Moneybags replay] press-egg-attack tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(now),uid);
+            }
+            if (reward_egg && reward_egg->mPlayer==player && reward_egg->aliveState==1 &&
+                (reward_egg->mFlags & daYegg_FLAG_FLYING) && !egg_flight_logged) {
+                egg_flight_logged=true;
+                std::fprintf(stderr,"[native Moneybags replay] egg-in-flight tick=%llu egg=%u coins=%u target=%u\n",
+                    static_cast<unsigned long long>(now),reward_egg->uniqueID,
+                    unsigned(reward_egg->func_ov002_020ec640()),reward_egg->mTargetId);
+            }
+            if (egg_attack_started) {
+                if (now<egg_attack_until) {
+                    ntr::input_test_controls(true,1,0,0);
+                    return true;
+                }
+                std::fprintf(stderr,"[native Moneybags replay] release-egg-attack tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(now),uid);
+                egg_attack_done=true;
+                ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
+        if (!target) {ntr::input_test_controls(true,0,0,0);return true;}
+        const double dx=target->mPosX-player->mPosX*1.0,dz=target->mPosZ-player->mPosZ*1.0;
+        const double distance=std::hypot(dx,dz)/4096.0;
+        constexpr double unit=6.283185307179586/65536.0;
+        const double bearing=std::atan2(dx,dz);
+        const bool aligned=std::abs(int(static_cast<s16>(int(bearing/unit)-player->mAngleY)))<0x1000;
+        const char *state=pc_player_state_name(player);
+        const bool ready=!player->mIsAirborne && !player->mIsNoControl &&
+            (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main"));
+        const bool yoshi=player->mCharacter==3;
+        const double attack_range=yoshi ? 180.0 : 350.0;
+        if (enemy && ready && aligned && now>=retry_at && distance<attack_range) {
+            press=yoshi ? 1 : (distance<200 && std::abs(target->mPosY-player->mPosY)<100*4096 ? 1 : 2);
+            press_until=now+(yoshi ? 8 : press==2 ? 15 : 1);retry_at=now+45;
+            std::fprintf(stderr,"[native Moneybags replay] input tick=%llu uid=%u button=%u distance=%.1f\n",
+                static_cast<unsigned long long>(now),uid,unsigned(press),distance);
+        }
+        const double heading=bearing-GetAngleToCamera(0)*unit;
+        // The native input layer's deadzone drops the previous 7000-unit
+        // near-target correction to zero (confirmed in game_held at runtime),
+        // leaving Yoshi stationary while the payout coins time out. Keep a
+        // small but live stick value until the coin is within pickup range.
+        const int strength=(player->mIsAirborne && distance<45) || distance<75 ? 0 :
+            distance<(yoshi ? 280.0 : 45.0) ? 14000 : 26000;
+        ntr::input_test_controls(true,now<press_until?press:0,
+            static_cast<int16_t>(std::sin(heading)*strength),static_cast<int16_t>(-std::cos(heading)*strength));
+        return true;
+    }
     // QA-only approach to either surveyed Spindrift.
     const bool pond_spindrift=level==19 && x==-4100 && y==949 && z==2900;
     const bool snowfield_spindrift=level==19 && x==1500 && y==1000 && z==3300;
@@ -9893,13 +10019,14 @@ static bool replay_lava_bridge_lifecycle() {
         unsigned selected=0,selectionPhase=0,selectionMode=0,confirmed=0,selectionReady=0;
         if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
             if(course_level==28 && std::getenv("SM64DS_PC_TEST_RAINBOW_CASTLE_ENTRY"))return replay_rainbow_castle_entry();
-            const bool select_mission=course_level==21 || std::getenv("SM64DS_PC_TEST_OWL_CYCLE");
+            const bool select_mission=course_level==21 || std::getenv("SM64DS_PC_TEST_OWL_CYCLE") ||
+                (course_level==19 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT"));
             const unsigned target=select_mission ? unsigned(pc_test_mission()-1):0;
             if(selectionReady && !confirmed && selectionMode==0 && tick%20<3)
                 buttons=select_mission ? (selected==target ? 1 : selected<target ? 0x10 : 0x20)
                                        : (selected==target && selectionPhase==2 ? 1 : 0x20);
             else if(selectionReady && !confirmed && selectionMode==2 && selected==target &&
-                    select_mission && tick%20<3)
+                    tick%20<3)
                 buttons=1; // Original Yoshi character choice needs a second confirm edge.
             return controls();
         }
@@ -14133,6 +14260,17 @@ static void trace_actor_census(uint64_t frame)
             actor->uniqueID, actor->aliveState, actor->param1,
             static_cast<int>(actor->mAreaId), actor->mPosX, actor->mPosY,
             actor->mPosZ, actor->mFlags);
+        if (actor->actorID == 261 && actor->aliveState == 1) {
+            const auto *moneybags = static_cast<const daGmch_c *>(actor);
+            std::fprintf(stderr,
+                "[native Moneybags census] tick=%llu uid=%u state_index=%d anim_state=%u phase=%u timer=%u "
+                "flags=%08x hit=%08x other=%u spawn=%d,%d,%d vptr=%p\n",
+                static_cast<unsigned long long>(frame), actor->uniqueID,
+                moneybags->mStateIndex, unsigned(moneybags->mState), unsigned(moneybags->mPhase),
+                unsigned(moneybags->mTimer), actor->mFlags, moneybags->mdCcAc_c.hitFlags,
+                moneybags->mdCcAc_c.otherOwner, moneybags->mSpawnPosX, moneybags->mSpawnPosY,
+                moneybags->mSpawnPosZ, *reinterpret_cast<void *const *>(actor));
+        }
         if (actor->actorID == 200 && actor->aliveState == 1) {
             const auto *goomba = static_cast<const daKrb_c *>(actor);
             const unsigned cap = goomba->mCapId & 7;
@@ -14669,7 +14807,7 @@ static bool trace_script_progress(uint64_t)
         const auto tick = ntr::rt_frame();
         auto *p = static_cast<Player *>(data_0209f394[0]);
         if (file && tick != previous && p && tick >= 1500) {
-            if (previous == ~uint64_t(0)) std::fputs("tick,state,step,mouth,px,py,pz,heading,attack_flags,attack_hit,attack_other,ax,ay,az,radius,height,goomba,gx,gy,gz,gflags,ghit,gother,eaten,egg_id,egg_x,egg_y,egg_z\n",file);
+            if (previous == ~uint64_t(0)) std::fputs("tick,state,step,mouth,egg_params,px,py,pz,heading,attack_flags,attack_hit,attack_other,ax,ay,az,radius,height,goomba,gx,gy,gz,gflags,ghit,gother,eaten,egg_id,egg_x,egg_y,egg_z\n",file);
             previous = tick;
             const auto *egg=dActor_c::FindWithActorID(9,nullptr);
             for (dActor_c *a=dActor_c::Next(nullptr);a;a=dActor_c::Next(a)) {
@@ -14677,8 +14815,8 @@ static bool trace_script_progress(uint64_t)
                 auto *g=static_cast<daKrb_c *>(a);
                 auto &c=p->mAttackClsn;
                 auto *mouth=reinterpret_cast<dActor_c *>(p->mObjInMouth);
-                std::fprintf(file,"%llu,%s,%u,%u,%d,%d,%d,%d,%u,%u,%u,%d,%d,%d,%d,%d,%u,%d,%d,%d,%u,%u,%u,%u,%u,%d,%d,%d\n",
-                    static_cast<unsigned long long>(tick),pc_player_state_name(p),p->mStateStep,mouth?mouth->uniqueID:0,
+                std::fprintf(file,"%llu,%s,%u,%u,%u,%d,%d,%d,%d,%u,%u,%u,%d,%d,%d,%d,%d,%u,%d,%d,%d,%u,%u,%u,%u,%u,%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),pc_player_state_name(p),p->mStateStep,mouth?mouth->uniqueID:0,unsigned(p->mEggParams),
                     p->mPosX,p->mPosY,p->mPosZ,p->mAngleY,c.flags,c.hitFlags,c.otherOwner,
                     (int)c.pos.x,(int)c.pos.y,(int)c.pos.z,(int)c.radius,(int)c.height,
                     g->uniqueID,g->mPosX,g->mPosY,g->mPosZ,g->mFlags,g->mdCcAc_c.hitFlags,g->mdCcAc_c.otherOwner,g->mEatenByYoshi,

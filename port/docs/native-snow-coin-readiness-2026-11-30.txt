@@ -1,0 +1,101 @@
+2026-11-30 SNOWMAN'S LAND100COIN READINESS: STATIC AUDIT ONLY.
+
+The earned52Star save has Snowman's Land mission mask254, so the100coin
+Star bit0 remains uncredited. Original GiveCoins calls the linked recovered
+hundred-coin worker func_ov002_020b18f0. It requires total>=100 in a main
+course and event0x1f clear, then spawns actor178/param0x20 above the player,
+sets the event and attaches the original marker. This is source/link evidence,
+not a verified live100coin reward.
+
+Private authored-table inventory finds16 yellow coins in the exterior and
+20yellow plus8red coins in the igloo:52coin value in directly placed coin
+actors. All have native profile registrations. There are21 authored Spindrift
+records across the two scenes; the recovered defeat/swallow handlers award
+3coins. This gives115 static potential from those sources, but does not prove
+spawn conditions, all defeats, accessibility or an accepted100coin route.
+Other enemies, boxes and interactions were not included in that subtotal.
+
+The exterior also contains two Moneybags (profile261/GAMAGUCHI/daGmch_c)
+and one Fly Guy (profile232/PROPELLER_HEYHO/daPropeller_Heyho_c). At the time of this static audit, the
+native profile registry had no entries for either. Original Moneybags code
+awards5coins on defeat or swallowing; Fly Guy's default reward is2. Recovered
+sources and headers exist, but native factories/resource/state tables and
+runtime behavior still need integration and verification. This identifies
+missing registrations, not a runtime actor census or complete coverage audit.
+
+Next integrate Moneybags using its original callback/resource behavior and
+test reveal/pursuit, player interaction, five-coin payout/collection and
+course lifecycle before relying on it for a100coin route. Then address Fly
+Guy and verify actual coin supply. Do not inflate rewards or synthesize
+credits to bypass missing actors. Sol High is suitable for this callback/
+host-layout integration; the last user-confirmed model is already Sol High.
+
+No native code changed, rebuild or gameplay test was needed for this static
+audit. Private generated actor/placement reports remain outside public source
+and build kits. Existing verified igloo kit is unchanged. Full game unfinished.
+
+Implementation follow-up (2026-11-30): Moneybags profile261 now connects the
+original factory, all nine enter/update pairs and four animation pointers.
+Its generated host adapter defers the five resource constructors until actor
+initialization. Native size0x3f4 and key member offsets have compile-time
+checks; the native-data audit checks the profile and callback/resource table.
+A muted original mission7 entry spawned both authored Moneybags. The nearby
+one revealed from its coin disguise and hopped, then returned to disguise.
+The earned52 save remains unchanged. Combat/payout and lifecycle verification
+are still pending. Fly Guy is still missing, and a live100coin route remains
+unverified. The original byte-opacity helper was inspected and already works;
+no shared-helper gameplay change was retained. A focused regression test now
+checks its byte writeback without corrupting adjacent phase/timer fields.
+
+Combat follow-up: muted original mission7 Luigi run completed11000frames.
+Moneybags was stomped at8578 and spawned exactly five native coin actors.
+Actual course count progressed0->1->2->3->4->5, reaching5 at8839, and stayed5
+through11000. Exactly one payout event occurred. Power Star total remained52,
+mission mask254 and the isolated save bytes were unchanged. Production build,
+all three targeted tests and native-data audit passed. Yoshi swallowing and
+course re-entry remain unverified; no F installation or stable promotion.
+
+Yoshi lifecycle/payout follow-up (2026-12-01): A muted fresh-save mission6
+replay defeated the first Moneybags, left/re-entered Snowman's Land, found the
+second authored Moneybags (new UID426), and triggered Yoshi's real swallow
+callback. Its stored five-coin reward egg was spat with normal attack input;
+the native egg spawned five yellow coin actors. The first payout attempt
+collected only one because the QA pilot's 7000-unit near-target stick value
+fell below the game's analog deadzone. Raising that test-only value to 14000
+kept movement active. On the rebuilt replay all five coins were collected,
+their coin-counter trace reached5, and screenshot frame16200 shows HUD coin
+count5. The player remained grounded on the course collision surface while
+collecting; the blue backdrop is the course's sky, not a missing floor. Build
+and muted runtime exited0 with zero submitted audio samples. This change only
+affects the opt-in QA pilot, not production game input. Local evidence is in
+`work/native-muted-audio-walk-earned50-yoshi-snow-mission6-moneybags-payout-r17-deadzone-extended-20261201-20261021/`.
+
+Fly Guy integration prep: Current port/CMakeLists.txt includes neither
+`src/game/actors/d_a_propeller_heyho.cpp` nor the Fly Guy fireball TU, and
+`port/hal/actor_vtables.cpp` has no profile232 registration. The recovered
+Fly Guy source already defines its factory/profile and all six state pairs;
+its class layout is 0x3e8. This is a host-link/runtime-adapter gap, not a
+missing gameplay decompilation. Before runtime acceptance, connect the six
+state pairs and model/animation resource handles using the same evidence-led
+host adaptation approach as `port/tools/moneybags_host.py`, then register
+profile232 and verify whether the separate fireball profile is needed by the
+Snowman's Land placements. Strong-model implementation is recommended due to
+the actor state/resource ABI and projectile linkage; no Fly Guy code changed
+and no build/test was run during this read-only mapping.
+
+Host-link detail: Fly Guy's six recovered state records are
+0x0212358c/9c/ac/bc/cc/dc; they call 12 member-pointer symbols at
+0x021230c0..0x02123118 which currently fail host linking. Its model and six
+animation handles use FAT IDs0x411 and0x412..0x417. The prior link transcript
+also shows these host handle constructors/destructors unresolved. A direct
+source-list add therefore cannot be treated as complete integration; the
+state-record and resource-handle adapter must be implemented and checked
+against the original addresses before enabling profile232.
+
+Moneybags acceptance checker: `port/tools/check_moneybags_yoshi_replay.py`
+passes the r17 muted run and rejects the earlier r14 run where four coins
+timed out. It checks the new Moneybags UID after re-entry, swallowed reward
+egg payout, exactly five spawned coin actors, all five collected counter
+increments, clean muted exit and post-payout screenshot.
+
+Fly Guy profile follow-up audit (2026-12-01): The recovered Fly Guy source calls `dActor_c::SpawnFireball` from its fire state. `daPropeller_Heyho_Fire_c.cpp` and its class header are present in the decomp, but a search of the current PC HAL/registry finds no `PROPELLER_HEYHO` or `daPropeller_Heyho_Fire_c` registration. The only similar registered projectile profile found is `KERONPA_FIRE` (profile271), which belongs to a different enemy and must not be reused as Fly Guy's fireball. Therefore integration scope includes checking the original fireball's profile ID/lifecycle and wiring its own factory/profile if Snowman's Land reaches that state. This is source/registry evidence; no live Fly Guy or fireball behavior has been tested.

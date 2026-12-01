@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(sm64ds-port C CXX ASM_MASM)
 include(CTest)
+add_executable(smoke_approach_byte tests/smoke_approach_byte.cpp "${CMAKE_CURRENT_SOURCE_DIR}/../src/_Z15ApproachLinear2Riii.cpp")
+add_test(NAME smoke_approach_byte COMMAND smoke_approach_byte)
 add_executable(smoke_replay_path tests/smoke_replay_path.cpp)
 add_test(NAME smoke_replay_path COMMAND smoke_replay_path)
 add_executable(smoke_ironball_encounter tests/smoke_ironball_encounter.cpp)
@@ -1068,6 +1070,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/chuckya_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/skeeter_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/spindrift_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/moneybags_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/whomp_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/heave_ho_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/oneup_host.py"
@@ -1127,6 +1130,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/chuckya_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/skeeter_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/spindrift_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/moneybags_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/whomp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/heave_ho_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/warp_pipe_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"

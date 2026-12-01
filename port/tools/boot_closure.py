@@ -46,7 +46,7 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "daObjEwbIce_c_classInit_EWB_ICE_C", "_ZN13daObjEwbIce_cD1Ev",
                  "daKing_Donketu_c_classInit", "daPgDfdr_c_classInit",
                  "daSnmBth_c_classInit", "_ZN6Player8BlowAwayEs",
-                 "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit",
+                 "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit",
                  "daObjSlIceBlock_c_classInit_SL_ICEBLOCK", "daObjSlIceBlock_c_classInit_SL_ICEBLOCK_SHOT",
                  "daBbl_c_classInit", "daObjFlamethrower_c_classInit",
                  "daObjFire_c_classInit_OBJ_RED_FIRE", "daObjFire_c_classInit_OBJ_BLUE_FIRE",
@@ -828,6 +828,10 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name == 'd_a_btn.cpp':
                     import whomp_host
                     transformed=whomp_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name == 'daGmch_c.cpp':
+                    import moneybags_host
+                    transformed=moneybags_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'daHuwa_c.cpp':
                     import spindrift_host
