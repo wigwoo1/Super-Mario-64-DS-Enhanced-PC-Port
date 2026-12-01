@@ -1335,6 +1335,13 @@ s32 daDoor_c::InitResources()
 
     idx = param1;
     e = &data_ov100_02148204[idx];
+#if defined(SM64DS_PLATFORM_PC)
+    if (std::getenv("SM64DS_PC_DOOR_TRACE") && (idx == 7 || idx == 8))
+        std::fprintf(stderr,
+            "[native key-door init] self=%p variant=%u game_mode=%u stars=%d key=%d key_file=%p\n",
+            this, idx, unsigned(data_0209f2d8), int(e->starsNeeded), int(e->keyIndex),
+            static_cast<void *>(e->keyFile));
+#endif
     f = _ZN5Model8LoadFileER13SharedFilePtr(e->file);
     _ZN9ModelBase7SetFileEP8BMD_Fileii(&mModel, f, 1, 1);
 

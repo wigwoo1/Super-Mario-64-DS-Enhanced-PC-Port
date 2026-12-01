@@ -80,12 +80,18 @@ def verify(case: Path) -> None:
     require(final_counts == {1, 2, 3, 4, 5},
             f"coin counter did not advance once per reward coin: {sorted(final_counts)}")
 
-    screenshot = case / "frame-16200.bmp"
-    require(screenshot.is_file() and screenshot.stat().st_size > 54,
-            "post-pickup screenshot frame-16200.bmp is missing")
+    last_pickup_tick = max(int(rows[-1]["tick"]) for rows in coins_by_id.values())
+    configured_captures = config.get("capture_ticks", "")
+    capture_ticks = sorted({int(value) for value in str(configured_captures).split(",")
+                            if value.strip().isdigit()})
+    screenshot = next((case / f"frame-{tick}.bmp" for tick in capture_ticks
+                       if tick >= last_pickup_tick
+                       and (case / f"frame-{tick}.bmp").is_file()), None)
+    require(screenshot is not None and screenshot.stat().st_size > 54,
+            f"no captured screenshot exists after the last coin pickup at tick {last_pickup_tick}")
     print("PASS: Moneybags reset, Yoshi swallowed the second one, and the five-coin egg payout was collected.")
     print(f"  first UID {first_uid}; re-entry UID {second['uid']}; payout egg UID {payout_egg_id}; coins {sorted(coins_by_id)}")
-    print(f"  five coin-count increments and screenshot: {screenshot}")
+    print(f"  five coin-count increments through tick {last_pickup_tick}; post-pickup screenshot: {screenshot}")
 
 
 def main() -> int:

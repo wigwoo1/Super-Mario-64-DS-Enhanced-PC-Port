@@ -304,7 +304,13 @@ def transform_key(root,text):
     init='\nstatic void pc_key_files() {\n    static bool ready=false;if(ready)return;\n'
     for kind,name,fid in handles:
         init+=f'    if(!{name}.ptr)pc_sharedfile_handle_construct(&{name},{fid});\n'
-    init+='    ready=true;\n}\nextern "C" void pc_objkey_prepare() { pc_key_files(); }\n'
+        init+=f'    if(std::getenv("SM64DS_PC_KEY_TRACE"))std::fprintf(stderr,"[objkey init] {name} id=%04x ptr=%p\\n",{name}.id,{name}.ptr);\n'
+    init+='    if(std::getenv("SM64DS_PC_KEY_TRACE"))std::fprintf(stderr,"[objkey init] ready\\n");\n'
+    init+='    ready=true;\n}\n'
+    init+='extern "C" void pc_objkey_prepare() {\n'
+    init+='    if(std::getenv("SM64DS_PC_KEY_TRACE"))std::fprintf(stderr,"[objkey prepare] before id=%04x ptr=%p\\n",data_ov089_02132c50.id,data_ov089_02132c50.ptr);\n'
+    init+='    pc_key_files();\n'
+    init+='    if(std::getenv("SM64DS_PC_KEY_TRACE"))std::fprintf(stderr,"[objkey prepare] after id=%04x ptr=%p\\n",data_ov089_02132c50.id,data_ov089_02132c50.ptr);\n}\n'
     text+=init
     anchor='extern "C" void LoadKeyModels(int kind)\n{'
     assert text.count(anchor)==1

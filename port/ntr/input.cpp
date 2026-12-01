@@ -156,8 +156,12 @@ void input_poll() {
                 if(x_end!=time_end+1 && *x_end==':') {
                     const auto y=std::strtoul(x_end+1,&y_end,10);
                     if(y_end!=x_end+1 && (!*y_end || *y_end==',') && start &&
-                       x<=255 && y<=191 && g_input_poll_count>=start && g_input_poll_count-start<5)
+                      x<=255 && y<=191 && g_input_poll_count>=start && g_input_poll_count-start<5) {
+                        if(g_input_poll_count==start && std::getenv("SM64DS_PC_TEST_TOUCH_TRACE"))
+                            std::fprintf(stderr,"[native test touch] poll=%llu x=%lu y=%lu\n",
+                                static_cast<unsigned long long>(g_input_poll_count),x,y);
                         input_set_touch(true,static_cast<uint16_t>(x),static_cast<uint16_t>(y));
+                    }
                 }
             }
             const char *next=std::strchr(tap,',');tap=next?next+1:nullptr;

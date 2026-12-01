@@ -620,6 +620,19 @@ void *_ZN13SharedFilePtr4LoadEv(struct SharedFilePtrC *self)
         dst = Memory::Allocate((u32)fsize, 0x20);
         memcpy(dst, raw, fsize);
     }
+    if (getenv("SM64DS_PC_KEY_TRACE") &&
+        (self->fileID == 0x044d || file_id == 0x029f)) {
+        const u32 *header = static_cast<const u32 *>(dst);
+        fprintf(stderr,
+                "[key shared-load] self=%p requested=%04x file=%04x path=%s raw=%ld decoded=%zu ptr=%p header=%08x/%08x/%08x/%08x/%08x/%08x/%08x/%08x\n",
+                (void *)self, self->fileID, file_id,
+                file_id < MAX_FILES ? g_paths[file_id] : "<archive>",
+                fsize, model_size, dst,
+                header ? header[0] : 0, header ? header[1] : 0,
+                header ? header[2] : 0, header ? header[3] : 0,
+                header ? header[4] : 0, header ? header[5] : 0,
+                header ? header[6] : 0, header ? header[7] : 0);
+    }
     free(raw);
     self->filePtr = dst;
     ntr::texture_model_register(dst,model_size,file_id<MAX_FILES?g_paths[file_id]:nullptr);

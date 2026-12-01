@@ -7825,8 +7825,8 @@
     },
     {
       "path": "port/hal/fs.cpp",
-      "sha256": "81a979032d700e85c90d4ef4edd6b47a060ba6579cfc76669efe61d6e1fbd222",
-      "bytes": 23663
+      "sha256": "6c7d80bbcdcd3d79ce453001b8b02cb9031324fe9e8adfdd4eef860f987c39e5",
+      "bytes": 24424
     },
     {
       "path": "port/hal/game_api_bridge.cpp",
@@ -8150,8 +8150,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "47bc9970284d49f0a9cf254ca0c04af95b53527757214687d88cbcec17e68f25",
-      "bytes": 914805
+      "sha256": "e8dd9b06ffc8fbfd790914a6a007110c90026c052e7b0d4161ca1dbe12c81fe0",
+      "bytes": 922002
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8360,8 +8360,8 @@
     },
     {
       "path": "port/ntr/input.cpp",
-      "sha256": "cca6a4274b0cd179792e05a3aedf91e6ebad228c32210dc57564c485e6ad541e",
-      "bytes": 23368
+      "sha256": "ef61ec713635a86e0f0761711e50e3acfc864d74874cfc0b2151f67e8a9d94b5",
+      "bytes": 23675
     },
     {
       "path": "port/ntr/io.cpp",
@@ -9175,8 +9175,8 @@
     },
     {
       "path": "port/tools/bowser_host.py",
-      "sha256": "3fb1c3b5a7c4f12d1afb7a1adf2ecef754d8ae4f626562024777acb4240f6087",
-      "bytes": 18121
+      "sha256": "8707801563591c2af85530789d49591b2915df9356ed453ff179e7c817d198cd",
+      "bytes": 18738
     },
     {
       "path": "port/tools/buddy_host.py",
@@ -9330,8 +9330,8 @@
     },
     {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
-      "sha256": "f8c65dd49d7f85697f5d9134be297eaea4b0cc25f3b114a8fe3cf50b51257e2e",
-      "bytes": 4837
+      "sha256": "06daf81391de4892db8b450c45c6c5f11fde9b413960ac941a929a6107f56977",
+      "bytes": 5360
     },
     {
       "path": "port/tools/check_native_actor_data.py",
@@ -12650,8 +12650,8 @@
     },
     {
       "path": "src/actors/daDoor_c.cpp",
-      "sha256": "851a196092cf44b9244f16ed6bb24d789c6508b8ba9ec40b228c2f6fdb4a5e38",
-      "bytes": 64849
+      "sha256": "5830d5076797f93e8216f7b5eabfeac16977b37fac4614c0108c5d03f36a257c",
+      "bytes": 65221
     },
     {
       "path": "src/actors/daDossy_c.cpp",

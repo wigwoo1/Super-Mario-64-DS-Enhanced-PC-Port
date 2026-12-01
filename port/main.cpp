@@ -84,6 +84,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
+#include <limits>
 #include <cstring>
 #include <cstddef>
 #include <cmath>
@@ -5285,9 +5286,77 @@ static bool replay_course_route(const char *route_override=nullptr) {
         std::getenv("SM64DS_PC_TEST_SPINDRIFT_STOMP")) {
         static unsigned uid=0;
         static uint64_t launch=0, pond_bounce=0;
+        static uint64_t payout_collect_tick=0;
+        static int payout_coin_baseline=-1;
+        static int payout_anchor_x=0, payout_anchor_y=0, payout_anchor_z=0;
+        static bool payout_collecting=false;
+        static std::vector<unsigned> preexisting_coin_ids, payout_coin_ids;
         const auto now=ntr::rt_frame();
         const char *state=pc_player_state_name(player);
         constexpr double angle_unit=6.283185307179586/65536.0;
+        const bool collect_spindrift_coins=std::getenv("SM64DS_PC_TEST_SPINDRIFT_COINS")!=nullptr;
+        if(payout_coin_baseline<0) {
+            payout_coin_baseline=data_0209f358[player->mPlayerNo];
+            for(auto *coin=dActor_c::FindWithActorID(288,nullptr);coin;
+                coin=dActor_c::FindWithActorID(288,coin))
+                if(coin->aliveState==1 && coin->mAreaId==player->mAreaId &&
+                    (coin->param1&0xf)==2) preexisting_coin_ids.push_back(coin->uniqueID);
+        }
+        if(payout_collecting) {
+            for(auto *coin=dActor_c::FindWithActorID(288,nullptr);coin;
+                coin=dActor_c::FindWithActorID(288,coin)) {
+                if(coin->aliveState!=1 || coin->mAreaId!=player->mAreaId ||
+                    (coin->param1&0xf)!=2 ||
+                    std::find(preexisting_coin_ids.begin(),preexisting_coin_ids.end(),coin->uniqueID)!=preexisting_coin_ids.end() ||
+                    std::find(payout_coin_ids.begin(),payout_coin_ids.end(),coin->uniqueID)!=payout_coin_ids.end()) continue;
+                const double from_reward=std::hypot(double(coin->mPosX)-payout_anchor_x,
+                    double(coin->mPosZ)-payout_anchor_z)/4096.0;
+                if(from_reward<=500.0 && std::abs(coin->mPosY-payout_anchor_y)<=500*4096) {
+                    payout_coin_ids.push_back(coin->uniqueID);
+                    std::fprintf(stderr,"[native Spindrift payout] coin spawned tick=%llu uid=%u index=%u\n",
+                        static_cast<unsigned long long>(now),coin->uniqueID,unsigned(payout_coin_ids.size()));
+                }
+            }
+            if(data_0209f358[player->mPlayerNo]>=payout_coin_baseline+3 && payout_coin_ids.size()==3) {
+                std::fprintf(stderr,"[native Spindrift payout] three coins collected tick=%llu before=%d after=%d\n",
+                    static_cast<unsigned long long>(now),payout_coin_baseline,int(data_0209f358[player->mPlayerNo]));
+                ++waypoint;
+                ntr::input_test_controls(true,0,0,0);
+                return false;
+            }
+            daCoin_c *nearest_coin=nullptr;
+            double nearest_distance=std::numeric_limits<double>::infinity();
+            for(unsigned coin_id:payout_coin_ids) {
+                auto *coin=static_cast<daCoin_c *>(dActor_c::FindWithID(coin_id));
+                if(!coin || coin->aliveState!=1)continue;
+                const double distance=std::hypot(double(coin->mPosX)-player->mPosX,
+                    double(coin->mPosZ)-player->mPosZ)/4096.0;
+                if(distance<nearest_distance) {nearest_coin=coin;nearest_distance=distance;}
+            }
+            if(nearest_coin) {
+                const double dx=double(nearest_coin->mPosX)-player->mPosX;
+                const double dz=double(nearest_coin->mPosZ)-player->mPosZ;
+                const double distance=std::hypot(dx,dz)/4096.0;
+                const double heading=std::atan2(dx,dz)-GetAngleToCamera(0)*angle_unit;
+                const int strength=distance<25.0?0:distance<65.0?20000:32000;
+                if(now%20==0)
+                    std::fprintf(stderr,"[native Spindrift payout] chase tick=%llu coin=%u distance=%.1f stick=%d player=(%.1f,%.1f)\n",
+                        static_cast<unsigned long long>(now),nearest_coin->uniqueID,distance,strength,
+                        player->mPosX/4096.0,player->mPosZ/4096.0);
+                ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(heading)*strength),
+                    static_cast<int16_t>(-std::cos(heading)*strength));
+                return true;
+            }
+            if(now-payout_collect_tick<=20) {
+                ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
+            if(now-payout_collect_tick==21)
+                std::fprintf(stderr,"[native Spindrift payout] waiting for newly spawned coins; seen=%u\n",
+                    unsigned(payout_coin_ids.size()));
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
         if (pond_spindrift && pond_bounce) {
             if (!player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
                 player->mPosY>=1300*4096 && player->mPosZ>=4050*4096) {
@@ -5345,6 +5414,25 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 ntr::input_test_controls(true,2,0,0);
                 return true;
             }
+            if(snowfield_spindrift && collect_spindrift_coins) {
+                payout_collecting=true;
+                payout_collect_tick=now;
+                payout_coin_baseline=data_0209f358[player->mPlayerNo];
+                for(auto *coin=dActor_c::FindWithActorID(288,nullptr);coin;
+                    coin=dActor_c::FindWithActorID(288,coin)) {
+                    const double offset=std::hypot(double(coin->mPosX)-payout_anchor_x,
+                        double(coin->mPosZ)-payout_anchor_z)/4096.0;
+                    if(coin->aliveState==1 && coin->mAreaId==player->mAreaId &&
+                        (coin->param1&0xf)==2 && offset<500.0 &&
+                        std::find(preexisting_coin_ids.begin(),preexisting_coin_ids.end(),coin->uniqueID)==preexisting_coin_ids.end() &&
+                        std::find(payout_coin_ids.begin(),payout_coin_ids.end(),coin->uniqueID)==payout_coin_ids.end())
+                        payout_coin_ids.push_back(coin->uniqueID);
+                }
+                std::fprintf(stderr,"[native Spindrift payout] collect start tick=%llu uid=%u baseline=%d spawned=%u\n",
+                    static_cast<unsigned long long>(now),uid,payout_coin_baseline,unsigned(payout_coin_ids.size()));
+                ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
             ++waypoint;
             // An igloo-route landing uses the real spin's short high arc to
             // reach the surveyed mound. Steer on the next frame instead of
@@ -5371,6 +5459,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
             return true;
         }
         uid=target->uniqueID;
+        payout_anchor_x=target->mPosX;payout_anchor_y=target->mPosY;payout_anchor_z=target->mPosZ;
         const double dx=target->mPosX-player->mPosX;
         const double dz=target->mPosZ-player->mPosZ;
         const double distance=std::hypot(dx,dz)/4096.0;
@@ -9981,6 +10070,26 @@ static bool replay_lava_bridge_lifecycle() {
         return false;
     }
     if(!phase) {
+        // The initial course selector can appear much later than the early
+        // boot button pulses when shaders/assets are cold. For the
+        // Moneybags re-entry replay, select the requested mission from the
+        // selector's actual state instead of relying on guessed poll times.
+        if(course_level==19 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT")) {
+            unsigned selected=0,selectionPhase=0,selectionMode=0,confirmed=0,selectionReady=0;
+            if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
+                const unsigned target=unsigned(pc_test_mission()-1);
+                uint16_t menuButtons=0;
+                if(selectionReady && !confirmed && selectionMode==0 && tick%20<3)
+                    menuButtons=selected==target?1:selected<target?0x10:0x20;
+                else if(selectionReady && !confirmed && selectionMode==2 && selected==target && tick%20<3)
+                    menuButtons=1;
+                if(menuButtons)
+                    std::fprintf(stderr,"[native Moneybags mission menu] tick=%llu selected=%u target=%u mode=%u phase=%u buttons=%x\n",
+                        static_cast<unsigned long long>(tick),selected,target,selectionMode,selectionPhase,unsigned(menuButtons));
+                ntr::input_test_controls(true,menuButtons,0,0);
+                return true;
+            }
+        }
         if(!replay_course_route_complete)return false;
         if(course_level==21 && Event::GetBit(0))return false;
         if(course_level==35 && !replay_dark_world_extending_cross_settled)return false;
