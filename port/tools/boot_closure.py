@@ -546,6 +546,10 @@ def main() -> int:
                     import item_block_host
                     transformed=item_block_host.transform(transformed)
                     rewrites+=1
+                if path.name == 'd_a_propeller_heyho.cpp':
+                    import propeller_heyho_host
+                    transformed=propeller_heyho_host.transform(transformed)
+                    rewrites+=1
                 if path.name == 'd_a_shl.cpp':
                     import shell_host
                     transformed=shell_host.transform(root, transformed)

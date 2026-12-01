@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "0e9604e89157dfccc72de62f3cb69f293425c8dae3c5b2f369062800966a7e44",
-      "bytes": 93165
+      "sha256": "527b080b03272f17dd06edf5e61db914dd3904638bc05d76714a194ef2de5b7b",
+      "bytes": 93333
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7315,8 +7315,8 @@
     },
     {
       "path": "port/docs/native-snow-coin-readiness-2026-11-30.txt",
-      "sha256": "a220e4af436129cfb4ed842a37569319f79b97e5dc8fa4b09efe6e50089889b7",
-      "bytes": 9763
+      "sha256": "41b2b5aeebf597515dbcb1b3c9b0eb17567d3137e513f86f04dae5e84761d705",
+      "bytes": 11619
     },
     {
       "path": "port/docs/native-snow-land-2026-11-28.txt",
@@ -7680,8 +7680,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "bdb0d382e87274b67bd28976575e2a24b8b1bc354a8568715c38cdda58f72e54",
-      "bytes": 75991
+      "sha256": "332dc00605fd81ee5d65a8aced8606ffd7d914deb8c2822a14bc4860ad1bd2b8",
+      "bytes": 76255
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9170,8 +9170,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "da0121a987b5b594637b71c703a99d82fa9dc4c3c67c41920fb1043540e1f41f",
-      "bytes": 74056
+      "sha256": "2eeb1b27aba3b2ba1f0e4c0a74c518a8370bc7992db1a2796b1498c96a0dc079",
+      "bytes": 74271
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9817,6 +9817,11 @@
       "path": "port/tools/power_flower_host.py",
       "sha256": "51a7490a7b7f5be6a7e3a4aeb9ad9f657381edbe1bf6998c6adfd9d163192072",
       "bytes": 4036
+    },
+    {
+      "path": "port/tools/propeller_heyho_host.py",
+      "sha256": "84eb46db3d30326f43c1939d26508ab6b75129bd74969bd8e8609ae7376a2733",
+      "bytes": 3694
     },
     {
       "path": "port/tools/rabbit_host.py",
