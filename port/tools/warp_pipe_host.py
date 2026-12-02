@@ -1,4 +1,4 @@
-"""Bind native warp pipe, fortress tower and Jolly Roger Bay rock resources."""
+"""Bind native warp pipe, fortress tower, bay rock and pillar-base resources."""
 
 import re
 import struct
@@ -30,6 +30,9 @@ def transform(root, text):
     magic, stride, count = struct.unpack_from("<4sHH", bay, 0x02113CCC - bay_base)
     assert magic == b"CLPS" and stride == 8 and count > 0
 
+    assert struct.unpack_from("<IHHIiiii", rom, 0x0214E0FC - base) == (0x02148F5C, 59, 183, 2, 0, 0x200000, 0x2000000, 0)
+    assert struct.unpack_from("<III", rom, 0x0214E188 + 12 - base) == (0x0214E6E8, 0x0214E6F0, 0x02113CEC)
+    assert struct.unpack_from("<4sHH", bay, 0x02113CEC - bay_base)[:2] == (b"CLPS", 8)
     text = lazy_handles(text, ("SimpleBgModelFilePtr", "SimpleBgClsnFilePtr"))
     old = "extern FileRow data_ov102_0214e188[];\nextern FileRow data_ov102_0214e18c[];"
     assert text.count(old) == 1
@@ -41,10 +44,12 @@ def transform(root, text):
                         "extern SimpleBgModelFilePtr data_ov102_0214e700;\n"
                         "extern SimpleBgClsnFilePtr data_ov102_0214e6e0;\n"
                         "extern SimpleBgModelFilePtr data_ov102_0214e710;\n"
-                        "extern SimpleBgClsnFilePtr data_ov102_0214e738;\n\n" + anchor, 1)
-    for column, pipe, tower, rock, count in (("188", "718", "700", "710", 2), ("18c", "6f8", "6e0", "738", 3)):
+                        "extern SimpleBgClsnFilePtr data_ov102_0214e738;\n"
+                        "extern SimpleBgModelFilePtr data_ov102_0214e6e8;\n"
+                        "extern SimpleBgClsnFilePtr data_ov102_0214e6f0;\n\n" + anchor, 1)
+    for column, pipe, tower, rock, pillar_base, count in (("188", "718", "700", "710", "6e8", 2), ("18c", "6f8", "6e0", "738", "6f0", 3)):
         field = rf"data_ov102_0214e{column}\[(?:idx|mVariant)\]\.file"
-        handle = f"(mVariant == 0 ? &data_ov102_0214e{rock} : mVariant == 2 ? &data_ov102_0214e{tower} : &data_ov102_0214e{pipe})"
+        handle = f"(mVariant == 0 ? &data_ov102_0214e{rock} : mVariant == 1 ? &data_ov102_0214e{pillar_base} : mVariant == 2 ? &data_ov102_0214e{tower} : &data_ov102_0214e{pipe})"
         text, replacements = re.subn(field, handle, text)
         assert replacements == count
     old = "((ClpsRow *)data_ov102_0214e190)[idx].block"
@@ -53,7 +58,7 @@ def transform(root, text):
     anchor = "int daObjSimpleBg_c::InitResources()\n{"
     assert text.count(anchor) == 1
     text = text.replace(anchor, anchor + """
-    assert(actorID == 49 || actorID == 61 || actorID == 298);
+    assert(actorID == 49 || actorID == 59 || actorID == 61 || actorID == 298);
     auto *surface = reinterpret_cast<CLPS_Block *>(data_ov002_0210d814);
     if (actorID == 61) {
         surface = static_cast<CLPS_Block *>(pc_level_overlay_address(8, 0x02113ccc));
@@ -61,6 +66,15 @@ def transform(root, text):
         static const bool ready = [] {
             data_ov102_0214e710.Construct(0x643);
             data_ov102_0214e738.Construct(0x644);
+            return true;
+        }();
+        (void)ready;
+    } else if (actorID == 59) {
+        surface = static_cast<CLPS_Block *>(pc_level_overlay_address(8, 0x02113cec));
+        if (!surface) return 0;
+        static const bool ready = [] {
+            data_ov102_0214e6e8.Construct(0x63f);
+            data_ov102_0214e6f0.Construct(0x640);
             return true;
         }();
         (void)ready;

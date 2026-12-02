@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "6c87bc8576bd69393b2ffae466f5c0995ebdf83d8599400595064bb820485927",
-      "bytes": 93667
+      "sha256": "5cf0a1a114eaead55e77b7b55e5d53ea321f69391a9237cc6dea35d8489e6170",
+      "bytes": 93825
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6942,6 +6942,11 @@
       "path": "port/docs/native-item-block-integration-2026-10-24.txt",
       "sha256": "a7e2110b6d34172760ff12c755a0bdf14b2938e847784578e184571a98786489",
       "bytes": 6679
+    },
+    {
+      "path": "port/docs/native-jolly-roger-bay-pillars-2026-12-02.txt",
+      "sha256": "ea18b6f7ae8c46a19cc5a6cf91bea145c992779ccc20a9500fa78bcc12f4fff5",
+      "bytes": 3404
     },
     {
       "path": "port/docs/native-jolly-roger-bay-rocks-2026-12-02.txt",
@@ -7685,8 +7690,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "0bcda9f368797a193753da75e06f1d64f966d0fecec687ecbd6b7201573ddabc",
-      "bytes": 77023
+      "sha256": "6fd3f265eb82a8b1c251924fb445acc66df034f9f4f183d92e81f7367447d45e",
+      "bytes": 77539
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9149,6 +9154,11 @@
       "bytes": 14212
     },
     {
+      "path": "port/tools/bay_pillar_host.py",
+      "sha256": "3954b07d73c55e8c908c75c2ee612b3a232d86b41cde89c21f062c5f69c7cf98",
+      "bytes": 1615
+    },
+    {
       "path": "port/tools/bird_host.py",
       "sha256": "d29b7cf117fe478b599e4757266271956031ad64f9beba354c3b6aa68a383e71",
       "bytes": 3512
@@ -9175,8 +9185,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "e58a850805c253a7dd0cacd3458b76328af808e549b866686795b27a8d8a878b",
-      "bytes": 74582
+      "sha256": "72573a99a705b65a1a0ef9eaf6a1a7726f53ed01e59006186a1c31911e517986",
+      "bytes": 74836
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9340,8 +9350,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "b0f3e70df5ff24989e6ee4229f37f93326c4261d0762419ffe6d0dc89325189a",
-      "bytes": 115645
+      "sha256": "f50b31ecae2d94c80399d2281df25e59f5e4ed1274ef306090047a218f256a14",
+      "bytes": 116381
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10020,8 +10030,8 @@
     },
     {
       "path": "port/tools/warp_pipe_host.py",
-      "sha256": "d745f9cc497fbd5bfa3d0c45bb0e186b357e1130e22406d24b23e8744c7bbd5c",
-      "bytes": 4522
+      "sha256": "6c1250477ff5c5f01407b4d43eacdfdbf557fa986385c660e94717addb3587d7",
+      "bytes": 5433
     },
     {
       "path": "port/tools/whomp_host.py",

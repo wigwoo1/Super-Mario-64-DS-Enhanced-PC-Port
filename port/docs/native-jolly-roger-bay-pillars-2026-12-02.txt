@@ -1,0 +1,56 @@
+Native Jolly Roger Bay stone pillars - 2026-12-02
+
+STATUS: selected native spawning, rendering and three falls VERIFIED.
+Course reset and full placement coverage remain unverified; diagnostic build.
+
+Registered original stone pillar58 and its dynamically spawned base59 using
+original factories, profile metadata, resource handles, and level8 collision
+surfaces. The original pillar behavior remains intact. The host adapter defers
+resource-handle initialization and adds opt-in read-only actor observations.
+The existing simple-background adapter now supports the pillar-base variant.
+CMake tracks the new adapter for regeneration. The native data audit compares
+both profiles and factory bindings against the locally provided ROM metadata.
+
+Build and data validation:
+- x86 native configure/build passed; executable SHA256
+  23ade2466399777847bd9153aa4adf5f1ecc4fd67018f1013fbe57f96ae9e211.
+- Full native actor-data audit and nine focused input/camera/collision/model/
+  actor CTests passed. Public symbol-only link metadata already matches all
+  5389 current native data bindings, with no additions or changed aliases.
+
+Muted gameplay validation:
+- Diagnostic Mission1 census confirms all six placed pillars and six
+  dynamically spawned bases, each with a distinct actor identity.
+- The corrected input-only replay crosses the pool at the surface, dives
+  through the original underwater tunnel, then walks out into the dry cave.
+  It uses the existing height-aware swimming replay; no actor/player pose,
+  state, physics, health, or air is forced to make the route pass.
+- Mario reaches the dry-bank waypoint at tick5799 and the cave bend at5949.
+  Three approached pillars enter their original turn and accelerating-fall
+  states, with live collision during the fall. The selected pillar meshes
+  and bases are visible in the cave screenshot at6000.
+- The three fallen pillars are absent from the later8500 actor census; all
+  six bases remain. No stale ground contact with those destroyed actors is
+  observed after6350. The three distant pillars remain waiting.
+- At9000 Mario is in normal Wait with movement enabled and no death state.
+  Normal exit0, native audioerrors0, output muted with no audible submitted
+  samples, and all isolated prepared save copies unchanged.
+
+Replay corrections: the initial approach hit a shoreline cliff. A later
+legacy 2D water waypoint caused circling and drowning before the tunnel.
+Height-aware surface points fixed that approach. One further waypoint was
+above the inner pool's reachable surface; moving its target onto the dry
+ramp allowed Mario to swim out normally. These were replay-route failures,
+not evidence of a defect in the original pillar actor. No new production
+swimming or movement code was needed.
+
+Limits: the other three pillars have not been triggered; original course
+exit/re-entry reset remains untested. Crash particles have not been visually
+captured and unmuted sound fidelity is unverified. Tests use a prepared
+14-Star diagnostic save, not earned campaign access. No new F: installation,
+stable promotion or ROM-free kit/release for this integration. Existing
+installed bay-rock preview and public Fly Guy kit remain unchanged.
+
+Next: leave and re-enter the course using the original menus and painting;
+verify all six pillars and bases reset with fresh identities, then repeat the
+accepted tunnel/cave approach and selected falls.

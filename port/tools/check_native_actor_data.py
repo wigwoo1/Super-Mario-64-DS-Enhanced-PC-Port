@@ -294,6 +294,16 @@ def main():
     if actual[0] != named('daObjSimpleBg_c_classInit_KI_IWA') or actual[1:] != expected[1:]:
         raise ValueError('Jolly Roger Bay rock profile/factory differs from the original')
     print('PASS: original Jolly Roger Bay rock profile and native factory')
+    bay_base, bay_rom = overlay(16)
+    for profile, factory, rom_data, rom_base, address in (
+        ('pc_bay_pillar_profile', 'daObjKi_Hasira_c_classInit', bay_rom, bay_base, 0x02114adc),
+        ('pc_bay_pillar_base_profile', 'daObjSimpleBg_c_classInit_KI_HASIRA_DAI', pipe_rom, pipe_base, 0x0214e0fc),
+    ):
+        expected = struct.unpack_from('<IHHIiiii', rom_data, address - rom_base)
+        actual = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named(profile), 28))
+        if actual[0] != named(factory) or actual[1:] != expected[1:]:
+            raise ValueError(f'{profile}: bay pillar profile/factory differs from the original')
+    print('PASS: original Jolly Roger Bay pillar and base profiles and native factories')
     fortress_base, fortress_rom = overlay(15)
     expected = struct.unpack_from('<IHHIiiii', fortress_rom, 0x0211462c - fortress_base)
     actual = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named('pc_fortress_tower_step_profile'), 28))
