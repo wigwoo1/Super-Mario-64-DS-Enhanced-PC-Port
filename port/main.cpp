@@ -10129,7 +10129,18 @@ static bool replay_lava_bridge_lifecycle() {
                 return true;
             }
         }
-        if(!replay_course_route_complete)return false;
+        // Optional input-replay checkpoint: a wall-contact target cannot be
+        // reached through its collider. Let the caller leave after the planned
+        // contact/back-away interval, using the original Exit Course controls.
+        bool initial_route_ready = replay_course_route_complete;
+        if (const char *text = std::getenv("SM64DS_PC_TEST_LIFECYCLE_EXIT_TICK")) {
+            char *end = nullptr;
+            const auto requested = std::strtoull(text, &end, 10);
+            if (end != text && !*end && requested > 0 && requested <= 60000 &&
+                tick >= requested && data_0209f2f8 == course_level)
+                initial_route_ready = true;
+        }
+        if(!initial_route_ready)return false;
         if(course_level==21 && Event::GetBit(0))return false;
         if(course_level==35 && !replay_dark_world_extending_cross_settled)return false;
         if(std::getenv("SM64DS_PC_TEST_UDLIFT_RETURN") && !replay_udlift_return_complete)return false;
