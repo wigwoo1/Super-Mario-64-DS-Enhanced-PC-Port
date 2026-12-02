@@ -4273,6 +4273,30 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if(const char *reentry_route=std::getenv("SM64DS_PC_TEST_LAVA_REENTRY_ROUTE"))route=reentry_route;
     }
     if(!automation || std::strcmp(automation,"1") || !route || !*route)return false;
+    // Isolated replay handoff: after the scripted course route has reached a
+    // selected tick, stop overriding gameplay controls so a scheduled input
+    // segment can verify that control returns to the player. This is only
+    // enabled in automation runs and is scoped to Snowman's Land.
+    static bool test_route_stopped=false;
+    if(!route_override && data_0209f2f8==19) {
+        const char *stop_text=std::getenv("SM64DS_PC_TEST_ROUTE_STOP_TICK");
+        if(stop_text && *stop_text) {
+            char *end=nullptr;
+            const auto stop_tick=std::strtoull(stop_text,&end,10);
+            if(end!=stop_text && !*end && stop_tick>0 && ntr::rt_frame()>=stop_tick) {
+                if(!test_route_stopped) {
+                    test_route_stopped=true;
+                    const char *stick_schedule=std::getenv("SM64DS_PC_TEST_STICK_SCHEDULE");
+                    std::fprintf(stderr,"[native test route handoff] stopped tick=%llu level=19 waypoint=%u stick_schedule=%s\n",
+                        static_cast<unsigned long long>(ntr::rt_frame()),replay_course_route_waypoint,
+                        stick_schedule?stick_schedule:"(unset)");
+                    std::fflush(stderr);
+                }
+                return false;
+            }
+        }
+        if(test_route_stopped)return false;
+    }
     static bool fortress_east_walkway=false;
     const char *island_exit_route=std::getenv("SM64DS_PC_TEST_FORTRESS_ISLAND_EXIT_ROUTE");
     if(!route_override && !replay_fortress_island_exit && data_0209f2f8==7 && island_exit_route && *island_exit_route) {

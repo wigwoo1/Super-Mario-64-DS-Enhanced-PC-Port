@@ -229,19 +229,7 @@ void input_poll() {
     // Optional multi-segment real-stick replay, restricted to isolated tests.
     // Decimal start:end:x:y records; last matching segment wins.
     if (automation_only && automation_only[0]=='1') {
-        const char *segment=std::getenv("SM64DS_PC_TEST_STICK_SCHEDULE");
-        while(segment && *segment) {
-            unsigned long long begin=0,end=0;
-            long x=0,y=0;int consumed=0;
-            if(std::sscanf(segment,"%llu:%llu:%ld:%ld%n",&begin,&end,&x,&y,&consumed)==4 &&
-               consumed>0 && (!segment[consumed] || segment[consumed]==',') &&
-               begin>0 && end>begin && x>=-32768 && x<=32767 && y>=-32768 && y<=32767 &&
-               g_input_poll_count>=begin && g_input_poll_count<end) {
-                g_state.left_x=static_cast<int16_t>(x);
-                g_state.left_y=static_cast<int16_t>(y);
-            }
-            const char *next=std::strchr(segment,',');segment=next?next+1:nullptr;
-        }
+        const char *segment=nullptr;
         // Free-camera QA only: decimal start:end:x:y records for the right
         // stick, isolated behind the same automation opt-in as route replay.
         segment=std::getenv("SM64DS_PC_TEST_RIGHT_STICK_SCHEDULE");
@@ -283,6 +271,23 @@ void input_poll() {
        ((bot_controls && std::strcmp(bot_controls,"1")==0) || (route_controls && *route_controls) ||
         (star_controls && std::strcmp(star_controls,"1")==0))) {
         pressed |= g_test_buttons;g_state.left_x=g_test_x;g_state.left_y=g_test_y;
+    }
+    // Explicit timed stick segments must win over route-controller input so
+    // replays can hand control back to the game between scripted movements.
+    if (automation_only && automation_only[0]=='1') {
+        const char *segment=std::getenv("SM64DS_PC_TEST_STICK_SCHEDULE");
+        while(segment && *segment) {
+            unsigned long long begin=0,end=0;
+            long x=0,y=0;int consumed=0;
+            if(std::sscanf(segment,"%llu:%llu:%ld:%ld%n",&begin,&end,&x,&y,&consumed)==4 &&
+               consumed>0 && (!segment[consumed] || segment[consumed]==',') &&
+               begin>0 && end>begin && x>=-32768 && x<=32767 && y>=-32768 && y<=32767 &&
+               g_input_poll_count>=begin && g_input_poll_count<end) {
+                g_state.left_x=static_cast<int16_t>(x);
+                g_state.left_y=static_cast<int16_t>(y);
+            }
+            const char *next=std::strchr(segment,',');segment=next?next+1:nullptr;
+        }
     }
     if(automation_only && automation_only[0]=='1') {
         const unsigned key=scripted_buttons(g_input_poll_count,std::getenv("SM64DS_PC_TEST_HOST_KEYS"),255);
