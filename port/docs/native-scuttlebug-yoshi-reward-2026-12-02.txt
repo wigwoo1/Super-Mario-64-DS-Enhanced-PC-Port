@@ -1,0 +1,54 @@
+Native Scuttlebug: Yoshi swallow, egg throw and three real coin pickups
+December 2, 2026. Status: VERIFIED for one authored normal HMC Scuttlebug.
+This supersedes the earlier swallow checkpoint's open egg-release/pickup gate
+only. It does not establish reset, cap/child variants, BBH or the whole game.
+
+Exact installed F: diagnostic executable:
+D8C0934D19C5893D0BAD2734721333FCE96E1ADBB2FE989F5BC2E1099C31254C
+Source revision:3f8b96466248c067ef7b1c69c97800e6fa6fd103.
+Actual F: executable/launcher/shared assets were observed at runtime. Initial
+HMC access uses the development picker and original Mission1 selector, with
+an isolated copy of the existing2-Star Yoshi save. This is not earned HMC
+access or full-campaign acceptance. Personal saves/settings remain unchanged.
+
+No game code, original actor/header, Player or egg source changed. Only private
+input replays, observation checks and documentation were added. No rebuild
+was required; earlier72/72 technical tests and native-data audit retain their
+recorded build scope. The current public kit/F: playable binary is unchanged.
+
+Original actor behavior is preserved. OnYoshiTryEat returns6. Normal Yoshi
+registers the Scuttlebug's three coins on an egg, rather than receiving early
+coin credit. The non-child actor is destroyed. The egg must then release its
+original payout and the player must physically collect the loose coins.
+
+Accepted full selected interaction:
+- Same ordinary walking/tongue/swallow prefix as the accepted swallow test.
+- Original Scuttlebug UID21 OnTurnIntoEgg1883, cleanup1885.
+- Original egg UID172 appears1884: param208, normal variant1, coin payload3.
+- Ordinary stick movement wakes Yoshi before the attack/throw press2450.
+- Egg enters flight2450, hits the nearby original wall and bursts2476.
+- Exactly one original payout creates three yellow coins UID173/174/175.
+- Walking begins2550 and follows their observed original landing positions.
+- Actual pickups: UID175 at2596 (counter1), UID173 at2604 (counter2),
+  UID174 at2634 (counter3). Lifetimes immediately before pickup are151/147/132.
+  Original pickup zeroes the timer/marks destruction, with the real counter
+  increasing on each same tick and Yoshi at the corresponding coin.
+- No coin expiry is counted as a pickup. No coin lifetime, physics, position,
+  actor state, health, mission, reward or saved progress is forced.
+-5000 muted frames, exit0, audio errors0, no audible submitted samples/death.
+- Final60 samples: grounded Wait, enabled control and neutral input. Both whole
+  isolated saves remain byte-identical; Star total stays2. Screens reviewed.
+
+Earlier diagnostics remain preserved and are not promoted to full acceptance:
+the first capture attacked after enemy contact; a standing throw press only
+woke Yoshi's idle animation; a backward walking throw released coins down the
+corridor; the first near-wall observation released coins but did not collect
+them. The final replay preserves the successful capture and near-wall throw,
+then adds normal walking to the recorded coin landing positions. The strict
+checker rejects wake-only input as flight and labels expired coins incomplete.
+
+Remaining: original course exit/re-entry with Yoshi and a new payout, stomping,
+child behavior/coin suppression, character-cap behavior, BBH placements and
+other encounters. Audio fidelity is not established by muted tests. Ordinary
+enemy coins do not add an entry to the Power Star campaign evidence ledger.
+Full native PC-port development goal remains active and incomplete.

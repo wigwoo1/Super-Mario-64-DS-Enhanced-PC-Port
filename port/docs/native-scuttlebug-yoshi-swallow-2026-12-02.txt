@@ -1,0 +1,50 @@
+Native Scuttlebug: selected Yoshi swallow and three-coin egg -- December 2, 2026
+Status: VERIFIED for capture, original swallowing callback and egg payload.
+Later follow-up: selected egg flight/release and three real pickups now pass;
+see native-scuttlebug-yoshi-reward-2026-12-02.txt. This earlier checkpoint keeps
+its original capture-only runtime scope below.
+Egg throwing, released-coin collection, reset and other variants are separate
+acceptance gates. This checkpoint does not certify them or the full game.
+
+The original actor returns6 from OnYoshiTryEat. OnTurnIntoEgg registers its
+three coins on Yoshi's egg when he is not collecting a character cap. The
+normal non-child actor then marks itself for destruction. Child/reset and
+cap-wearing behavior have not been accepted by this test.
+
+The actual installed diagnostic executable was used:
+SHA256 D8C0934D19C5893D0BAD2734721333FCE96E1ADBB2FE989F5BC2E1099C31254C
+Source revision 3f8b96466248c067ef7b1c69c97800e6fa6fd103.
+Its actual F: launcher, executable and shared asset path were observed.
+The diagnostic picker confirmed the original HMC Mission1 through normal
+D-pad/A inputs. The test uses an isolated copy of the existing2-Star Yoshi
+save, not earned full-campaign HMC access. Personal saves are untouched.
+
+An initial late, misaligned approach failed: the Scuttlebug hit Yoshi before
+the attack press, and no egg was created. That run is explicitly diagnostic
+and the strict acceptance checker rejects it. A second route preserves the
+opening path, aims its last walking point toward the observed moving bug,
+and supplies an earlier ordinary attack edge, followed by ordinary R/swallow.
+No player, actor, collision, health, mission, reward or progress state is forced.
+
+Accepted selected encounter:
+- Authored normal Scuttlebug UID21, param0, original three-coin allocation.
+- Yoshi uses his original tongue/power action, followed by St_Swallow_Main.
+- Original OnTurnIntoEgg runs once at1883, with coin count3; cleanup1885.
+- Egg UID172 appears1884, param208: normal variant1, three-coin payload.
+- It remains in original trailing state0 through4500. Course credit stays0;
+  no loose reward coins appear before the egg releases them.
+- Final60 samples show grounded Wait, enabled control and neutral input.
+-4500 muted frames, exit0, audio errors0, no audible submitted samples.
+- Both whole isolated save files remain byte-identical to their seeds.
+- Mouth-full and trailing-egg screenshots were reviewed and shown.
+
+Original Scuttlebug.cpp/header, Player.cpp and daYegg_c.cpp bytes are unchanged.
+No game code changes or new compilation were needed. Earlier72/72 source
+technical tests and reconstructed native-data audit retain their recorded
+scope; they were not rerun for private walking/button changes alone.
+The F: diagnostic installation and public ROM-free kit remain unchanged.
+
+Private runtime/checker/proof artifacts stay local. No ordinary enemy coin
+reward is added to the Power Star campaign ledger. Remaining acceptance:
+egg flight/release/physical coin pickups, original course reset with Yoshi,
+stomping, cap variant, child behavior, BBH placements and wider gameplay.

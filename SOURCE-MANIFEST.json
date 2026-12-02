@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "a51253af549cf5f837a142af89c028d249ed85c00a1923d72206bc397a6d2415",
-      "bytes": 95512
+      "sha256": "16624a979241c2781c2efcb5560f73de6c83372161b155db0be7a55fdeebd105",
+      "bytes": 95664
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7159,6 +7159,11 @@
       "bytes": 3266
     },
     {
+      "path": "port/docs/native-penguin-integration-2026-12-02.txt",
+      "sha256": "f338c7cad94113920c0a28801bd7a09f12270d6ec16e398b6edf075e6dac3381",
+      "bytes": 3928
+    },
+    {
       "path": "port/docs/native-piranha-plant-2026-12-02.txt",
       "sha256": "7b7125fd7ea4b4526e16c9e6ac628b8a6f980fb2d0f3b6df672e0adf1895ee33",
       "bytes": 4678
@@ -7267,6 +7272,21 @@
       "path": "port/docs/native-scuttlebug-original-cycle-2026-12-02.txt",
       "sha256": "c7238e714c65639b66ca7fa3db6bb53d039ee48f01e5d3e751d46728958b19d7",
       "bytes": 4074
+    },
+    {
+      "path": "port/docs/native-scuttlebug-yoshi-original-cycle-2026-12-02.txt",
+      "sha256": "975852f37fb749a31f872ab9e782ef22aafd26d44434805365092641caf72f64",
+      "bytes": 4185
+    },
+    {
+      "path": "port/docs/native-scuttlebug-yoshi-reward-2026-12-02.txt",
+      "sha256": "f3c136c8f2285ab0b9efd80e98505b61107b31a85a26ffe764ad3eba93dfe6a9",
+      "bytes": 3528
+    },
+    {
+      "path": "port/docs/native-scuttlebug-yoshi-swallow-2026-12-02.txt",
+      "sha256": "31090333b42d3484ee16c3d4df73e63f5b17666ac1e291ed00e48c7d300a85da",
+      "bytes": 3157
     },
     {
       "path": "port/docs/native-second-cannon-2026-10-19.txt",
@@ -7595,8 +7615,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "43f8a1f51359396380e4e3838ea83ce4e9942138e361c0444921a91b0c45ad99",
-      "bytes": 35305
+      "sha256": "a7a8424b747d61f4f94cf6a9f890ad5f493370dd9f9fc109ebbe952d0fa3b077",
+      "bytes": 36158
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7750,8 +7770,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "df75a4d7f78b199c7c6fe084d3a1b268be14dcf43fa98f155333824e5f11d0a6",
-      "bytes": 79418
+      "sha256": "3a34d5a1abbaf6a9ef282a48c2401f9e5dae6d867ceb526f2e91c98475bc3467",
+      "bytes": 79904
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8220,8 +8240,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "aabba8e51047ffa058226497cddcac4fbdc28c734ae727818880af664283824a",
-      "bytes": 934325
+      "sha256": "2dc9738b0fa71dba8cdeed157948a4672c94259c095496d8ffd2e91ea7008d76",
+      "bytes": 935670
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8430,8 +8450,8 @@
     },
     {
       "path": "port/ntr/input.cpp",
-      "sha256": "a148c5ec5ef6a704dddf99dda585e98e480bb444264d97a6cd7457e0e39e5d35",
-      "bytes": 23926
+      "sha256": "6d86e0a92e841c3dc60cf1053b88cedbb928e50c68eeb515e73707c4561cb9e0",
+      "bytes": 24244
     },
     {
       "path": "port/ntr/io.cpp",
@@ -9250,8 +9270,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "01a6985b2cd7ef56ddce44d5e6526f7be721a6c32baa3fa76e1074989f722a84",
-      "bytes": 76425
+      "sha256": "4d17f70502bdc33d966bcf01121c2cb14aa88c97c855f3349a75d460ee6d815a",
+      "bytes": 76757
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9415,8 +9435,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "ca8a3d9171c2a6340b6f3dca6f8d60595ec402edcccd656c989cc4aa59c32869",
-      "bytes": 118840
+      "sha256": "66be5129a640c113cdf711068f65345238e0da58ca2200e3d6ed092697e674f2",
+      "bytes": 119114
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9710,8 +9730,8 @@
     },
     {
       "path": "port/tools/host_headers.py",
-      "sha256": "2c113939d2773b7b2e3467dcf1b55374f8269b8ef0fea95307de35587700b976",
-      "bytes": 3598
+      "sha256": "4dd8d4e3075bd4d0ef01ca8555e72ba0d765144ccdb87ed1b12aef085f231eb7",
+      "bytes": 3951
     },
     {
       "path": "port/tools/hostgen.py",
@@ -9780,8 +9800,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "c9c0421b202a9cfa07aabca9984c52c80d150ca18c53be0ab4e901c12b4a4161",
-      "bytes": 34185
+      "sha256": "2fd810bb6bc609b3073b911bc93ee4761f1a315b2d742ceffbe37fee32e435fc",
+      "bytes": 34274
     },
     {
       "path": "port/tools/linkage.py",
@@ -9830,8 +9850,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "62ef8b11816937bbac2a48bf0612e04f7867aea1b1be484f760c37e6bea6f8b2",
-      "bytes": 19945
+      "sha256": "492ce08dd320a772b3c8d9a548815901c1ac8adce22d7cb2800ea1a6843ebdc4",
+      "bytes": 20412
     },
     {
       "path": "port/tools/native_kit_data.py",
@@ -9887,6 +9907,11 @@
       "path": "port/tools/pc_title_session.py",
       "sha256": "79fe4bbb34998f52ca05c9f96bf999cf473e98eaf136e0fc27128a00d94833f3",
       "bytes": 662
+    },
+    {
+      "path": "port/tools/penguin_host.py",
+      "sha256": "87e83b81ae2b478182eb4a02d79d89b4d847725e7a97ef7167714ff4e374b05d",
+      "bytes": 12548
     },
     {
       "path": "port/tools/picture_gate_host.py",

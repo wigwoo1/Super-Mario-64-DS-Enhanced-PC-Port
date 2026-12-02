@@ -341,6 +341,14 @@ static PcNativeActorProfile pc_boo_profile = {
 extern "C" void *daFPknBall_c_classInit();
 extern "C" void *daPkn_c_classInit();
 extern "C" void *daSpd_c_classInit();
+extern "C" void *daPgBby_c_classInit();
+extern "C" void *daPgMthr_c_classInit();
+static PcNativeActorProfile pc_baby_penguin_profile = {
+    (void *)&daPgBby_c_classInit,256,114,0x808282,0x28000,0x28000,0x1000000,0x1000000
+};
+static PcNativeActorProfile pc_mother_penguin_profile = {
+    (void *)&daPgMthr_c_classInit,257,115,3,0xa0000,0x96000,0x1000000,0xaf0000
+};
 static PcNativeActorProfile pc_scuttlebug_profile = {
     (void *)&daSpd_c_classInit,255,113,0x10000007,0x32000,0x46000,0x1000000,0x7d0000
 };
@@ -1124,6 +1132,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[209] = &pc_boo_profile;
     data_020a4bb8_storage[250] = &pc_piranha_profile;
     data_020a4bb8_storage[255] = &pc_scuttlebug_profile;
+    data_020a4bb8_storage[256] = &pc_baby_penguin_profile;
+    data_020a4bb8_storage[257] = &pc_mother_penguin_profile;
     data_020a4bb8_storage[210] = &pc_big_boo_profile;
     data_020a4bb8_storage[254] = &pc_boo_fireball_profile;
     data_020a4bb8_storage[195] = &pc_luigi_reflection_profile;

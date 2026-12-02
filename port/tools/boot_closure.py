@@ -25,6 +25,7 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "daObjTbox_c_classInit", "daObjAbuku_c_classInit", "daObjShell_c_classInit",
                  "daManta_c_classInit", "daWater_Ring_c_classInit",
                  "daPkn_c_classInit", "daSpd_c_classInit", "_ZN10ScuttlebugD1Ev",
+                 "daPgBby_c_classInit", "daPgMthr_c_classInit", "_ZN6Player8IsDivingEv",
                  "daObjKsWater_c_classInit",
                  "daWarpkun_c_classInit", "_ZN11daWarpkun_cD1Ev",
                  "daObjMc_Metalnet_c_classInit",
@@ -909,6 +910,10 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name == 'daPkn_c.cpp':
                     import piranha_host
                     transformed=piranha_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name in ('d_a_pg_bby.cpp','d_a_pg_mthr.cpp'):
+                    import penguin_host
+                    transformed=penguin_host.transform(root,transformed,path.name=='d_a_pg_bby.cpp')
                     rewrites+=1
                 if path.name == 'Scuttlebug.cpp':
                     import scuttlebug_host

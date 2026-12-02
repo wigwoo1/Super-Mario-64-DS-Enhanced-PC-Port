@@ -1,0 +1,66 @@
+Native Scuttlebug: Yoshi original course cycle and two egg rewards
+December 2, 2026. Status: VERIFIED for the selected authored normal HMC bug.
+This extends the one-visit Yoshi swallow/reward checkpoints. It does not
+certify child/cap/stomp/BBH variants, a full campaign or a stable release.
+
+Local test executable SHA256:
+0569C34F87E60E4D229EFFEAB8B20D1E3C9E04BCB76A9A24A3A05C4407B4CC17
+Explicit native-game target build passed. Existing full technical suite72/72
+PASS71.36s; linked native actor/data audit passed on this new executable.
+The initial default build rebuilt the tests/library but excluded the game;
+the unchanged EXE hash caught that before gameplay. The explicit game build
+and subsequent new-EXE native-data audit are the relevant build evidence.
+
+Only opt-in replay timing changed in port/main.cpp and port/ntr/input.cpp.
+The same original HMC walking marker synchronizes recorded buttons, timed
+stick movement and a walking-route hold across both visits. This uses the
+existing replay clock/normal-input mechanisms. It does not move actors or
+players, alter physics/collision/health/mission/rewards or force transitions.
+It requires explicit automation/cycle switches and the original lifecycle.
+Other test modes and ordinary play retain their previous scheduling.
+Original Scuttlebug/header, Player and egg source bytes remain unchanged.
+
+The isolated QA seed copies the previously used31-Star Mario access fixture,
+changes only its saved character byte to Yoshi and recomputes the original
+native save checksum. All earlier access is prepared, not an earned campaign.
+No personal save changes. Initial HMC entry uses the diagnostic picker and
+ordinary Mission1 selection. Everything after Exit Course uses original
+castle/basement doors, walking/jumps, pool entrance and mission selection.
+
+Observed physical scene sequence:
+HMC13 active1310 -> castle2 active3555 -> basement4 active7050 -> HMC13 active12920.
+Exit Course requested3300; original stage unloading clears the coin counter3554.
+All six old Scuttlebugs clean up. On return, six disjoint fresh actor IDs have
+the original authored home positions/params, coin allocation3 and initial states.
+The first walking marker is reached1578 and repeated13188; replay clock shift
+11610, with actual timed-stick input observed again at its shifted interval.
+
+First visit:
+Normal Scuttlebug UID21 ready1309; original OnTurnIntoEgg1883/cleanup1885.
+Egg UID172, param208, three-coin payload; flight2450, one wall payout2476.
+Actual coin pickups UID175@2596(counter1,timer151),173@2602(counter2,timer148),
+174@2616(counter3,timer141). The first counter reaches3 before Exit Course.
+
+Second visit:
+Fresh normal Scuttlebug UID300 ready12919; original egg callback13493/cleanup13495.
+Fresh egg UID451, param208; flight14060 and one wall payout14086.
+Actual pickups UID454@14206(counter1,timer151),452@14212(counter2,timer148),
+453@14226(counter3,timer141). New visit starts0 and reaches3. Every original
+coin is collision-eligible and alive before pickup; original pickup clears
+its timer/marks destruction and the real counter increases on the same tick.
+Expiry is not counted as collection. The selected bugs submit visible geometry
+before capture on both visits. No artificial coin lifetime or award is used.
+
+19000 muted frames, exit0, audio errors0 and zero audible submitted samples.
+Final60 samples show ordinary grounded Wait with enabled control and neutral
+input. No death. Star total31 and both whole isolated saves remain unchanged.
+First payout, actual castle/basement traversal, fresh bug and second payout
+screenshots were reviewed and shown. This remains selected runtime coverage.
+
+The existing F: diagnostic/public ROM-free kit remains the earlier D8 build
+from source3f8b96466248c067ef7b1c69c97800e6fa6fd103. No installation or release
+was changed by this test. Source publication/reconstruction, when due, must
+review the new opt-in code and documentation and retain the exact build scope.
+Keep all private QA seeds, extracted data, traces, screenshots and full embedded
+executables local. Ordinary enemy coins add no Power Star ledger entry.
+Overall native PC-port goal remains active and incomplete.

@@ -275,6 +275,10 @@ void input_poll() {
     // Explicit timed stick segments must win over route-controller input so
     // replays can hand control back to the game between scripted movements.
     if (automation_only && automation_only[0]=='1') {
+        const char *cycle=std::getenv("SM64DS_PC_TEST_SCUTTLEBUG_YOSHI_CYCLE");
+        const auto schedule_poll=cycle && std::strcmp(cycle,"1")==0 &&
+            g_test_button_schedule_shift && g_input_poll_count>=g_test_button_schedule_shift
+            ? g_input_poll_count-g_test_button_schedule_shift : g_input_poll_count;
         const char *segment=std::getenv("SM64DS_PC_TEST_STICK_SCHEDULE");
         while(segment && *segment) {
             unsigned long long begin=0,end=0;
@@ -282,7 +286,7 @@ void input_poll() {
             if(std::sscanf(segment,"%llu:%llu:%ld:%ld%n",&begin,&end,&x,&y,&consumed)==4 &&
                consumed>0 && (!segment[consumed] || segment[consumed]==',') &&
                begin>0 && end>begin && x>=-32768 && x<=32767 && y>=-32768 && y<=32767 &&
-               g_input_poll_count>=begin && g_input_poll_count<end) {
+               schedule_poll>=begin && schedule_poll<end) {
                 g_state.left_x=static_cast<int16_t>(x);
                 g_state.left_y=static_cast<int16_t>(y);
             }

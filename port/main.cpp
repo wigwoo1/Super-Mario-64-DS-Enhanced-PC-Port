@@ -9897,6 +9897,26 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const char *trapdoor_recovery=std::getenv("SM64DS_PC_TEST_TRAPDOOR_RECOVERY");
         const bool trapdoor_mode=level==46 && jump==3 && trapdoor_recovery && !std::strcmp(trapdoor_recovery,"1");
         if(horizontal_reached && height_reached && !trapdoor_mode) {
+            // Opt-in Scuttlebug QA: replay the proven ordinary inputs from
+            // the same entrance marker on both visits, not from wall time.
+            const char *scuttle_cycle=std::getenv("SM64DS_PC_TEST_SCUTTLEBUG_YOSHI_CYCLE");
+            const char *scuttle_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+            if(!route_override && level==13 && player->mCharacter==3 &&
+               x==-6100 && y==2000 && z==5900 && scuttle_cycle &&
+               !std::strcmp(scuttle_cycle,"1") && scuttle_auto &&
+               !std::strcmp(scuttle_auto,"1") &&
+               std::getenv("SM64DS_PC_TEST_LAVA_BRIDGE_LIFECYCLE")) {
+                static uint64_t first_marker=0;
+                if(!replay_lava_bridge_reentered) first_marker=tick;
+                else if(first_marker) {
+                    replay_blizzard_route_clock_shift=tick-first_marker;
+                    ntr::input_test_button_schedule_shift(replay_blizzard_route_clock_shift);
+                    std::fprintf(stderr,"[native Scuttlebug Yoshi cycle] marker tick=%llu first=%llu shift=%llu\n",
+                        static_cast<unsigned long long>(tick),
+                        static_cast<unsigned long long>(first_marker),
+                        static_cast<unsigned long long>(replay_blizzard_route_clock_shift));
+                }
+            }
             const char *blizzard_mode = std::getenv("SM64DS_PC_TEST_BLIZZARD_CAP");
             if (!route_override && level == 19 && waypoint == 37 &&
                 blizzard_mode && *blizzard_mode == '2') {

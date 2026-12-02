@@ -20,7 +20,7 @@ def main() -> int:
     # Quoted nested includes search beside their parent first. Mirror all
     # consumers of the adapted state header so none bypass the host overlay.
     native = {'dMgState_c.h', 'daObj_Mip_Key_c.h', 'daObjCannonShutter_c.h',
-              'daObjHatenaBlock_c.h', 'daUdlift_c.h', 'PathLift.h', 'daObjKsWater_c.h', 'daWater_Ring_c.h'}
+              'daObjHatenaBlock_c.h', 'daPgBby_c.h', 'daUdlift_c.h', 'PathLift.h', 'daObjKsWater_c.h', 'daWater_Ring_c.h'}
     while True:
         expanded = native | {p.name for p, text in headers.items() if any(
             '#include "' + name + '"' in text for name in native)}
@@ -38,6 +38,11 @@ def main() -> int:
         if source.name == 'daObj_Mip_Key_c.h':
             transformed = transformed.replace('typedef int (daObj_Mip_Key_c::*MipKeyPMF)();',
                 'typedef int (*MipKeyPMF)(daObj_Mip_Key_c *);')
+        if source.name == 'daPgBby_c.h':
+            anchor='typedef int (daPgBby_c::*StateFunc)();'
+            if transformed.count(anchor)!=1: raise ValueError('Baby penguin callback layout changed')
+            transformed=transformed.replace(anchor,
+                'struct StateFunc { int (*call)(daPgBby_c *); int adjustment; };')
         if source.name == 'daWater_Ring_c.h':
             anchor='''        int (daWater_Ring_c::*init)();
         int (daWater_Ring_c::*execute)();'''

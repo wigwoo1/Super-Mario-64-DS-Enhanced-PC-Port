@@ -1,0 +1,60 @@
+Native baby and mother penguins -- 2026-12-02
+Status: PARTIALLY VERIFIED. Build/data linkage verified; gameplay NOT accepted.
+
+The recovered baby256 and mother257 actor sources are included through native
+factories. Their matched original sources and headers remain unchanged.
+Host-only penguin_host.py adapts ARM member-function callback records to Win32
+function/adjustment pairs with the original8-byte callback/16-byte state stride.
+Original object sizes and state/carrier/player field offsets have static checks.
+Canonical resource handles retain the original eleven resource IDs; four carry
+offsets, six baby state pairs and three mother state pairs retain original rules.
+Read-only environment-controlled actor/render traces are available for QA.
+
+The initial cached graph omitted both new translation units. Explicit CMake
+configuration included them. Its first link then identified three dependencies:
+Player::IsDiving and the two mother animation pointer tables. The original
+IsDiving source is now an explicit closure root. Native tables02112c04 and
+02112c0c point to the canonical BTP/BCA handles in original order, checked
+against extracted original table bytes and final native addresses. No DS raw
+handle addresses are used as host pointers. link_data excludes duplicate data.
+
+Successful native game EXE SHA256:
+6ab740591f7807ed11f25a9694840e276d5f1da7a6cf48dfd72503b72c118ebd.
+Explicit sm64ds_pc build PASS. Linked native actor/data audit PASS including
+penguin profile/resource/state/carry/table checks. Default build PASS; full
+existing CTest suite72/72 PASS in65.90seconds. These are technical checks and
+do not prove penguin rendering, pickup, return or rewards work.
+
+Private muted scouts used copied prepared31-Star Mario access, diagnostic
+initial course10 entry and the original mission selector. The save has no
+CCM Stars and exposes only Mission1. S1 requested unavailable Mission2; S2
+requested1 but had no post-ready confirmation. S3 added A1250: observed
+phase0->2, but no course entry. S4 requested existing state-aware selector
+driving through KoopaMode=select/LifecycleCourseLevel10/LifecycleMission1;
+still no confirmed mission or actor trace. Each game ran3000mutedframes/exit0;
+the harness correctly rejected the missing expected mission confirmation.
+Fixed A1100 precedes observed selector ready1196. In S3 A1250 changes phase2.
+No blind extra-button retries or actor/pose/progress/mission writes accepted.
+
+Stop after the focused timed-confirm and state-aware-driver failures. Recommend
+Sol Very High next, per user order before Sol Max/Astra. Inspect input dispatch:
+port/main.cpp trace_script_progress, pc_replay_koopa and
+replay_lava_bridge_lifecycle; pc_star_select_status observation; actual physical
+held/pressed data reaching dScStarSel_c::Behavior. Determine why configured
+state-aware pulses do not appear. Preserve the original menu and all prior
+working pilots. No new replay should bypass it or change mission/save progress.
+
+Next acceptance: original mission entry, all three authored actors, actual
+model/animation rendering, collision and Mario pickup/carry. Then real terrain
+return to the mother, original correct/wrong/no-baby dialogue, real Star2
+release/collection/save, duplicate credit and reset/resource lifecycle.
+The correct baby is param0, impostor param1, mother param2. Do not synthesize
+an actor/reward or place Mario beside the mother to claim the route works.
+
+At this gameplay checkpoint F: retained the verified D8 Scuttlebug diagnostic
+and public main was3f8b9646. Sources may be synchronized separately as explicitly
+unfinished development work; no penguin build kit is accepted for publication.
+Existing assets and personal saves/settings remain protected. Physical
+Bluetooth SwitchPro acceptance LAST.
+Full150 normally earned campaign, minigames and requested enhancements remain
+unfinished. Overall goal must not be marked complete at this checkpoint.
