@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "7a6e5f9f865da0afb90cca5326aa141efb929c4d8bb574bd506c55d2ecb91e96",
-      "bytes": 93511
+      "sha256": "6c87bc8576bd69393b2ffae466f5c0995ebdf83d8599400595064bb820485927",
+      "bytes": 93667
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6942,6 +6942,11 @@
       "path": "port/docs/native-item-block-integration-2026-10-24.txt",
       "sha256": "a7e2110b6d34172760ff12c755a0bdf14b2938e847784578e184571a98786489",
       "bytes": 6679
+    },
+    {
+      "path": "port/docs/native-jolly-roger-bay-rocks-2026-12-02.txt",
+      "sha256": "23996ca2d0429d3a46b34a0730f90a25da2ad198b00f89044aebab74a3f03a28",
+      "bytes": 2704
     },
     {
       "path": "port/docs/native-kaidan65-integration-2026-10-28.txt",
@@ -7680,8 +7685,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "5e8dc2f3fe91021cf36ed5cfeb1f757cb9198f71abd04aaf92e84e71989946e7",
-      "bytes": 76783
+      "sha256": "0bcda9f368797a193753da75e06f1d64f966d0fecec687ecbd6b7201573ddabc",
+      "bytes": 77023
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9335,8 +9340,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "2298e1465edc37d55ed8ff3ebc93a6c436b84a6fee272238d12607a5e018f562",
-      "bytes": 115210
+      "sha256": "b0f3e70df5ff24989e6ee4229f37f93326c4261d0762419ffe6d0dc89325189a",
+      "bytes": 115645
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10015,8 +10020,8 @@
     },
     {
       "path": "port/tools/warp_pipe_host.py",
-      "sha256": "cccfcd987986110ce35dc59389699e44c226bf07460abe119afdd8ff4d6b429f",
-      "bytes": 3308
+      "sha256": "d745f9cc497fbd5bfa3d0c45bb0e186b357e1130e22406d24b23e8744c7bbd5c",
+      "bytes": 4522
     },
     {
       "path": "port/tools/whomp_host.py",

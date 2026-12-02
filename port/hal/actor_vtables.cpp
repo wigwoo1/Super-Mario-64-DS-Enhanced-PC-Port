@@ -759,6 +759,10 @@ static PcNativeActorProfile pc_sky_path_lift_profile = {
     (void *)&daLinelift2_c_classInit_KM3_LIFT,157,302,2,0x100000,0x300000,0x1000000,0
 };
 extern "C" void *daObjSimpleBg_c_classInit_DOKAN();
+extern "C" void *daObjSimpleBg_c_classInit_KI_IWA();
+static PcNativeActorProfile pc_bay_rock_profile = {
+    (void *)&daObjSimpleBg_c_classInit_KI_IWA,61,185,2,0,0x500000,0x2000000,0
+};
 extern "C" void *daObjSimpleBg_c_classInit_BK_TOWER();
 extern "C" void *daGrock_c_classInit();
 static PcNativeActorProfile pc_hmc_rock_profile = {
@@ -1179,6 +1183,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[144] = &pc_firesea_path_lift_profile;
     data_020a4bb8_storage[157] = &pc_sky_path_lift_profile;
     data_020a4bb8_storage[298] = &pc_warp_pipe_profile;
+    data_020a4bb8_storage[61] = &pc_bay_rock_profile;
     data_020a4bb8_storage[90] = &pc_docks_submarine_profile;
     data_020a4bb8_storage[133] = &pc_dark_world_seesaw_profile;
     data_020a4bb8_storage[143] = &pc_fire_sea_seesaw_profile;
