@@ -10097,6 +10097,9 @@ static bool replay_lava_bridge_lifecycle() {
         const int requested=std::atoi(configured);
         if(requested>=0 && requested<52)course_level=requested;
     }
+    const bool snow_mission_qa = course_level==19 &&
+        (std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT") ||
+         std::getenv("SM64DS_PC_TEST_FLYGUY_FIREBALL"));
     static int phase=0;static uint64_t began=0,jumpUntil=0,nextJump=0;
     const auto tick=ntr::rt_frame();
     auto event=[&](const char *name){std::fprintf(stderr,"[native lava bridge lifecycle] %s tick=%llu level=%d phase=%d\n",name,static_cast<unsigned long long>(tick),int(data_0209f2f8),phase);};
@@ -10108,9 +10111,9 @@ static bool replay_lava_bridge_lifecycle() {
     if(!phase) {
         // The initial course selector can appear much later than the early
         // boot button pulses when shaders/assets are cold. For the
-        // Moneybags re-entry replay, select the requested mission from the
+        // Snowman's Land re-entry replays, select the requested mission from the
         // selector's actual state instead of relying on guessed poll times.
-        if(course_level==19 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT")) {
+        if(snow_mission_qa) {
             unsigned selected=0,selectionPhase=0,selectionMode=0,confirmed=0,selectionReady=0;
             if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
                 const unsigned target=unsigned(pc_test_mission()-1);
@@ -10165,7 +10168,7 @@ static bool replay_lava_bridge_lifecycle() {
         if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
             if(course_level==28 && std::getenv("SM64DS_PC_TEST_RAINBOW_CASTLE_ENTRY"))return replay_rainbow_castle_entry();
             const bool select_mission=course_level==21 || std::getenv("SM64DS_PC_TEST_OWL_CYCLE") ||
-                (course_level==19 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT"));
+                snow_mission_qa;
             const unsigned target=select_mission ? unsigned(pc_test_mission()-1):0;
             if(selectionReady && !confirmed && selectionMode==0 && tick%20<3)
                 buttons=select_mission ? (selected==target ? 1 : selected<target ? 0x10 : 0x20)
