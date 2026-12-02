@@ -423,6 +423,10 @@ static PcNativeActorProfile pc_silver_star_block_tag_profile = {
     (void *)&daObjBlockItemTag_c_classInit_BLK_SLVSTAR_TAG,324,322,2,0x60000,0x200000,0x1000000,0
 };
 extern "C" void *daObjTbox_c_classInit(), *daObjAbuku_c_classInit();
+extern "C" void *daObjShell_c_classInit();
+static PcNativeActorProfile pc_clam_profile = {
+    (void *)&daObjShell_c_classInit,315,313,3,0x60000,0x100000,0x2000000,0
+};
 extern "C" void *daObjKsWater_c_classInit();
 // Original ov017 KS_MIZU descriptor: water waits for all room chests.
 static PcNativeActorProfile pc_ship_water_profile = {
@@ -1260,6 +1264,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[329] = g_profile_SECRET_COIN;
     data_020a4bb8_storage[330] = &pc_number_profile;
     data_020a4bb8_storage[13] = &pc_treasure_chest_profile;
+    data_020a4bb8_storage[315] = &pc_clam_profile;
     data_020a4bb8_storage[62] = &pc_ship_water_profile;
     data_020a4bb8_storage[291] = &pc_air_bubble_profile;
     data_020a4bb8_storage[269] = &pc_cap_reward_profile;

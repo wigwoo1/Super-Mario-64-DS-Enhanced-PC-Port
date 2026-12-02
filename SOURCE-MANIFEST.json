@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "4a051fcd85f10dd4d46453af66579e53d94a2904ed6ce90b5ac80c2599a0176e",
-      "bytes": 94149
+      "sha256": "1fafdf443f21c4da0b631aa1361263e557fe9823e824fc78fab1cccaa9599fd2",
+      "bytes": 94295
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6882,6 +6882,11 @@
       "path": "port/docs/native-footsteps-2026-10-21.txt",
       "sha256": "8582ef0370c80d847d8868899bac6e1c565f85045aa06ea3780c6ab21cad713e",
       "bytes": 2649
+    },
+    {
+      "path": "port/docs/native-giant-clam-2026-12-02.txt",
+      "sha256": "eb88ba692ef96d8e7eb8f53fe56b6946250ef65b440e381ee5cd589a566d3b56",
+      "bytes": 13709
     },
     {
       "path": "port/docs/native-goomba-build-status-2026-10-16.txt",
@@ -7550,8 +7555,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "832b3aa4663098699ec622f7422b6480d2fccf20ea893d6b384a6b63f21d99bd",
-      "bytes": 32543
+      "sha256": "f77dc34f7bf6afd71dc598728bab05ae2faf6b41933a2ebaf1a3b874a4319ebd",
+      "bytes": 33200
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7705,8 +7710,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "5e7a6e0e9191f15e5af65b7a969d3c80674d6aeb476bab9e354e65f29424cbc5",
-      "bytes": 78279
+      "sha256": "a417f3b9eb270e331c2fab6021b46e6d054f17f03aa55e2150f5ce285793aaac",
+      "bytes": 78499
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9200,8 +9205,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "59461085e436e0357fbab68acaf903d5af27b931aaaec9acaf1aeaa1a46660fe",
-      "bytes": 75420
+      "sha256": "18717e0c57cb1fc922420fbf4a3fd759adcc0e678b68d5c30c6e5dab00a2741c",
+      "bytes": 75637
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9365,8 +9370,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "ce9f4d09e5646e824019b6905a38caeac3515b57b45333ed919e59cedcb96b0a",
-      "bytes": 117124
+      "sha256": "709d1d9ee966313784403eb7b5419714308fe096eb29cdef86294b2b73eaf7e8",
+      "bytes": 117196
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9542,6 +9547,11 @@
       "path": "port/tools/chuckya_host.py",
       "sha256": "cf96addb3607ebce33745f02ed689e3d70e47ba8367ace91d540544e83344526",
       "bytes": 6414
+    },
+    {
+      "path": "port/tools/clam_host.py",
+      "sha256": "7175feb47d04d32a431d140cfadb38d4d16f4e4838270f1bc013d945838f3fd8",
+      "bytes": 4098
     },
     {
       "path": "port/tools/crate_host.py",
@@ -9770,8 +9780,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "cd8d4f86184e5a9ff558b085dabb785d339f9cb00f649f9b7cf441e5ff597c16",
-      "bytes": 17976
+      "sha256": "730bfdf022185b8eaa0927c760122d82939d0ad57ced3a44843eb141f6ee4d9d",
+      "bytes": 18434
     },
     {
       "path": "port/tools/native_kit_data.py",

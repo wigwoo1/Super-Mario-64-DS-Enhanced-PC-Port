@@ -845,6 +845,7 @@ def main():
             ('pc_ambient_sound_profile','daSetSE_c_classInit',2,0x0210b47c),
             ('pc_healing_heart_profile','daObjHeart_c_classInit',2,0x02109c50),
             ('pc_treasure_chest_profile','daObjTbox_c_classInit',64,0x0211c4e8),
+            ('pc_clam_profile','daObjShell_c_classInit',64,0x0211c5a4),
             ('pc_ship_water_profile','daObjKsWater_c_classInit',17,0x02111bd4),
             ('pc_air_bubble_profile','daObjAbuku_c_classInit',2,0x02108940),
             ('pc_arrow_left_profile','daObjYajirusi_c_classInit_YAJIRUSI_L',98,0x0213c398),

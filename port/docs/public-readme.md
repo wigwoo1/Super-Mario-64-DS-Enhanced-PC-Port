@@ -15,6 +15,15 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Native giant clams now load their original models and animations. Selected
+  Dire Dire Docks tests cover opening/closing collision timing, actual damage
+  and recovery, the hidden 1-Up pickup, and original castle/portal re-entry
+  followed by another pickup without extra credit per visit. Tests use isolated
+  prepared prerequisites and muted audio. The Jolly Roger Bay observation route
+  still dies underwater; other placements/characters, long-session resource
+  accounting and full popup framing remain unverified. Each downloadable kit
+  has its own reconstruction/runtime record. See
+  `port/docs/native-giant-clam-2026-12-02.txt` for exact scope.
 - Native treasure chests and air bubbles are connected. Selected Jolly Roger
   Bay cave checks cover wrong-order reset, correct opening, Star collection,
   saving, repeat credit and original course re-entry. Selected Dire Dire Docks

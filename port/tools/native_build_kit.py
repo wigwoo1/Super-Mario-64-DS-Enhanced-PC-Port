@@ -83,6 +83,11 @@ def main():
     metadata['status']=(
         f'Experimental incomplete native port. Format 2 omits all {len(DATA_SOURCES)} reviewed ROM-derived '
         'data objects, including camera/minigame/stage-sound data, for local regeneration. '
+        'Native giant clams have selected Dire Dire Docks opening/closing, damage/recovery, '
+        'hidden 1-Up pickup and original course re-entry/recollection checks. Each visit '
+        'grants one life. Prepared prerequisites and diagnostic initial entry are explicit. '
+        'The bay observation route still dies underwater; other placements/characters, '
+        'long-session resources, full popup framing and listening fidelity remain open. '
         'Selected recorded native builds verify treasure-chest ordering, cave/underwater Star '
         'collection/save/repeat and course reset. Native ship water drains after the original '
         'single chest opens; natural air bubbles pass pickup, timer expiry and moving-water '

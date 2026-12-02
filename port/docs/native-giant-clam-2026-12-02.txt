@@ -1,0 +1,209 @@
+Native giant clam integration - December2,2026
+Status: PARTIALLY VERIFIED. Spawning, selected rendering, repeated original
+open/close and collision gates pass. The selected Dire Dire Docks chest/clam
+route now passes through safe surface recovery; selected direct damage and
+underwater hurt recovery also pass. Original Docks course reset/resource
+reuse and one actual contained hidden1-Up pickup now pass. The bay circling
+route does not.
+No stable promotion or latest F installation of this candidate.
+
+Original OBJ_SHELL actor315, daObjShell_c, factory0211ad70, profile ov064
+0211c5a4. Priorities315/313, flags3, vertical clip0x60000, radius0x100000,
+distance0x2000000 and far0 are checked against the local original overlay.
+Connect the existing native factory/registry/closure architecture. Original
+src/actors/daObjShell_c.cpp and include/daObjShell_c.h remain unchanged.
+
+clam_host.py adapts the generated host copy only. Its three own file handles
+defer construction until native resource startup: model1164, opening animation
+1166 and closing/idle animation1165. Reuse the existing lazy-handle pattern.
+Size/offset assertions prove allocation0x174, model0xd4, cylinder0x138,
+state0x16c, shut timer0x170 and both handle classes8bytes. Original model,
+animations, timer thresholds, particles, two-wedge damage and releases remain.
+
+Read-only optional SM64DS_PC_CLAM_TRACE reports original ready/state/timer/
+animation/collision/contact events. The original dCc_c::Update returns early
+when flags bit0 is set: setting the bit DISABLES this cylinder; clearing it
+enables it. The opening animation disables it at frame15; the closing
+animation re-enables it at frame25. Comments in the recovered clam file must
+not be used to invert these actual collision semantics. No extra animation
+query or state write is added by the observer. Native Render probe is opt-in.
+
+Current x86 candidate:
+2C3AB24AEA25929DE84B70C689549C3C5374B7C6F8D6C1417F9478FEB892F058
+Explicit configure/build PASS, linked native actor/data audit PASS,10 focused
+actor/animation/collision/filesystem/model/particle/scene tests PASS20.74sec.
+Earlier full71 tests apply to948FFD06, not this new clam candidate.
+
+Private R151: five clams spawn at the original bay positions. The first
+opening/disabling gate occurs, but expected Mission1 was not selected: original
+default Mission7 confirmed because this private wrapper omitted the existing
+input-only lifecycle mission navigator. A neutral hold also lets Mario coast
+and float to the surface; the original camera-frustum behavior gate suspends
+most selected-clam updates. No full close/recovery acceptance. Original game
+exit0, muted/audio errors0 and isolated saves unchanged. Expected-mission
+assertion correctly rejects the run. No original gameplay rule was changed.
+
+Private R152: existing navigator uses normal original-menu buttons to select
+Mission1, without a mission-field override. Height-qualified continuous swim
+circuits replace the neutral hold. Original static KCL center segments are
+clear; this is geometry qualification, not a substitute for real play.
+All five authored bay clams spawn at matching positions. Selected UID87 at
+(-500,500,5800) completes FIVE full cycles before any death:
+open3145/off3175/close3447/on3497;
+open3913/off3943/close4215/on4265;
+open4661/off4691/close5003/on5053;
+open5355/off5385/close5657/on5707;
+open6119/off6149/close6421/on6471.
+Each off gate is animation frame15, close state has original timer151, and
+each on gate is frame25. Opening/closing effects267/268 create and render.
+Before the failed ending,1403 selected-clam render rows include real triangles.
+Frame3400 shows the open clam;3500 shows part of its closed shell. No actual
+clam damage call occurs in this replay, so direct damage is NOT verified.
+
+R152 full route FAILS: after waypoint28 at6986, Mario enters St_DeadPit_Main
+at7000 while underwater, HUD0, at(-727.8325,712.9121,5600.3298). The swim
+circuits did not reach the planned ascent before that death. No clam damage
+event is observed; do not call this a proven clam collision defect or claim
+the exact internal health/breath cause from missing fields. Death returns
+to castle exterior1; final7500 is St_LevelEnter_Main with control still locked.
+Process exit0/audio errors0/muted audible samples0; both entire isolated save
+files remain identical. Component checker records partial cycle acceptance
+and exits failure because whole-route recovery was not accepted.
+
+Stop further bay-route changes after these two focused approaches. Sol Very
+High is recommended for an air-safe route finish and any needed read-only
+health/breath trace; follow the user's SolHigh/VeryHigh/Max escalation order.
+The prior ship-step investigation also awaits that model confirmation.
+
+Remaining: safe surface/control recovery, actual contact/two-wedge damage,
+pickup access, other bay/DDD placements and characters, original course exit/
+re-entry with fresh actors/resources, listening fidelity and full missions.
+The installed/public chest/ship-water build remains the preceding verified
+candidate. Do not treat this diagnostic partial test as stable acceptance.
+
+FOLLOW-UP R153: DIRE DIRE DOCKS CLAM/CHEST REGRESSION VERIFIED.
+This is independent of the two stopped bay-route approaches. Same2C3AB24A
+binary, with its already passed build/native-data audit/10 focused tests;
+no new gameplay code or repeated technical suite was needed. All seven
+waypoints of the accepted R137 dive/heal/return are unchanged. Existing
+input-only lifecycle navigation selects original Mission1 with normal
+buttons. No mission field, health, actor pose/state or progress override.
+Initial entry is diagnostic with the same prepared14-Star Mario save.
+
+All FOUR authored Docks clams initialize at their original placements, with
+distinct instance IDs and shut state/timer0. The area0 clam at(-8667,-3730,1041),
+UID9, opens3047, disables its cylinder3077 (animation15), closes3349 with
+timer151 and enables its cylinder3399 (animation25).398 native render-probe
+rows establish selected-clam geometry submission. Opening/closing effects
+267/268 create, draw and finish before4000. No actual clam damage call is
+made on this route; the other three instances' behaviors remain unverified.
+
+First chest opens3049. Its original bubble163 appears3095, contacts Mario,
+heals7->8 and pops3229. The unmodified earlier chest verifier passes its
+ordering, real player contact, three-wedge capped heal, particle1/2 rendering
+and cleanup, bubble absence by4000, other two chests closed and no Star.
+Mario reaches every original route waypoint, then neutral surface swimming
+atY1166 with control enabled and no death. Normal8000-frame exit0, mixer
+errors0 and submitted audible samples0; both entire saves byte-identical.
+The combined checker additionally verifies clam poses/state/gates/rendering/
+particles and exact old-route parity; it does not relax the prior verifier.
+
+Frame3300 shows the open clam beside the opened chest;7500 shows safe surface
+control. The displayed five coins were collected earlier on the route;
+they do not prove a contained-clam pickup. Direct damage, contained pickups,
+other placements/characters and original course re-entry/reset remain open.
+The failed bay R151/R152 checkpoint and model recommendation remain unchanged.
+Goal active; this selected regression does not certify the full actor family,
+course or game. No F installation, public push/release or stable promotion.
+
+FOLLOW-UP R154: ACTUAL CLOSED-CLAM DAMAGE AND RECOVERY VERIFIED.
+Same2C3AB24A executable; no gameplay code change or rebuild. Independent Docks
+test changes only R137's third waypoint to(-8667,-3660,1041),radius20, swimming
+into the original clam's cylinder. The original floor is-3753.84375 and the
+subsequent chest/bubble/ascent/return waypoints are unchanged. Initial entry
+remains diagnostic with prepared14-Star Mario save and normal Mission1 menu
+buttons. No health/actor/pose/state/progress override or collision modification.
+
+Native clam9 contacts actual player4 at2969 while shut, timer77, cylinder
+enabled(flags0x200004) and hit0x400008. Original Player::Hurt applies exactly
+two wedges: health6->4. The next real contact at2971 calls the same handler
+but leaves4->4; it does not apply duplicate damage. Player samples enter
+St_HurtWater_Main2970..3070 and recover normal controllable St_Swim_Main3075.
+Clam opens3119 and disables its cylinder at animation15/tick3149.
+
+First chest opens3255, bubble163 appears3305, contacts Mario and heals3->6
+with the original three-wedge rule, then pops3347. The unchanged earlier
+air-bubble checker passes actual contact, ordering, heal/pop, effects/actor
+cleanup, two other chests closed, no Star, and complete normal surface return.
+Final8000 is neutral StSwim atY1166 with control enabled and no death.
+Both entire saves remain byte-identical; exit0/audioerrors0/audible output0.
+The dedicated contact checker verifies both native hit/health pairs, closed
+active collision, actual player identity, underwater hurt state and normal
+recovery before the real heal, plus exact single-waypoint route change.
+
+Frame3000 shows the closed clam, hurt Mario and health4;7500 shows normal
+surface control. A1-Up is visible during the dive but collection is NOT
+accepted by this check. These results supersede the earlier lack of direct
+damage acceptance only for this selected Docks clam/Mario case. Contained
+pickups, other placements/characters, original course re-entry/resources and
+the stopped bay safe-exit route remain open. Goal remains active; no public
+release, F installation or stable promotion of this local clam candidate.
+
+Selected Docks original course-reset acceptance R155
+--------------------------------------------------
+Same2C3AB24A,22000mutedframes. Original Exit Course/castle/basement/portal
+re-entry creates fresh clams283/353/354/355 at all four original positions,
+replacing9/79/80/81. Fresh state/timers/frame0, original model/animation and
+selected opening/closing collision gates pass. Both three-chest sequences,
+six real bubble heals, neutral surface return and byte-identical isolated
+saves pass; exit0/audioerrors0/audible submitted0. Prepared30-Star synthetic
+prerequisites establish gate access only, not earned campaign progression.
+
+Selected Docks contained hidden1-Up acceptance R156/R157
+------------------------------------------------------
+No game/actor/physics changes or rebuild. R156 adds existing read-only 1-Up
+trace to the accepted R154 route; original trigger13 hits player4 at2969,
+hidden mushroom12 transitions count1->0/state3 then state1, and flees. Original
+contact/bubble/surface regression checker passes. Observation is not pickup.
+
+R157 uses ordinary swim waypoints: accept the trigger approach within190units
+and intercept the measured fleeing path at(-8200,-3700,1600), then resume the
+original chest/bubble/ascent/retreat route. Trigger and damage rules remain.
+Actual player-cylinder contact3241 calls original GiveLives(1), exactly once,
+lives4->5. Hidden type5/param21 and trigger type6/param22 are original authored
+placements at(-8667,-3700,1041). The trigger and mushroom are removed; popup331
+UID162 loads a real model, renders through3305 and is absent at4200. Screenshot
+3300 shows popup partially above view and HUD5; whole popup framing remains
+uncertified. Chest1 opens3443; its bubble heals2->5/pop3701. Bubble/effect
+cleanup, all8routepoints, final neutral surfaceY1166 with health8/lives5 pass.
+8000mutedframes,exit0,audioerrors0,audible submitted0, both entire save files
+byte-identical. Prepared14-Star Mario prerequisites/diagnostic initial entry,
+normal original Mission1 menu inputs; no gameplay state or progress overrides.
+Strict private check-docks-clam-oneup-20261202.py passes; screenshots3300/7500
+reviewed/shown. Current EXE2C3AB24A retains prior10focused test/data-audit PASS;
+no fresh CTest/full71-suite claim. No F installation/publication/stable promotion.
+
+Remaining: hidden-pickup reset/recollection, other placements/characters,
+stopped bay safe-return route, long-session resources and listening fidelity.
+
+R158 original hidden1-Up reset/recollection VERIFIED
+--------------------------------------------------
+The unchanged2C3AB24A completes22000mutedframes using R157's successful swim
+route on both visits and R155's original Exit Course/castle/basement/portal
+route. Prepared30-Star Mario prerequisites are synthetic, not earned campaign
+progress. Both original Mission1 selections use normal menu inputs; no mission
+field, pose, health, actor, collision, reward or progress state is overwritten.
+Exit9000, castle9286, re-entry14438,
+route complete19112. visit1: trigger13 mushroom12 reward3241 lives4->5 popup162; visit2: trigger282 mushroom281 reward16039 lives5->6 popup431.
+Both original hidden type5 mushrooms initialize state0/shown0/unlock1 at the
+authored position. Fresh type6 triggers activate actual player contact; both
+mushrooms launch/flee and GiveLives(1) occurs exactly once per visit. Trigger,
+mushroom, popup and bubble cleanup pass. Four clams reset at matching original
+placements; old actors are absent in the castle/re-entry. Fresh native models
+and popup resources work. Each chest1 bubble provides a real contact heal.
+Final neutral surface swimming/control, no death, both entire isolated saves
+byte-identical, exit0/audioerrors0/audible submitted0. Screens7500/16500/21000
+reviewed/shown. Private strict clam-oneup-cycle-acceptance.json records IDs/times.
+Whole popup framing, other placements/characters, bay safe return, long-session
+resource accounting and listening fidelity remain open. No game code/build/
+CTest change, F install, public source/kit release or stable promotion.
