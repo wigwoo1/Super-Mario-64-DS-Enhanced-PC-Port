@@ -6250,13 +6250,13 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "33c7602613088b6830a3020c248cdf7d24430e3499a39a8594a606df38ab11c9",
-      "bytes": 467005
+      "sha256": "95d1a1f95e6d969dce01dae8635d691232077f2eaf70544d45cedb452393087e",
+      "bytes": 467101
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "69a4e09d5c6288b0275675015fa4bb0343e4011d7233c37547338e54b081fac1",
-      "bytes": 257477
+      "sha256": "4fe87b34f09102610555924006d6505c57d136d845f00c50d13796ef4dce1b5d",
+      "bytes": 257575
     },
     {
       "path": "port/build-support/README.md",
@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "1fafdf443f21c4da0b631aa1361263e557fe9823e824fc78fab1cccaa9599fd2",
-      "bytes": 94295
+      "sha256": "c1c2ea35c6695c1ca1c6ba1970761da0bbc6607b7f32f5efb6de3b6c36b05f86",
+      "bytes": 94443
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7029,6 +7029,11 @@
       "bytes": 3255
     },
     {
+      "path": "port/docs/native-manta-rings-2026-12-02.txt",
+      "sha256": "8cdf1032d2278417536bdf7c9a14479c35a4d09a88fa308b7207ea38b6c9e775",
+      "bytes": 10196
+    },
+    {
       "path": "port/docs/native-mario-crate-carry-diagnostic-2026-10-26.txt",
       "sha256": "9fda2f1ae661d18f630577f08c95f0b2ba61496145c100f1ab04b610060bd82e",
       "bytes": 4059
@@ -7555,8 +7560,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "f77dc34f7bf6afd71dc598728bab05ae2faf6b41933a2ebaf1a3b874a4319ebd",
-      "bytes": 33200
+      "sha256": "1469523d65bf6c4b972fe5b0a9c26f800c366bb5674c57996a6f76109554ce5c",
+      "bytes": 33793
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7710,8 +7715,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "a417f3b9eb270e331c2fab6021b46e6d054f17f03aa55e2150f5ce285793aaac",
-      "bytes": 78499
+      "sha256": "551dde93a37034bcf1a9c9d5a7e90e4d1fc3182bca15f41ab7cd98e9666c379b",
+      "bytes": 78949
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9205,8 +9210,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "18717e0c57cb1fc922420fbf4a3fd759adcc0e678b68d5c30c6e5dab00a2741c",
-      "bytes": 75637
+      "sha256": "9288988a88c89c7ccb2a6340e6705359f7ecfe43694cc03d05a49bc93d71b22f",
+      "bytes": 75950
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9370,8 +9375,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "709d1d9ee966313784403eb7b5419714308fe096eb29cdef86294b2b73eaf7e8",
-      "bytes": 117196
+      "sha256": "fd99dea9c7a482eeb07e8950acb99b005fac8eec5669635df6a9c21de3dfc20a",
+      "bytes": 118454
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9665,8 +9670,8 @@
     },
     {
       "path": "port/tools/host_headers.py",
-      "sha256": "591626b8370c4b376c327938ab514b8fc098b89e8d9cba6e6da5e61be52e07a8",
-      "bytes": 3161
+      "sha256": "2c113939d2773b7b2e3467dcf1b55374f8269b8ef0fea95307de35587700b976",
+      "bytes": 3598
     },
     {
       "path": "port/tools/hostgen.py",
@@ -9735,8 +9740,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "c95b42be3158b87d012186a63a76b7d381e9b5fb6c4db6d433f3443d8dc4f402",
-      "bytes": 32771
+      "sha256": "27a99c9067d8efa0596de80456f9745e307ad730aa0dea82b4d4032d3a8168d3",
+      "bytes": 33893
     },
     {
       "path": "port/tools/linkage.py",
@@ -9747,6 +9752,11 @@
       "path": "port/tools/make_reward_test_save.py",
       "sha256": "6b2c18f01cdca8cc2ff136e0e3f47ae1bc8c73539306dd2451adba3c7ecdc713",
       "bytes": 1790
+    },
+    {
+      "path": "port/tools/manta_host.py",
+      "sha256": "a1fedc7ecd64ed07dd92c08083835b6205fce456315880775d80d22da1d19c1e",
+      "bytes": 9230
     },
     {
       "path": "port/tools/merry_go_round_host.py",
@@ -9780,8 +9790,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "730bfdf022185b8eaa0927c760122d82939d0ad57ced3a44843eb141f6ee4d9d",
-      "bytes": 18434
+      "sha256": "32baa3d3de6f0cb891d5c3e1547b297b91566ae5099309ca51cf22c51105e220",
+      "bytes": 18955
     },
     {
       "path": "port/tools/native_kit_data.py",
@@ -9820,8 +9830,8 @@
     },
     {
       "path": "port/tools/overlay_data.py",
-      "sha256": "be7d5deca40462f589f6a95efcd9dd61124ed5cbcab8ce4ec21ef8bbc72a2467",
-      "bytes": 6248
+      "sha256": "b983d0a4cbcb6116801abbef1d592a4c218c5e452b9f9172601ad59259ff4258",
+      "bytes": 6550
     },
     {
       "path": "port/tools/owl_host.py",

@@ -83,6 +83,12 @@ def main():
     metadata['status']=(
         f'Experimental incomplete native port. Format 2 omits all {len(DATA_SOURCES)} reviewed ROM-derived '
         'data objects, including camera/minigame/stage-sound data, for local regeneration. '
+        'Native Manta/water rings have selected original Mission2 five-ring/healing, '
+        'Star7 collection/save, fresh reload/repeat without duplicate credit, and '
+        'original castle/shifted-portal course-reentry/reset/reward checks. These use '
+        'muted isolated tests with explicit prepared prerequisites. Skipped-ring reset, '
+        'other characters, long-session resources and listening fidelity remain open. '
+        'Each kit has its own narrower fresh reconstruction/runtime verification. '
         'Native giant clams have selected Dire Dire Docks opening/closing, damage/recovery, '
         'hidden 1-Up pickup and original course re-entry/recollection checks. Each visit '
         'grants one life. Prepared prerequisites and diagnostic initial entry are explicit. '

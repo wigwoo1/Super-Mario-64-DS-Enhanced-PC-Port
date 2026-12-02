@@ -15,6 +15,14 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Native Manta and water rings have selected Dire Dire Docks Mission 2 checks:
+  five real ordered ring crossings and healing, Star 7 collection/save, fresh
+  reload/repeat without duplicate credit, and original castle/shifted-portal
+  re-entry with a fresh Manta and another five-ring reward. Tests use muted
+  audio, isolated saves and explicit prepared prerequisites. Skipped-ring reset,
+  other characters, long-session resources and listening fidelity remain open.
+  Each kit has its own fresh reconstruction/runtime record; see
+  `port/docs/native-manta-rings-2026-12-02.txt` for scope.
 - Native giant clams now load their original models and animations. Selected
   Dire Dire Docks tests cover opening/closing collision timing, actual damage
   and recovery, the hidden 1-Up pickup, and original castle/portal re-entry

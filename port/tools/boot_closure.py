@@ -23,6 +23,7 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "daPropeller_Heyho_Fire_c_classInit", "__sinit_ov065_0211c110",
                  "daObjKi_Hasira_c_classInit",
                  "daObjTbox_c_classInit", "daObjAbuku_c_classInit", "daObjShell_c_classInit",
+                 "daManta_c_classInit", "daWater_Ring_c_classInit",
                  "daObjKsWater_c_classInit",
                  "daWarpkun_c_classInit", "_ZN11daWarpkun_cD1Ev",
                  "daObjMc_Metalnet_c_classInit",
@@ -899,6 +900,10 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name == 'daObjShell_c.cpp':
                     import clam_host
                     transformed=clam_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name in ('daManta_c.cpp','daWater_Ring_c.cpp'):
+                    import manta_host
+                    transformed=manta_host.transform(root,transformed,path.name=='daWater_Ring_c.cpp')
                     rewrites+=1
                 if path.name == 'daObjKi_Hasira_c.cpp':
                     import bay_pillar_host

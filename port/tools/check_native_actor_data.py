@@ -846,6 +846,8 @@ def main():
             ('pc_healing_heart_profile','daObjHeart_c_classInit',2,0x02109c50),
             ('pc_treasure_chest_profile','daObjTbox_c_classInit',64,0x0211c4e8),
             ('pc_clam_profile','daObjShell_c_classInit',64,0x0211c5a4),
+            ('pc_manta_profile','daManta_c_classInit',90,0x02134218),
+            ('pc_water_ring_profile','daWater_Ring_c_classInit',64,0x0211c3fc),
             ('pc_ship_water_profile','daObjKsWater_c_classInit',17,0x02111bd4),
             ('pc_air_bubble_profile','daObjAbuku_c_classInit',2,0x02108940),
             ('pc_arrow_left_profile','daObjYajirusi_c_classInit_YAJIRUSI_L',98,0x0213c398),
@@ -1611,6 +1613,22 @@ def main():
     if chest_callbacks != expected_chest_callbacks:
         raise ValueError('treasure chest state pairs do not bind six native callbacks')
     print('PASS: treasure chest and air-bubble native profiles; all six original chest state workers bound')
+
+    # Check the original embedded ring animation with only native pointer
+    # relocation substituted. The original names/values remain byte-exact.
+    if '_data_ov002_0210d6dc' in symbols:
+        ring_meta=(ROOT/'config/arm9/overlays/ov002/delinks.txt').read_text()
+        ring_base=int(re.search(r'\.text\s+start:0x([\da-f]+)',ring_meta)[1],16)
+        ring_image=(ROOT/'extracted/overlays/overlay_0002.bin').read_bytes()
+        for address,size,fields in (
+            (0x0210d6dc,24,{4:0x02100360,8:0x0210035c,12:0x02100380,20:0x02100364}),
+            (0x02100364,28,{4:0x0210d6d0})):
+            expected=bytearray(ring_image[address-ring_base:address-ring_base+size])
+            for offset,target in fields.items():
+                struct.pack_into('<I',expected,offset,named(f'data_ov002_{target:08x}'))
+            if pe_bytes(args.exe,named(f'data_ov002_{address:08x}'),size)!=expected:
+                raise ValueError('Native embedded water-ring animation relocation mismatch')
+        print('PASS: embedded water-ring BTA header/material entry retain original bytes with native pointers')
 
     scratch = named('data_020a0e68')
     next_object = min(address for address in symbols.values() if address > scratch)

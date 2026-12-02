@@ -66,6 +66,11 @@ def main() -> int:
     lines = [f"/* Generated locally from ov{args.overlay:03d}; do not commit ROM-derived bytes. */",
              'extern "C" {']
     for name in requested:
+        if args.overlay == 2 and name == 'data_ov002_0210d6dc':
+            # link_data.py owns the ring BTA's header and material entry so
+            # their cartridge pointers bind to native arrays. A strong raw
+            # copy here would override that relocated definition.
+            continue
         if name in NATIVE_CPP_DATA:
             lines.append(f'#pragma comment(linker, "/alternatename:_{name}={NATIVE_CPP_DATA[name]}")')
             continue

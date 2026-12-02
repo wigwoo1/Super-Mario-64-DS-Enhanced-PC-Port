@@ -424,6 +424,13 @@ static PcNativeActorProfile pc_silver_star_block_tag_profile = {
 };
 extern "C" void *daObjTbox_c_classInit(), *daObjAbuku_c_classInit();
 extern "C" void *daObjShell_c_classInit();
+extern "C" void *daManta_c_classInit(), *daWater_Ring_c_classInit();
+static PcNativeActorProfile pc_manta_profile = {
+    (void *)&daManta_c_classInit,226,80,3,0x64000,0x3e8000,0x1000000,0x1000000
+};
+static PcNativeActorProfile pc_water_ring_profile = {
+    (void *)&daWater_Ring_c_classInit,244,102,2,0x64000,0xc8000,0x1000000,0x1000000
+};
 static PcNativeActorProfile pc_clam_profile = {
     (void *)&daObjShell_c_classInit,315,313,3,0x60000,0x100000,0x2000000,0
 };
@@ -1265,6 +1272,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[330] = &pc_number_profile;
     data_020a4bb8_storage[13] = &pc_treasure_chest_profile;
     data_020a4bb8_storage[315] = &pc_clam_profile;
+    data_020a4bb8_storage[226] = &pc_manta_profile;
+    data_020a4bb8_storage[244] = &pc_water_ring_profile;
     data_020a4bb8_storage[62] = &pc_ship_water_profile;
     data_020a4bb8_storage[291] = &pc_air_bubble_profile;
     data_020a4bb8_storage[269] = &pc_cap_reward_profile;

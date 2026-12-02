@@ -3295,3 +3295,5 @@ unresolved external symbol _data_ov065_0211cb28 referenced in function ___sinit_
 unresolved external symbol _data_ov065_0211cb50 referenced in function ___sinit_ov065_0211c110
 unresolved external symbol _data_ov065_0211cb38 referenced in function ___sinit_ov065_0211c110
 unresolved external symbol _data_ov065_0211cb48 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov002_0210d6dc
+unresolved external symbol _data_ov064_0211c3d0

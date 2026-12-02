@@ -543,6 +543,24 @@ def main() -> int:
             entry = selected.setdefault(('ov070', target), {'row': row, 'linker_names': []})
             entry['linker_names'].append('_' + row['name'])
 
+    # The ring's embedded BTA is already relocated in the cartridge image.
+    # Rebase its four header pointers and its material-name pointer, as with
+    # the embedded BMA/BCA files above. All other animation bytes stay intact.
+    if ('ov002',0x0210d6dc) in selected:
+        expected={0x0210d6dc:{4:0x02100360,8:0x0210035c,12:0x02100380,20:0x02100364},
+                  0x02100364:{4:0x0210d6d0}}
+        for address in set(expected)|{p for fields in expected.values() for p in fields.values()}:
+            row=next(r for r in available if r['module']=='ov002' and r['address']==address)
+            entry=selected.setdefault(('ov002',address),{'row':row,'linker_names':[]})
+            entry['linker_names'].append('_'+row['name'])
+        for address,fields in expected.items():
+            key=('ov002',address)
+            data=source_bytes(root,selected[key]['row'])
+            for offset,target in fields.items():
+                if struct.unpack_from('<I',data,offset)[0]!=target:
+                    raise ValueError('Water-ring embedded BTA pointer changed')
+            material_relocations[key]=fields
+
     lines = ["// Generated from local ROM symbols and unresolved linker names.",
              "// Do not edit or commit; source bytes remain in the user's ROM.",
              '#include <stddef.h>', 'extern "C" {']
