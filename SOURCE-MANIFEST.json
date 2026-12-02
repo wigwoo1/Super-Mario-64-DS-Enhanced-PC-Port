@@ -7315,8 +7315,8 @@
     },
     {
       "path": "port/docs/native-snow-coin-readiness-2026-11-30.txt",
-      "sha256": "41b2b5aeebf597515dbcb1b3c9b0eb17567d3137e513f86f04dae5e84761d705",
-      "bytes": 11619
+      "sha256": "40668c040f4172644f5d90ce8ebf1eca267e8d294ad4a23f3fa75a8a5c6a39a9",
+      "bytes": 13580
     },
     {
       "path": "port/docs/native-snow-land-2026-11-28.txt",
@@ -8150,8 +8150,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "e8dd9b06ffc8fbfd790914a6a007110c90026c052e7b0d4161ca1dbe12c81fe0",
-      "bytes": 922002
+      "sha256": "f077c3fcf34dc94a8ae133ce0f5c20269e5dfbc04fde38549e0bd7466741fad4",
+      "bytes": 924719
     },
     {
       "path": "port/ntr/audio.cpp",

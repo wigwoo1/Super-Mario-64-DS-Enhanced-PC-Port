@@ -42,6 +42,7 @@
 #include "daObjWc_Mizu_c.h"
 #include "daStarBase_c.h"
 #include "daObjMarioCap_c.h"
+#include "daPropeller_Heyho_c.h"
 #include "daSnowman_c.h"
 #include "daC_Jugem_c.h"
 #include "daDoor_c.h"
@@ -14849,7 +14850,7 @@ static bool trace_script_progress(uint64_t)
                 bytes_read==sizeof(anim_file)) ? static_cast<int>(anim_file) : -1;
             unsigned count=0;
             for(auto *a=dActor_c::Next(nullptr);a && count++<4096;a=dActor_c::Next(a)) {
-                if(a->actorID!=9 && a->actorID!=10 && a->actorID!=178 && a->actorID!=179 && a->actorID!=180 && a->actorID!=269 && (a->actorID<200 || a->actorID>202) && (a->actorID<288 || a->actorID>290))continue;
+                if(a->actorID!=9 && a->actorID!=10 && a->actorID!=178 && a->actorID!=179 && a->actorID!=180 && a->actorID!=232 && a->actorID!=269 && (a->actorID<200 || a->actorID>202) && (a->actorID<288 || a->actorID>290))continue;
                 int state=-1,death=0,index=-1,bits=0,payload=0;
                 unsigned hit=0,other=0,target=0,last_hit=0;
                 int tracked_star=-1;
@@ -14880,6 +14881,14 @@ static bool trace_script_progress(uint64_t)
                 }else if(a->actorID==180) {
                     const auto *s=static_cast<daStarBase_c *>(a);
                     state=s->mState;target=s->mLinkedStarID;
+                }else if(a->actorID==232) {
+                    // Fly Guy QA row: state indicates that the recovered state pointer is set;
+                    // target=mEatenByYoshi, index=mStateStep, bits=mHitDuringAttack, payload=mCooldown.
+                    const auto *c=static_cast<const daPropeller_Heyho_c *>(a);
+                    state=c->mCurrentState?1:0;
+                    death=c->mDeathState;hit=c->mdCcAc_c.hitFlags;
+                    other=c->mdCcAc_c.otherOwner;target=c->mEatenByYoshi;
+                    index=c->mStateStep;bits=c->mHitDuringAttack;payload=c->mCooldown;
                 }else if(a->actorID==269) {
                     const auto *c=static_cast<daObjMarioCap_c *>(a);
                     state=c->mType;index=c->mTakenStep;payload=c->mModelIndex;
@@ -14930,6 +14939,35 @@ static bool trace_script_progress(uint64_t)
                     (int)c.pos.x,(int)c.pos.y,(int)c.pos.z,(int)c.radius,(int)c.height,
                     g->uniqueID,g->mPosX,g->mPosY,g->mPosZ,g->mFlags,g->mdCcAc_c.hitFlags,g->mdCcAc_c.otherOwner,g->mEatenByYoshi,
                     egg?egg->uniqueID:0,egg?egg->mPosX:0,egg?egg->mPosY:0,egg?egg->mPosZ:0);
+            }
+            std::fflush(file);
+        }
+    }
+    // Optional read-only Fly Guy swallow trace. Keep it separate from the
+    // Goomba-specific Yoshi capture so existing QA readers keep their schema.
+    if (const char *path = std::getenv("SM64DS_PC_FLYGUY_CAPTURE")) {
+        static FILE *file = std::fopen(path, "w");
+        static uint64_t previous = ~uint64_t(0);
+        const auto tick = ntr::rt_frame();
+        auto *p = static_cast<Player *>(data_0209f394[0]);
+        if (file && tick != previous && p && tick >= 1500) {
+            if (previous == ~uint64_t(0))
+                std::fputs("tick,player_state,player_step,player_character,px,py,pz,heading,attack_flags,attack_hit,attack_other,mouth_id,mouth_actor,mouth_flags,fly_uid,fx,fy,fz,fly_flags,fly_hit,fly_other,eaten,death,state_present,fly_step,hit_during_attack,cooldown\n", file);
+            previous = tick;
+            auto *mouth = reinterpret_cast<dActor_c *>(p->mObjInMouth);
+            for (dActor_c *a = dActor_c::Next(nullptr); a; a = dActor_c::Next(a)) {
+                if (a->actorID != 232) continue;
+                const auto *fly = static_cast<const daPropeller_Heyho_c *>(a);
+                const auto &attack = p->mAttackClsn;
+                std::fprintf(file, "%llu,%s,%u,%u,%d,%d,%d,%d,%u,%u,%u,%u,%d,%u,%u,%d,%d,%d,%u,%u,%u,%u,%d,%d,%d,%d,%u\n",
+                    static_cast<unsigned long long>(tick), pc_player_state_name(p), p->mStateStep,
+                    unsigned(p->param1 & 3), p->mPosX, p->mPosY, p->mPosZ, p->mAngleY,
+                    attack.flags, attack.hitFlags, attack.otherOwner,
+                    mouth ? mouth->uniqueID : 0, mouth ? int(mouth->actorID) : -1,
+                    mouth ? mouth->mFlags : 0, fly->uniqueID, fly->mPosX, fly->mPosY, fly->mPosZ,
+                    fly->mFlags, fly->mdCcAc_c.hitFlags, fly->mdCcAc_c.otherOwner,
+                    unsigned(fly->mEatenByYoshi), fly->mDeathState, fly->mCurrentState != nullptr,
+                    fly->mStateStep, fly->mHitDuringAttack, unsigned(fly->mCooldown));
             }
             std::fflush(file);
         }
