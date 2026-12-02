@@ -1,0 +1,44 @@
+White-door Star save reload and unlocked-door revisit -- December2,2026
+Status: VERIFIED for the selected original Mario door sequence.
+Follow-up to native-white-door-star-2026-12-02.txt; original game rules unchanged.
+
+Exact unchanged local Windows x86 executable:
+DDAFB65011BF8891C20EF5C9B825E588DA926A2BA32AF492584C0D6E436E0E2C
+
+W5 launches a fresh process using an isolated byte-copy of W4's actual committed
+save. Castle mask68/Star6 and total32 reload, along with the white-door unlock
+flag0x4000. Earlier glowing-rabbit/key prerequisites were prepared for W4;
+neither run establishes normally earning those prerequisites or the campaign.
+
+Ordinary movement follows the same original character-room50 hall/stair route
+to the authored white door. The native door sequence runs3760..4080: Mario
+crosses the original X2684 door plane (maximumX2882.08), then returns outside.
+The already-unlocked door uses the original empty-room branch and dispatches
+its sound cue0xa2. No new key animation or reward Star is spawned. This is
+duplicate-award prevention on revisit, not a second physical Star collection.
+
+All observed level50 gameplay samples retain total32 and castle mask68. Both
+entire saved files remain byte-identical to W4; checksums are valid and W4's
+original committed files remain unchanged. Final60 samples are normal grounded
+St_Wait_Main with control enabled.7500muted frames, exit0, mixererrors0,
+audibledevice samples0. Screens4000 show the actual door swing;7400 shows Mario
+back outside in original seated idle with the32-Star HUD. Trace confirms that
+seated idle is normal control, not an immobilized player.
+
+No engine code changed or new compilation/CTest run occurred for W5. The72/72
+full suite55.24seconds and native-data audit belong to the same exact executable
+from W4's implementation task. W5 adds a strict saved-evidence checker; it also
+rejects the first-collection case being substituted for this reload test.
+
+The private150-reward ledger imports W4 first award/save and W5 fresh-load
+revisit with pinned exact-build evidence. All149 other entries and150 source
+identities are preserved. Three entries now have selected evidence imported;
+this is evidence migration, not a count of working Stars or a completion rate.
+Earned access, original castle/course exit and room re-entry, other characters
+and wider failure/interrupt cases remain unverified. The white-door record is
+not accepted as a complete campaign reward. Physical-controller and audio
+listening acceptance are separate.
+
+No F install, public push or new ROM-free kit was made. F/public remain the
+previous tested Manta delivery. Private saves, logs, extracted data, screenshots
+and full embedded-data executables must not be published.

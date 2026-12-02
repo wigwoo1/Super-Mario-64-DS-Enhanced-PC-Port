@@ -339,6 +339,14 @@ static PcNativeActorProfile pc_boo_profile = {
     (void *)&daTrs_c_classInit_TERESA,209,49,6,0x64000,0x64000,0x1000000,0xa00000
 };
 extern "C" void *daFPknBall_c_classInit();
+extern "C" void *daPkn_c_classInit();
+extern "C" void *daSpd_c_classInit();
+static PcNativeActorProfile pc_scuttlebug_profile = {
+    (void *)&daSpd_c_classInit,255,113,0x10000007,0x32000,0x46000,0x1000000,0x7d0000
+};
+static PcNativeActorProfile pc_piranha_profile = {
+    (void *)&daPkn_c_classInit,250,108,0x10000002,0x64000,0xc8000,0x1000000,0x1000000
+};
 static PcNativeActorProfile pc_boo_fireball_profile = {
     (void *)&daFPknBall_c_classInit,254,112,2,0x50000,0x50000,0x1000000,0x500000
 };
@@ -1114,6 +1122,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[139] = &pc_firesea_fall_block_profile;
     data_020a4bb8_storage[65] = &pc_kaidan_profile;
     data_020a4bb8_storage[209] = &pc_boo_profile;
+    data_020a4bb8_storage[250] = &pc_piranha_profile;
+    data_020a4bb8_storage[255] = &pc_scuttlebug_profile;
     data_020a4bb8_storage[210] = &pc_big_boo_profile;
     data_020a4bb8_storage[254] = &pc_boo_fireball_profile;
     data_020a4bb8_storage[195] = &pc_luigi_reflection_profile;

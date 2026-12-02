@@ -1,0 +1,97 @@
+Native Scuttlebug integration -- December 2, 2026
+Status: VERIFIED for selected HMC spawn/render/movement/lunge/contact/recovery,
+plus Mario punch defeat and three physical coin pickups. Other variants,
+stomp/Yoshi/child/BBH and course-reset acceptance remain open.
+
+The authored SPIDER actor255 was not registered in the native spawn table.
+Original Scuttlebug code exists in src/actors/Scuttlebug.cpp, with its key
+destructor in src/_ZN10ScuttlebugD1Ev.cpp and declaration in include/Scuttlebug.h.
+Nine original static placements are recorded across Big Boo's Haunt and HMC.
+
+PC changes remain in port/ and generated host sources. Original actor/header
+SHA256 remain respectively:
+C5455A9BD5B2540427F0E8E67D7E452490108A10E71F22EAC6942DE2A91F380D
+F27B5A81F4E373E4B348CB24C9F86ADDBF8A5458085F001EE9C23F086F04E0DA
+
+Scuttlebug host adapter:
+- Native typed factory and original940-byte actor layout, with field asserts.
+- Original profile metadata, including actor255/priority113/flags0x10000007.
+- Canonical model0x425 and animation0x426 handles, initialized lazily through
+  the shared-file API and released by the original CleanupResources method.
+- All eighteen original ROM-identified handlers in nine enter/run rows,
+  retaining eight-byte descriptors and sixteen-byte row stride.
+- Original behavior, collision, enemy states, sounds and rewards retained.
+- Opt-in read-only CSV and actor-render probes for actual runtime verification.
+
+Build executable SHA256:
+472BB3DBF7E7EEDEF7C41DBE8FFDFE8AFFCBBF1ADECD99E2D8959D8B1968A720
+Complete existing CTest suite72/72PASS57.18sec. Linked native actor/data audit
+PASS, including original Scuttlebug profile, both resource IDs and all18
+native callback pointers/adjustments. Original actor/header bytes unchanged.
+
+First conversion attempt stopped at a strict resource-wrapper anchor because
+general hostgen had already supplied wrapper constructors/destructors. The
+adapter now explicitly handles either original declarations or those known
+host wrappers. Both transform paths and the rebuilt executable pass.
+
+Three fixed-time private menu pilots did not enter HMC: one stopped before
+mission activation, one before opening the selector, and one activated its
+selection phase but did not supply the subsequent confirm. They were canceled
+by exact owned process IDs and are not actor tests or evidence of a game crash.
+Use the existing state-aware selection-only input pilot, which reads actual
+selection readiness, moves with D-pad buttons and confirms with ordinary A
+edges. No mission-state override or game-code alteration is used for this.
+
+Corrected private S4 gameplay pilot PASS: original mission selection confirms
+Mission1 in level13 through the state-aware ordinary D-pad/A input helper.
+No actor injection or pose/health/progress writes. All six authored HMC
+placements initialize at their original coordinates/params; four normal bugs
+start walking and two child variants start hidden. The foreground actor at
+(-6250,2000,6650) visibly renders and walks. Its state sequence is2->3->4->2->
+3->4->2, with two lunges/contact responses and corresponding Mario Hurt states.
+Native render probe has1793 visible foreground submissions. Screenshots1700,
+2200 and4800 reviewed; health display8 before contact and6 after two hits.
+Final60 state samples show ordinary grounded Wait, neutral input and enabled
+control, no death.5000muted frames, exit0, audioerrors0/device nonzero0.31Stars
+and both whole isolated save files remain unchanged. Earlier campaign access
+is an existing QA seed; this is not an earned full-campaign claim.
+
+Private strict check: work/check-scuttlebug-hmc-preview-20261202.py.
+Proof: work/scuttlebug-hmc-preview-verification-20261202.json, with exact source,
+executable, harness, trace, screenshot and save hashes. S1/S2/S3 remain rejected
+menu pilots; no acceptance is inferred from them. Audible sounds are unverified
+because the test output was muted. No Star/reward evidence imported to ledger.
+
+No F: installation, ROM-free kit reconstruction or public release performed.
+Native integration does not establish every Scuttlebug encounter, child mode,
+stomp, Yoshi swallow/egg reward, course cleanup or course reset. These
+require ordinary-input gameplay tests with isolated saves and muted screenshots.
+The full native PC-port goal remains active and incomplete.
+
+Mario combat/reward follow-up -- same472BB3DB, no engine/build change:
+S5 ordinary approach/punch defeats the original foreground Scuttlebug, with
+real collision0x42, original cleanup at1767 and exactly three yellow coins
+(actor288/param2) at1766, matching its original three-coin allocation. Mario
+never takes damage. The initial sweep looked behind the wrong side of the
+death location; all three coins expired normally. This run is accepted ONLY
+for defeat/spawn, not reward collection. Its partial-result record is private.
+
+S6 preserves S5's exact sampled player/input prefix through1825 and identical
+enemy cleanup event. Only the post-attack ordinary walking route changes,
+using the coins' observed landing positions; punch inputs stop after the
+verified attack approach. Three physical pickups occur at1898,1972,1998:
+counter0->1->2->3. Each original coin still has lifetime145/108/95 immediately
+before pickup, then original pickup zeroes its timer and marks destruction.
+Those same ticks increment the real course counter by1 with Mario nearby.
+No lifetime, physics, actor, health, mission or reward-state writes are used.
+Actual screenshot2300 shows3coins/31Stars/health8; final4800 reviewed as well.
+Both5000-frame muted runs exit0, audioerrors0/device nonzero0, no deaths,
+normal final grounded Wait/control, both whole isolated save files unchanged.
+The prior full72/72 technical tests and native-data audit retain their original
+integration-build scope; they were not rerun for private walking-route changes.
+
+Strict private check-scuttlebug-coin-reward-20261202.py passes S6 and rejects
+both S5's expired coins and S4's non-defeat encounter as full reward acceptance.
+Exact case/source-integration/baseline evidence hashes are retained in private
+scuttlebug-three-coin-reward-verification-20261202.json. No campaign-Star ledger
+entry is added for this ordinary three-coin enemy reward. No install/publication.

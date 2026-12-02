@@ -713,8 +713,10 @@ void _ZN6Player16InitWingFeathersEb(void *self, int enabled)
 { static_cast<Player *>(self)->Player::InitWingFeathers(enabled != 0); }
 void _ZN10daObjKey_c19func_ov089_0213115cEi(void *self, int anim)
 { static_cast<daObjKey_c *>(self)->func_ov089_0213115c(anim); }
-void _ZN8daStar_c19func_ov002_020e7090Ei(int arg, void *self)
-{ static_cast<daStar_c *>(self)->func_ov002_020e7090(arg); }
+// The original flat Player call passes the spawned Star address first, then
+// the Player pointer. Keep the implicit member receiver in that first slot.
+void _ZN8daStar_c19func_ov002_020e7090Ei(int self, void *player)
+{ reinterpret_cast<daStar_c *>(self)->func_ov002_020e7090(reinterpret_cast<int>(player)); }
 
 void _ZN15UnknownVsPlayerC1Ev(UnknownVsPlayer *self)
 { ::new (self) UnknownVsPlayer(); }

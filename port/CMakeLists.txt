@@ -23,6 +23,16 @@ add_custom_command(OUTPUT "${TOAD_REWARD_ORIGINAL}"
 add_executable(smoke_toad_reward tests/smoke_toad_reward.cpp "${TOAD_REWARD_ORIGINAL}")
 target_include_directories(smoke_toad_reward PRIVATE "${CMAKE_BINARY_DIR}/toad-reward-test")
 add_test(NAME smoke_toad_reward COMMAND smoke_toad_reward)
+set(WHITE_DOOR_BRIDGE "${CMAKE_BINARY_DIR}/white-door-bridge-test/white_door_bridge.inc")
+add_custom_command(OUTPUT "${WHITE_DOOR_BRIDGE}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/white_door_bridge_test_source.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/hal/game_api_bridge.cpp" "${WHITE_DOOR_BRIDGE}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/white_door_bridge_test_source.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/hal/game_api_bridge.cpp"
+    VERBATIM)
+add_executable(smoke_white_door_bridge tests/smoke_white_door_bridge.cpp "${WHITE_DOOR_BRIDGE}")
+target_include_directories(smoke_white_door_bridge PRIVATE "${CMAKE_BINARY_DIR}/white-door-bridge-test")
+add_test(NAME smoke_white_door_bridge COMMAND smoke_white_door_bridge)
 if(WIN32)
     execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/sdl3_dependency.py"
         "${CMAKE_BINARY_DIR}/controller-deps" RESULT_VARIABLE SDL3_RESULT OUTPUT_VARIABLE SDL3_SDK OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -1029,6 +1039,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/treasure_chest_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/clam_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/manta_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/piranha_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/scuttlebug_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ship_water_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/docks_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/bowser_host.py"
@@ -1146,6 +1158,8 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/treasure_chest_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/clam_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/manta_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/piranha_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/scuttlebug_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/ship_water_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/docks_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/bowser_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"

@@ -4276,10 +4276,18 @@ static bool replay_course_route(const char *route_override=nullptr) {
     // Isolated replay handoff: after the scripted course route has reached a
     // selected tick, stop overriding gameplay controls so a scheduled input
     // segment can verify that control returns to the player. This is only
-    // enabled in automation runs and is scoped to Snowman's Land.
+    // enabled in automation runs. Snowman's Land remains the default; an
+    // explicit level lets other isolated replays hand back ordinary input.
     static bool test_route_stopped=false;
     static bool test_route_stop_done=false;
-    if(!route_override && data_0209f2f8==19) {
+    int test_route_stop_level=19;
+    if(const char *level=std::getenv("SM64DS_PC_TEST_ROUTE_STOP_LEVEL")) {
+        char *end=nullptr;
+        const auto parsed=std::strtol(level,&end,10);
+        if(end!=level && !*end && parsed>=0 && parsed<=51)
+            test_route_stop_level=static_cast<int>(parsed);
+    }
+    if(!route_override && data_0209f2f8==test_route_stop_level) {
         const char *stop_text=std::getenv("SM64DS_PC_TEST_ROUTE_STOP_TICK");
         if(!test_route_stop_done && stop_text && *stop_text) {
             char *end=nullptr;
@@ -4289,8 +4297,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     test_route_stopped=true;
                     test_route_stop_done=true;
                     const char *stick_schedule=std::getenv("SM64DS_PC_TEST_STICK_SCHEDULE");
-                    std::fprintf(stderr,"[native test route handoff] stopped tick=%llu level=19 waypoint=%u stick_schedule=%s\n",
-                        static_cast<unsigned long long>(ntr::rt_frame()),replay_course_route_waypoint,
+                    std::fprintf(stderr,"[native test route handoff] stopped tick=%llu level=%d waypoint=%u stick_schedule=%s\n",
+                        static_cast<unsigned long long>(ntr::rt_frame()),int(data_0209f2f8),replay_course_route_waypoint,
                         stick_schedule?stick_schedule:"(unset)");
                     std::fflush(stderr);
                 }
@@ -4302,8 +4310,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
             const auto resume_tick=resume_text&&*resume_text ? std::strtoull(resume_text,&end,10) : 0;
             if(resume_tick>0 && end!=resume_text && !*end && ntr::rt_frame()>=resume_tick) {
                 test_route_stopped=false;
-                std::fprintf(stderr,"[native test route handoff] resumed tick=%llu level=19 waypoint=%u\n",
-                    static_cast<unsigned long long>(ntr::rt_frame()),replay_course_route_waypoint);
+                std::fprintf(stderr,"[native test route handoff] resumed tick=%llu level=%d waypoint=%u\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),int(data_0209f2f8),replay_course_route_waypoint);
                 std::fflush(stderr);
             } else return false;
         }
@@ -5185,6 +5193,70 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if (approach_horizontal<25.0*4096.0 || player->mPosX<0) {
             ntr::input_test_controls(true,0,0,0);
             return true;
+        }
+    }
+    // Opt-in two-visit Scuttlebug QA. Preserve the normal approach/punch route
+    // while the authored enemy lives; after its actual defeat, follow only new
+    // nearby yellow coins with ordinary stick input. Never change game state.
+    if (!route_override && level==13 && x==-6250 && y==2000 && z==6480 &&
+        std::getenv("SM64DS_PC_TEST_SCUTTLEBUG_PICKUP") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        !std::strcmp(std::getenv("SM64DS_PC_AUTOMATION_ONLY"),"1")) {
+        static unsigned uid=0;
+        static std::vector<unsigned> existing_coins;
+        static int reward_x=0,reward_y=0,reward_z=0,coin_baseline=0;
+        static bool saw_reentry=false;
+        const auto now=ntr::rt_frame();
+        if(replay_lava_bridge_reentered && !saw_reentry) {
+            uid=0;existing_coins.clear();saw_reentry=true;
+        }
+        auto *enemy=uid?dActor_c::FindWithID(uid):nullptr;
+        if(!uid) {
+            double best=1000*4096.0;
+            for(auto *a=dActor_c::FindWithActorID(255,nullptr);a;
+                a=dActor_c::FindWithActorID(255,a)) {
+                const double distance=std::hypot(a->mPosX+6250*4096.0,a->mPosZ-6650*4096.0);
+                if(a->aliveState==1 && a->param1==0 && distance<best) {enemy=a;best=distance;}
+            }
+            if(enemy) {
+                uid=enemy->uniqueID;coin_baseline=data_0209f358[0];
+                for(auto *a=dActor_c::FindWithActorID(288,nullptr);a;
+                    a=dActor_c::FindWithActorID(288,a))existing_coins.push_back(a->uniqueID);
+                std::fprintf(stderr,"[native Scuttlebug pickup] watch tick=%llu visit=%u uid=%u baseline=%d\n",
+                    static_cast<unsigned long long>(now),saw_reentry?2u:1u,uid,coin_baseline);
+            }
+        }
+        if(enemy && enemy->aliveState==1) {
+            reward_x=enemy->mPosX;reward_y=enemy->mPosY;reward_z=enemy->mPosZ;
+        } else if(uid) {
+            if(data_0209f358[0]>=coin_baseline+3) {
+                std::fprintf(stderr,"[native Scuttlebug pickup] complete tick=%llu visit=%u uid=%u coins=%d\n",
+                    static_cast<unsigned long long>(now),saw_reentry?2u:1u,uid,int(data_0209f358[0]));
+                ++waypoint; // Advance only the private input route, after real pickups.
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            dActor_c *coin=nullptr;
+            double best=std::numeric_limits<double>::infinity();
+            for(auto *a=dActor_c::FindWithActorID(288,nullptr);a;
+                a=dActor_c::FindWithActorID(288,a)) {
+                if(a->aliveState!=1 || a->param1!=2 ||
+                   std::find(existing_coins.begin(),existing_coins.end(),a->uniqueID)!=existing_coins.end() ||
+                   std::abs(a->mPosY-reward_y)>500*4096 ||
+                   std::hypot(a->mPosX-reward_x*1.0,a->mPosZ-reward_z*1.0)>1200*4096.0)continue;
+                const double distance=std::hypot(a->mPosX-player->mPosX*1.0,a->mPosZ-player->mPosZ*1.0);
+                if(distance<best){best=distance;coin=a;}
+            }
+            int16_t sx=0,sy=0;
+            if(coin) {
+                const double angle=std::atan2(double(coin->mPosX)-player->mPosX,
+                    double(coin->mPosZ)-player->mPosZ)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                const int strength=best<20*4096.0?0:best<70*4096.0?22000:32767;
+                sx=static_cast<int16_t>(std::sin(angle)*strength);
+                sy=static_cast<int16_t>(-std::cos(angle)*strength);
+            }
+            if(now%30==0)std::fprintf(stderr,"[native Scuttlebug pickup] chase tick=%llu visit=%u uid=%u coin=%u coins=%d\n",
+                static_cast<unsigned long long>(now),saw_reentry?2u:1u,uid,coin?coin->uniqueID:0u,int(data_0209f358[0]));
+            ntr::input_test_controls(true,0,sx,sy);return true;
         }
     }
     // Opt-in QA: pursue the original Moneybags using ordinary controller input.

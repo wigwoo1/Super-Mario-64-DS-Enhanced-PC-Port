@@ -1,0 +1,60 @@
+Scuttlebug original HMC exit/re-entry and repeat payout -- December2,2026
+Status: VERIFIED for selected Mario encounter, fresh actors and both payouts.
+Full actor variants, abilities, characters and campaign remain incomplete.
+
+Native build SHA256:
+CD39B3E70498ECCBE4AF36BA92A08EF93CB7D3BFF7AD0E8AE5439431D748AD92
+BuildPASS, complete72/72CTestPASS75.91sec, linked native actor/data auditPASS.
+Original Scuttlebug source/header bytes remain unchanged. The only engine-side
+source change for this test is an opt-in input pilot in port/main.cpp, reviewed
+as one64-line block. It requires automation mode and a specific private route
+point, watches the original enemy and follows only its new nearby yellow coins
+with normal stick input. It advances only the private input-route bookkeeping
+after the actual counter increases by3. No actor/player transform, collision,
+health, mission, coin lifetime, reward or save writes are used to force success.
+Existing original-menu/lifecycle and geometry-reviewed castle routes are reused.
+
+PrivateS7 starts through the development picker with an isolated existing
+31-Star Mario QA seed. It does not certify normally earned campaign access or
+original title/FileA startup. Original Mission1 is confirmed on both visits.
+The first original Scuttlebug UID21 initializes1279, is punched and cleans up
+1767 with attackcollision0x42. Its three original yellow coins are collected
+at1798,1812,1832: counter0->1->2->3. They have remaining lifetimes195/188/178
+before the real pickups; they do not disappear through expiry.
+
+The input pilot requests original Exit Course at3300. All original HMC actor
+instances are cleaned up. The live coin counter resets3554 during stage
+unloading. Player samples show HMC13->castle2 at3555; the lifecycle pilot waits
+until control is ready3616. Ordinary walking/doors produce original2->4 at7116,
+then the basement pool entrance/mission menu produce original4->13 at12920.
+This is a real original castle/basement round trip, not a direct scene reload.
+
+All six authored HMC Scuttlebug placements initialize again12919 with fresh
+UIDs, identical original coordinates/parameters and initial3coin allocations.
+The four normal variants start state2 and two child variants start state0.
+Fresh foreground UID299 visibly renders; screenshot13000 shows its body.
+Its real punch defeat cleans up13567 with attackcollision0x42. New coins are
+collected13598,13606,13626, again0->1->2->3, with lifetimes195/191/181 remaining
+immediately before collection. Original pickup zeroes the timer and marks the
+actor for destruction on the exact +1 counter tick, with Mario physically near.
+First/second foreground visible submissions158/242; final screenshots show3coins.
+Original lifecycle completion13700. End18000 frames/exit0, no deaths, normal
+final grounded Wait with neutral input and enabled control. PowerStar total31
+and both whole isolated save files remain byte-identical. Mixererrors0;
+submitted device nonzero samples0. Audible sound fidelity remains untested.
+
+Private check-scuttlebug-course-cycle-20261202.py validates original transitions,
+both actual coin payouts, non-expiry pickups, all six old actor cleanups, fresh
+IDs and resource initialization, visible geometry, final control and saves.
+It checks the first payout before Exit Course clears the live counter, and
+requires a fresh zero for the second course. The full three-coin single-visit
+S6 case is correctly rejected as evidence of a course cycle. Exact source,
+EXE, map-independent traces, harness/routes, screenshots and save hashes are
+recorded in private scuttlebug-course-cycle-verification-20261202.json.
+
+This proves selected resource cleanup/reload and original reset behavior;
+it does not prove all placements/child modes, Yoshi swallowing/eggs, stomp,
+Big Boo's Haunt variants, long-session memory behavior or a complete campaign.
+No campaign-Star ledger entry is added for ordinary enemy coins. No new
+ROM-free kit reconstruction, F: installation or public release performed.
+The full native PC-port goal remains active and incomplete.

@@ -1,0 +1,42 @@
+Original white-door denial without its key -- December2,2026
+Status: VERIFIED for selected Mario missing-key denial and recovery.
+
+Unchanged executable SHA256:
+DDAFB65011BF8891C20EF5C9B825E588DA926A2BA32AF492584C0D6E436E0E2C
+
+Use a byte-copy of the existing protected31-Star QA save, before adding any
+white-key/glowing-rabbit prerequisites. Observe, do not edit: castle mask4,
+white-key bit0x80 clear, door-unlock bit0x4000 clear, zero glowing-rabbit flags.
+This isolates the original eligibility gate and does not prove earning the
+earlier campaign. The source save and both resulting whole saves stay unchanged.
+
+W7 ordinary inputs follow the accepted room50 hall/stair approach. The original
+door calls ShowMessage with message0x23 (35) for zero glowing rabbits. Actual
+dialogue tracing records35 at3780, and frame3800 visibly shows the original
+"It's locked..." message in its dialogue card. Mario does not cross the door
+plane. No key animation, Star spawn or credit occurs; total31/mask4 throughout.
+Final60 samples retain normal grounded St_Wait_Main and enabled control.
+7500muted frames, exit0, mixererrors0, audibledevice samples0. Frame7400 reviewed.
+Both whole saved files match the protected original hashes and retain valid
+slot checksum. No user saves or installed builds were changed.
+
+W6 also finishes cleanly with no reward, but its captures miss the short visible
+message interval. It is not accepted as the complete message presentation test.
+W7 changes only captures and enables the existing read-only dialogue observer
+through a new private runner option. Across1501 samples, selected movement,
+control and progress fields match W6 exactly. The game executable is unchanged.
+No new build or CTest run occurred; prior72/72PASS55.24seconds and native-data
+audit belong to this same executable from the implementation task.
+
+The checker originally required exactlyY600 during dialogue, which incorrectly
+rejected the natural grounded collision offset (Y600.01538). It now uses the
+original door's documented |relative Y|<=50 bound. No gameplay or collision
+rules changed. Reward, save, message ID, no-crossing and control checks remain.
+
+The private campaign ledger adds this as PARTIAL failure/recovery evidence for
+the existing white-door Star record, preserving first award/save and reload/
+revisit records and all149 other identities. Three rewards have selected
+evidence imported, not three working Stars or a completion percentage.
+Normally earned rabbit/key access, original castle/room course-cycle, other
+characters and wider interruption/death/retry cases remain open.
+No F install, public push or new kit; full game goal remains incomplete.

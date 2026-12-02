@@ -1,0 +1,70 @@
+Regular Piranha Plant native integration - December 2, 2026
+Status: PARTIALLY VERIFIED overall; selected original Mario/Whomp behavior passes.
+
+Native profile250 binds the recovered daPkn_c factory and original priorities,
+flags and distance fields. The PC adapter binds nine original state methods
+through eight-byte native descriptors, initializes seven canonical model/
+animation handles, and retains the original six-entry animation pointer order.
+The shared sleep-bubble handle remains the existing canonical ov002 handle.
+Original src/actors/daPkn_c.cpp and include/daPkn_c.h are unchanged. State,
+collision, health, timing, reward and regrowth rules are not replaced.
+
+Native build and complete actor/resource-data audit PASS. The first compiled
+candidate0A4C574F passed71/71CTests in72.99seconds. Read-only diagnostic sampling
+was then corrected to include the stage's odd update phase. Final candidate
+E691B73BE7C2560C3CD639C2A59549F6116DF8A077A8828086DAE14FF6E6BB65
+build/data audit and six focused camera/input/clock tests PASS20.51seconds.
+
+R178 is diagnostic only: the course picker reached Whomp's Star selection,
+but mission confirmation input was missing. R179 uses the existing normal-input
+mission navigator: Mission1 confirmed, four original plants initialize and the
+nearby plant sleeps. The camera faces away; no visible-model acceptance there.
+R180 preserves that walking route and uses the existing free-camera toggle and
+right-stick input to look toward the plant. All four original positions match;
+plant26 enters sleep1803 and180periodic samples retain sleep/collision/alive.
+773body and755bubble raster records have in-view clipped triangles. Captures
+2700/3000 show the original plant and changing sleep bubble. All801 sampled
+player/scene fields match R179 despite the intentional camera change.
+Final4000frames: grounded neutral Mario control,31Stars, no death, exit0,
+audioerrors0/audible0. Both entire isolated saves remain byte-identical.
+
+Initial access is the development course picker with a prepared31Star fixture;
+Mission1 selection and subsequent movement are ordinary inputs. This is not
+normally earned campaign access, physical-controller or listening acceptance.
+
+Follow-up tests on the same final E691 executable:
+- R181: approach wakes the plant, its bite animation runs without the sleep
+  bubble, and retreat returns it to sleep with the bubble restored. 5,000
+  muted frames, normal final grounded control and both saves unchanged.
+- R182: an ordinary Mario punch during wake-up defeats the plant. The
+  original death/shrink sequence releases one blue coin; physical pickup
+  changes the course counter0->5. 8,000 muted frames and safe retreat pass.
+- R183: repeat defeat/pickup, walk beyond the original1,200-unit threshold,
+  then return. The same actor regrows through intermediate scales to4096,
+  re-enables collision and sleeps with the body/bubble rendered. Regrowth
+  alone creates no additional reward. 6,000 muted frames pass.
+- R184: defeat the same regrown actor again. A second original death/shrink
+  completes without another coin, preserving the original spent reward.
+  6,500 muted frames pass. This is not a new course visit.
+- R185 is diagnostic only: a changed replay attack phase missed and Mario
+  died. It does not establish course reset or recovery acceptance.
+- R186: corrected first attack/pickup, original Exit Course, castle door,
+  painting and Mission1 re-entry clean up four old plants and load four
+  fresh authored plants. A real attack releases the new plant's blue coin,
+  but the replay retreats too early and the coin expires. The complete
+  cycle checker FAILS its required new-visit pickup; spawning is not pickup.
+  The12,000-frame muted run ends with normal control and unchanged saves.
+
+Successful selected tests retain the original state, collision, health,
+reward and timing rules; no gameplay state is written to force acceptance.
+No new compilation or CTest run accompanies these unchanged-binary replays.
+The initial71/71 and final six focused results above keep their exact scopes.
+
+Remaining: complete original course-cycle/new-visit reward collection,
+direct damage with safe recovery, other characters/placements/courses,
+Sunshine/Goomboss and fire-breathing plants, complete visual fidelity and
+audio listening. Center flower-patch occlusion still needs visual review.
+Stop the course-cycle replay branch after R185/R186 until its timing review;
+do not loosen the pickup requirement or change the original coin lifetime.
+No F installation, public source push or ROM-free release was made for this
+candidate. The previously verified installed/public Manta build remains intact.

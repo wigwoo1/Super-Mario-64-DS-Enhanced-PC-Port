@@ -1,0 +1,49 @@
+Original castle/character-room exit and re-entry -- December2,2026
+Status: VERIFIED for selected Mario round trip and no duplicate white-door award.
+
+Unchanged local executable:
+DDAFB65011BF8891C20EF5C9B825E588DA926A2BA32AF492584C0D6E436E0E2C
+
+W8 starts through original title/FileA, using a copy of W4's actual committed
+32-Star save. It does not use the development scene picker or force a mission.
+Earlier rabbit/key prerequisites were prepared for W4; full earned campaign
+access remains unverified. No runtime pose, health, reward or progress writes.
+
+Reuse80 previously tested exterior/castle walking points, then ordinary input
+enters room50, walks out through its original doorway and re-enters. Native
+transitions:1->2 at2670,2->50 at5112,50->2 at5528,2->50 at5702. The original
+authored exit records link room50 to castle2 entrance15 and castle2 to room50
+entrance0. This is original physical doorway traversal, not a menu reload.
+
+The first room's two white-door actors have UIDs134/135. They disappear after
+exit; the returned room creates fresh authored doors215/216. Mario then
+approaches the white door again. The original empty-room branch dispatches
+its cue seven times while the replay continues approaching, without another
+key sequence or Power Star. The final approach marker is inside the empty
+doorway; the existing test-only input handoff at9000 ends that approach.
+Acceptance requires actual original interactions and normal final recovery,
+not an invented walkable destination behind the returning empty-room door.
+
+All active exterior/castle/room samples keep32Stars/castle mask68/Mario. Both
+whole saved files match W4 byte-for-byte, including valid adventure checksum;
+the original W4 prerequisite files remain protected. Final60 samples are
+normal grounded St_Wait_Main with control enabled.12000muted frames, exit0,
+mixererrors0 and audibledevice samples0. Screens5600 show the returned castle;
+11900 shows the reloaded room with its textures/doors and32-Star HUD.
+
+The strict checker validates the original reciprocal map records, live scene
+sequence, actor replacement, no repeat award, unchanged saves and recovery.
+It rejects the earlier direct diagnostic-load test as a substitute for this
+original cycle. No engine code changed or new build/CTest ran. Prior72/72
+PASS55.24seconds and linked native-data audit belong to this same executable.
+
+Private ledger adds selected original_course_reentry evidence for the existing
+white-door Star, preserving all other identities and earlier evidence. Three
+reward entries have selected evidence imported; that is not a working-Star
+count or completion percentage. Normally earning glowing rabbits/key, other
+characters, broader failure/retry cases and long-session/resource acceptance
+remain unfinished. Fresh actors and reviewed textures do not prove every
+resource cache, memory leak or scene is correct.
+
+No F installation, public push or new ROM-free kit. The prior tested Manta
+delivery remains unchanged. The whole PC-port goal remains active/incomplete.

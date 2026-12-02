@@ -1,0 +1,66 @@
+Native white-door Star reward -- December 2, 2026
+Status: VERIFIED for selected original reward/save/control recovery.
+Whole game, earned prerequisites and reload/repeat acceptance remain unfinished.
+
+Final local Windows x86 executable SHA256:
+DDAFB65011BF8891C20EF5C9B825E588DA926A2BA32AF492584C0D6E436E0E2C
+
+The original player worker creates actor178/parameter0x6f, then calls the flat
+020e7090 bridge with (spawned Star address, Player pointer). The PC bridge
+previously treated its second argument as the Star receiver. This operated on
+the player instead of the Star, credited the wrong in-memory bit and left the
+real Star's player pointer null. Its next held update crashed.
+
+Correct the receiver/argument order in port/hal/game_api_bridge.cpp. Keep the
+original flat (int,void*) call signature and forward the second argument as
+the method's player address. Original Player/Star source and shared headers
+remain unchanged. No collision, reward eligibility or save rules are bypassed.
+
+Regression coverage extracts the actual bridge verbatim into an x86 test and
+calls it using the original caller's contract. Three distinct Star/player pairs
+must reach the correct receiving object and argument without changing unrelated
+storage. The test rejects the archived broken bridge with exit1, and passes
+the correction. It does not substitute for actual door/gameplay acceptance.
+
+Build and checks:
+- Native game and new smoke_white_door_bridge target build successfully.
+- Final full existing suite plus new regression:72/72 PASS,55.24seconds.
+- Final linked native actor/data audit PASS.
+- Private source-identity/ledger integrity checks remain PASS.
+
+Selected original runtime acceptance W4:
+Development course picker selects original character room50; ordinary route
+inputs approach the authored white door. A clearly prepared isolated31-Star
+save supplies the held white key and eight glowing-rabbit flags, with the door
+unlock flag and Star6 initially absent. This does not prove earning those
+prerequisites. No player pose, mission, health, reward or runtime state writes.
+
+Original key/door/no-control-kind17 sequence creates one kind9 Star6 at4401.
+The correct castle course29 mask is4->68 (bit0x40), total31->32. The original
+Star pose, message answer, saving message and native disk save complete.
+Valid on-disk checksum; the only payload changes are door-unlock flag0x4000
+and castle Star6. Other Star masks/progress and the whole minigame save remain
+unchanged. Final60 state samples retain normal grounded St_Wait_Main with
+control enabled.7500muted frames, exit0, audioerrors0, audibledevice samples0.
+Screens4450 (actual Star celebration) and7400 (idle recovery) reviewed.
+
+Replay correction:
+W2 on the bridge-only C07000BF executable verifies reward/bit/save but its
+autopilot repeatedly walks back into the door, so final neutral acceptance is
+not claimed. W3 requested a stop option that was then scoped to Snowman's
+Land; it was explicitly cancelled after discovering that invalid configuration.
+It is not a game-crash or recovery pass.
+
+The existing automation-only route handoff now accepts an explicit validated
+level0..51, retaining19 as the default. W4 uses level50/stop4000, hands control
+back to scheduled ordinary inputs and ends neutral. This does not change manual
+gameplay or the original door logic. Private runner door/key trace flags also
+now survive its environment reset; earlier runs lacked those requested traces.
+
+Remaining: fresh-process reload/revisit and duplicate-credit checks; catching
+all glowing rabbits/earning the key through normal campaign progression; other
+characters/settings and broader regression. No physical-controller or listening
+acceptance. The private campaign ledger has not yet imported this new reward
+record. No F installation, public push or new ROM-free kit accompanied this fix;
+the tested Manta delivery remains available. Never upload full game executables,
+saves, ROM-derived data or private logs/screenshots.

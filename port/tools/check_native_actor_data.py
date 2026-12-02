@@ -59,6 +59,10 @@ def main():
         base = int(re.search(r'\.text\s+start:0x([\da-f]+)', text)[1], 16)
         return base, (ROOT / f'extracted/overlays/overlay_{number:04d}.bin').read_bytes()
 
+    from piranha_host import audit_native as audit_piranha_native
+    audit_piranha_native(ROOT,args,named,pe_bytes)
+    from scuttlebug_host import audit_native as audit_scuttlebug_native
+    audit_scuttlebug_native(ROOT,args,named,pe_bytes)
     from lava_puzzle_host import COLLISION_SURFACE, STATE_METHODS, tables as lava_puzzle_tables
     lava_base, lava_rom = overlay(64)
     model_addresses, script_addresses = lava_puzzle_tables(ROOT)
@@ -847,6 +851,8 @@ def main():
             ('pc_treasure_chest_profile','daObjTbox_c_classInit',64,0x0211c4e8),
             ('pc_clam_profile','daObjShell_c_classInit',64,0x0211c5a4),
             ('pc_manta_profile','daManta_c_classInit',90,0x02134218),
+            ('pc_piranha_profile','daPkn_c_classInit',84,0x02130c04),
+            ('pc_scuttlebug_profile','daSpd_c_classInit',71,0x02122c08),
             ('pc_water_ring_profile','daWater_Ring_c_classInit',64,0x0211c3fc),
             ('pc_ship_water_profile','daObjKsWater_c_classInit',17,0x02111bd4),
             ('pc_air_bubble_profile','daObjAbuku_c_classInit',2,0x02108940),

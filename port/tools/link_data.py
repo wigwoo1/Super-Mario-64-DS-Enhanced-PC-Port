@@ -25,6 +25,10 @@ FILE_BACKED_AFTER_BSS = ((0x020994D4, 0x02099CE4),
 # production linker map showed C++ references landing in separate generated
 # ROM/BSS copies. Bind every recovered spelling to the live HAL object.
 HAL_OWNED_DATA = {
+    "data_ov071_02122f80", "data_ov071_02122f88", "data_ov071_02122fa8",
+    "data_ov084_02130dfc", "data_ov084_02130e14", "data_ov084_02130e24",
+    "data_ov084_02130e0c", "data_ov084_02130df4", "data_ov084_02130e04",
+    "data_ov084_02130e1c", "data_ov084_021302f4", "data_ov084_02130e80",
     "data_ov002_0210d9b8",  # shared coin model cache also used by mushroom triggers
     "data_ov002_0210d9c8", "data_ov002_0210d9f8",  # Boo's carried blue/red coins use the live coin handles
     "g_profile_FL_LONDON", "data_ov022_02114580", "data_ov022_02114578",

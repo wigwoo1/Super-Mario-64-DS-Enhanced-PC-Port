@@ -15,6 +15,26 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Native Scuttlebugs have selected Hazy Maze Cave checks for spawning, visible
+  movement, lunges/damage recovery, Mario punch defeat and three physical coin
+  pickups. An original Exit Course/castle/basement/HMC round trip creates fresh
+  actors and allows another three-coin payout. These are muted isolated tests
+  with prepared earlier access, not a complete earned campaign. Stomp, Yoshi
+  swallowing/eggs, child behavior, Big Boo's Haunt placements and long-session
+  resource coverage remain open. See `port/docs/native-scuttlebug-2026-12-02.txt`
+  and `port/docs/native-scuttlebug-original-cycle-2026-12-02.txt`. Each kit has
+  its own narrower fresh reconstruction/runtime record.
+- The white-door Star receiver/argument bridge is repaired. Selected original
+  reward/save, fresh reload/no-repeat award, no-key refusal and original
+  castle/character-room exit/re-entry pass. Rabbit/key prerequisites were
+  prepared; earning them through a complete campaign and other characters
+  remain unverified. See `port/docs/native-white-door-star-2026-12-02.txt` and
+  its reload/no-key/original-cycle follow-up records.
+- Native regular Piranha Plants have selected visible sleep/wake/bite, Mario
+  punch/five-coin reward, regrowth and repeat-defeat checks. Original course
+  re-entry creates fresh plants and a fresh coin, but the new-visit pickup
+  pilot remains incomplete. This is partial encounter coverage, not complete
+  Whomp's Fortress acceptance. See `port/docs/native-piranha-plant-2026-12-02.txt`.
 - Native Manta and water rings have selected Dire Dire Docks Mission 2 checks:
   five real ordered ring crossings and healing, Star 7 collection/save, fresh
   reload/repeat without duplicate credit, and original castle/shifted-portal
