@@ -194,6 +194,7 @@ extern "C" void pc_sync_actor_profile_table_cpp(void);
 extern "C" void __sinit_ov002_02100560(void);
 extern "C" void __sinit_ov002_021019d0(void);
 extern "C" void __sinit_ov002_0210804c(void);
+extern "C" void __sinit_ov065_0211c110(void);
 #pragma comment(linker, "/alternatename:_data_ov002_0210a83c=??_7Player@@6B@")
 
 static unsigned int pc_player_method_address(int (Player::*method)())
@@ -629,6 +630,11 @@ extern "C" void *daPropeller_Heyho_c_classInit();
 static PcNativeActorProfile pc_flyguy_profile = {
     (void *)&daPropeller_Heyho_c_classInit, 232, 87, 0x10000003,
     0x64000, 0xc8000, 0x1000000, 0x1000000
+};
+extern "C" void *daPropeller_Heyho_Fire_c_classInit();
+static PcNativeActorProfile pc_flyguy_fireball_profile = {
+    (void *)&daPropeller_Heyho_Fire_c_classInit, 233, 88, 0x00000002,
+    0x64000, 0x64000, 0x01000000, 0x01000000
 };
 
 static PcNativeActorProfile pc_ice_block_profile = {
@@ -1162,6 +1168,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[261] = &pc_moneybags_profile;
     data_020a4bb8_storage[312] = &pc_spindrift_profile;
     data_020a4bb8_storage[232] = &pc_flyguy_profile;
+    data_020a4bb8_storage[233] = &pc_flyguy_fireball_profile;
     data_020a4bb8_storage[270] = g_profile_KERONPA;
     data_020a4bb8_storage[271] = g_profile_KERONPA_FIRE;
     data_020a4bb8_storage[238] = &pc_heave_ho_profile;
@@ -1306,6 +1313,9 @@ extern "C" void pc_actor_spawn_table_init(void)
             fileId = pc_fs_handle_to_file_id(handleId);
             data_0209d3b8[handleId] = (unsigned short)fileId;
         }
+        /* Fly Guy fireballs and Snufits share overlay 65's file handles.
+           Initialize them only after the native file-ID table is available. */
+        __sinit_ov065_0211c110();
         /* Overlay 2 stores ARM9 addresses in this 100-entry texture-sequence
            table. Rebase them before Player's setup code dereferences handles. */
         for (int i = 0; i < 100; ++i) {

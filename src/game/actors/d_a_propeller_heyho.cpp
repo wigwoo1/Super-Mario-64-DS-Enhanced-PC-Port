@@ -62,6 +62,7 @@
  */
 
 #include "daPropeller_Heyho_c.h"
+#include <cstdlib>
 
 /* The cartridge preserves this descriptor's C-ABI symbol but not its source
  * spelling.  Keep that evidence-bounded alias while giving the table its real
@@ -258,6 +259,9 @@ int daPropeller_Heyho_c::InitResources()
     dExtFrameCtrl_c::LoadFile(data_ov070_02123500);
     mCanSpitFire = param1 & 0xff;
     if (mCanSpitFire == 0xff) mCanSpitFire = 0;
+    /* Muted native QA can exercise the recovered fireball path even in a
+       course placement whose authored parameter disables spitting. */
+    if (std::getenv("SM64DS_PC_TEST_FLYGUY_FIREBALL")) mCanSpitFire = 1;
     mTerminalVelocity = -0x1e000; /* -30.0 units/frame */
     _ZN7dCcAc_c4InitEP8dActor_c5Fix12IiES3_jj(&mdCcAc_c, this, 0x3c000, 0x32000, 0x200000, 0x7eff0);
     _ZN10dBgCh_Actr4InitEP8dActor_c5Fix12IiES3_P10Vector3_16S5_(&mWithMeshClsn, this, 0x50000, 0x3c000, 0, 0);

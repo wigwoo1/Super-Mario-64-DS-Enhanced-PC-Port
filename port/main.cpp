@@ -15007,6 +15007,26 @@ static bool trace_script_progress(uint64_t)
             std::fflush(file);
         }
     }
+    // Optional read-only trace for the separately registered Fly Guy
+    // projectile. This is intentionally opt-in so normal play never opens a
+    // file or pays the actor-list scan cost.
+    if (const char *path = std::getenv("SM64DS_PC_FLYGUY_FIRE_CAPTURE")) {
+        static FILE *file = std::fopen(path, "w");
+        static uint64_t previous = ~uint64_t(0);
+        const auto tick = ntr::rt_frame();
+        if (file && tick != previous) {
+            if (previous == ~uint64_t(0))
+                std::fputs("tick,uid,actor_id,alive,x,y,z,heading\n", file);
+            previous = tick;
+            for (dActor_c *a = dActor_c::Next(nullptr); a; a = dActor_c::Next(a)) {
+                if (a->actorID != 233 || a->aliveState != 1) continue;
+                std::fprintf(file, "%llu,%u,%u,%u,%d,%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick), a->uniqueID, unsigned(a->actorID),
+                    unsigned(a->aliveState), a->mPosX, a->mPosY, a->mPosZ, a->mAngleY);
+            }
+            std::fflush(file);
+        }
+    }
     // Optional per-frame Wario/iron-ball attack diagnostic. This only reads
     // the live colliders; it does not alter collision or gameplay state.
     if (const char *path = std::getenv("SM64DS_PC_IRONBALL_ATTACK_TRACE")) {

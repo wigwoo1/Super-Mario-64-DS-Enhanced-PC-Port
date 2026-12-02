@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "527b080b03272f17dd06edf5e61db914dd3904638bc05d76714a194ef2de5b7b",
-      "bytes": 93333
+      "sha256": "7a6e5f9f865da0afb90cca5326aa141efb929c4d8bb574bd506c55d2ecb91e96",
+      "bytes": 93511
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7315,8 +7315,8 @@
     },
     {
       "path": "port/docs/native-snow-coin-readiness-2026-11-30.txt",
-      "sha256": "e6de47b119d89831e0aa33101fe2b66a258dd9ed3d288864bc2498bde9b9f380",
-      "bytes": 17841
+      "sha256": "58cb1e6427c4b265ed15bcec45c496b670566274fe79cc660ce5f14b25392a63",
+      "bytes": 19044
     },
     {
       "path": "port/docs/native-snow-land-2026-11-28.txt",
@@ -7680,8 +7680,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "332dc00605fd81ee5d65a8aced8606ffd7d914deb8c2822a14bc4860ad1bd2b8",
-      "bytes": 76255
+      "sha256": "5e8dc2f3fe91021cf36ed5cfeb1f757cb9198f71abd04aaf92e84e71989946e7",
+      "bytes": 76783
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8150,8 +8150,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "c4d18a60f1520a4b5c9cb8241d7759ac652a4bf6e2bab35245d7353980b7289c",
-      "bytes": 926764
+      "sha256": "9c604e3bce9ad948cd464b34450c1617f3dfaf5312a5d089292390a83668f4bb",
+      "bytes": 927827
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9170,8 +9170,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "2eeb1b27aba3b2ba1f0e4c0a74c518a8370bc7992db1a2796b1498c96a0dc079",
-      "bytes": 74271
+      "sha256": "e58a850805c253a7dd0cacd3458b76328af808e549b866686795b27a8d8a878b",
+      "bytes": 74582
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9817,6 +9817,11 @@
       "path": "port/tools/power_flower_host.py",
       "sha256": "51a7490a7b7f5be6a7e3a4aeb9ad9f657381edbe1bf6998c6adfd9d163192072",
       "bytes": 4036
+    },
+    {
+      "path": "port/tools/propeller_heyho_fire_host.py",
+      "sha256": "bc6ef7e947cfa7906d4c0b7bbfe9d362a020b729c69fe5fbd4422e0200d011d8",
+      "bytes": 2629
     },
     {
       "path": "port/tools/propeller_heyho_host.py",
@@ -15070,8 +15075,8 @@
     },
     {
       "path": "src/game/actors/d_a_propeller_heyho.cpp",
-      "sha256": "329168b493f0a4bd18f9cdede5bacf0828a8d9cf8fadfd281b4550924ee9334e",
-      "bytes": 49606
+      "sha256": "43249226bae724672b94ea59f6d8606445828dadcc267b2f7f343198047092fa",
+      "bytes": 49843
     },
     {
       "path": "src/game/actors/d_a_red_bombhei.cpp",

@@ -20,6 +20,7 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "daKinopio_c_classInit", "_ZN11daKinopio_cD1Ev",
                  "daSBird_c_classInit", "_ZN9daSBird_cD1Ev", "daOwl_c_classInit",
                  "daCnn_c_classInit", "daWbm_c_classInit", "daTree_c_classInit",
+                 "daPropeller_Heyho_Fire_c_classInit", "__sinit_ov065_0211c110",
                  "daWarpkun_c_classInit", "_ZN11daWarpkun_cD1Ev",
                  "daObjMc_Metalnet_c_classInit",
                  "daRedBombhei_c_classInit", "daObjCannonShutter_c_classInit",
@@ -549,6 +550,10 @@ def main() -> int:
                 if path.name == 'd_a_propeller_heyho.cpp':
                     import propeller_heyho_host
                     transformed=propeller_heyho_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daPropeller_Heyho_Fire_c.cpp':
+                    import propeller_heyho_fire_host
+                    transformed=propeller_heyho_fire_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'd_a_shl.cpp':
                     import shell_host
