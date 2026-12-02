@@ -3279,3 +3279,19 @@ unresolved external symbol _data_ov064_0211bbac
 unresolved external symbol _data_ov064_0211baec
 unresolved external symbol _data_ov064_0211bacc
 unresolved external symbol _daObjIceBlock_c_classInit
+unresolved external symbol "struct daPropeller_Heyho_c::State data_ov070_021235ac" (?data_ov070_021235ac@@3UState@daPropeller_Heyho_c@@A) referenced in function "bool __cdecl trace_script_progress(unsigned __int64)" (?trace_script_progress@@YA_N_K@Z)
+unresolved external symbol "struct daPropeller_Heyho_c::State data_ov070_021235dc" (?data_ov070_021235dc@@3UState@daPropeller_Heyho_c@@A) referenced in function "bool __cdecl trace_script_progress(unsigned __int64)" (?trace_script_progress@@YA_N_K@Z)
+unresolved external symbol "struct daPropeller_Heyho_c::State data_ov070_0212358c" (?data_ov070_0212358c@@3UState@daPropeller_Heyho_c@@A) referenced in function "bool __cdecl trace_script_progress(unsigned __int64)" (?trace_script_progress@@YA_N_K@Z)
+unresolved external symbol __ZN8dActor_c13SmallPoofDustEv referenced in function "public: virtual int __thiscall daPropeller_Heyho_Fire_c::Behavior(void)" (?Behavior@daPropeller_Heyho_Fire_c@@UAEHXZ)
+unresolved external symbol _data_ov065_0211d644 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211d620 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211d62c referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211d638 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb30 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb58 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb20 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb40 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb28 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb50 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb38 referenced in function ___sinit_ov065_0211c110
+unresolved external symbol _data_ov065_0211cb48 referenced in function ___sinit_ov065_0211c110

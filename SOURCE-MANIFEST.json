@@ -6250,13 +6250,13 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "460665530e8faed0ecbad233b932034d8fa3449acd481972ca913a771c653c6e",
-      "bytes": 464912
+      "sha256": "33c7602613088b6830a3020c248cdf7d24430e3499a39a8594a606df38ab11c9",
+      "bytes": 467005
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "16e2c633e301237f1b208898fc72450c947409903938c6cb12c24882d662507c",
-      "bytes": 256646
+      "sha256": "69a4e09d5c6288b0275675015fa4bb0343e4011d7233c37547338e54b081fac1",
+      "bytes": 257477
     },
     {
       "path": "port/build-support/README.md",
