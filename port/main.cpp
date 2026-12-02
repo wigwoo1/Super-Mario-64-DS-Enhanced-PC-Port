@@ -4278,24 +4278,35 @@ static bool replay_course_route(const char *route_override=nullptr) {
     // segment can verify that control returns to the player. This is only
     // enabled in automation runs and is scoped to Snowman's Land.
     static bool test_route_stopped=false;
+    static bool test_route_stop_done=false;
     if(!route_override && data_0209f2f8==19) {
         const char *stop_text=std::getenv("SM64DS_PC_TEST_ROUTE_STOP_TICK");
-        if(stop_text && *stop_text) {
+        if(!test_route_stop_done && stop_text && *stop_text) {
             char *end=nullptr;
             const auto stop_tick=std::strtoull(stop_text,&end,10);
             if(end!=stop_text && !*end && stop_tick>0 && ntr::rt_frame()>=stop_tick) {
                 if(!test_route_stopped) {
                     test_route_stopped=true;
+                    test_route_stop_done=true;
                     const char *stick_schedule=std::getenv("SM64DS_PC_TEST_STICK_SCHEDULE");
                     std::fprintf(stderr,"[native test route handoff] stopped tick=%llu level=19 waypoint=%u stick_schedule=%s\n",
                         static_cast<unsigned long long>(ntr::rt_frame()),replay_course_route_waypoint,
                         stick_schedule?stick_schedule:"(unset)");
                     std::fflush(stderr);
                 }
-                return false;
             }
         }
-        if(test_route_stopped)return false;
+        if(test_route_stopped) {
+            const char *resume_text=std::getenv("SM64DS_PC_TEST_ROUTE_RESUME_TICK");
+            char *end=nullptr;
+            const auto resume_tick=resume_text&&*resume_text ? std::strtoull(resume_text,&end,10) : 0;
+            if(resume_tick>0 && end!=resume_text && !*end && ntr::rt_frame()>=resume_tick) {
+                test_route_stopped=false;
+                std::fprintf(stderr,"[native test route handoff] resumed tick=%llu level=19 waypoint=%u\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),replay_course_route_waypoint);
+                std::fflush(stderr);
+            } else return false;
+        }
     }
     static bool fortress_east_walkway=false;
     const char *island_exit_route=std::getenv("SM64DS_PC_TEST_FORTRESS_ISLAND_EXIT_ROUTE");
