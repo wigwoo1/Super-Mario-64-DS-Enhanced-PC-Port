@@ -14987,14 +14987,14 @@ static bool trace_script_progress(uint64_t)
         auto *p = static_cast<Player *>(data_0209f394[0]);
         if (file && tick != previous && p && tick >= 1500) {
             if (previous == ~uint64_t(0))
-                std::fputs("tick,player_state,player_step,player_character,px,py,pz,heading,attack_flags,attack_hit,attack_other,mouth_id,mouth_actor,mouth_flags,fly_uid,fx,fy,fz,fly_flags,fly_hit,fly_other,eaten,death,state_present,fly_step,hit_during_attack,cooldown\n", file);
+                std::fputs("tick,player_state,player_step,player_character,px,py,pz,heading,attack_flags,attack_hit,attack_other,mouth_id,mouth_actor,mouth_flags,fly_uid,fx,fy,fz,fly_flags,fly_hit,fly_other,eaten,death,state_present,fly_step,hit_during_attack,cooldown,can_fire,state_token,anim_frame\n", file);
             previous = tick;
             auto *mouth = reinterpret_cast<dActor_c *>(p->mObjInMouth);
             for (dActor_c *a = dActor_c::Next(nullptr); a; a = dActor_c::Next(a)) {
                 if (a->actorID != 232) continue;
                 const auto *fly = static_cast<const daPropeller_Heyho_c *>(a);
                 const auto &attack = p->mAttackClsn;
-                std::fprintf(file, "%llu,%s,%u,%u,%d,%d,%d,%d,%u,%u,%u,%u,%d,%u,%u,%d,%d,%d,%u,%u,%u,%u,%d,%d,%d,%d,%u\n",
+                std::fprintf(file, "%llu,%s,%u,%u,%d,%d,%d,%d,%u,%u,%u,%u,%d,%u,%u,%d,%d,%d,%u,%u,%u,%u,%d,%d,%d,%d,%u,%d,%p,%d\n",
                     static_cast<unsigned long long>(tick), pc_player_state_name(p), p->mStateStep,
                     unsigned(p->param1 & 3), p->mPosX, p->mPosY, p->mPosZ, p->mAngleY,
                     attack.flags, attack.hitFlags, attack.otherOwner,
@@ -15002,13 +15002,14 @@ static bool trace_script_progress(uint64_t)
                     mouth ? mouth->mFlags : 0, fly->uniqueID, fly->mPosX, fly->mPosY, fly->mPosZ,
                     fly->mFlags, fly->mdCcAc_c.hitFlags, fly->mdCcAc_c.otherOwner,
                     unsigned(fly->mEatenByYoshi), fly->mDeathState, fly->mCurrentState != nullptr,
-                    fly->mStateStep, fly->mHitDuringAttack, unsigned(fly->mCooldown));
+                    fly->mStateStep, fly->mHitDuringAttack, unsigned(fly->mCooldown),
+                    fly->mCanSpitFire, static_cast<const void *>(fly->mCurrentState), fly->mModelAnim.currFrame);
             }
             std::fflush(file);
         }
     }
-    // Optional read-only trace for the separately registered Fly Guy
-    // projectile. This is intentionally opt-in so normal play never opens a
+    // Optional read-only trace for both Fly Guy fireball candidates: the
+    // dedicated profile 233 and the shared SpawnFireball profile 254. This is intentionally opt-in so normal play never opens a
     // file or pays the actor-list scan cost.
     if (const char *path = std::getenv("SM64DS_PC_FLYGUY_FIRE_CAPTURE")) {
         static FILE *file = std::fopen(path, "w");
@@ -15019,7 +15020,7 @@ static bool trace_script_progress(uint64_t)
                 std::fputs("tick,uid,actor_id,alive,x,y,z,heading\n", file);
             previous = tick;
             for (dActor_c *a = dActor_c::Next(nullptr); a; a = dActor_c::Next(a)) {
-                if (a->actorID != 233 || a->aliveState != 1) continue;
+                if ((a->actorID != 233 && a->actorID != 254) || a->aliveState != 1) continue;
                 std::fprintf(file, "%llu,%u,%u,%u,%d,%d,%d,%d\n",
                     static_cast<unsigned long long>(tick), a->uniqueID, unsigned(a->actorID),
                     unsigned(a->aliveState), a->mPosX, a->mPosY, a->mPosZ, a->mAngleY);
