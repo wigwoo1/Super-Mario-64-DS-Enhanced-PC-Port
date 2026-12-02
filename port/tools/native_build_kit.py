@@ -83,6 +83,13 @@ def main():
     metadata['status']=(
         f'Experimental incomplete native port. Format 2 omits all {len(DATA_SOURCES)} reviewed ROM-derived '
         'data objects, including camera/minigame/stage-sound data, for local regeneration. '
+        'Selected recorded native builds verify treasure-chest ordering, cave/underwater Star '
+        'collection/save/repeat and course reset. Native ship water drains after the original '
+        'single chest opens; natural air bubbles pass pickup, timer expiry and moving-water '
+        'surface removal. Initial diagnostic entries and prepared prerequisites are explicit. '
+        'Original bay/eel/ship access and the ship box Star remain unverified; its current '
+        'test route stops at a wooden step before the box. Each kit has its own narrower '
+        'fresh reconstruction/runtime record in BUILD-VERIFICATION.txt. '
         'Secret Slide original castle-to-slide entry through Peach\'s window, ITEM_BLOCK21 '
         'hit by Mario, Star pickup, Save & Continue, reload and repeat without duplicate credit '
         'pass in muted isolated tests. Yoshi box hits, collection, saving and repeat '

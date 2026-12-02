@@ -1,6 +1,7 @@
 #pragma once
 #include "daRNk_c.h"
 #include "daRFlag_c.h"
+#include "daIbl_c.h"
 #include "dBgCh_Gnd.h"
 #include "dBgActor_c.h"
 #include "pc_session.h"
@@ -99,6 +100,18 @@ static void pc_probe_koopa_ground(Player *player) {
 
 // Opt-in, isolated QA. Observe original actors and submit ordinary buttons and
 // camera-relative stick input. No placement, state, result or reward writes.
+struct PcKoopaMotionSample {
+    unsigned uid=0;uint64_t movedAt=0;
+    int x=0,z=0;double vx=0,vz=0;
+    void observe(const dActor_c *a,uint64_t tick) {
+        if(uid!=a->uniqueID) {uid=a->uniqueID;x=a->mPosX;z=a->mPosZ;movedAt=tick;vx=vz=0;return;}
+        if(tick>movedAt && (x!=a->mPosX || z!=a->mPosZ)) {
+            vx=(double(a->mPosX)-x)/double(tick-movedAt);
+            vz=(double(a->mPosZ)-z)/double(tick-movedAt);
+            x=a->mPosX;z=a->mPosZ;movedAt=tick;
+        } else if(tick>movedAt+8)vx=vz=0;
+    }
+};
 static bool pc_replay_koopa(Player *player,bool routeComplete) {
     const char *mode=std::getenv("SM64DS_PC_TEST_KOOPA");
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
@@ -139,13 +152,13 @@ static bool pc_replay_koopa(Player *player,bool routeComplete) {
     static int previousState=-1;static bool pathLogged=false;
     static unsigned offers=0;static bool interactionDone=false,retreated=false;
     static unsigned trackedKoopa=0,node=1,lastJumpNode=~0u,detourIndex=0,pickupLeg=0;
-    static uint64_t jumpUntil=0,nextJump=0,lastProgress=0;
+    static uint64_t jumpUntil=0,nextJump=0,nextBallJump=0,lastProgress=0;
     static double bestDistance=1e100;
     if(trackedKoopa!=koopa->uniqueID) {
         trackedKoopa=koopa->uniqueID;
         previousState=-1;pathLogged=false;offers=0;interactionDone=false;retreated=false;
         node=1;lastJumpNode=~0u;detourIndex=0;pickupLeg=0;
-        jumpUntil=nextJump=lastProgress=0;bestDistance=1e100;
+        jumpUntil=nextJump=nextBallJump=lastProgress=0;bestDistance=1e100;
         std::fprintf(stderr,"[native Koopa replay] event=instance tick=%llu uid=%u; reset input-pilot bookkeeping only\n",
             static_cast<unsigned long long>(tick),trackedKoopa);
     }
@@ -273,7 +286,8 @@ static bool pc_replay_koopa(Player *player,bool routeComplete) {
             // decelerates in the original code; never change that physics.
             const bool slopeHop=hops && !std::strcmp(hops,"1") && node==8 &&
                 player->mFloorClass==3 && player->mFloorNormalY<0xf04 && normalTakeoff;
-            bool hazardJump=false;
+            bool hazardJump=false,ironballJump=false;
+            unsigned jumpBall=0;double jumpBallDistance=0,jumpBallClosest=0;
             const char *dodge=std::getenv("SM64DS_PC_TEST_ROUTE_DODGE_GOOMBAS");
             if(dodge && !std::strcmp(dodge,"1")) {
                 const double dx=double(point.x)-player->mPosX,dz=double(point.z)-player->mPosZ;
@@ -284,9 +298,46 @@ static bool pc_replay_koopa(Player *player,bool routeComplete) {
                            std::hypot(ax,az)<400*4096.0 && ax*dx+az*dz>0)hazardJump=true;
                     }
             }
-            if(!player->mIsAirborne && tick>=nextJump &&
-               ((authoredJump && lastJumpNode!=node) || hazardJump || slopeHop || (!onDetour && tick-lastProgress>180))) {
-                jumpUntil=tick+(slopeHop?40:18);nextJump=tick+(slopeHop?12:180);lastJumpNode=node;
+            // Opt-in replay input only. The current authored ascent crosses
+            // both free-rolling balls and the upper dispenser's path. A ball
+            // body contact deals two health; observe the live actor and jump
+            // before reaching it. Dispensers themselves are not hazards.
+            const char *dodgeBalls=std::getenv("SM64DS_PC_TEST_KOOPA_DODGE_IRONBALLS");
+            if(dodgeBalls && !std::strcmp(dodgeBalls,"1")) {
+                static PcKoopaMotionSample playerMotion,ballMotion[64];
+                playerMotion.observe(player,tick);
+                const double dx=double(point.x)-player->mPosX,dz=double(point.z)-player->mPosZ;
+                for(auto *a=dActor_c::FindWithActorID(220,nullptr);a;a=dActor_c::FindWithActorID(220,a)) {
+                    auto *ball=static_cast<daIbl_c *>(a);
+                    auto &motion=ballMotion[a->uniqueID%64];motion.observe(a,tick);
+                    const double ax=double(a->mPosX)-player->mPosX,az=double(a->mPosZ)-player->mPosZ;
+                    const double distance=std::hypot(ax,az)/4096.0;
+                    const double vx=motion.vx-playerMotion.vx,vz=motion.vz-playerMotion.vz;
+                    const double closing=ax*vx+az*vz,speed2=vx*vx+vz*vz;
+                    const double time=speed2>1?(std::max)(0.0,(std::min)(24.0,-closing/speed2)):0;
+                    const double closest=std::hypot(ax+vx*time,az+vz*time)/4096.0;
+                    // Nearby does not imply on a collision course: the R122
+                    // corner jump for ball356 was unnecessary and ran off the
+                    // upper path. Predict closest horizontal approach using
+                    // observed motion, before requesting an ordinary jump.
+                    if(normalTakeoff && tick>=nextBallJump && tick>=jumpUntil+2 &&
+                       closing<0 && closest<220 &&
+                       a->aliveState==1 && ball->mVariant!=daIbl_KIND_SPAWNER && ball->mDeathState==0 &&
+                       std::abs(double(a->mPosY)-player->mPosY)<250*4096.0 &&
+                       distance<450 && ax*dx+az*dz>0 && (!jumpBall || distance<jumpBallDistance)) {
+                        ironballJump=true;jumpBall=a->uniqueID;jumpBallDistance=distance;jumpBallClosest=closest;
+                    }
+                }
+            }
+            const bool routeJump=tick>=nextJump && ((authoredJump && lastJumpNode!=node) ||
+                hazardJump || slopeHop || (!onDetour && tick-lastProgress>180));
+            if(!player->mIsAirborne && (ironballJump || routeJump)) {
+                jumpUntil=tick+(slopeHop?40:ironballJump?24:18);nextJump=tick+(slopeHop?12:180);lastJumpNode=node;
+                if(ironballJump) {
+                    nextBallJump=tick+30;
+                    std::fprintf(stderr,"[native Koopa ironball jump] tick=%llu ball=%u distance=%.2f closest=%.2f state=%s; ordinary jump input\n",
+                        static_cast<unsigned long long>(tick),jumpBall,jumpBallDistance,jumpBallClosest,playerState);
+                }
                 neutralTakeoff=normalTakeoff && (slopeHop || !std::strcmp(playerState,"St_Wait_Main"));
                 if(slopeHop)std::fprintf(stderr,"[native Koopa slope hop] tick=%llu pos=%d,%d,%d speed=%d; ordinary neutral takeoff\n",
                     static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed);

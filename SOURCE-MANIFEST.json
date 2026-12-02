@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "5cf0a1a114eaead55e77b7b55e5d53ea321f69391a9237cc6dea35d8489e6170",
-      "bytes": 93825
+      "sha256": "4a051fcd85f10dd4d46453af66579e53d94a2904ed6ce90b5ac80c2599a0176e",
+      "bytes": 94149
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6945,8 +6945,8 @@
     },
     {
       "path": "port/docs/native-jolly-roger-bay-pillars-2026-12-02.txt",
-      "sha256": "ea18b6f7ae8c46a19cc5a6cf91bea145c992779ccc20a9500fa78bcc12f4fff5",
-      "bytes": 3404
+      "sha256": "d64b23e721d767ebb8b4fdb25ce46d1c179349d64910fe77708889e3d6760d68",
+      "bytes": 6299
     },
     {
       "path": "port/docs/native-jolly-roger-bay-rocks-2026-12-02.txt",
@@ -6957,6 +6957,11 @@
       "path": "port/docs/native-kaidan65-integration-2026-10-28.txt",
       "sha256": "d2f7f7c6703422b03a499f61307617388a9bdb573fb81ae175a61e30cd78987e",
       "bytes": 5945
+    },
+    {
+      "path": "port/docs/native-koopa-arrow-bypass-2026-12-02.txt",
+      "sha256": "6ddae0dea7d0efce44bd6503616c4da447c06ccf97c453a26ed5a403a21b999d",
+      "bytes": 8038
     },
     {
       "path": "port/docs/native-koopa-integration-2026-10-23.txt",
@@ -6985,8 +6990,8 @@
     },
     {
       "path": "port/docs/native-koopa-surface-investigation-2026-10-24.txt",
-      "sha256": "2a626eb3403fb209cf9ae826aad0e0ed9334b4001f4d1127ade91fa7f411d62e",
-      "bytes": 3801
+      "sha256": "1047b7e95f27e30115d2c93ed3335148d68ad6f63e5ff0d0b23df15f232b98a5",
+      "bytes": 5035
     },
     {
       "path": "port/docs/native-koopa-win-and-star-spawn-2026-10-25.txt",
@@ -7304,6 +7309,11 @@
       "bytes": 6887
     },
     {
+      "path": "port/docs/native-ship-water-2026-12-02.txt",
+      "sha256": "19b0a4b36d5d72dd93e19d95bfbb59c026fc668bc8bb615607326ee529d1579d",
+      "bytes": 6419
+    },
+    {
       "path": "port/docs/native-signpost-ground-pound-verified-2026-10-25.txt",
       "sha256": "8384f43aba9126f999c13e132174d68fea10ef11487ecc5fe4409093ebf95c43",
       "bytes": 3546
@@ -7417,6 +7427,11 @@
       "path": "port/docs/native-trapdoor160-integration-2026-10-28.txt",
       "sha256": "de7b3f0134d26feb417943a5dd9a31799833a31cd6b658e2bc913e1cb68b71ff",
       "bytes": 1846
+    },
+    {
+      "path": "port/docs/native-treasure-chests-2026-12-02.txt",
+      "sha256": "3dbc180075019596fa77e8fc9e855422eb445a5605679c2174988ade4890e825",
+      "bytes": 17121
     },
     {
       "path": "port/docs/native-trees-2026-10-21.txt",
@@ -7535,8 +7550,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "b8f5ca4de67bb307f219133426d8d4c6815a531b509d698e92df3db6d191e352",
-      "bytes": 31544
+      "sha256": "832b3aa4663098699ec622f7422b6480d2fccf20ea893d6b384a6b63f21d99bd",
+      "bytes": 32543
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7690,8 +7705,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "6fd3f265eb82a8b1c251924fb445acc66df034f9f4f183d92e81f7367447d45e",
-      "bytes": 77539
+      "sha256": "5e7a6e0e9191f15e5af65b7a969d3c80674d6aeb476bab9e354e65f29424cbc5",
+      "bytes": 78279
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -7895,8 +7910,8 @@
     },
     {
       "path": "port/hal/koopa_replay.h",
-      "sha256": "8faf92ab757ecde23d904a55e061c1cba4e886d04d745e95a9efb1c9ce996a34",
-      "bytes": 22107
+      "sha256": "a01a0289894ede56a2fe525796c925c3e02b1a1083c96897426d6bd4cf5d7b33",
+      "bytes": 25554
     },
     {
       "path": "port/hal/level_overlay.cpp",
@@ -8160,8 +8175,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "1182e4395766bcd9471c7f174c5203c6b3c5613c70e020152c62e56525cd3a04",
-      "bytes": 928808
+      "sha256": "3800634302c684fc0d1b1077f98e31053452c78210ef3d37cbd786db3f349a22",
+      "bytes": 929995
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8460,8 +8475,8 @@
     },
     {
       "path": "port/README.md",
-      "sha256": "66f0aa28cd1ebc9861c7e3f1595fe3923d7a2210d2216ddc500f1b0b8442500b",
-      "bytes": 5155
+      "sha256": "3fff3ef992ea2c3b9e26f2c256eec80efc9f4525ee45e5c17e49940e3778328a",
+      "bytes": 5281
     },
     {
       "path": "port/slice_gate1.txt",
@@ -9185,8 +9200,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "72573a99a705b65a1a0ef9eaf6a1a7726f53ed01e59006186a1c31911e517986",
-      "bytes": 74836
+      "sha256": "59461085e436e0357fbab68acaf903d5af27b931aaaec9acaf1aeaa1a46660fe",
+      "bytes": 75420
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9350,8 +9365,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "f50b31ecae2d94c80399d2281df25e59f5e4ed1274ef306090047a218f256a14",
-      "bytes": 116381
+      "sha256": "ce9f4d09e5646e824019b6905a38caeac3515b57b45333ed919e59cedcb96b0a",
+      "bytes": 117124
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9640,8 +9655,8 @@
     },
     {
       "path": "port/tools/host_headers.py",
-      "sha256": "7e774170502b5e0fe9db9345412e5ecbf9e841e0e378fec99623d80622dcbf68",
-      "bytes": 3121
+      "sha256": "591626b8370c4b376c327938ab514b8fc098b89e8d9cba6e6da5e61be52e07a8",
+      "bytes": 3161
     },
     {
       "path": "port/tools/hostgen.py",
@@ -9755,8 +9770,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "c094258a05d822b41769f8b24e24425c57ad5bca0f3f7869a97be0e14bd8a090",
-      "bytes": 17336
+      "sha256": "cd8d4f86184e5a9ff558b085dabb785d339f9cb00f649f9b7cf441e5ff597c16",
+      "bytes": 17976
     },
     {
       "path": "port/tools/native_kit_data.py",
@@ -9899,6 +9914,11 @@
       "bytes": 3359
     },
     {
+      "path": "port/tools/ship_water_host.py",
+      "sha256": "5e706bae5925ca771b5c867cdb514dd057d034267588f3e7177a9576ff032a20",
+      "bytes": 2515
+    },
+    {
       "path": "port/tools/signpost_host.py",
       "sha256": "5835b6ed5f84b02d44f5022aefcecd6564014e28ef7a4903b5121423c7dc7752",
       "bytes": 3146
@@ -10007,6 +10027,11 @@
       "path": "port/tools/toad_reward_test_source.py",
       "sha256": "3c750b879ca37327c9d0a1ecdfe8d5f8b5c21ac1612a62e2d9ac5ca13479df64",
       "bytes": 1038
+    },
+    {
+      "path": "port/tools/treasure_chest_host.py",
+      "sha256": "a8cede7d7552833911ca1273de683e0225c0dc67b0608f692fe531febf336f34",
+      "bytes": 6995
     },
     {
       "path": "port/tools/tree_host.py",

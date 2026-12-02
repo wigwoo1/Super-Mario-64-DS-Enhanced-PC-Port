@@ -10100,6 +10100,13 @@ static bool replay_lava_bridge_lifecycle() {
     const bool snow_mission_qa = course_level==19 &&
         (std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT") ||
          std::getenv("SM64DS_PC_TEST_FLYGUY_FIREBALL"));
+    unsigned lifecycle_mission=0;
+    if(const char *configured=std::getenv("SM64DS_PC_TEST_LIFECYCLE_MISSION")) {
+        char *end=nullptr;const long requested=std::strtol(configured,&end,10);
+        if(end!=configured && !*end && requested>=1 && requested<=7)
+            lifecycle_mission=static_cast<unsigned>(requested);
+    }
+    const unsigned mission_target=lifecycle_mission ? lifecycle_mission-1 : unsigned(pc_test_mission()-1);
     static int phase=0;static uint64_t began=0,jumpUntil=0,nextJump=0;
     const auto tick=ntr::rt_frame();
     auto event=[&](const char *name){std::fprintf(stderr,"[native lava bridge lifecycle] %s tick=%llu level=%d phase=%d\n",name,static_cast<unsigned long long>(tick),int(data_0209f2f8),phase);};
@@ -10111,19 +10118,20 @@ static bool replay_lava_bridge_lifecycle() {
     if(!phase) {
         // The initial course selector can appear much later than the early
         // boot button pulses when shaders/assets are cold. For the
-        // Snowman's Land re-entry replays, select the requested mission from the
+        // opt-in re-entry replays, select the requested mission from the
         // selector's actual state instead of relying on guessed poll times.
-        if(snow_mission_qa) {
+        if(snow_mission_qa || lifecycle_mission) {
             unsigned selected=0,selectionPhase=0,selectionMode=0,confirmed=0,selectionReady=0;
             if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
-                const unsigned target=unsigned(pc_test_mission()-1);
+                const unsigned target=mission_target;
                 uint16_t menuButtons=0;
                 if(selectionReady && !confirmed && selectionMode==0 && tick%20<3)
                     menuButtons=selected==target?1:selected<target?0x10:0x20;
                 else if(selectionReady && !confirmed && selectionMode==2 && selected==target && tick%20<3)
                     menuButtons=1;
                 if(menuButtons)
-                    std::fprintf(stderr,"[native Moneybags mission menu] tick=%llu selected=%u target=%u mode=%u phase=%u buttons=%x\n",
+                    std::fprintf(stderr,"[%s] tick=%llu selected=%u target=%u mode=%u phase=%u buttons=%x\n",
+                        lifecycle_mission?"native lifecycle mission menu":"native Moneybags mission menu",
                         static_cast<unsigned long long>(tick),selected,target,selectionMode,selectionPhase,unsigned(menuButtons));
                 ntr::input_test_controls(true,menuButtons,0,0);
                 return true;
@@ -10139,6 +10147,17 @@ static bool replay_lava_bridge_lifecycle() {
             if (end != text && !*end && requested > 0 && requested <= 60000 &&
                 tick >= requested && data_0209f2f8 == course_level)
                 initial_route_ready = true;
+        }
+        // Some reset tests need a minimum dwell in the original course after
+        // the route reaches its observation point (for example, to let a
+        // native falling actor finish its cycle). This opt-in gate only delays
+        // the lifecycle menu; it never changes player or course behavior.
+        if (const char *text = std::getenv("SM64DS_PC_TEST_LIFECYCLE_MIN_EXIT_TICK")) {
+            char *end = nullptr;
+            const auto requested = std::strtoull(text, &end, 10);
+            if (end != text && !*end && requested > 0 && requested <= 60000 &&
+                tick < requested)
+                initial_route_ready = false;
         }
         if(!initial_route_ready)return false;
         if(course_level==21 && Event::GetBit(0))return false;
@@ -10179,8 +10198,8 @@ static bool replay_lava_bridge_lifecycle() {
         if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
             if(course_level==28 && std::getenv("SM64DS_PC_TEST_RAINBOW_CASTLE_ENTRY"))return replay_rainbow_castle_entry();
             const bool select_mission=course_level==21 || std::getenv("SM64DS_PC_TEST_OWL_CYCLE") ||
-                snow_mission_qa;
-            const unsigned target=select_mission ? unsigned(pc_test_mission()-1):0;
+                snow_mission_qa || lifecycle_mission;
+            const unsigned target=select_mission ? mission_target:0;
             if(selectionReady && !confirmed && selectionMode==0 && tick%20<3)
                 buttons=select_mission ? (selected==target ? 1 : selected<target ? 0x10 : 0x20)
                                        : (selected==target && selectionPhase==2 ? 1 : 0x20);

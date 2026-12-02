@@ -1,0 +1,96 @@
+Native sunken-ship chest and draining water — December2,2026
+
+Status: selected native integration and first drain VERIFIED. Full ship mission
+and original bay/ship entrance, box Star, re-entry/reset and other characters
+remain unverified. Diagnostic interior entry and prepared prerequisites are
+explicit; this is not earned campaign access or complete Jolly Roger Bay.
+
+Connected original actor62 daObjKsWater_c (KS_MIZU / SHIP_WATER), original
+ov017 profile02111bd4/factory02111480. Exact priorities62/186, flags0 and
+clipping values match the cartridge. Original native C++ behavior waits for
+all treasure chests in the room to open, then lowers mPosY by0x5000 per game
+update until the original0x92e000 limit. No chest order, speed, reward, physics,
+collision, mission or save rule is changed.
+
+ship_water_host.py adapts only host resources/observation. Model0x689 and
+collision0x68a use canonical lazy native handles. The inline BTA02111a60 and
+water CLPS02111a94 are resolved from their owning level9 overlay through the
+existing self-relocation loader. Original BTA pointers and water surface header
+are validated against the local ROM. TextureTransformer and collision/render
+updates remain original. Opt-in PlatformTrace records original height, latch,
+sound handle and animation frame after Behavior; render scope is diagnostic.
+
+The first build's allocation/field assertions caught MSVC's dBgActor tail-
+padding difference. Added daObjKsWater_c.h to the existing build-only header
+adapter, removing redundant pad_31e in the generated host header. The original
+src/include files stay unchanged. Final static assertions prove0x340 allocation,
+TextureTransformer0x320, originalY0x334 and chest latch0x338. Build dependency
+and closure/cache hooks include the new adapter and factory. Linked native
+profile audit now checks actor62 metadata/factory against the original profile.
+
+Final x86 build PASS. Candidate SHA256:
+948FFD068B2CB69888A646DE342ED157AA29C707E69B2F3356E5396F8A6A176D
+Linked native actor/data audit PASS and8 focused input/session/scene/collision/
+model/animation/filesystem CTests PASS1.00sec. The earlier71-test full-suite
+record belongs to F4D04367, not this new candidate. A later release audit now
+also verifies71/71 full-suite tests on948FFD06, zero failures,59.13seconds.
+
+Private R142 muted5000-frame test: diagnostic level9/original mission1 entry
+loads the authored chest at(0,-343,-1950),paramff01,yaw0 and water atY2057.
+Static geometry-qualified approach uses ordinary swimming/front contact.
+Chest7 opens2357; the original water latch changes and drainage begins.
+Native bubble20 contacts actual player4 at2401, health7->8 and same-update pop.
+Water8 reachesY-293, exactly2350units below its start, by observed tick3305.
+The strict checker confirms every sampled decrease has the original speed,
+water collision stays enabled, texture animation advances and the stop height
+remains stable. Mario transitions from swimming to grounded Wait at original
+floorY-343.484375, with input neutral, control enabled and no death. Final5000
+remains there. This single last chest has StarIDff and correctly spawns NO Star;
+it triggers water drainage, while the authored item block supplies the mission
+reward separately. No fake Star is added to make the test pass.
+
+Both entire isolated save files are byte-identical to their input copies.
+Normal exit0, native audioerrors0, muted submitted nonzero samples0. The private
+ship-chest checker passes. Frames1700 underwater,3500 lowered water and4500
+stable shallow-water control were reviewed and shown. This verifies selected
+rendering and gameplay, not listening accuracy or universal camera framing.
+
+Remaining: reach the ship through the original bay/eel entrance; climb to and
+break the item block/collect/save its Star; leave/re-enter and repeat drainage;
+verify other characters, cleanup and audible draining-water fidelity. Missing
+outer ship/eel dependencies must be integrated before claiming the full course.
+Uncollected chest-bubble timed expiry is verified in DDD R146 on this
+candidate; the selected ship water-surface branch now passes R147 below.
+
+R147: selected uncollected bubble/draining-water surface interaction VERIFIED.
+Original chest7 opens2359. The natural bubble20/particle1 starts2401 while
+Mario retreats low across the original flat floor, avoiding contact. No heal
+is recorded. At2981 it pops with lifetime9, before the300-update timeout.
+Original surface-query originY502.5 (bubbleY2.5 plus500) crosses actual moving
+waterY502.0. The plane remains collidable. This distinguishes water-triggered
+removal from player collection and timed expiry. Bubble census before/after
+and particle1/2 completion pass. Mario ends5000 in neutral grounded Wait at
+floorY-343.484375, control enabled/no death, and both entire saves unchanged.
+Normal exit0,audioerrors0,muted output0. The strict private checker passes;
+the player-collected R142 is correctly rejected as surface-pop evidence.
+Frames2950 during drainage and4500 shallow-water control were reviewed/shown.
+The off-camera pop is established by native branch/timer/water/census/particle
+traces; no claim is made that it is visible in these two screenshots.
+No gameplay source/rebuild changed for this check. A private wrapper fix omits
+the optional RouteResume argument when empty, restoring its default usability.
+
+Star-box climb follow-up R143/R144: UNRESOLVED TEST NAVIGATION.
+Two muted9000-frame probes use an existing isolated13-Star Mario save with
+Star1 uncollected. No runtime game state is changed. Both repeat the chest/
+drain approach and walk up the original ship ramp. The first stops against
+the side of a wooden step before reaching the box. The second adds an ordinary
+jump at that step; jump input is received and the original SlopeJump state
+runs, but Mario lands beside the same step. Both exit0 with unchanged saves,
+no audible output/errors and the box still unhit. These tests do not establish
+a broken collision rule or a working box reward. Stop route edits after these
+two focused attempts and inspect takeoff heading/slope-jump behavior before
+another candidate. Selected chest/drain acceptance above remains valid.
+
+No F installation, public push, kit release or stable promotion was performed.
+Screenshots, traces, original geometry, saves and ROM-derived generated data
+remain local and are excluded from public source/build-kit packages.

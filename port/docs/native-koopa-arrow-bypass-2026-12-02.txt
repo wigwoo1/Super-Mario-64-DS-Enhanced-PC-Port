@@ -1,0 +1,119 @@
+Koopa current-build arrow-sign bypass - 2026-12-02
+Status: PARTIALLY VERIFIED. No new race-win, reward or save acceptance.
+
+The latest executable reproduced the old input pilot's wall stall in a fresh,
+muted original-menu Mission2 run. The exact wall owner was right arrow sign
+actor300 UID218, triangle3. Actor registry slots, not descriptor render
+priorities, identify the class. The earlier lift interpretation was wrong.
+Frame16600 shows Mario pressed against the sign. Old source-era Koopa win and
+repeat-credit acceptance from October25 is valid for those older builds; it
+must not be treated as current-build race acceptance.
+
+Read-only loaded ground queries measured a north-side walking bypass. The
+south side drops to the lower field and is not a valid walking bypass.
+The original right sign KCL reconstructed horizontal radius is153.33 units
+at original collider scale409/4096. The private grid candidate maintains at
+least300 units from the sign center, rejects class3 floors, normalY<3700,
+height<=650 and adjacent25-unit steps with height gaps>14. These are candidate
+filters, not modifications to original physics/materials. Runtime is the
+acceptance authority. No sign, player, collision, reward or gameplay code was
+changed. Only private QA route generation/run scripts and notes changed.
+
+Fresh baseline r119: frame17000 exit0; audio errors0; muted submission
+nonzero_samples0.92 arrow-owner wall samples in ticks16000..17000.
+Fresh bypass r120:0 arrow-owner wall samples over the same interval. Normal
+Walk at frames16600/16700/16800; frame16800 shows Mario past the sign. The
+pilot reaches detour index193 by17380, but takes later damage (Hurt at17050,
+DeadHit at17400; frame17500 HUD health0) and returns to castle. The existing
+capture has no attacker-level trace for those impacts. Do not guess that the
+sign or static floor caused them. Next add/read a narrowly scoped damage
+observer or iron-ball/contact capture around17000..17400, identify the actual
+attacker, then repair normal-input avoidance. No health restoration, enemy
+removal, forced win or modified race timer is appropriate.
+
+Private evidence:
+work/native-muted-audio-walk-koopa-arrow-collision-r119-20261202-20261021
+work/native-muted-audio-walk-koopa-arrow-bypass-r120-20261202-20261021
+work/derive-koopa-arrow-bypass-20261202.py
+work/koopa-arrow-bypass-detour-20261202.csv
+work/run-koopa-arrow-bypass-20261202.ps1
+All coordinates, generated routes, traces, saves, full executables and images
+remain private. No F installation or public release/push was performed.
+Keep the broader goal active. Sol High remains appropriate for identifying
+this later damage source; do not repeat unobserved route changes.
+Final r120: frame28000 exit0, audio errors0, muted device nonzero_samples0. Private case checks and executable hashes are recorded in work/koopa-arrow-bypass-acceptance-20261202.json.
+
+R121 damage investigation: existing IronballTrace confirms actual actor220
+contacts with Mario UID127 at17021/17023 (ball140),17105..17117 (ball139),
+and17387/17389 (ball347), immediately before the fatal state. Screenshot17380
+shows ball347 approaching and health2. Original body-contact handler calls
+Player::Hurt with damage2; the current Koopa pilot only searches Goomba kinds
+200/201/202. Normal17600-frame exit0, audio errors0, muted submitted samples0,
+seed save copies unchanged. This identifies the next normal-input avoidance
+requirement; no avoidance/physics/gameplay change was made in R121.
+The user requested a full project audit while this test was running; report
+and fresh actor-warning CSV are private work/PROJECT-AUDIT-2026-12-02.txt and
+work/PROJECT-ACTOR-GAPS-2026-12-02.csv. Current build up-to-date,71/71 CTests
+and linked native actor/data audit pass. Keep goal active and Sol High for
+the remaining observed iron-ball avoidance, then race/reward acceptance.
+
+CURRENT FOLLOW-UP R123: ORIGINAL RACE/STAR/SAVE VERIFIED.
+Sol High implemented opt-in SM64DS_PC_TEST_KOOPA_DODGE_IRONBALLS in the QA
+pilot. R122's proximity-only jumps avoid all ball contacts but one unnecessary
+jump beside ball356 carries Mario off the upper path. This is not accepted
+as race completion. The archived October25 successful run walks this corner.
+
+R123 uses bounded read-only motion samples to predict closest horizontal
+approach over24 VBlanks. Only a closing ball within450 units and predicted
+clearance<220 can request the ordinary jump. Dispensers/dead actors are ignored;
+ball jumps have a separate30-VBlank retry gate and24-VBlank button hold. These
+are QA input thresholds, not changes to collision, damage or player physics.
+The flag is disabled in ordinary gameplay. Private runner records its value.
+
+Build5A153ECB06C828605042FCAC18BA34175A131888BC8C14C02D0098CEE70AE6C6
+passes six focused input/history/clock/scene/collision CTests and the linked
+native actor/data audit. Original Player/Koopa/flag/Star sources match the
+reviewed public source. Fresh original-menu Mission2 run28000 exits0, mixer
+errors0, submitted audible samples0. Eight ball-jump requests; no player-ball
+contacts or Hurt/Dead samples16900 through20596. Mario touches flag19805 before
+Koopa finishes20005; original winning dialogue/reward StarID2/kind4 UID360 is
+collected20596. Course mask2->6; total1->2; original Save & Continue commits
+checksum-valid save and restores castle control21382. Other course masks,
+character and minigames save are unchanged. Final normal Wait/control enabled.
+
+Strict private work/check-koopa-pickup-save-20261025.py PASS on case
+work/native-muted-audio-walk-koopa-ball-prediction-r123-20261202-20261021;
+pickup-save-acceptance.json and ball-race-acceptance.json record exact checks.
+Screens17025 show a genuine jump over the two free balls (R122 component
+capture);20500 R123 shows original Koopa/reward and21000 the collected total2.
+Current-build fresh-process reload/repeat/no-duplicate credit is NOT yet
+verified. Next replay should use copies of R123's two committed save files,
+the same executable/route/avoidance flag, and the existing strict checker.
+Luna Medium is suitable for that bounded follow-up. Goal remains active.
+No F installation, public export/push or ROM-free kit/reconstruction occurred.
+Full game goal remains incomplete. Earlier Sol High/unknown-damage notes above
+are historical and superseded by this current result.
+
+CURRENT FOLLOW-UP R124: FRESH-PROCESS RELOAD/REPEAT CREDIT VERIFIED.
+The unchanged5A153ECB executable loaded disposable copies of R123's committed
+slot1/minigames saves. Original title/FileA/castle/painting/Mission2 race again
+starts14695; Mario touches flag19805 before Koopa finishes20005; matching native
+Star2/kind4 reward360 collected20596. Original Save & Continue restores castle
+control21382. Strict check-koopa-pickup-save-20261025.py PASS: before/after mask6,
+Star total2, valid checksum, unchanged other course masks/character/minigames,
+correct player collision and no finish-pole climb after reward spawn. Final28000
+Wait with enabled control, normalexit0/audioerrors0/submitted audible samples0.
+Screens21000 shows returned Mario with total2. Case
+work/native-muted-audio-walk-koopa-current-repeat-r124-20261202-20261021 contains
+pickup-save-acceptance.json with duplicate_credit_test=true. No game code/build
+change or repeated CTest suite was needed; exact executable matched the prior
+build/six focused tests/native data audit. All QA saves remain isolated.
+
+This closes selected current-build first win/reward/save and fresh-process
+repeat/no-duplicate credit; full campaign/other race variants remain separate.
+Next native candidate: treasure chests13 plus dynamically spawned air bubble291
+and number popup330, all currently absent from the explicit native registry.
+Read private work/native-treasure-chest-preparation-20261202.txt before
+implementation. Sol High suits that three-family resource/state/lifetime work.
+No F install, public source export/push, fresh kit or release in this task.
+Goal ACTIVE; initial Moneybags and current Koopa milestones do not complete it.

@@ -844,6 +844,9 @@ def main():
             ('pc_castle_light_profile','daObjC1Hikari_c_classInit',10,0x02112b84),
             ('pc_ambient_sound_profile','daSetSE_c_classInit',2,0x0210b47c),
             ('pc_healing_heart_profile','daObjHeart_c_classInit',2,0x02109c50),
+            ('pc_treasure_chest_profile','daObjTbox_c_classInit',64,0x0211c4e8),
+            ('pc_ship_water_profile','daObjKsWater_c_classInit',17,0x02111bd4),
+            ('pc_air_bubble_profile','daObjAbuku_c_classInit',2,0x02108940),
             ('pc_arrow_left_profile','daObjYajirusi_c_classInit_YAJIRUSI_L',98,0x0213c398),
             ('pc_arrow_right_profile','daObjYajirusi_c_classInit_YAJIRUSI_R',98,0x0213c3b4),
             ('pc_th_fall_block_profile','daObjTh_Fall_Block_c_classInit',63,0x0211eb34),
@@ -1600,6 +1603,13 @@ def main():
             expected += [named(f'pc_door_{method:08x}'), 0]
         if actual != tuple(expected):
             raise ValueError(f'DOOR state {address:08x}: incorrect callback or stride')
+
+    chest_callbacks = struct.unpack('<6I', pe_bytes(args.exe, named('data_ov064_0211c98c'), 24))
+    expected_chest_callbacks = tuple(named(f'pc_treasure_{kind}_{n}')
+                                     for n in range(3) for kind in ('enter', 'update'))
+    if chest_callbacks != expected_chest_callbacks:
+        raise ValueError('treasure chest state pairs do not bind six native callbacks')
+    print('PASS: treasure chest and air-bubble native profiles; all six original chest state workers bound')
 
     scratch = named('data_020a0e68')
     next_object = min(address for address in symbols.values() if address > scratch)

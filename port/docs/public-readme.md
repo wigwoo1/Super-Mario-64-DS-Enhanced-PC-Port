@@ -15,6 +15,19 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Native treasure chests and air bubbles are connected. Selected Jolly Roger
+  Bay cave checks cover wrong-order reset, correct opening, Star collection,
+  saving, repeat credit and original course re-entry. Selected Dire Dire Docks
+  checks cover the three underwater chests, air restoration, Star collection,
+  save/repeat and course reset. Uncollected bubbles pass original timer expiry
+  and draining-water surface removal. The ship interior now has its original
+  draining-water actor: opening the single chest lowers the water and restores
+  grounded control. These use isolated prepared saves and recorded development
+  builds; each kit has a separate reconstruction/runtime record. Original bay/
+  eel/ship access and the ship's box Star remain unverified. The current ship
+  box test route stops at a wooden step before reaching the box; it is diagnostic.
+  See `port/docs/native-treasure-chests-2026-12-02.txt` and
+  `port/docs/native-ship-water-2026-12-02.txt` for scope and limitations.
 - Selected Luigi Snowman's Land Mission 7 tests collect all eight original
   red coins and the resulting Power Star, save from 51 to 52 Stars, and
   reload/repeat without duplicate credit. Both Stay after Star settings have

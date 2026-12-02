@@ -18,8 +18,10 @@ build that never touches the byte-matching pipeline.
 
 ## Build locally on Windows
 
-The current port is a suite of native smoke executables, not yet a standalone
-playable game. It requires Visual Studio with the **Desktop development with
+The current port includes an experimental native game target and native smoke
+executables. Complete-game acceptance remains unfinished; see the public
+README and dated reports under `port/docs/` for tested scope. Building requires
+Visual Studio with the **Desktop development with
 C++** workload and its x86 tools, plus CMake, Ninja, Python, and the normal local
 ROM setup described in the repository README.
 

@@ -57,3 +57,22 @@ The existing ROM-free cannon-sight release remains the published kit.
 Keep full EXEs, extracted assets, generated geometry, traces, screenshots and
 saves private. New source export/kit publication must repeat its normal review
 and fresh reconstruction workflow. The full game-port goal remains unfinished.
+
+2026-12-02 read-only follow-up to the saved r118 trace:
+The contact.csv wall_x/y/z fields are mWallNormalX/Y/Z, not a world-space wall
+position. At tick16545 the player is at (-3260,770,-4520) world units, and the
+wall normal is (-1398,0,-3850); wall_owner_kind/uid identify actor 300/218 and
+triangle 3. The actor census at ticks12000 and16000 places UID218 at
+(-3200,776,-4470), near that contact. Correction after checking the actual
+registration index: actor ID300 selects data_020a4bb8_storage[300], the right
+arrow sign; render priority300 in the unrelated slot32 lift descriptor does
+not identify an actor. The saved frame17500 shows Mario against the wooden
+arrow sign. The next test should qualify a walking bypass using real loaded
+floors and verify the race again with the sign present. Do not remove or
+disable the sign collision to make the old pilot pass.
+
+The older open-reward statement above is historical: native-koopa-pickup-save-
+verified-2026-10-25.txt and native-koopa-repeat-credit-verified-2026-10-25.txt
+document the subsequently accepted original reward/save/repeat lifecycle.
+The r118 case is a later current-build route regression, not proof that those
+original actor/reward implementations were missing.

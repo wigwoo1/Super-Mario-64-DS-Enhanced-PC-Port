@@ -54,3 +54,46 @@ installed bay-rock preview and public Fly Guy kit remain unchanged.
 Next: leave and re-enter the course using the original menus and painting;
 verify all six pillars and bases reset with fresh identities, then repeat the
 accepted tunnel/cave approach and selected falls.
+
+FOLLOW-UP: ORIGINAL COURSE RESET AND REPEATED FALLS VERIFIED (R3/R4).
+An opt-in lifecycle minimum-dwell gate was added to the muted test harness so
+its original Exit Course input waits until the first fall cycle completes.
+The first reset-only run proved the original course was re-entered and all six
+pillars plus six bases returned at their original placements with fresh IDs.
+The full R4 replay then repeated the selected three falls after that reset.
+
+At the first visit, pillar IDs 19, 21, and 23 entered their native turn/fall
+states and were gone by tick 8500; all six bases remained. The game used its
+original Exit Course menu, returned to the castle at tick 8791, and re-entered
+Jolly Roger Bay at tick 11656. The new six pillar IDs were 258, 260, 262, 264,
+266, and 268, at the same authored placements; bases 259, 261, 263, 265, 267,
+and 269 remained. Pillars 268, 264, and 266 entered the original turning and
+accelerating-fall states on the second visit, and were gone by tick 17500.
+All six bases persisted. Mario finished in normal Wait with control enabled.
+
+The x86 Release build succeeded; all 71 CTests passed. The 22000-frame
+isolated replay exited normally with native audio muted, zero submitted
+nonzero samples, and all three copied save files unchanged. Screenshots at
+frames 6500 and 16000 show the cave before and after the reset/falls. This
+validates the selected three falling pillars over one course cycle, not the
+other three pillar placements or every actor in Jolly Roger Bay. The test-only
+minimum-dwell switch does not change normal gameplay. Evidence is local in
+`work/native-muted-audio-walk-bay-pillars-repeat-after-reset-r4-20261202-20261021/`
+and is excluded from public packages.
+
+FOLLOW-UP: ALL SIX PILLARS FELL AGAIN AFTER COURSE RE-ENTRY (R8).
+R5/R6 were invalid setup attempts: R5 omitted R4's timed course-entry buttons
+and loaded mission 7; R6's forced mission override ran at level 0. R8 reused
+R4's accepted button schedule, lifecycle routes, and wait-until-first-falls
+gate, then extended only the re-entry route. It used the original Exit Course
+menu, returned to the castle, re-entered level 8, and confirmed mission 1.
+
+After re-entry, all six pillars received fresh actor IDs and entered the native
+turn/fall states: 258/260/262 and 264/266/268. Their fall-speed traces reached
+92-108, then the pillar actors disappeared from the live trace. All six bases
+(IDs 259/261/263/265/267/269) persisted at their authored positions through
+the end of the 28000-frame run. The first visit also exercised the original
+three falls before Exit Course. The run exited 0, native audio was muted at
+submission (`output_muted=1`, `nonzero_samples=0`), and copied save hashes
+matched their seed files. No gameplay code changed in this test. Local evidence
+is in `work/native-muted-audio-walk-bay-pillars-west-cave-lifecycle-r8-20261202-20261021-20261021/`.

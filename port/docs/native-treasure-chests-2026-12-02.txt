@@ -1,0 +1,252 @@
+Native treasure chests and air-bubble dependency — December 2, 2026
+
+Status: PARTIALLY VERIFIED. The full PC port remains unfinished.
+
+Native actor13 uses the recovered daObjTbox_c implementation. The host adapter
+defers its own resource-handle initialization until the native resource system
+is ready, and replaces the three DS member-function callback pairs with typed
+native enter/update pairs. All six original state workers remain in use.
+Profile, allocation/member layout and callback identities have linked-data
+checks. Actor291 is the original air bubble, g_profile_OBJ_ABUKU; it is distinct
+from the lava bubble actor214. It is registered because an underwater opening
+dynamically spawns and immediately uses it. Number popup330 already existed
+with canonical resources; it was not a missing actor and was not duplicated.
+
+Original opening order, front-contact condition, shock/reset, animation,
+number/bubble creation and Star reward logic are preserved. Optional chest and
+bubble CSV tracing is read-only and disabled outside diagnostic runs. The
+recovered cartridge src/include files were not edited for this integration.
+
+The x86 Release candidate403F184E8AF28B44DDF8C245F2729E8E0D7AA3FC36C8CA48DA6CC4C8E2D0891A
+built successfully. Nine focused tests and the linked native actor/data audit
+passed after integration. A subsequent full audit reran all71 CTests, which
+passed in84.79 seconds, and reran the native data checks successfully.
+
+Selected runtime evidence uses an isolated prepared14-Star Mario save,
+diagnostic Jolly Roger Bay mission3 entry, original swimming/walking/jumping,
+and enabled native audio with device output muted. These are not earned
+campaign prerequisites or physical-controller acceptance.
+
+R125 verifies all four authored cave chests loading. R127 verifies the raised
+platform approach and stable grounded control. R128 opens chest1 and reaches
+its final animation state, but its next marker was inside the solid chest
+boundary. That route did not reach the intended wrong-order encounter.
+
+R129 corrects only the input waypoint to the measured reachable contact point.
+Chest1 opens at10626 and reaches state2 at10722. Mario touches chest3 at10824;
+the original wrong-order event resets the other three chests on that same
+update, including chest1. St_Electrocute_Main occurs, then control recovers.
+All four chests finish closed, no Star reward is released, and the final60
+sampled states are grounded Wait with normal control. The14,000-frame process
+exits0, audio errors0, submitted nonzero samples0, and copied saves are unchanged.
+The frame11000 capture shows all four chests closed after the reset. The
+private trace checker records VERIFIED_SELECTED_CAVE_CHEST_WRONG_ORDER_RESET.
+
+R130 verifies the first three openings and the visible original number1 popup
+in frame10675. Its final approach dropped off the platform; it did not reach
+chest4 and is diagnostic. R131 replaces only that input tail with segments
+sampled against the original flat platform floor. The four state1 openings
+occur10626/10820/11036/11394, each reaches state2, and the last chest releases
+the original Star3/kind4 at11580. One Star actor199 reaches its ordinary idle
+state4 at(-1750,-2473.25,-1600). All four open chests and the Star are visible
+in frame12000. Final60 state samples are grounded Wait with control enabled.
+The14,000-frame replay exits0, audio errors0, submitted nonzero samples0 and
+isolated saves unchanged. The strict correct-order/reward-release checker passes.
+
+This prepared save has course2 mask0x7f, so Star3 is already credited and the
+released Star is correctly gray. The release test does NOT establish pickup,
+first credit, saving or duplicate-credit acceptance. A separate isolated QA
+fixture clears only that bit before startup (mask0x77,total13), recomputes and
+validates its native checksum, and leaves the source fixture untouched. The
+measured Star destination differs from the last chest position; do not target
+the lid.
+
+R132: REAL FIRST PICKUP AND SAVE VERIFIED.
+Using that isolated13-Star fixture, the same four opening inputs release the
+golden Star at11580. Four additional ordinary movement/jump markers steer
+around chest4 and under the measured reward position. Player UID4 contacts
+native Star199/StarID3/kind4; the original collection begins11975 and proceeds
+through states5/6/7. The live course2 mask changes0x77->0x7f and total13->14.
+The original course-clear screen starts12411, Save & Continue commits the native
+save, and castle-exterior control returns12697. Final17500 is grounded Wait.
+The private pickup/save checker passes: matching disk credit, valid native
+checksum, unchanged other course masks and saved character, unchanged minigames
+save, exit0, mixer errors0, and submitted nonzero audio samples0. Original QA
+source hashes are unchanged. This is diagnostic course entry with prepared
+prerequisites, not an earned13-Star campaign. No runtime progress was forced.
+Frame12000 shows Mario's original golden-Star collection pose.
+
+A fresh-process duplicate-credit replay R133 loads byte-identical copies of
+the two committed save files. All four chests open again, release Star3/kind4,
+and Mario collects it at11975. Original Save & Continue restores control12697.
+The total stays14 and course2 mask stays0x7f in live observations and on disk.
+Both the slot and minigames files are byte-identical to the committed seed.
+The14,000-frame muted replay exits0 with audio errors0, submitted nonzero
+samples0 and final grounded castle Wait/control. The same strict checker passes
+in repeat mode. Frame10900 visibly shows the original number2, and frame11100
+shows number3; number1 had already been visually checked in R130 frame10675.
+First pickup/save and fresh-process repeat/no-duplicate credit are VERIFIED
+for this selected Mario/mission3 cave encounter. No gameplay fix or executable
+rebuild was needed for these normal-input tests.
+
+R134: ORIGINAL COURSE EXIT/RE-ENTRY RESET AND REOPEN VERIFIED.
+The newer F4D0436715EB7C570FAB9D5B94DA67597D8F2495DD5910589C9C8DC63A8B80F0
+candidate changes only opt-in QA navigation in port/main.cpp. A validated
+SM64DS_PC_TEST_LIFECYCLE_MISSION choice lets the existing course-cycle pilot
+choose the same mission using original menu buttons at both entries. Older
+cycles retain their previous behavior when it is absent. This does not write
+the mission field or change normal gameplay. The x86 build, eight focused
+input/replay/session/clock/scene/collision tests and native actor/data audit pass.
+
+R134 starts from disposable committed14-Star save copies. Original buttons
+move the first selector from mission7 to mission3; the original confirmation
+records mission3. Four chests open and release Star3 before the original Pause
+Exit Course action at14000. All four old chest IDs77..80 clean up14261, castle
+lobby control returns14326, and the established stairs/door/painting route
+reaches the original selector. It confirms mission3 again; course control
+returns17156. Four fresh IDs333..336 load at their original poses with state0,
+zero animation frame/timer and no retained last-chest flag. They stay closed
+until the second ordinary approach, then open24931/25125/25341/25699. The second
+original Star3/kind4 release occurs25885. Both Stars reach their ordinary idle
+state; neither is collected in this reset test. Final32000 is grounded Wait
+with control enabled. Saves remain byte-identical, exit0, audio errors0 and
+submitted nonzero samples0. The strict cycle checker passes. This is one
+Mario/mission3 course cycle, with diagnostic initial entry and original re-entry;
+it does not certify earned campaign access or all placements/characters.
+
+Local frame24000 shows closed chests on the second approach. Frame28000 shows
+reopened chests and the gray reward after re-entry. Private screenshots and
+trace details are excluded from public source and build-kit packages.
+
+R137: SELECTED AUTHORED UNDERWATER BUBBLE HEAL/POP/RETURN VERIFIED.
+The unchanged F4D04367 candidate enters original Dire Dire Docks mission1
+through the diagnostic picker and original mission confirmation. A private
+geometry-qualified swim route approaches the front of authored chest1. The
+chest opens3612, and its original opening animation creates air-bubble actor291
+UID159. Its particle definition1 is created3654 and draws before contact.
+At3716, the bubble records actual contact with player UID4 and calls original
+Heal(0x300): GetHealth changes7->8, clamped at full health. Its life timer269
+proves this is contact healing rather than timed expiry. It pops on that same
+update. Particle definition2 draws the original burst and finishes by3898.
+The4000 actor census no longer contains actor291 or UID159. Neither effect
+keeps updating afterward. Frame3675 shows the bubble/number1 and health7;
+frame3750 shows the burst with health8. Source gameplay code was unchanged.
+
+R135 was rejected setup:17 picker steps selected the neighboring level17.
+The next input schedule uses18 steps and confirms level18/mission1. R136
+already verifies the real7->8 heal and pop, but an above-water final waypoint
+causes repeated original water jumps. R137 lowers that target and returns to
+the entrance. Final waypoint6 is reached6283; final8000 is neutral surface
+swimming at y1166, with no held input and normal control. The last60 sampled
+states remain there. No death occurs, saves remain byte-identical, exit0,
+audio errors0 and submitted nonzero samples0. The strict private air-bubble
+checker passes. Frame7500 shows surface swimming and health8. Existing native
+build/data checks remain applicable because only private test routes, checks
+and this report changed; the previous eight focused CTests were not repeated.
+This is a prepared14-Star Mario save and diagnostic course entry, not earned
+castle access or complete Dire Dire Docks acceptance.
+
+FOLLOW-UP R138/R139: ALL THREE DDD CHESTS AND FIRST STAR/SAVE VERIFIED.
+The unchanged F4D04367 executable opens all three authored chests in order
+at3612/4426/5078. Their original air bubbles heal on actual contacts at
+3716/4608/5122. Last chest releases original Star2/kind4 at5264. The actual
+mission selection is1, without a mission-field override; original off-selected
+reward behavior is preserved. R138 returns safely without collecting it.
+R139 follows the measured Star home(-6000,-2626.25,-1100), collects at5665,
+and runs original Save & Continue. Course8mask0->4,total14->15, checksum-valid
+disk save, other course/character/minigame progress unchanged. Castle control
+returns6351. Both runs finish11000frames,exit0,audioerrors0,muted samples0.
+Strict private reward checkers pass. Screenshot5800 records golden collection
+with HUD15;5650 is before credit. Prepared prerequisites and diagnostic entry
+do not prove normally earned campaign access. No new gameplay code was needed.
+The full71-test technical suite was freshly rerun on F4D04367 for the later
+project audit:71/71PASS,70.00seconds. This supersedes the earlier full-suite
+scope limitation; it is not new all-course gameplay acceptance.
+
+R140: FRESH DDD RELOAD/REPEAT/NO-DUPLICATE CREDIT VERIFIED.
+An unedited copy of R139's committed save is loaded in a fresh process. The
+existing opt-in mission-menu driver uses ordinary buttons to select mission1;
+its Exit Course gate is beyond the run length and never fires. No mission
+field or actor/player/health/reward state is changed. Three fresh closed
+chests open3049/3985/4713, bubbles heal3229/4029/4757, original Star2/kind4
+releases4899 and actual collection occurs5196. The native clear screen5588,
+Save & Continue5715, save commit5734 and castle control5856 all complete.
+The total stays15->15, course8mask4->4; both entire save files are byte-identical
+to the committed input copies, with valid checksums. Final11000 is grounded
+Wait/control, exit0,audioerrors0,muted output0. Private strict --repeat checker
+passes. Frames5250 collection/HUD15 and6500 castle/HUD15 were reviewed/shown.
+No gameplay code/rebuild/install/publication changed for this follow-up. The
+same candidate's earlier71/71 full tests remain applicable; private replay
+wrappers now optionally reuse the already-built native menu navigation.
+
+R141: ORIGINAL DDD COURSE RESET/RE-ENTRY/REOPEN VERIFIED.
+Use an existing prepared30-Star Mario QA save, explicitly synthetic gate
+prerequisites. Initial entry is diagnostic mission1. After the first full
+opening and Star2 release, ordinary inputs return Mario to the surface and
+select original Pause/Exit Course at9000. All three original chests clean
+up9221. Castle lobby control returns9286. The previously tested original
+stairs/basement route is reused; real2->4 transition12652, original30-Star
+gate/hall/portal passage, and normal mission1 confirmation return to DDD14438.
+There is no forced mission field, gate bypass, actor/health/reward mutation
+or altered game rule. Fresh chest IDs278/279/280 initialize14369 with original
+poses/parameters/yaw and zero state/frame/timer/last flags, replacing8/9/10.
+They remain closed until the second approach and open15839/16699/17415.
+Original Star2/kind4 releases again17601; both reward instances reach idle
+and neither is collected in this reset test. All six naturally spawned air
+bubbles across both visits contact/heal/pop through the original behavior.
+Second surface return completes18538; final26000 is neutral surface swimming
+with control and health8. Both entire save files stay byte-identical. Normal
+exit0,audioerrors0,muted output0. Strict private cycle checker passes, including
+old cleanup/fresh IDs, original route/menus, placements, six real heals and
+save protection. Its large rewards CSV is streamed to bound checker memory.
+Frames9500 castle,16000 reopened chest/bubbles and21000 neutral surface were
+reviewed/shown. Gameplay code/executable unchanged, so existing exact-candidate
+build/71-test/data checks remain applicable; no new full-game claim is made.
+
+R146: UNCOLLECTED UNDERWATER BUBBLE LIFETIME/CLEANUP VERIFIED.
+On unchanged948FFD06, diagnostic DDD mission1 and prepared14-Star Mario save,
+ordinary front contact opens authored chest1 at3612. A corrected early/low
+departure leaves its natural bubble uncollected. Particle1 is created3654.
+The bubble reaches its original life timer0 and pops4252, without any player
+contact/heal event. This is the original300-update expiry, not pickup or a
+forced state. Actor census contains it before expiry and no longer contains
+it afterward. Bubble/pop particle definitions1/2 draw and finish within their
+ordinary lifecycle. Other two chests stay closed; no Star is released.
+Mario reaches neutral surface swimming, with control enabled and no death;
+final8000 and both entire isolated save files are unchanged. Exit0,audioerrors0,
+muted submitted samples0. Strict private expiry checker passes and rejects
+the earlier non-expiry case as a negative control. Frame3900 shows departure
+with the bubble effect left behind;7500 shows normal surface control.
+
+R145 was a failed private route, not expiry acceptance: it picked up the bubble
+at3722/life266, then aimed below the sloping floor and eventually drowned7935.
+R146 keeps the retreat in the original flat basin (floor-3753.84), rather than
+the previous slope (floor about-3307), and has no static segment intersections.
+Only test inputs/scripts changed. No game rule, lifetime, collision, health,
+save or actor pose was altered. First/repeat/reset acceptance above belongs
+to each recorded candidate and is not claimed freshly rerun on948FFD06.
+
+The ship chest/draining water has separate selected R142 acceptance; see
+native-ship-water-2026-12-02.txt. Full ship entrance/reward/reset is unfinished.
+
+R147: UNCOLLECTED BUBBLE WATER-SURFACE CHECK VERIFIED.
+On unchanged948FFD06, the original ship chest and draining-water actor run
+normally. A low departure leaves the chest bubble uncollected. The bubble pops
+with9 original lifetime updates remaining, with no player-heal event, proving
+this is the original water-surface branch rather than timed expiry or pickup.
+The actor's original query starts500units above the bubble: at the pop its
+height is502.5 while the actual moving water plane is502.0. Water collision
+stays enabled. Actor census contains the bubble before the pop and not after;
+bubble/pop particles draw and finish. Original water continues to its stop,
+Mario returns to grounded control, final5000 has no death, and both entire
+isolated save files remain byte-identical. Exit0,audioerrors0,muted output0.
+Strict private checker passes and rejects the player-pickup-only R142 case.
+Initial ship entry is diagnostic with prepared prerequisites. This verifies
+the selected native surface/lifetime/contact branches, not all characters or
+original campaign access. See native-ship-water-2026-12-02.txt for details.
+
+Remaining: other characters and
+audio listening accuracy. This verifies one Mario reward lifecycle, not every
+mission, character or earned campaign prerequisite.
+No F: installation, public source push or new build kit is implied by this report.
+Screenshots, traces, saves and original placement/geometry inventories stay local.

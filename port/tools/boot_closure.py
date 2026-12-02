@@ -22,6 +22,8 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "daCnn_c_classInit", "daWbm_c_classInit", "daTree_c_classInit",
                  "daPropeller_Heyho_Fire_c_classInit", "__sinit_ov065_0211c110",
                  "daObjKi_Hasira_c_classInit",
+                 "daObjTbox_c_classInit", "daObjAbuku_c_classInit",
+                 "daObjKsWater_c_classInit",
                  "daWarpkun_c_classInit", "_ZN11daWarpkun_cD1Ev",
                  "daObjMc_Metalnet_c_classInit",
                  "daRedBombhei_c_classInit", "daObjCannonShutter_c_classInit",
@@ -890,9 +892,17 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                                         ['mTilt[0]', 'mTilt[2]', 'int(mSettleDelay)',
                                          'mTiltTarget[0]', 'mTiltTarget[2]'], return_type='s32')
                     rewrites+=1
+                if path.name in ('daObjTbox_c.cpp', 'd_a_obj_abuku.cpp'):
+                    import treasure_chest_host
+                    transformed=treasure_chest_host.transform(root,transformed,path.name=='d_a_obj_abuku.cpp')
+                    rewrites+=1
                 if path.name == 'daObjKi_Hasira_c.cpp':
                     import bay_pillar_host
                     transformed=bay_pillar_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name == 'd_a_obj_ks_water.cpp':
+                    import ship_water_host
+                    transformed=ship_water_host.transform(root,transformed)
                     rewrites+=1
                 if path.name == 'daObjSimpleBg_c.cpp':
                     import warp_pipe_host
