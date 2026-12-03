@@ -21,11 +21,14 @@ Audio listening accuracy and complete gameplay remain unverified.
   delivery/collection keep the total at 32 Stars with no duplicate credit.
   The test uses an isolated prepared save and ordinary automated inputs;
   it does not establish full campaign or all-character coverage.
-  The current build and five relevant smoke tests pass. The earlier 72-test
-  checkpoint is separate coverage. See
+  The current development build and all 72 host tests pass. See
   `port/docs/native-penguin-delivery-2026-12-03.txt`.
-  No refreshed downloadable penguin kit has yet passed fresh reconstruction;
-  the existing Scuttlebug release retains its earlier verified revision.
+  The [penguin development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-penguin-verified)
+  is pinned to source `b79e2e222992937dc784dfa4d30885f02444ddd6`. Its fresh
+  reconstruction passed a 10,000-frame muted repeat-delivery, Star collection
+  and save test, preserving 32 Stars. The kit requires your compatible ROM
+  and remains an incomplete diagnostic release. Older releases retain their
+  own earlier verification scope.
 - Native Scuttlebugs have selected Hazy Maze Cave checks for spawning, visible
   movement, lunges/damage recovery, Mario punch defeat and three physical coin
   pickups. An original Exit Course/castle/basement/HMC round trip creates fresh
