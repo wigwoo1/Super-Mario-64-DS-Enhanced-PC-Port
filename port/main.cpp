@@ -4710,16 +4710,45 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if(racer_reward_started)route=racer_reward_route;
     }
 
+    static bool penguin_decoy_delivery=false;
+    const char *penguin_decoy_route=std::getenv("SM64DS_PC_TEST_PENGUIN_DECOY_ROUTE");
+    if(!route_override && penguin_decoy_delivery && data_0209f2f8==10 && penguin_decoy_route && *penguin_decoy_route)
+        route=penguin_decoy_route;
+    // The optional second pickup starts only after the authored carry route ends.
+    auto *penguin_player=static_cast<Player *>(data_0209f394[0]);
+    const bool penguin_decoy_recover=penguin_decoy_delivery && replay_course_route_waypoint<=3 &&
+        penguin_player && !penguin_player->mHeldObj && penguin_player->mPosY<-4000*4096;
+    const bool penguin_decoy_pickup=penguin_recovery_done &&
+        ((!penguin_decoy_delivery && replay_course_route_complete) || penguin_decoy_recover) &&
+        std::getenv("SM64DS_PC_TEST_PENGUIN_DECOY_PICKUP");
     // Opt-in QA only: chase the live baby using ordinary input after the lower-ledge fall.
-    if(!route_override && !penguin_recovery_done && data_0209f2f8==10 && ntr::rt_frame()>=3420 &&
+    if(!route_override && (!penguin_recovery_done || penguin_decoy_pickup) && data_0209f2f8==10 && ntr::rt_frame()>=3420 &&
        std::getenv("SM64DS_PC_TEST_PENGUIN_RECOVER")) {
         auto *p=static_cast<Player *>(data_0209f394[0]);
         if(p && p->mPosY < 0 && !p->mIsNoControl && !p->mIsControlDisabled) {
             auto *baby=dActor_c::FindWithActorID(256,nullptr);
-            while(baby && (baby->param1!=0 || baby->aliveState!=1))
+            const char *target_param=std::getenv("SM64DS_PC_TEST_PENGUIN_TARGET_PARAM");
+            // QA target selection only; leave the original actor and pickup rules intact.
+            const unsigned wanted_param=penguin_decoy_pickup || (target_param && !std::strcmp(target_param,"1")) ? 1u : 0u;
+            while(baby && (baby->param1!=wanted_param || baby->aliveState!=1))
                 baby=dActor_c::FindWithActorID(256,baby);
             if(baby) {
                 const bool held=static_cast<uint32_t>(p->mHeldObj)==reinterpret_cast<uintptr_t>(baby);
+                if(held && penguin_decoy_pickup) {
+                    ntr::input_test_controls(true,0,0,0);
+                    if(penguin_decoy_route && *penguin_decoy_route) {
+                        penguin_decoy_delivery=true;
+                        replay_course_route_waypoint=0;
+                        replay_course_route_complete=false;
+                        std::fprintf(stderr,"[native penguin decoy] delivery begins uid=%u tick=%llu\n",
+                            unsigned(baby->uniqueID),static_cast<unsigned long long>(ntr::rt_frame()));
+                    }
+                    if(ntr::rt_frame()%30==0)
+                        std::fprintf(stderr,"[native penguin decoy] held uid=%u param=%u tick=%llu\n",
+                            unsigned(baby->uniqueID),unsigned(baby->param1),
+                            static_cast<unsigned long long>(ntr::rt_frame()));
+                    return true;
+                }
                 if(held && penguin_carry_route && *penguin_carry_route) {
                     penguin_recovery_done=true;
                     replay_course_route_waypoint=0;
