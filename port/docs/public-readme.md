@@ -15,6 +15,15 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Native ice-slide manager356 now uses its original profile and behavior.
+  A prepared Mario test triggers its countdown, exits through the original
+  castle/course route, and triggers a fresh instance after re-entry. Native
+  sub-sequence32 starts on both visits; saves remain unchanged. Build, native
+  data checks and all72 host tests pass. Listening accuracy, other characters
+  and full campaign progression remain unverified. This is current source-build
+  evidence; older downloadable kits retain their own pinned scope. See
+  `port/docs/native-slide-sound-manager-2026-12-03.txt`.
+
 - The native racing penguin now passes a prepared Mario mission3 race: original
   chimney entry, invitation, full slide, valid first-place finish, winning
   dialogue, physical third-Star collection and Save & Continue. The first save

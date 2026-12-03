@@ -115,7 +115,7 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "_ZN13daObjSwitch_c13InitResourcesEv",
                  "daObjC0_Switch_c_classInit", "daObjC0Water_c_classInit",
                  "daMip_c_classInit", "daObj_Mip_Key_c_classInit",
-                 "daChScene_c_classInit", "daSCre_c_classInit", "daChRoom_c_classInit", "daDoor_c_classInit", "daStarGate_c_classInit", "dMap_c_classInit",
+                 "daChScene_c_classInit", "daSCre_c_classInit", "daSldMng_c_classInit", "daChRoom_c_classInit", "daDoor_c_classInit", "daStarGate_c_classInit", "dMap_c_classInit",
                  "daPicGate_c_classInit", "_ZN11daPicGate_cD1Ev", "_ZN11daPicGate_c19func_ov080_021261f4Ev",
                  "daDemo_c_classInit", "daC_Jugem_c_classInit", "__sinit_02073e6c",
                  "func_ov002_020e1e70", "func_ov002_020e200c",
@@ -911,6 +911,30 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                     import piranha_host
                     transformed=piranha_host.transform(root,transformed)
                     rewrites+=1
+                if path.name == 'd_a_sld_mng.cpp':
+                    # Retail aliases this scalar-only wrapper destructor to
+                    # Vector3's empty destructor; MSVC needs its own definition.
+                    declaration = '~SldMngVec3();'
+                    if transformed.count(declaration) != 1:
+                        raise ValueError('slide manager vector destructor changed')
+                    transformed = transformed.replace(declaration, '~SldMngVec3() {}')
+                    # Read-only companion to the opt-in penguin race trace.
+                    transformed = '#include <cstdio>\n#include <cstdlib>\n#include <string>\n#include "ntr/rt.h"\n' + transformed
+                    marker = 'int daSldMng_c::Behavior()\n{'
+                    if transformed.count(marker) != 1:
+                        raise ValueError('slide manager behavior marker changed')
+                    trace = r"""
+    if (const char *path = std::getenv("SM64DS_PC_RACING_PENGUIN_TRACE")) {
+        static FILE *f = nullptr;
+        if (!f) { f = std::fopen((std::string(path)+".slide-manager.csv").c_str(), "w");
+            if(f) std::fputs("tick,uid,state,timer,x,y,z\n", f); }
+        if (f && ntr::rt_frame()%5==0) { std::fprintf(f,"%llu,%u,%u,%u,%d,%d,%d\n",
+            static_cast<unsigned long long>(ntr::rt_frame()), uniqueID,
+            unsigned(mState),unsigned(mKillTimer),int(mPosX),int(mPosY),int(mPosZ)); std::fflush(f); }
+    }
+"""
+                    transformed = transformed.replace(marker, marker+trace)
+                    rewrites += 1
                 if path.name == 'd_a_pg_rcer.cpp':
                     import racing_penguin_host
                     transformed=racing_penguin_host.transform(root,transformed)

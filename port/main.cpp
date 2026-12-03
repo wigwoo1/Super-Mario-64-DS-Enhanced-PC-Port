@@ -10612,8 +10612,15 @@ static bool replay_lava_bridge_lifecycle() {
         if (const char *text = std::getenv("SM64DS_PC_TEST_LIFECYCLE_EXIT_TICK")) {
             char *end = nullptr;
             const auto requested = std::strtoull(text, &end, 10);
+            int exit_level = course_level;
+            if (const char *level_text = std::getenv("SM64DS_PC_TEST_LIFECYCLE_EXIT_LEVEL")) {
+                char *level_end = nullptr;
+                const long level = std::strtol(level_text, &level_end, 10);
+                if (level_end != level_text && !*level_end && level >= 0 && level < 52)
+                    exit_level = static_cast<int>(level);
+            }
             if (end != text && !*end && requested > 0 && requested <= 60000 &&
-                tick >= requested && data_0209f2f8 == course_level)
+                tick >= requested && data_0209f2f8 == exit_level)
                 initial_route_ready = true;
         }
         // Some reset tests need a minimum dwell in the original course after

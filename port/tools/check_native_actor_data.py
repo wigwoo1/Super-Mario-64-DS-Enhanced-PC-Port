@@ -860,6 +860,7 @@ def main():
             ('pc_baby_penguin_profile','daPgBby_c_classInit',72,0x02122a6c),
             ('pc_mother_penguin_profile','daPgMthr_c_classInit',18,0x02113998),
             ('pc_racing_penguin_profile','daPgRcer_c_classInit',19,0x021132ec),
+            ('pc_slide_manager_profile','daSldMng_c_classInit',19,0x021133a8),
             ('pc_water_ring_profile','daWater_Ring_c_classInit',64,0x0211c3fc),
             ('pc_ship_water_profile','daObjKsWater_c_classInit',17,0x02111bd4),
             ('pc_air_bubble_profile','daObjAbuku_c_classInit',2,0x02108940),

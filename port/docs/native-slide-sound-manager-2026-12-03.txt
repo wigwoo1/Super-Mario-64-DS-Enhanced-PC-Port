@@ -1,0 +1,51 @@
+Native slide sound manager - 2026-12-03
+
+PARTIALLY VERIFIED. Native actor356 uses the original packed profile's
+factory, priorities356/356, flags2 and four clip fields4096. Compile-time
+checks preserve size0xd8, timer0xd4 and state0xd6. The recovered actor/header
+are unchanged. The native generated copy supplies the scalar-only vector
+wrapper's empty destructor, whose retail symbol aliases Vector3's destructor.
+The original initializer, proximity/countdown sounds and self-removal remain
+unchanged. The original profile is checked against the linked executable.
+
+Native Windows build, actor-data audit and all72 host tests pass. Runtime
+initialization at the original position and selected original chimney/slide
+traversal pass in a muted4,000-frame run with exit0 and no audio errors.
+The selected route never enters the384-unit proximity radius, so the trigger,
+countdown/self-removal and re-entry remain pending.
+Muted checks cannot establish listening accuracy. No new kit, F installation,
+public release or full-campaign acceptance is implied.
+
+A later diagnostic source build adds an opt-in read-only timer/state trace
+alongside the penguin trace. A floor-reviewed ordinary steering detour enters
+the original384-unit trigger radius. In a muted4,000-frame test, the original
+manager changes from state0/timer120 to state1, counts down to2 in the sampled
+trace and is absent from later actor censuses. Mario continues sliding;
+the run exits0, audio reports no errors and isolated saves remain unchanged.
+This verifies the selected trigger/countdown/removal only. The native audio log confirms the original sub-sequence32 starts without
+a dispatch error. The later original PlaySub call adjusts the sub-sequence
+volume state, rather than starting a second independent effect. Listening
+accuracy and resetting after course re-entry remain open.
+The diagnostic build passes native data checks and all72 host tests.
+
+An8,000-frame muted prepared-save test uses original Exit Course, castle
+painting, mission selection and chimney entry. The unused first manager
+unloads; a different manager initializes in state0 with timer120 on re-entry.
+It then triggers, counts down and removes itself; sub-sequence32 dispatches
+without an error. Saves and33-Star credit stay unchanged. The final pilot
+contacts a lower wall, so this is not race/reward/control-recovery proof.
+Triggering before exit and triggering again after re-entry remains open.
+
+The full selected repeat cycle now passes in a9,500-frame muted run: normal
+steering triggers the original manager and lets its120-tick timer finish;
+original Pause/Exit Course returns to the castle; the original door, painting,
+mission selection and chimney create a fresh manager. That instance triggers,
+counts down and removes itself again. Native sub-sequence32 starts on both
+visits without audio errors. Isolated saves and33-Star credit stay unchanged.
+An opt-in QA exit-level setting lets the scheduled pause input run in the
+slide sublevel instead of waiting for the main course ID. Defaults and game
+behavior are unchanged. The build, actor-data audit and all72 tests pass.
+Five in-memory false cycle proofs are rejected without changing evidence.
+Initial access uses a prepared Mario save. Listening accuracy, other characters,
+long sessions and full campaign progression remain unverified. The pilot's
+later lower-wall contact is not accepted as race or reward completion.
