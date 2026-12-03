@@ -36,8 +36,37 @@ and leaves the on-screen total and CRC-valid disk-save Star credit at34.
 The course mask remains14 and all other course Star bits are preserved.
 Both selected routes end in controllable castle Wait and exit normally.
 
-Accepted scope is prepared Mario first collection and fresh-process repeat.
-Loss and shortcut gameplay branches, full original castle-to-course access
-and course re-entry, other characters, long-session resource cleanup and
-full campaign progression remain open. No new build kit, F installation or
+A separate 11,000-frame muted prepared Mario losing-race run waits at the
+start while the penguin finishes, then descends through normal input. The
+original loss dialogue completes without a shortcut penalty. No third-Star
+actor is released, the total stays33, and all four isolated save/backup
+payloads remain unchanged. Ordinary post-dialogue attack input works and
+Mario finishes in controllable Wait. Six false losing-result evidence cases
+are rejected by the private checker without changing preserved traces.
+
+A later QA-only option scopes scripted button windows to their configured
+level, so a castle route can reuse waypoint indices without receiving the
+chimney route's jump inputs. The default behavior is unchanged. That build
+and all72 host tests/native data checks pass. A selected 12,000-frame muted
+original course round trip now passes: Exit Course, castle door/corridor,
+painting jump, original mission3 selection and chimney entry. The old racer
+unloads and a fresh racer initializes, invites Mario and races. Mario wins
+without a shortcut penalty, completes the original dialogue, collects the
+real third Star and saves33 to34. The original save flow returns normal
+control in the castle painting room. Only the expected Star credit changes.
+A fresh process loads that earned34-Star save, repeats the whole original
+castle/course round trip, wins and physically collects Star3 again. Original
+saving completes with the total still34 and all course Star bits unchanged.
+Both12,000-frame runs exit normally with zero audio errors/audible samples.
+The earlier route failures were test navigation/input timing errors; this
+check changes neither collision nor player/actor/race/reward/save rules.
+First/repeat/loss checks used source executable7d210d5e; QA level scoping
+is the later efb3bb52 build. The earlier published kit keeps its own source
+revision and fresh reconstruction/runtime record.
+
+Accepted scope is prepared Mario first collection, fresh-process repeat
+and original losing result, plus a full original castle/course round trip
+and Star reward/save after re-entry on the later QA build. Normally earned
+initial access, shortcut gameplay, other characters, long-session resource
+cleanup and full campaign progression remain open. No new build kit, F installation or
 stable release promotion is implied by these checks.

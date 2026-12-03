@@ -7225,8 +7225,8 @@
     },
     {
       "path": "port/docs/native-racing-penguin-2026-12-03.txt",
-      "sha256": "151385b5434bbfaa1c71a618f9f6aeedae1c5eea5bac03112ab6a6572c804f75",
-      "bytes": 2735
+      "sha256": "80225817689c0cc694851c1a44fea9de978c301c6e6e8af0c4b5d8f1c9aed41b",
+      "bytes": 4732
     },
     {
       "path": "port/docs/native-rainbow-carpet-2026-10-31.txt",
@@ -7645,8 +7645,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "baadc81d9b15480e240b9c7da769e1c6d5ee56cede9b7dc5676371994f7a97d6",
-      "bytes": 38598
+      "sha256": "20be2558921d80f6c9e52eb59362bb672cb076ac001a603612bcfb6ffe560121",
+      "bytes": 39103
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8275,8 +8275,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "a1b9adf146c99d25dc39a6de5d82461e17711ba9e792a909921e88d5df1589b1",
-      "bytes": 959359
+      "sha256": "0326c95dbef68e98be8823ec1650ad7a4486c65556b2be71896ef2facc2d6265",
+      "bytes": 959755
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9885,8 +9885,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "7f51ffe7cb11d521277ee86a15801272ba214b3235771181de3b7aac0ebf1079",
-      "bytes": 21357
+      "sha256": "2cb02cf1da94e984c40742de52fb4b7803b3c1b539fdcd86fbe7d3330adb38ad",
+      "bytes": 21711
     },
     {
       "path": "port/tools/native_kit_data.py",

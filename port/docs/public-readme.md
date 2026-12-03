@@ -20,9 +20,16 @@ Audio listening accuracy and complete gameplay remain unverified.
   dialogue, physical third-Star collection and Save & Continue. The first save
   advances33 to34 Stars; a fresh-process repeat remains34 without duplicate
   credit. The recovered race rules, shortcut detection and player physics are
-  unchanged. Build, native data audit and all72 host tests pass. Loss/shortcut
-  branches, original earned course access, other characters and long sessions
-  remain unverified. Each kit requires its own fresh reconstruction/runtime
+  unchanged. A separate prepared source-build losing-race test verifies the
+  original loss dialogue, no Star and unchanged saves. Build, native data audit
+  and all72 host tests pass. A later source-build test completes the original
+  Exit Course, castle door/painting, mission3 re-entry and fresh penguin race,
+  then collects Star3 and saves33 to34 with normal castle control restored.
+  A fresh earned-save repeat completes the same round trip and collection/save
+  with the total still34 and course Star credit unchanged.
+  Initial access uses prepared prerequisites. Shortcut penalties, normally
+  earned initial access, other characters and long sessions remain unverified.
+  Each kit requires its own fresh reconstruction/runtime
   check. See `port/docs/native-racing-penguin-2026-12-03.txt`.
   The [racing-penguin development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-racer-verified)
   is pinned to source `df236f5ea297afc27afeb837e66954413e6bf973`. Its fresh

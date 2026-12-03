@@ -586,6 +586,13 @@ static bool replay_pillar_controls() {
     return false;
 }
 static uint16_t replay_route_window_buttons(unsigned waypoint,bool settling=false) {
+    // A castle return route can reuse the course's waypoint numbers. Keep
+    // explicitly scoped QA button windows in their intended level only.
+    if(const char *text=std::getenv("SM64DS_PC_TEST_ROUTE_BUTTON_LEVEL")) {
+        char *end=nullptr;
+        const long level=std::strtol(text,&end,10);
+        if(end==text || *end || level<0 || level>=52 || data_0209f2f8!=level)return 0;
+    }
     // HMC's pole-release pulses belong to its course route. Castle return
     // waypoints reuse these indices and must retain their authored controls.
     if(std::getenv("SM64DS_PC_TEST_HMC_LIFT_RETURN") && data_0209f2f8!=13)return 0;
