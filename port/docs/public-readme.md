@@ -15,6 +15,16 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- The native racing penguin now passes a prepared Mario mission3 race: original
+  chimney entry, invitation, full slide, valid first-place finish, winning
+  dialogue, physical third-Star collection and Save & Continue. The first save
+  advances33 to34 Stars; a fresh-process repeat remains34 without duplicate
+  credit. The recovered race rules, shortcut detection and player physics are
+  unchanged. Build, native data audit and all72 host tests pass. Loss/shortcut
+  branches, original earned course access, other characters and long sessions
+  remain unverified. Each kit requires its own fresh reconstruction/runtime
+  check. See `port/docs/native-racing-penguin-2026-12-03.txt`.
+
 - Cool, Cool Mountain's first slide Star now has a native reward trigger. A
   prepared Mario route enters the chimney, completes the original slide and
   lower exit, collects the Star and saves. A fresh-process repeat preserves

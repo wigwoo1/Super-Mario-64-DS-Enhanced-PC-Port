@@ -1012,6 +1012,10 @@ static PcNativeActorProfile pc_rabbit_key_profile = {
 static PcNativeActorProfile pc_exit_profile = {
     (void *)&daChScene_c_classInit, 349, 349, 0, 0, 0, 0, 0
 };
+extern "C" void *daPgRcer_c_classInit(void);
+static PcNativeActorProfile pc_racing_penguin_profile = {
+    (void *)&daPgRcer_c_classInit,259,117,2,0x96000,0x96000,0x2648000,0x2648000
+};
 // STAR_CREATE, original ov018 profile: one-shot proximity reward trigger.
 // Keep its recovered Behavior and original zero flags/clip fields.
 extern "C" void *daSCre_c_classInit(void);
@@ -1316,6 +1320,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[206] = g_profile_BOMBHEI;
     data_020a4bb8_storage[349] = &pc_exit_profile;
     data_020a4bb8_storage[355] = &pc_star_create_profile;
+    data_020a4bb8_storage[259] = &pc_racing_penguin_profile;
     data_020a4bb8_storage[348] = g_profile_CH_ROOM;
     data_020a4bb8_storage[335] = &pc_map_profile;
     data_020a4bb8_storage[352] = &pc_demo_profile;

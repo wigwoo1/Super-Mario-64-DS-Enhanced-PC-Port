@@ -4683,6 +4683,26 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if(penguin_reward_started)route=penguin_reward_route;
     }
 
+    // Input-only continuation after the racing penguin's real reward lands.
+    // Merely reaching the finish or receiving the win message is insufficient.
+    static bool racer_reward_started=false;
+    const char *racer_reward_route=std::getenv("SM64DS_PC_TEST_RACING_PENGUIN_REWARD_ROUTE");
+    if(!route_override && data_0209f2f8==11 && racer_reward_route && *racer_reward_route) {
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(!racer_reward_started && p && !data_0209d660 &&
+           !p->mIsNoControl && !p->mIsControlDisabled) {
+            for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+                if(a->aliveState!=1 || a->param1!=0x43 || static_cast<daStar_c *>(a)->mState!=4)continue;
+                racer_reward_started=true;
+                replay_course_route_waypoint=0;replay_course_route_complete=false;
+                std::fprintf(stderr,"[native racing penguin reward route] tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),a->uniqueID);
+                break;
+            }
+        }
+        if(racer_reward_started)route=racer_reward_route;
+    }
+
     // Opt-in QA only: chase the live baby using ordinary input after the lower-ledge fall.
     if(!route_override && !penguin_recovery_done && data_0209f2f8==10 && ntr::rt_frame()>=3420 &&
        std::getenv("SM64DS_PC_TEST_PENGUIN_RECOVER")) {

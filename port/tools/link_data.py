@@ -11,6 +11,7 @@ import re
 import struct
 import sys
 from penguin_host import owned_names as penguin_owned_names
+from racing_penguin_host import owned_names as racer_owned_names
 
 
 SYMBOL = re.compile(r"^(\S+) kind:(?:data\([^)]*\)|bss) addr:0x([0-9a-fA-F]+)")
@@ -25,7 +26,7 @@ FILE_BACKED_AFTER_BSS = ((0x020994D4, 0x02099CE4),
 # These globals already have canonical C-linkage storage in the HAL. The
 # production linker map showed C++ references landing in separate generated
 # ROM/BSS copies. Bind every recovered spelling to the live HAL object.
-HAL_OWNED_DATA = set(penguin_owned_names()) | {
+HAL_OWNED_DATA = set(penguin_owned_names()) | set(racer_owned_names()) | {
     "data_ov071_02122f80", "data_ov071_02122f88", "data_ov071_02122fa8",
     "data_ov084_02130dfc", "data_ov084_02130e14", "data_ov084_02130e24",
     "data_ov084_02130e0c", "data_ov084_02130df4", "data_ov084_02130e04",

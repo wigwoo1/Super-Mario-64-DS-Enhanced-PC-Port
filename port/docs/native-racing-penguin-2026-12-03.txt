@@ -1,0 +1,43 @@
+Native racing penguin - 2026-12-03
+
+Profile259 connects the recovered daPgRcer_c factory and behavior.
+The host adapter preserves six original init/update state pairs using typed
+native callbacks with the original record stride. It initializes the eleven
+model/animation/texture handles at actor load, supplies native handle tables,
+and retains the original finish and shortcut-detection vectors. Compile-time
+checks preserve the 0x398 actor size and state/action/cheat member offsets.
+The original recovered actor source, header, race rules and physics are
+unchanged. Resource IDs, callback identities, pointer tables and profile
+fields are checked against local original inputs and the linked executable.
+
+The Windows build, native actor-data audit and all 72 host tests pass.
+An isolated 6,600-frame muted mission3 replay uses a prepared Mario save,
+enters the original chimney, accepts the penguin invitation and completes
+the full slide. The original finish flags record Mario arriving first with
+no shortcut penalty. Original winning dialogue finishes, the real third
+Star flies to its marker, and ordinary movement/jump input collects it.
+The total changes from33 to34 and the course mask gains only that Star bit.
+Original Save & Continue completes, the CRC-valid disk save retains the
+new credit, and Mario returns to controllable Wait in the castle.
+The run exits normally with no audio errors or audible submitted samples.
+This verifies output muting, not listening-based audio accuracy.
+
+An opt-in QA continuation waits for the actual landed third-Star actor
+and released player controls before following its configured reward route.
+It changes only test input and the test route cursor. No player/actor
+position, race result, shortcut flag, physics, reward or save bits are forced.
+The private evidence checker also rejects in-memory false proofs of a
+shortcut, lost race, missing finish, missing collection, duplicate credit
+and lost controls. The source traces and saves are unchanged by these checks.
+
+A second fresh process loads that unedited34-Star disk save, repeats the
+original chimney/race/winning-dialogue/physical-collection/save sequence,
+and leaves the on-screen total and CRC-valid disk-save Star credit at34.
+The course mask remains14 and all other course Star bits are preserved.
+Both selected routes end in controllable castle Wait and exit normally.
+
+Accepted scope is prepared Mario first collection and fresh-process repeat.
+Loss and shortcut gameplay branches, full original castle-to-course access
+and course re-entry, other characters, long-session resource cleanup and
+full campaign progression remain open. No new build kit, F installation or
+stable release promotion is implied by these checks.

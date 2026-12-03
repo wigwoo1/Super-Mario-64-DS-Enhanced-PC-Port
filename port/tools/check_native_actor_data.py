@@ -65,6 +65,8 @@ def main():
     audit_scuttlebug_native(ROOT,args,named,pe_bytes)
     from penguin_host import audit_native as audit_penguin_native
     audit_penguin_native(ROOT,args,named,pe_bytes)
+    from racing_penguin_host import audit_native as audit_racer_native
+    audit_racer_native(ROOT,args,named,pe_bytes)
     from lava_puzzle_host import COLLISION_SURFACE, STATE_METHODS, tables as lava_puzzle_tables
     lava_base, lava_rom = overlay(64)
     model_addresses, script_addresses = lava_puzzle_tables(ROOT)
@@ -857,6 +859,7 @@ def main():
             ('pc_scuttlebug_profile','daSpd_c_classInit',71,0x02122c08),
             ('pc_baby_penguin_profile','daPgBby_c_classInit',72,0x02122a6c),
             ('pc_mother_penguin_profile','daPgMthr_c_classInit',18,0x02113998),
+            ('pc_racing_penguin_profile','daPgRcer_c_classInit',19,0x021132ec),
             ('pc_water_ring_profile','daWater_Ring_c_classInit',64,0x0211c3fc),
             ('pc_ship_water_profile','daObjKsWater_c_classInit',17,0x02111bd4),
             ('pc_air_bubble_profile','daObjAbuku_c_classInit',2,0x02108940),
