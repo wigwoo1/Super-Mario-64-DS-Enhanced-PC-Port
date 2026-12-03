@@ -1,0 +1,66 @@
+Penguin approach: repeatable first bank jump -- December3,2026
+Status: VERIFIED first jump/landing; final baby-platform approach INCOMPLETE.
+This extends native-penguin-menu-input-2026-12-02.txt, without declaring the
+penguin encounter, course or full project complete.
+
+The user confirmed Sol Max. Only private ordinary-input replay routes changed.
+No game/actor/Player/physics/input-authorization code changed, no rebuild or
+new technical-suite run was required, and no installation/publication occurred.
+All runs use the existing instrumented source-built DD28 executable:
+dd28ac0df20e183bee2100d9c00b3ac8b13fca0870be86f78a5570014d510a2e.
+Its earlier build, focused smoke_input and native linked-data audit retain
+their recorded scope; the full72 tests belong to the preceding6AB checkpoint.
+
+Three3600-frame muted runs entered original CCM Mission1, with copied prepared
+31-Star Mario access. This does not prove normally earned campaign entry.
+All exited0 with zero native-audio errors/zero audible samples, and whole
+isolated saves stayed byte-identical. Original matched penguin sources/headers,
+original Player jump/slope-jump sources and current protected F: payload were
+checked unchanged. No player pose, velocity, state, collision, health, actor,
+mission, reward or progress was assigned by the replay.
+
+S9: a running jump launched from the western approach, but retained the old
+northward heading when the target turned northeast at takeoff. It missed the
+intended landing, later fell and remains a rejected traversal. Static floor
+samples alone do not establish a reachable route or native collision defect.
+
+S10: align the run-up before jumping. Walk through
+(-2100,2500,-1700),(-2450,2647,-1300),(-2350,2698,-1150),(-2150,2753,-1050).
+Use the existing normal-jump waypoint toward(-1750,2980,-850), jump range500,
+and ordinary held-jump route window4:5:2:600:32 with phase0.
+At sample1630 Mario is grounded at(-2165.7,2754.4,-1059.2), running25.71.
+At1635 he is in St_Jump_Main, airborne and aimed northeast. Actual grounded
+landing sample1675 is(-1752.2,2980.1,-858.8); normal walking resumes1680.
+The original route reports the landing target reached1674. Later walking
+passes the3166 and3378 target regions but stalls/slides before the flat top,
+peaking around3365. This is a successful first jump, not completed approach.
+
+S11 preserves that entire first-jump prefix:102 sampled states from1200 through
+1705 are identical across positions, state, speeds, airborne and game keys.
+It adds a final-hop takeoff waypoint(-1200,3273,-900), then aims at the3390
+platform near(-900,-900), with a second ordinary held-jump window.
+The original game chooses St_SlopeJump_Main, not St_Jump_Main. Samples1740..1775
+show only98.59 horizontal units, speed10.30 dropping to1.80 and peak3458.21.
+The peak is high enough but horizontal range is insufficient: Mario lands
+near(-1109.8,3320.2,-901.4), returns to walking and slides again. No flat-top
+support, baby grab/carrier or reward is accepted. Airborne height above3390
+is not counted as standing on the platform. Screens were inspected/shown.
+
+Recovered original St_SlopeJump_Init reduces positive horizontal speed to75%.
+St_SlopeJump_Main approaches it toward zero by0x800 (0.5 world unit) per native
+update. This matches the observed short hop; no physics defect is established.
+That original action also offers an ordinary attack transition to the dive
+state for Mario. This is an investigation lead, not a tested jump/dive route.
+
+Stop further attempts on the unfinished flat-top approach after walking and
+the slope-hop checks. Sol High, Sol Very High and Sol Max have been used in
+the requested escalation order. Recommend Astra Low for a focused review of
+the actual slope action, a valid higher-speed takeoff or legitimate jump/dive
+input. Preserve the proven first jump and do not change physics to force it.
+Then test actual baby pickup/carry, original mother return/dialogue, real Star2
+release/pickup/save/repeat and reset/resource lifecycle. Those remain open.
+
+Private checker rejects S9 as a bank landing and rejects unsupported airborne
+height as roof success. Private runtime logs, screenshots, KCL planning data,
+prepared saves and embedded executables remain local. The shared F: assets
+and verified D8 Scuttlebug diagnostic are preserved. Physical SwitchPro LAST.

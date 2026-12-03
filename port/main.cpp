@@ -44,6 +44,7 @@
 #include "daObjMarioCap_c.h"
 #include "daPropeller_Heyho_c.h"
 #include "daSnowman_c.h"
+#include "PathPtr.h"
 #include "daC_Jugem_c.h"
 #include "daDoor_c.h"
 #include "daBook_c.h"
@@ -79,6 +80,7 @@
 #include "dCamera_c.h"
 #include "hal/stage_graph_state.h"
 #include "hal/replay_path.h"
+#include "hal/replay_motion.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -603,13 +605,18 @@ static uint16_t replay_route_window_buttons(unsigned waypoint,bool settling=fals
         if(const char *second=std::getenv("SM64DS_PC_TEST_REENTRY_BUTTON_WINDOWS"))windows=second;
     }
     for(const char *s=windows;s && *s;) {
-        unsigned first=0,last=0,mask=0,period=0,hold=0,include_settle=0;int used=0;
-        if(std::sscanf(s,"%u:%u:%x:%u:%u:%u%n",&first,&last,&mask,&period,&hold,&include_settle,&used)!=6) {
-            used=0;include_settle=0;
-            std::sscanf(s,"%u:%u:%x:%u:%u%n",&first,&last,&mask,&period,&hold,&used);
+        unsigned first=0,last=0,mask=0,period=0,hold=0,include_settle=0,delay=0;int used=0;
+        // Optional delay schedules an ordinary button edge after entering a
+        // route window. Existing five/six-field replay records are unchanged.
+        if(std::sscanf(s,"%u:%u:%x:%u:%u:%u:%u%n",&first,&last,&mask,&period,&hold,&include_settle,&delay,&used)!=7) {
+            used=0;delay=0;
+            if(std::sscanf(s,"%u:%u:%x:%u:%u:%u%n",&first,&last,&mask,&period,&hold,&include_settle,&used)!=6) {
+                used=0;include_settle=0;
+                std::sscanf(s,"%u:%u:%x:%u:%u%n",&first,&last,&mask,&period,&hold,&used);
+            }
         }
         const bool active=used>0 && (!s[used] || s[used]==',') && first<last && mask<=0xfff &&
-            include_settle<=1 && period>0 && period<=600 && hold>0 && hold<period &&
+            include_settle<=1 && delay<=600 && period>0 && period<=600 && hold>0 && hold<period &&
             waypoint>=first && waypoint<last;
         uint64_t phase=ntr::rt_frame()-replay_lava_mesh_clock_shift;
         const bool lava_combat_window=active && first>=194 && first<=196 &&
@@ -630,7 +637,7 @@ static uint16_t replay_route_window_buttons(unsigned waypoint,bool settling=fals
             clock.active=active;
             phase=phase-clock.began+offset;
         }
-        if(active && (!settling || include_settle) && phase%period<hold)
+        if(active && (!settling || include_settle) && phase>=delay && (phase-delay)%period<hold)
             buttons|=static_cast<uint16_t>(mask);
         ++index;
         const char *next=std::strchr(s,',');s=next?next+1:nullptr;
@@ -4261,6 +4268,183 @@ static bool replay_igloo_reward_collected() {
     return collected;
 }
 
+// QA only: observe cylinders in rt_frame units and compare bridge-aligned actions.
+static bool replay_penguin_snowman_avoidance(const char *route) {
+    if(!std::getenv("SM64DS_PC_TEST_PENGUIN_SNOWMAN_WAIT"))return false;
+    using pc_replay::Position;
+    using pc_replay::MotionEstimate;
+    const auto tick=ntr::rt_frame();
+    auto *player=static_cast<Player *>(data_0209f394[0]);
+    struct Track { unsigned uid; uint64_t seen=0; pc_replay::MotionHistory history; };
+    struct Body { daSnowman_c *actor; Position position,node; MotionEstimate motion; double radius,height; bool has_node; };
+    static std::vector<Track> tracks;
+    static pc_replay::MotionHistory player_history;
+    static double last_forward_x=0,last_forward_z=0;
+    static int previous=0;
+    static uint64_t clear_since=0,controller_player=0,last_tick=0;
+    const uint64_t player_key=player?(uint64_t(player->uniqueID)<<32)^reinterpret_cast<uintptr_t>(player):0;
+    if(controller_player!=player_key || tick<last_tick || tick-last_tick>32) {
+        tracks.clear();player_history=pc_replay::MotionHistory{};
+        last_forward_x=last_forward_z=0;previous=0;clear_since=0;
+    }
+    controller_player=player_key;last_tick=tick;
+    std::vector<Body> bodies;
+    tracks.erase(std::remove_if(tracks.begin(),tracks.end(),[&](const Track &t){return tick<t.seen || tick-t.seen>32;}),tracks.end());
+    // Always observe all bodies before returning a control decision. Otherwise
+    // waiting for the first snowman would starve the next actor's history.
+    for(auto *a=dActor_c::FindWithActorID(223,nullptr);a;a=dActor_c::FindWithActorID(223,a)) {
+        if(a->aliveState!=1)continue;
+        auto *snowman=static_cast<daSnowman_c *>(a);
+        if(snowman->mType==3)continue;
+        auto found=std::find_if(tracks.begin(),tracks.end(),[&](const Track &t){return t.uid==a->uniqueID;});
+        if(found==tracks.end()) {tracks.push_back({a->uniqueID});found=tracks.end()-1;}
+        const auto &c=snowman->mdCcAcPos_c;
+        Position position{c.pos.x/4096.0,c.pos.y/4096.0,c.pos.z/4096.0};
+        found->history.observe((uint64_t(a->uniqueID)<<32)^reinterpret_cast<uintptr_t>(a),tick,position);
+        found->seen=tick;
+        Position node{};
+        const bool has_node=snowman->mType==0 && snowman->mPathNodeIndex>=0 &&
+                            snowman->mPathNodeIndex<snowman->mPathNodeCount;
+        if(has_node) {
+            PathPtr path;path.FromID(snowman->mPathId);
+            Vector3 target;path.GetNode(target,snowman->mPathNodeIndex);
+            node={(target.x+c.pos.x-a->mPosX)/4096.0,
+                  (target.y+c.pos.y-a->mPosY)/4096.0,
+                  (target.z+c.pos.z-a->mPosZ)/4096.0};
+        }
+        bodies.push_back({snowman,position,node,found->history.estimate(),c.radius/4096.0,c.height/4096.0,has_node});
+    }
+    if(!player)return false;
+    const auto &c=player->mdCcAcPos_c;
+    const Position current{c.pos.x/4096.0,c.pos.y/4096.0,c.pos.z/4096.0};
+    player_history.observe((uint64_t(player->uniqueID)<<32)^reinterpret_cast<uintptr_t>(player),tick,current);
+    const auto pm=player_history.estimate();
+    if(tick<=4700 || !player->mHeldObj || player->mIsAirborne ||
+       player->mIsNoControl || player->mIsControlDisabled)return false;
+    const char *segment=route;
+    for(unsigned i=0;i<replay_course_route_waypoint && segment;++i) {
+        const char *next=std::strchr(segment,',');segment=next?next+1:nullptr;
+    }
+    int level=0,tx=0,ty=0,tz=0;
+    if(!segment || std::sscanf(segment,"%d:%d:%d:%d",&level,&tx,&ty,&tz)!=4)return false;
+    double fx=tx-current.x,fz=tz-current.z;
+    const double length=std::hypot(fx,fz);
+    if(length<1)return false;
+    fx/=length;fz/=length;
+    const double actual_speed=std::hypot(pm.velocity.x,pm.velocity.z);
+    if(pm.valid && actual_speed>1 && (pm.velocity.x*fx+pm.velocity.z*fz)/actual_speed>.5) {
+        last_forward_x=pm.velocity.x/actual_speed;
+        last_forward_z=pm.velocity.z/actual_speed;
+    }
+    if(std::hypot(last_forward_x,last_forward_z)<.5) {last_forward_x=fx;last_forward_z=fz;}
+    // HoldLight approaches its speed by one world unit per actor update.
+    // S41/S61 both measure two rt ticks per update, including the coast after
+    // stick release. Use current native speed rather than the lagged fit when
+    // deciding whether a reverse input can safely turn from a full stop.
+    const double current_speed=(std::max)(0.0,player->mHorzSpeed/8192.0);
+    // Native position integration uses movement yaw (+0x94), while the
+    // visible model yaw follows it with separate smoothing during turns.
+    const double heading=player->mPrevAngleY*6.283185307179586/65536.0;
+    const double hx=std::sin(heading),hz=std::cos(heading);
+    constexpr double carry_speed=6.0;
+    struct Risk {double clearance=1e6;int time=-1;unsigned uid=0;};
+    auto assess=[&](int action) {
+        Risk risk;
+        Position predicted=current;
+        const double dx=action==0?fx:-last_forward_x;
+        const double dz=action==0?fz:-last_forward_z;
+        double velocity=current_speed;
+        bool turn_braking=action!=1 && hx*dx+hz*dz<.5 && velocity>0;
+        for(int t=2;t<=32;t+=2) {
+            if(action==1 || turn_braking) {
+                // Conservative discrete coast: include the whole old speed
+                // before the next 1-unit/game-update decrement takes effect.
+                predicted.x+=2*velocity*hx;predicted.z+=2*velocity*hz;
+                velocity=(std::max)(0.0,velocity-.5);
+                if(velocity==0)turn_braking=false;
+            } else {
+                velocity+=std::clamp(carry_speed-velocity,-.5,.5);
+                predicted.x+=2*velocity*dx;predicted.z+=2*velocity*dz;
+            }
+            predicted.y=current.y+std::clamp(pm.velocity.y,-1.0,1.0)*t;
+            for(const auto &body:bodies) {
+                if(std::hypot(body.position.x-current.x,body.position.z-current.z)>1000)continue;
+                const auto &m=body.motion;
+                const bool ballistic=m.quadratic && m.vertical_acceleration<=.1;
+                const double floor=body.has_node?body.node.y:(std::min)(body.position.y,current.y);
+                double travel_time=t;
+                // The matched path actor pauses on landing. Its world path
+                // node bounds X/Z too; it must not be predicted through Mario
+                // while actually stationary at a node.
+                const double period=m.vertical_period_ticks>0?m.vertical_period_ticks:1;
+                const auto elapsed=[&](int future) {
+                    return std::floor((m.vertical_age_ticks+future)/period)*period;
+                };
+                if(ballistic)for(int k=0;k<=t;++k) {
+                    const double kt=elapsed(k);
+                    const double y=body.position.y+m.velocity.y*kt+.5*m.vertical_acceleration*kt*kt;
+                    if(y<=floor+2 && m.velocity.y+m.vertical_acceleration*kt<=0) {travel_time=k;break;}
+                }
+                double bx=body.position.x+m.velocity.x*travel_time;
+                double bz=body.position.z+m.velocity.z*travel_time;
+                if(body.has_node) {
+                    const double nx=body.node.x-body.position.x,nz=body.node.z-body.position.z;
+                    if((bx-body.position.x)*nx+(bz-body.position.z)*nz>nx*nx+nz*nz) {bx=body.node.x;bz=body.node.z;}
+                }
+                const double yt=ballistic?elapsed(t):t;
+                double by=body.position.y+m.velocity.y*yt;
+                if(ballistic)by+=.5*m.vertical_acceleration*yt*yt;
+                by=(std::max)(by,floor);
+                const double margin=24+std::clamp(m.vertical_residual,0.0,24.0);
+                const bool uncertain=!m.valid || (!ballistic && t>8);
+                const bool overlap=uncertain ||
+                    (by<predicted.y+c.height/4096.0+margin && by+body.height>predicted.y-margin);
+                if(!overlap)continue;
+                const double clearance=std::hypot(bx-predicted.x,bz-predicted.z)-body.radius-c.radius/4096.0-35;
+                if(clearance<risk.clearance)risk={clearance,t,body.actor->uniqueID};
+            }
+        }
+        return risk;
+    };
+    const Risk forward=assess(0),waiting=assess(1),back=assess(2);
+    int action=0;
+    if(forward.clearance<0) {
+        clear_since=0;
+        action=waiting.clearance>=0?1:back.clearance>waiting.clearance?2:1;
+    } else if(previous!=0 && waiting.clearance>=0) {
+        if(!clear_since)clear_since=tick;
+        if(tick-clear_since<8)action=1;
+    } else clear_since=0;
+    const bool changed=action!=previous;
+    previous=action;
+    if(changed || (tick%10==0 && forward.clearance<500)) {
+        std::fprintf(stderr,"[native penguin avoidance] tick=%llu action=%d forward=%.1f/%d/%u wait=%.1f/%d/%u back=%.1f/%d/%u held=%d\n",
+            static_cast<unsigned long long>(tick),action,forward.clearance,forward.time,forward.uid,
+            waiting.clearance,waiting.time,waiting.uid,back.clearance,back.time,back.uid,int(player->mHeldObj!=0));
+        for(const auto &body:bodies)if(std::hypot(body.position.x-current.x,body.position.z-current.z)<1000)
+            std::fprintf(stderr,"[native penguin motion] tick=%llu uid=%u pos=%.2f,%.2f,%.2f velocity=%.3f,%.3f,%.3f ay=%.3f fit=%d residual=%.2f valid=%d age=%.0f period=%.0f\n",
+                static_cast<unsigned long long>(tick),body.actor->uniqueID,body.position.x,body.position.y,body.position.z,
+                body.motion.velocity.x,body.motion.velocity.y,body.motion.velocity.z,body.motion.vertical_acceleration,
+                int(body.motion.quadratic),body.motion.vertical_residual,int(body.motion.valid),
+                body.motion.vertical_age_ticks,body.motion.vertical_period_ticks);
+    }
+    const double desired_x=action==0?fx:-last_forward_x;
+    const double desired_z=action==0?fz:-last_forward_z;
+    // Reverse stick while moving creates a wide native turning arc. Brake
+    // completely before changing direction on the narrow bridge; ordinary
+    // input then lets HoldLight snap its desired angle from rest.
+    const bool brake_turn=action!=1 && current_speed>0 && hx*desired_x+hz*desired_z<.5;
+    if(action==0 && !brake_turn)return false;
+    int16_t sx=0,sy=0;
+    if(action==2 && !brake_turn) {
+        const double angle=std::atan2(-last_forward_x,-last_forward_z)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+        sx=static_cast<int16_t>(std::sin(angle)*22000);
+        sy=static_cast<int16_t>(-std::cos(angle)*22000);
+    }
+    ntr::input_test_controls(true,0,sx,sy);
+    return true;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
     const char *route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
@@ -4378,6 +4562,100 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
         }
         if(fortress_reward_started)route=fortress_reward;
+    }
+    static bool penguin_recovery_done=false;
+    const char *penguin_carry_route=std::getenv("SM64DS_PC_TEST_PENGUIN_CARRY_ROUTE");
+    if(!route_override && penguin_recovery_done && data_0209f2f8==10 && penguin_carry_route && *penguin_carry_route) {
+        route=penguin_carry_route;
+        // This firm takeoff must follow the live approach, since reloaded
+        // saves can shift the baby pickup and subsequent waypoint timing.
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        static unsigned strip_player=0;
+        static bool strip_jumped=false;
+        static uint64_t strip_jump_until=0;
+        if(p && strip_player!=p->uniqueID) {
+            strip_player=p->uniqueID;strip_jumped=false;strip_jump_until=0;
+        }
+        if(p && p->mHeldObj && replay_course_route_waypoint==20 && !strip_jumped &&
+           !p->mIsAirborne && !p->mIsNoControl && !p->mIsControlDisabled &&
+           p->mPosX>-3290*4096 && p->mPosX<-3250*4096 &&
+           p->mPosZ>3600*4096 && p->mPosZ<3660*4096 && p->mPosY>-1502*4096) {
+            strip_jumped=true;strip_jump_until=ntr::rt_frame()+12;
+            std::fprintf(stderr,"[native penguin strip jump] tick=%llu pos=%d,%d,%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),p->mPosX,p->mPosY,p->mPosZ);
+        }
+        if(p && ntr::rt_frame()<strip_jump_until) {
+            const double angle=std::atan2(-3100*4096.0-p->mPosX,3800*4096.0-p->mPosZ)
+                -GetAngleToCamera(0)*6.283185307179586/65536.0;
+            ntr::input_test_controls(true,2,static_cast<int16_t>(std::sin(angle)*32767),
+                static_cast<int16_t>(-std::cos(angle)*32767));
+            return true;
+        }
+        if(replay_penguin_snowman_avoidance(penguin_carry_route))return true;
+    }
+    // Input-only continuation once the delivered baby's actual reward has
+    // finished flying. Do not mistake the mother's flag for a spawned Star.
+    static bool penguin_reward_started=false;
+    const char *penguin_reward_route=std::getenv("SM64DS_PC_TEST_PENGUIN_REWARD_ROUTE");
+    if(!route_override && penguin_recovery_done && data_0209f2f8==10 &&
+       penguin_reward_route && *penguin_reward_route) {
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(!penguin_reward_started && p && !p->mHeldObj &&
+           !p->mIsNoControl && !p->mIsControlDisabled) {
+            for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+                if(a->aliveState!=1 || a->param1!=0x42 || static_cast<daStar_c *>(a)->mState!=4)continue;
+                penguin_reward_started=true;
+                replay_course_route_waypoint=0;replay_course_route_complete=false;
+                std::fprintf(stderr,"[native penguin reward route] tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),a->uniqueID);
+                break;
+            }
+        }
+        if(penguin_reward_started)route=penguin_reward_route;
+    }
+
+    // Opt-in QA only: chase the live baby using ordinary input after the lower-ledge fall.
+    if(!route_override && !penguin_recovery_done && data_0209f2f8==10 && ntr::rt_frame()>=3420 &&
+       std::getenv("SM64DS_PC_TEST_PENGUIN_RECOVER")) {
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(p && p->mPosY < 0 && !p->mIsNoControl && !p->mIsControlDisabled) {
+            auto *baby=dActor_c::FindWithActorID(256,nullptr);
+            while(baby && (baby->param1!=0 || baby->aliveState!=1))
+                baby=dActor_c::FindWithActorID(256,baby);
+            if(baby) {
+                const bool held=static_cast<uint32_t>(p->mHeldObj)==reinterpret_cast<uintptr_t>(baby);
+                if(held && penguin_carry_route && *penguin_carry_route) {
+                    penguin_recovery_done=true;
+                    replay_course_route_waypoint=0;
+                    replay_course_route_complete=false;
+                    ntr::input_test_controls(true,0,0,0);
+                    std::fprintf(stderr,"[native penguin recovery] carrying route begins tick=%llu\n",
+                        static_cast<unsigned long long>(ntr::rt_frame()));
+                    return true;
+                }
+
+                const double dx=double(baby->mPosX)-p->mPosX,dz=double(baby->mPosZ)-p->mPosZ;
+                const double distance=std::hypot(dx,dz)/4096.0;
+                const double a=std::atan2(dx,dz);
+                const int error=std::abs(int(static_cast<int16_t>(int(a*65536.0/6.283185307179586)-p->mAngleY)));
+                const char *state=pc_player_state_name(p);
+                const bool ready=!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main");
+                const double relative=a-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                const double magnitude=held || !ready ? 0 : (distance>170?22000:12000);
+                static uint64_t grab=0;
+                uint16_t buttons=0;
+                if(!held && ready && !p->mIsAirborne && distance<150 &&
+                   std::abs(double(baby->mPosY)-p->mPosY)<100*4096 && error<6000 &&
+                   ntr::rt_frame()>grab+45) {grab=ntr::rt_frame();buttons=1;}
+                if(grab && ntr::rt_frame()-grab<6)buttons=1;
+                ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(relative)*magnitude),
+                                          static_cast<int16_t>(-std::cos(relative)*magnitude));
+                if(ntr::rt_frame()%30==0 || buttons)
+                    std::fprintf(stderr,"[native penguin recovery] tick=%llu distance=%.1f error=%d held=%d grab=%u\n",
+                        static_cast<unsigned long long>(ntr::rt_frame()),distance,error,int(held),unsigned(buttons));
+                return true;
+            }
+        }
     }
     if(!route_override && replay_wdw_hundred_coin_star())return true;
     if(!route_override && replay_big_bully_combat())return true;
@@ -9720,7 +9998,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
         const char *dodge=std::getenv("SM64DS_PC_TEST_ROUTE_DODGE_GOOMBAS");
         if(dodge && !std::strcmp(dodge,"1") && !player->mIsAirborne && tick>=next_jump &&
-           (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))) {
+           (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main") ||
+            !std::strcmp(state,"St_HoldLight_Main"))) {
             bool close=false;
             for(unsigned kind:{200u,201u,202u})
                 for(auto *a=dActor_c::FindWithActorID(kind,nullptr);a;a=dActor_c::FindWithActorID(kind,a)) {
@@ -10046,7 +10325,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
     }
     // Input-only QA windows follow route progress, so preceding travel and
     // door animations cannot shift combat inputs onto a different encounter.
-    // Records are first:last:hex-mask:period:hold[:include-settle]; last is exclusive.
+    // Records are first:last:hex-mask:period:hold[:include-settle[:delay]]; last is exclusive.
     buttons|=replay_route_window_buttons(waypoint);
     buttons|=replay_lava_platform_jump(player, waypoint);
     if (level == 14 && std::getenv("SM64DS_PC_TEST_VOLCANO_BRIDGE_JUMP")) {
@@ -14698,6 +14977,26 @@ static bool replay_chomp_controls() {
 
 static bool trace_script_progress(uint64_t)
 {
+    // Opt-in read-only ownership trace: preserve driver order and return values.
+    auto dispatch_probe=[](const char *driver,bool handled) {
+        const char *path=std::getenv("SM64DS_PC_REPLAY_DISPATCH_TRACE");
+        const auto tick=ntr::rt_frame();
+        if(path && *path && tick>=1100 && tick<=1800 && tick%30==0) {
+            static FILE *file=nullptr;
+            if(!file){file=std::fopen(path,"w");if(file)std::fputs("tick,phase,driver,handled,automation,koopa,lifecycle\n",file);}
+            if(file){
+                const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+                const char *koopa=std::getenv("SM64DS_PC_TEST_KOOPA");
+                const char *lifecycle=std::getenv("SM64DS_PC_TEST_LAVA_BRIDGE_LIFECYCLE");
+                std::fprintf(file,"%llu,%.2f,%s,%u,%s,%s,%s\n",
+                    static_cast<unsigned long long>(tick),double(ntr::rt_presentation_phase()),driver,
+                    unsigned(handled),automation?automation:"unset",koopa?koopa:"unset",lifecycle?lifecycle:"unset");
+                std::fflush(file);
+            }
+        }
+        return handled;
+    };
+    dispatch_probe("frame-hook",false);
     if(ntr::rt_presentation_phase()!=0)return true;
     const auto frame=ntr::rt_frame();
     if(const char *path=std::getenv("SM64DS_PC_DRAIN_CAPTURE")) {
@@ -14930,12 +15229,12 @@ static bool trace_script_progress(uint64_t)
     if(last_controls_tick!=ntr::rt_frame()) {
         last_controls_tick=ntr::rt_frame();
         replay_igloo_reward_collected();
-        if(!replay_goomboss_second_hit())
-        if(!replay_big_mri_approach())
-        if(!replay_mri_circle())
-        if(!replay_blizzard_cap())
-        if(!replay_furniture_encounter())
-        if(!replay_firesea_first_platform() && !replay_dark_world_island_hold() && !replay_bowser_tail_controls() && !pc_replay_fall_block_crossing() && !pc_replay_fall_block_recovery() && !pc_replay_arrow_contact() && !replay_healing_heart_cycle() && !pc_replay_healing_heart(static_cast<Player *>(data_0209f394[0])) && !pc_replay_koopa(static_cast<Player *>(data_0209f394[0]),replay_course_route_complete) && !pc_replay_lift_ride(static_cast<Player *>(data_0209f394[0]),replay_course_route_complete,replay_lava_bridge_reentered) && !replay_question_block_reentry() && !replay_castle_light_talk_controls() && !replay_castle_tower_entry_controls() && !replay_hatena_switch_controls() && !replay_lava_bridge_lifecycle() && !pc_replay_warp_repeat(static_cast<Player *>(data_0209f394[0]),replay_course_route_complete) && !pc_replay_warp_lifecycle(static_cast<Player *>(data_0209f394[0])) && !replay_toad_controls() && !replay_chomp_controls() && !replay_wdw_skeeter_contact() && !replay_wdw_skeeter_attack() && !replay_wdw_flame_chomp_dodge() && !replay_wdw_flame_chomp_eat() && !replay_waterbomb_controls() && !replay_cannon_cycle_controls() && !replay_cannon_controls() && !replay_buddy_controls() && !replay_rabbit_controls() && !replay_pillar_controls() && !replay_drain_save_controls() && !replay_star_save_controls() && !replay_book_puzzle() && !replay_udlift_return() && !replay_rainbow_castle_entry() && !replay_rainbow_disc() && !replay_carpet_reboard() && !replay_course_route() && !replay_power_star_controls())replay_boss_controls();
+        if(!dispatch_probe("replay_goomboss_second_hit",replay_goomboss_second_hit()))
+        if(!dispatch_probe("replay_big_mri_approach",replay_big_mri_approach()))
+        if(!dispatch_probe("replay_mri_circle",replay_mri_circle()))
+        if(!dispatch_probe("replay_blizzard_cap",replay_blizzard_cap()))
+        if(!dispatch_probe("replay_furniture_encounter",replay_furniture_encounter()))
+        if(!dispatch_probe("replay_firesea_first_platform",replay_firesea_first_platform()) && !dispatch_probe("replay_dark_world_island_hold",replay_dark_world_island_hold()) && !dispatch_probe("replay_bowser_tail_controls",replay_bowser_tail_controls()) && !dispatch_probe("pc_replay_fall_block_crossing",pc_replay_fall_block_crossing()) && !dispatch_probe("pc_replay_fall_block_recovery",pc_replay_fall_block_recovery()) && !dispatch_probe("pc_replay_arrow_contact",pc_replay_arrow_contact()) && !dispatch_probe("replay_healing_heart_cycle",replay_healing_heart_cycle()) && !dispatch_probe("pc_replay_healing_heart",pc_replay_healing_heart(static_cast<Player *>(data_0209f394[0]))) && !dispatch_probe("pc_replay_koopa",pc_replay_koopa(static_cast<Player *>(data_0209f394[0]),replay_course_route_complete)) && !pc_replay_lift_ride(static_cast<Player *>(data_0209f394[0]),replay_course_route_complete,replay_lava_bridge_reentered) && !replay_question_block_reentry() && !replay_castle_light_talk_controls() && !replay_castle_tower_entry_controls() && !replay_hatena_switch_controls() && !replay_lava_bridge_lifecycle() && !pc_replay_warp_repeat(static_cast<Player *>(data_0209f394[0]),replay_course_route_complete) && !pc_replay_warp_lifecycle(static_cast<Player *>(data_0209f394[0])) && !replay_toad_controls() && !replay_chomp_controls() && !replay_wdw_skeeter_contact() && !replay_wdw_skeeter_attack() && !replay_wdw_flame_chomp_dodge() && !replay_wdw_flame_chomp_eat() && !replay_waterbomb_controls() && !replay_cannon_cycle_controls() && !replay_cannon_controls() && !replay_buddy_controls() && !replay_rabbit_controls() && !replay_pillar_controls() && !replay_drain_save_controls() && !replay_star_save_controls() && !replay_book_puzzle() && !replay_udlift_return() && !replay_rainbow_castle_entry() && !replay_rainbow_disc() && !replay_carpet_reboard() && !replay_course_route() && !replay_power_star_controls())replay_boss_controls();
     }
 
     if(std::getenv("SM64DS_PC_KEY_TRACE") && data_0209f2f8==2 && ntr::rt_frame()%60==0) {

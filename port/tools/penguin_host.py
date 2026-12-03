@@ -152,7 +152,10 @@ struct PcPenguinFile { int id; void *file; };
     if baby:
         trace='''static void pc_penguin_trace(const char *event,daPgBby_c *a) {
  const char *path=std::getenv("SM64DS_PC_PENGUIN_BABY_TRACE");if(!path||!*path)return;
- if(event[0]=='t' && ntr::rt_frame()%5)return;
+ static const unsigned interval=[] { const char *v=std::getenv("SM64DS_PC_PENGUIN_TRACE_INTERVAL");
+  if(!v||!*v)return 5u;char *end=nullptr;unsigned n=unsigned(std::strtoul(v,&end,10));
+  return end&&!*end&&n>=1&&n<=60?n:5u; }();
+ if(event[0]=='t' && ntr::rt_frame()%interval)return;
  static FILE *f=nullptr;if(!f){f=std::fopen(path,"w");if(f)std::fputs("tick,event,uid,param,state,step,x,y,z,flags,hit,other,carrier,mother\\n",f);}
  if(f){std::fprintf(f,"%llu,%s,%u,%u,%d,%u,%d,%d,%d,%u,%u,%u,%p,%p\\n",
   static_cast<unsigned long long>(ntr::rt_frame()),event,a->uniqueID,unsigned(a->param1),a->mStateId,
@@ -166,7 +169,10 @@ struct PcPenguinFile { int id; void *file; };
     else:
         trace='''static void pc_penguin_trace(const char *event,daPgMthr_c *a) {
  const char *path=std::getenv("SM64DS_PC_PENGUIN_MOTHER_TRACE");if(!path||!*path)return;
- if(event[0]=='t' && ntr::rt_frame()%5)return;
+ static const unsigned interval=[] { const char *v=std::getenv("SM64DS_PC_PENGUIN_TRACE_INTERVAL");
+  if(!v||!*v)return 5u;char *end=nullptr;unsigned n=unsigned(std::strtoul(v,&end,10));
+  return end&&!*end&&n>=1&&n<=60?n:5u; }();
+ if(event[0]=='t' && ntr::rt_frame()%interval)return;
  static FILE *f=nullptr;if(!f){f=std::fopen(path,"w");if(f)std::fputs("tick,event,uid,param,state,x,y,z,flags,hit,other,player,gave_star,holding_baby,message,talk_step,talk_timer\\n",f);}
  if(f){std::fprintf(f,"%llu,%s,%u,%u,%d,%d,%d,%d,%u,%u,%u,%p,%u,%u,%d,%u,%u\\n",
   static_cast<unsigned long long>(ntr::rt_frame()),event,a->uniqueID,unsigned(a->param1),a->unk_37c,

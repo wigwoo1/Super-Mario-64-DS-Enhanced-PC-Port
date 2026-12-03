@@ -1,0 +1,24 @@
+Cool, Cool Mountain penguin acceptance, 2026-12-03
+
+Selected native runtime acceptance:
+- Mario retrieves the correct baby and carries it across both snowmen.
+- The mother recognizes the baby and spawns the original Star reward.
+- Collection increases the prepared save's total from 31 to 32.
+- The original save-and-continue flow completes and restores control.
+- A fresh process reloads 32 Stars. Repeating delivery and collecting the
+  same Star preserves 32 and the existing course credit; saving completes.
+- Runs are muted, with isolated saves. Screenshots and raw traces stay local.
+
+QA pilots use ordinary stick/button input. Motion observation, bridge braking,
+Goomba jumping, a position-triggered takeoff and a reward-route handoff repair
+the automated route; they do not alter the original Player or penguin physics.
+
+Build validation: native compilation and five relevant replay/input/actor
+smoke tests pass. An earlier 72-test checkpoint has separate scope.
+
+Limits: this is a prepared-save mission check, not complete campaign coverage.
+Other characters, the decoy baby, all camera arrangements and long sessions
+are not covered by this acceptance. A new distributable build kit requires
+its own reviewed source revision, fresh reconstruction and runtime acceptance.
+Do not redistribute retail ROMs, extracted assets, generated data, personal
+saves, screenshots, private logs or the complete asset-embedding executable.

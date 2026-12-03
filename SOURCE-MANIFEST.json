@@ -7159,9 +7159,29 @@
       "bytes": 3266
     },
     {
+      "path": "port/docs/native-penguin-bank-jump-2026-12-03.txt",
+      "sha256": "5d47191a3451e77c27f2b7f740fd33d8a7e7742c0e5d8b5258e1731a02ac6cbf",
+      "bytes": 4342
+    },
+    {
+      "path": "port/docs/native-penguin-delivery-2026-12-03.txt",
+      "sha256": "f5d09e6ce836f35d0b26291bd5078a0003f4dc30db99fca6e0844e9bb39f0940",
+      "bytes": 1434
+    },
+    {
       "path": "port/docs/native-penguin-integration-2026-12-02.txt",
       "sha256": "f338c7cad94113920c0a28801bd7a09f12270d6ec16e398b6edf075e6dac3381",
       "bytes": 3928
+    },
+    {
+      "path": "port/docs/native-penguin-menu-input-2026-12-02.txt",
+      "sha256": "12702bc274590d3d779309c909df8f9b4308539d5c446a61fc9b811f813d5403",
+      "bytes": 4138
+    },
+    {
+      "path": "port/docs/native-penguin-platform-2026-12-03.txt",
+      "sha256": "f0d45520055c908e3dedd772b25cfe7f23abb037077ee157cd4948d11b3b6323",
+      "bytes": 1934
     },
     {
       "path": "port/docs/native-piranha-plant-2026-12-02.txt",
@@ -7615,8 +7635,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "a7a8424b747d61f4f94cf6a9f890ad5f493370dd9f9fc109ebbe952d0fa3b077",
-      "bytes": 36158
+      "sha256": "e4fb55990599468db452d25ee87f4c88c6abb860993e1bf35279a4875ac246cf",
+      "bytes": 36326
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8139,6 +8159,11 @@
       "bytes": 1658
     },
     {
+      "path": "port/hal/replay_motion.h",
+      "sha256": "8afcdbc6eda122f06b2153ef1116e84a1ede2e35d12970050711dba40ce59d18",
+      "bytes": 7830
+    },
+    {
       "path": "port/hal/replay_path.h",
       "sha256": "dcb328b93b25115a4d2efac642e7858516dfd501e36049719d85b485046a1995",
       "bytes": 1778
@@ -8240,8 +8265,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "2dc9738b0fa71dba8cdeed157948a4672c94259c095496d8ffd2e91ea7008d76",
-      "bytes": 935670
+      "sha256": "7b452fae7ef8590f3ed2cf23d5b17859911ba1b727c7fae0f33b3c0d26e6746c",
+      "bytes": 954327
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9850,8 +9875,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "492ce08dd320a772b3c8d9a548815901c1ac8adce22d7cb2800ea1a6843ebdc4",
-      "bytes": 20412
+      "sha256": "5d126ba0680cd82708ce33f168d326ab5bb3dbc1fce83ebf8f80e6320ebf8edd",
+      "bytes": 20581
     },
     {
       "path": "port/tools/native_kit_data.py",
@@ -9910,8 +9935,8 @@
     },
     {
       "path": "port/tools/penguin_host.py",
-      "sha256": "87e83b81ae2b478182eb4a02d79d89b4d847725e7a97ef7167714ff4e374b05d",
-      "bytes": 12548
+      "sha256": "9b57683f9120c31c932270a4c4ebc8b0203aa7be6de5248e70a245669de724dc",
+      "bytes": 13024
     },
     {
       "path": "port/tools/picture_gate_host.py",

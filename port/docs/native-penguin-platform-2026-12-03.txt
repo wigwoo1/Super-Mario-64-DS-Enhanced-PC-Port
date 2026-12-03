@@ -1,0 +1,29 @@
+Native penguin platform approach — 2026-12-03
+
+VERIFIED: input-only Mario approach clears the ice block, recovers from the dive,
+lands at height3390, walks across the platform, and remains grounded to frame3600.
+S18 final position(-287.31,3390.01,-714.46), St_Wait_Main. 337 grounded samples
+from frame1920 onward. No position, physics, collision, actor or reward forcing.
+
+The earlier approach aimed too far across the narrow platform. Original airborne
+turning receives the requested input but preserves momentum while turning. S18
+aligns the takeoff more nearly along the platform: run-up marker(-1400,3166,-1060),
+then(-1200,3273,-1100); target(-920,3390,-1160). Dive six frames after entering that
+jump window; recovery four frames after advancing to the next waypoint. The game
+chooses its original movement states; no gameplay state is assigned by the pilot.
+
+port/main.cpp extends the existing optional QA route-window records with a seventh
+field: first:last:hex-mask:period:hold:include-settle:delay. Delay defaults to zero;
+all existing five/six-field records remain accepted. With RouteWindowPhase=0,
+delay is relative to entering the waypoint window. Ordinary manual input unchanged.
+96 first-jump samples exactly match the prior executable/replay using old syntax.
+
+Build5589f9a097db29f2807c608fef8949787dd89065b91a9a70e644bd3bfddb2663:
+explicit game build PASS; focused smoke_input PASS; native actor/data audit PASS.
+No new full-suite claim. Runtime3600 mutedframes exit0; isolated whole saves unchanged.
+Original penguin sources/headers and checked Player movement sources unchanged.
+
+Scope: reaching and safely remaining on the platform only. The baby runs away;
+catching, carrying, returning to mother, dialogue and Star reward remain unverified.
+No stable install, F payload replacement, public release or build-kit refresh here.
+Next bounded check: repeat S18 from a fresh run before extending the catch route.

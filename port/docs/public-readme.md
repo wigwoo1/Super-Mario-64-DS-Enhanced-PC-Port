@@ -15,14 +15,17 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
-- Development source now includes baby/mother penguin adapters for Cool, Cool
-  Mountain. The native build, linked-data audit and 72 technical tests pass,
-  but gameplay acceptance is blocked at the original mission selector in the
-  test pilot. Penguin spawning, rendering, carrying, dialogue and Star rewards
-  are **not verified**. Gameplay debugging is paused for the requested model
-  switch. This source update does not add a downloadable penguin build kit;
-  the existing Scuttlebug release retains its own earlier verified revision.
-  See `port/docs/native-penguin-integration-2026-12-02.txt`.
+- Native baby/mother penguins have a verified Cool, Cool Mountain mission check:
+  Mario picks up the correct baby, crosses the snowman bridge, returns it to
+  its mother, collects the spawned Star and saves. A fresh reload and repeated
+  delivery/collection keep the total at 32 Stars with no duplicate credit.
+  The test uses an isolated prepared save and ordinary automated inputs;
+  it does not establish full campaign or all-character coverage.
+  The current build and five relevant smoke tests pass. The earlier 72-test
+  checkpoint is separate coverage. See
+  `port/docs/native-penguin-delivery-2026-12-03.txt`.
+  No refreshed downloadable penguin kit has yet passed fresh reconstruction;
+  the existing Scuttlebug release retains its earlier verified revision.
 - Native Scuttlebugs have selected Hazy Maze Cave checks for spawning, visible
   movement, lunges/damage recovery, Mario punch defeat and three physical coin
   pickups. An original Exit Course/castle/basement/HMC round trip creates fresh
@@ -515,4 +518,5 @@ and the attribution files. The upstream [README](README.upstream.md) is retained
 Source is distributed under the original [MIT license](LICENSE). Nintendo game
 assets are not covered by that license and are supplied locally by the user.
 This is an independent fan development project and is not affiliated with Nintendo.
+
 

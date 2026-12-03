@@ -1,0 +1,63 @@
+Penguin QA: original mission selector input -- 2026-12-02
+Status: VERIFIED test-setup cause/fix; penguin gameplay remains PARTIAL.
+This supersedes the earlier penguin checkpoint's unknown selector blocker.
+
+The original selector and controller input did not need a gameplay change.
+The private stationary scout used an empty SM64DS_PC_TEST_COURSE_ROUTE. Both
+input_test_controls and input_poll require an explicit automation opt-in plus
+a nonempty course route, boss-bot opt-in or Power-Star opt-in before accepting
+driver controls. The state-aware menu driver ran, but its controls were rejected
+by that existing authorization check. Earlier timed A1250 changed selection
+phase without completing confirmation; it did not establish an actor bug.
+
+An opt-in, read-only SM64DS_PC_REPLAY_DISPATCH_TRACE now records hook phase and
+driver ownership for ticks1100..1800. It preserves the existing driver order,
+return values and short circuit logic. The instrumented run showed Koopa's
+selection-only driver handling the selector while the input layer remained
+neutral. It does not change controller mappings or player/actor/game state.
+
+The corrected stationary scout supplies a valid course10 walking route solely
+as the existing input authorization, and uses the existing RouteStopTick1 /
+RouteStopLevel10 handoff to prevent walking after entry. The real approach
+tests supply an actual course10 route. The private harness now rejects an
+empty route when KoopaMode is requested, before creating files or a process.
+The dedicated negative check passes. No input authorization was broadened.
+
+Instrumented source-built EXE SHA256:
+dd28ac0df20e183bee2100d9c00b3ac8b13fca0870be86f78a5570014d510a2e.
+Game build PASS; focused smoke_input PASS; linked native actor/data audit PASS.
+The previous full72/72 suite belongs to the preceding6AB penguin checkpoint,
+not a newly rerun full suite after this read-only trace addition.
+
+Corrected scout S6 enters original CCM Mission1. Both original baby actors and
+the mother initialize; real baby UID12 param0, impostor UID22 param1, mother
+UID23 param2. Baby geometry submissions occur. This is not close-up visual,
+carrying, mother dialogue or reward acceptance. The far mother has only its
+ready record in this route; behavior and rendering near her remain unverified.
+The stationary capture still shows the original course-entry text card.
+2600mutedframes/exit0/audioerrors0, isolated prepared31-Star Mario access.
+
+Two real-input walking approaches preserve the original actor/Player/physics
+rules and dismiss the original entry card. Both enter Mission1 and reach
+waypoints(-2100,2500,-1700),(-2100,2627,-1300),(-1800,2822,-1200).
+S7 reduced-stick walking stalls/slides, then meets the lower wall. S8 changes
+only the existing FullUphill input option; reaches about2943.83 height versus
+2823.58 in S7, but still slides before the next shelf and the3390 baby platform.
+Both run4500mutedframes/exit0/audioerrors0; no penguin grab/carry is claimed.
+No save, character, actor pose, health, collision, mission or reward is forced.
+Snapshots were inspected/shown. Earlier failing scouts remain rejected.
+
+Stop after those two focused terrain approaches. Next model recommendation:
+Sol Max, following Sol High then Sol Very High before any Astra escalation.
+Plan a valid ordinary jump from stable takeoff before the steep slippery bank,
+using actual floor/grounded/movement traces. The intended intermediate shelf
+near(-1400,-1100) has original floor about3146; the next near(-1000,-1000)
+is about3378. Static floor samples are route-planning evidence, not proof of
+reachable movement or acceptance. Do not alter physics to fix a pilot route.
+After reaching the real baby: test actual Mario pickup/carry, real terrain
+return, correct/wrong/no-baby dialogue, Star2 release/pickup/save/repeat/reset.
+
+No new F: installation, build kit, public source export or release during this
+gameplay check. F: retains the previously verified D8 Scuttlebug diagnostic.
+Personal saves/settings, original matched penguin sources/headers and shared
+assets remain protected. This does not complete the original game/project.
