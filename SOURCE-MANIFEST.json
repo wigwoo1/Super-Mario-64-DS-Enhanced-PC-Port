@@ -7399,6 +7399,11 @@
       "bytes": 3215
     },
     {
+      "path": "port/docs/native-slide-star-trigger-2026-12-03.txt",
+      "sha256": "5eb007572f3a8b87828a0dacc19a0be53eb75fe39ab0d2d22d6266fa637f948b",
+      "bytes": 2176
+    },
+    {
       "path": "port/docs/native-snow-coin-readiness-2026-11-30.txt",
       "sha256": "e6ce6acca6bd6d9801d0a06e5c4e193570744b4db004e4e991a4244f6792126e",
       "bytes": 23753
@@ -7635,8 +7640,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "0e43c1bed0aa83d9937a7b1e41d873b1e171eb0eb9f6d73b3741899fc801b443",
-      "bytes": 36604
+      "sha256": "240b3c6bb12e27c776b03faacfa1ee97e34537e57bda69f1faca84aa6e4bfbdf",
+      "bytes": 37165
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7790,8 +7795,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "3a34d5a1abbaf6a9ef282a48c2401f9e5dae6d867ceb526f2e91c98475bc3467",
-      "bytes": 79904
+      "sha256": "dd7196eb8ecc348c77776ef7f911371c15c87a26d9781fed89b2bfb1f2a756cf",
+      "bytes": 80355
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8265,8 +8270,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "7b452fae7ef8590f3ed2cf23d5b17859911ba1b727c7fae0f33b3c0d26e6746c",
-      "bytes": 954327
+      "sha256": "e57bdf34659b4d1a204234c68eb80a2402681dc053c92a7ddeb11f8738c432c6",
+      "bytes": 958174
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9295,8 +9300,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "4d17f70502bdc33d966bcf01121c2cb14aa88c97c855f3349a75d460ee6d815a",
-      "bytes": 76757
+      "sha256": "d465f2deca0b2cdd82e83768c108e9385dd8cd54c7cc0b8753115a5d31bf0beb",
+      "bytes": 76779
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9875,8 +9880,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "5d126ba0680cd82708ce33f168d326ab5bb3dbc1fce83ebf8f80e6320ebf8edd",
-      "bytes": 20581
+      "sha256": "f0dea9247249fc90d91016e58fc619e768caa2d13e90a72bf9af8d57f4b8be95",
+      "bytes": 20984
     },
     {
       "path": "port/tools/native_kit_data.py",

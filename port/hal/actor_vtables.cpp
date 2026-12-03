@@ -18,6 +18,7 @@
 #include "ntr/video.h"
 #include "daStar_c.h"
 #include "daStarBase_c.h"
+#include "daSCre_c.h"
 #include "SharedFilePtr.h"
 #endif
 #include "daObjYajirusi_c.h"
@@ -1011,6 +1012,13 @@ static PcNativeActorProfile pc_rabbit_key_profile = {
 static PcNativeActorProfile pc_exit_profile = {
     (void *)&daChScene_c_classInit, 349, 349, 0, 0, 0, 0, 0
 };
+// STAR_CREATE, original ov018 profile: one-shot proximity reward trigger.
+// Keep its recovered Behavior and original zero flags/clip fields.
+extern "C" void *daSCre_c_classInit(void);
+static_assert(sizeof(daSCre_c) == 0xd4, "native STAR_CREATE layout");
+static PcNativeActorProfile pc_star_create_profile = {
+    (void *)&daSCre_c_classInit, 355, 355, 0, 0, 0, 0, 0
+};
 extern "C" void *daPicGate_c_classInit(void);
 static PcNativeActorProfile pc_picture_gate_profile = {
     (void *)&daPicGate_c_classInit, 307, 304, 3, 4096, 4096, 0x1000000, 4096
@@ -1307,6 +1315,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[199] = &pc_goomboss_vanish_profile;
     data_020a4bb8_storage[206] = g_profile_BOMBHEI;
     data_020a4bb8_storage[349] = &pc_exit_profile;
+    data_020a4bb8_storage[355] = &pc_star_create_profile;
     data_020a4bb8_storage[348] = g_profile_CH_ROOM;
     data_020a4bb8_storage[335] = &pc_map_profile;
     data_020a4bb8_storage[352] = &pc_demo_profile;

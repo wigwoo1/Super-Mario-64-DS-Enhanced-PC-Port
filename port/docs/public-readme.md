@@ -15,6 +15,15 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Cool, Cool Mountain's first slide Star now has a native reward trigger. A
+  prepared Mario route enters the chimney, completes the original slide and
+  lower exit, collects the Star and saves. A fresh-process repeat preserves
+  the earned total without duplicate credit. The QA pilot uses ordinary stick
+  input; original player physics are unchanged. These are development-build
+  checks; the older penguin kit below does not include this newer integration.
+  Fresh kit reconstruction is pending. See
+  `port/docs/native-slide-star-trigger-2026-12-03.txt`.
+
 - Native baby/mother penguins have a verified Cool, Cool Mountain mission check:
   Mario picks up the correct baby, crosses the snowman bridge, returns it to
   its mother, collects the spawned Star and saves. A fresh reload and repeated

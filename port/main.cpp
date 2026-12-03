@@ -4445,6 +4445,75 @@ static bool replay_penguin_snowman_avoidance(const char *route) {
     return true;
 }
 
+// Opt-in input-only pilot for the ice slide. Follow a forward path target,
+// rather than turning back toward a waypoint missed at sliding speed.
+static bool replay_ccm_slide_path(Player *p, const char *route) {
+    if(data_0209f2f8!=11 || !std::getenv("SM64DS_PC_TEST_CCM_SLIDE_PATH") ||
+       !p || !route || std::strcmp(pc_player_state_name(p),"St_ButtSlide_Main"))return false;
+    struct Point {double x,y,z,d; unsigned waypoint;};
+    std::vector<Point> points;
+    unsigned route_index=0;
+    for(const char *text=route;text && *text;++route_index) {
+        int level,x,y,z,r,j;
+        if(std::sscanf(text,"%d:%d:%d:%d:%d:%d",&level,&x,&y,&z,&r,&j)==6 && level==11) {
+            double d=points.empty()?0:points.back().d+std::hypot(x-points.back().x,z-points.back().z);
+            points.push_back({double(x),double(y),double(z),d,route_index});
+        }
+        text=std::strchr(text,',');if(text)++text;
+    }
+    if(points.size()<2)return false;
+    const auto tick=ntr::rt_frame();
+    static uint64_t last_tick=0;
+    static double progress=0;
+    if(!last_tick || tick>last_tick+30 || tick<last_tick)progress=0;
+    last_tick=tick;
+    const double px=p->mPosX/4096.0,py=p->mPosY/4096.0,pz=p->mPosZ/4096.0;
+    double best=1e100,projected=progress;
+    unsigned next_waypoint=replay_course_route_waypoint;
+    for(size_t i=1;i<points.size();++i) {
+        const auto &a=points[i-1], &b=points[i];
+        if(b.d<progress || a.d>progress+2200)continue;
+        const double length=b.d-a.d;if(length<1)continue;
+        double t=std::clamp(((px-a.x)*(b.x-a.x)+(pz-a.z)*(b.z-a.z))/(length*length),0.0,1.0);
+        const double d=a.d+t*length;
+        if(d+1<progress)continue;
+        const double dx=px-(a.x+t*(b.x-a.x)),dz=pz-(a.z+t*(b.z-a.z));
+        const double dy=py-(a.y+t*(b.y-a.y));
+        const double score=dx*dx+dz*dz+dy*dy;
+        if(score<best){best=score;projected=d;next_waypoint=b.waypoint;}
+    }
+    // Reject wrong-floor/falling projections; never skip to a lower track.
+    if(best>800*800)return false;
+    progress=(std::max)(progress,projected);
+    // Only the QA cursor advances: hand normal walking back the next nearby
+    // route point if the original player leaves the sliding state.
+    replay_course_route_waypoint=(std::max)(replay_course_route_waypoint,next_waypoint);
+    const double speed=std::abs(p->mHorzSpeed)/4096.0;
+    const double target_d=(std::min)(points.back().d,progress+std::clamp(speed*12.0,300.0,1200.0));
+    Point target=points.back();
+    for(size_t i=1;i<points.size();++i)if(points[i].d>=target_d) {
+        const auto &a=points[i-1], &b=points[i];
+        const double t=(target_d-a.d)/(std::max)(1.0,b.d-a.d);
+        target={a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),a.z+t*(b.z-a.z),target_d,b.waypoint};break;
+    }
+    const double unit=6.283185307179586/65536.0;
+    const double desired=std::atan2(target.x-px,target.z-pz);
+    const double movement=p->mPrevAngleY*unit;
+    const double error=std::atan2(std::sin(desired-movement),std::cos(desired-movement));
+    // Original sliding steering scales angular input by sine(error). Lead
+    // that input into turns; opposite longitudinal input provides braking.
+    const double command=movement+std::clamp(error*3.0,-2.6,2.6);
+    const double input=command-GetAngleToCamera(0)*unit;
+    ntr::input_test_controls(true,0,int16_t(std::sin(input)*32767),int16_t(-std::cos(input)*32767));
+    static uint64_t logged=0;
+    if(tick>=logged+20) {
+        logged=tick;
+        std::fprintf(stderr,"[native CCM slide path] tick=%llu progress=%.1f target=%.1f speed=%.1f error=%.3f pos=%.1f,%.1f,%.1f air=%u\n",
+            static_cast<unsigned long long>(tick),progress,target_d,speed,error,px,py,pz,unsigned(p->mIsAirborne));
+    }
+    return true;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
     const char *route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
@@ -5214,6 +5283,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
         return false;
     }
+    if(!route_override && replay_ccm_slide_path(player,route))return true;
     static int logged_level=-1;
     if(logged_level!=level) {
         logged_level=level;

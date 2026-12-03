@@ -1,0 +1,38 @@
+Cool, Cool Mountain slide Star trigger — 2026-12-03
+
+STAR_CREATE (355) uses the recovered daSCre_c factory and Behavior in the
+native actor registry. Its original priorities and zero flags/clip fields
+are preserved. A compile-time assertion checks the native actor's 0xd4-byte
+layout; the build source closure includes d_a_s_cre.cpp.
+
+The original one-shot behavior is unchanged: when the closest player is
+strictly within 100 units, create the configured Star; remove the trigger
+whether or not that distance check succeeded. No forced reward, player
+position change, course-exit shortcut or altered physics was added.
+
+An opt-in QA pilot follows forward path progress with speed-dependent
+lookahead instead of steering back toward missed waypoints. It changes
+ordinary stick input and the QA route cursor only. Original authored path
+data used by the local test remains private.
+
+The development build passed six focused actor, distance, input, replay and
+clock tests. A fresh isolated muted upper-entry check exited normally with
+control enabled, no early slide reward and unchanged save payloads.
+
+A 6,200-frame muted run completed the slide and original lower exit and
+spawned one Star from the restored trigger. A 6,600-frame run followed a
+normal ground approach and jump to collect it. The count increased by one;
+the original save flow completed and returned control in the castle. The
+CRC-valid disk save recorded the new Star.
+
+A fresh-process 6,600-frame repeat loaded that earned save, completed the
+same slide and physically collected the same Star again. The original save
+flow completed; runtime and disk totals remained unchanged, with no other
+course Star bits changed. Control returned in the castle. Both collection
+runs exited cleanly with muted output. The evidence checker rejects missing
+collection, incorrect extra credit and lost-control fixtures.
+
+This verifies first collection, disk saving, reload and repeat without
+duplicate credit for one prepared Mario route. Fresh build-kit reconstruction,
+normally earned access, other characters and broader campaign acceptance
+remain open. Source-build results do not upgrade an older downloadable kit.
