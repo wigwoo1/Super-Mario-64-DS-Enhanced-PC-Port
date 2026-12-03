@@ -23,6 +23,11 @@ Audio listening accuracy and complete gameplay remain unverified.
   and full campaign progression remain unverified. This is current source-build
   evidence; older downloadable kits retain their own pinned scope. See
   `port/docs/native-slide-sound-manager-2026-12-03.txt`.
+  The [slide-manager development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-slide-manager-verified)
+  is pinned to source `066ce52175d5cba5a89446c59e760622d952bef7`. Its fresh
+  reconstruction passed the muted9,500-frame original course round trip and
+  repeated manager activation, with saves unchanged. It requires your ROM
+  and remains an unfinished diagnostic preview.
 
 - The native racing penguin now passes a prepared Mario mission3 race: original
   chimney entry, invitation, full slide, valid first-place finish, winning
