@@ -24,6 +24,11 @@ Audio listening accuracy and complete gameplay remain unverified.
   branches, original earned course access, other characters and long sessions
   remain unverified. Each kit requires its own fresh reconstruction/runtime
   check. See `port/docs/native-racing-penguin-2026-12-03.txt`.
+  The [racing-penguin development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-racer-verified)
+  is pinned to source `df236f5ea297afc27afeb837e66954413e6bf973`. Its fresh
+  reconstruction passed a 6,600-frame muted race, repeat Star collection and
+  save check, preserving 34 Stars with normal castle control restored. It
+  requires your compatible ROM and remains an incomplete diagnostic kit.
 
 - Cool, Cool Mountain's first slide Star now has a native reward trigger. A
   prepared Mario route enters the chimney, completes the original slide and
