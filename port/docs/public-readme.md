@@ -20,8 +20,11 @@ Audio listening accuracy and complete gameplay remain unverified.
   lower exit, collects the Star and saves. A fresh-process repeat preserves
   the earned total without duplicate credit. The QA pilot uses ordinary stick
   input; original player physics are unchanged. These are development-build
-  checks; the older penguin kit below does not include this newer integration.
-  Fresh kit reconstruction is pending. See
+  checks. The [slide development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-slide-verified)
+  is pinned to source `26cd063121f9329e38172a5b2476d2d53131b8b4`. Its fresh
+  reconstruction passed a 6,600-frame muted repeat-collection/save check,
+  preserving 33 Stars with normal control restored. This remains an incomplete
+  diagnostic kit requiring your compatible ROM. See
   `port/docs/native-slide-star-trigger-2026-12-03.txt`.
 
 - Native baby/mother penguins have a verified Cool, Cool Mountain mission check:
