@@ -27,7 +27,8 @@ def main():
     validate_generated_inputs(inputs)
     if {local_source(x) for x in inputs if local_source(x)} != DATA_SOURCES:
         raise ValueError('Reviewed local-data object roster differs from this build')
-    shutil.copytree(args.public_source, output, ignore=shutil.ignore_patterns('.git'))
+    shutil.copytree(args.public_source, output,
+                    ignore=shutil.ignore_patterns('.git', '__pycache__', '*.pyc'))
     kit = output / '.native-kit'
     (kit / 'objects').mkdir(parents=True)
     prebuilt, local = [], []
@@ -112,6 +113,17 @@ def main():
         'fresh earned-save repeat34to34. Initial '
         'access is prepared; shortcut penalties, earned access, other characters and '
         'long sessions remain open. '
+        'Native Cool, Cool Mountain snowman manager/head/body source tests cover prepared '
+        'Mario dialogue, checkpoint, reunion, physical Star5 collection/save35to36 and '
+        'fresh-process repeat36to36. Original course cycles recreate the saved manager '
+        'or Mission5 head/body at their original placements with unchanged saves. '
+        'Those cycle checks use a spawn-area census; a complete reunion after an '
+        'in-process cycle, other characters and dialogue-camera polish remain open. '
+        'Native ice-sheet actor295 compiles and passes native-data checks; a prepared '
+        'Wario Mission1 startup verifies original placement and collider enable with '
+        'saves unchanged. Its physical traversal pilot fails before reaching the ice. '
+        'Contact, Wario ground-pound breaking, shatter effects and course reset remain '
+        'unverified. Original actor rules and player physics are unchanged. '
         'A kit is not verified until its own fresh reconstruction and runtime pass. '
         'The white-door Star receiver bridge is '
         'repaired; selected reward/save, fresh reload/no-repeat award, no-key refusal '

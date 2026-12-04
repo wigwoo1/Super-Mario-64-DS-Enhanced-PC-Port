@@ -6250,13 +6250,13 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "95d1a1f95e6d969dce01dae8635d691232077f2eaf70544d45cedb452393087e",
-      "bytes": 467101
+      "sha256": "4bd8df8271c05a0fae4468c0e09f4e73e1a4d7f4bbba2d812db86c3751f679cb",
+      "bytes": 467774
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "4fe87b34f09102610555924006d6505c57d136d845f00c50d13796ef4dce1b5d",
-      "bytes": 257575
+      "sha256": "00360dca68d79ea427c131d07124e1f7e3ec6e7f0f1d310947db339a85e6907f",
+      "bytes": 257624
     },
     {
       "path": "port/build-support/README.md",
@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "262d9d603fac000a384879227c0425fa8d6d1293f3cf850dc0dbe72f0beaf638",
-      "bytes": 95830
+      "sha256": "913dfd2fe868ef70f1a5ebe3e8e4e90e94bfd882586f7dc8168c5dc22df70471",
+      "bytes": 96146
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6562,6 +6562,16 @@
       "path": "port/docs/native-big-boo-combat-2026-10-29.txt",
       "sha256": "e5741a043b550e7ee6a4a9de6a48db3b69f6e9758a52d0b6dcc765af05ce559c",
       "bytes": 2588
+    },
+    {
+      "path": "port/docs/native-big-snowman-2026-12-03.txt",
+      "sha256": "defda19ab77871b87db511307293d2ac8e2524e972f29c26511b9628a5cb437c",
+      "bytes": 4290
+    },
+    {
+      "path": "port/docs/native-big-snowman-readiness-2026-12-03.txt",
+      "sha256": "5609cb20c2efe479c5d61bfa55245e72ba788f5157767202184cca074ffeafa8",
+      "bytes": 7570
     },
     {
       "path": "port/docs/native-black-block-2026-10-23.txt",
@@ -6929,6 +6939,11 @@
       "bytes": 3077
     },
     {
+      "path": "port/docs/native-ice-board-2026-12-03.txt",
+      "sha256": "61aa8ffb3259fd7c807d94b76e5532237a521cc570746756553e0824282ece7e",
+      "bytes": 2887
+    },
+    {
       "path": "port/docs/native-internal-resolution-2026-10-21.txt",
       "sha256": "a06a6b49fc590c9f7fcfc3f7257bb91a1eff04f6fefd8f3dd46352640c0c44f3",
       "bytes": 2499
@@ -7162,6 +7177,11 @@
       "path": "port/docs/native-penguin-bank-jump-2026-12-03.txt",
       "sha256": "5d47191a3451e77c27f2b7f740fd33d8a7e7742c0e5d8b5258e1731a02ac6cbf",
       "bytes": 4342
+    },
+    {
+      "path": "port/docs/native-penguin-decoy-2026-12-03.txt",
+      "sha256": "10fd794ba423ca1b84538a360a5abeb752cd98a558a3c8bc8a9b3b912544e3d4",
+      "bytes": 863
     },
     {
       "path": "port/docs/native-penguin-delivery-2026-12-03.txt",
@@ -7650,8 +7670,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "7644aa5d2d6ce7d09234d2bed9f5a9ef430c80b1397951f3d5b298e5b38708cd",
-      "bytes": 40119
+      "sha256": "d56352ce047e63c6f384bd03f7b5887d032e8ca41e9ad898cd56aa9bf8734d1f",
+      "bytes": 41918
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7805,8 +7825,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "3305899fda4996019b0beae7c54bad427723704c14d328ceec95d45675dfdf80",
-      "bytes": 81171
+      "sha256": "f65e3c5cb17845627c2f63bd21fcad80a18e7c3b715b5fdd665dc39b12e13764",
+      "bytes": 82107
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8280,8 +8300,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "0b669fe73dcc0c391a1dac939f811d0c6bc00e4e5ce6cdd043d1feefb1674c98",
-      "bytes": 962285
+      "sha256": "26b732faad3061f4b7f04f6bc8573c0d1df7bc3d6122aebc1d97639a6d2d3ffd",
+      "bytes": 968110
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9284,6 +9304,11 @@
       "bytes": 1615
     },
     {
+      "path": "port/tools/big_snowman_host.py",
+      "sha256": "243798063dbf8a60abd429edc56b22ef8a8a68c2c022582ecf866679b93f747c",
+      "bytes": 7350
+    },
+    {
       "path": "port/tools/bird_host.py",
       "sha256": "d29b7cf117fe478b599e4757266271956031ad64f9beba354c3b6aa68a383e71",
       "bytes": 3512
@@ -9310,8 +9335,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "c9463efb1c68c72560dd1de134e53d5d966c648ae49ffbe3377f07c141742c75",
-      "bytes": 78609
+      "sha256": "47c17a199416f2c080395467c23b68835dc55c60e3e394b274ec911485a72448",
+      "bytes": 79606
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9475,8 +9500,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "b7a0fd1ab81d0f96d5056775319fa5c918c695fc236f1782eb3e8f06fbf8627a",
-      "bytes": 119393
+      "sha256": "94aeb2b72eb780ba32a0881e8607996e8182c6c362a21ffec1c0d02d892a9469",
+      "bytes": 119963
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9770,13 +9795,18 @@
     },
     {
       "path": "port/tools/host_headers.py",
-      "sha256": "a6e872fd3ff5c7d828eb6b5c57cad16e4a852110990cce7f30cb2722ee8a2203",
-      "bytes": 4331
+      "sha256": "4739387e8f3133f2910e58f5bfba48fb822bcbd6e998218bfd88fe866b704521",
+      "bytes": 5075
     },
     {
       "path": "port/tools/hostgen.py",
       "sha256": "4e13eaea794b9d35565e328bc8492aff68c7b11bb0e027dc735d3febb0f73dc0",
       "bytes": 29331
+    },
+    {
+      "path": "port/tools/ice_board_host.py",
+      "sha256": "1c901d5b65a002f4bf90b0389efea49e1e3d90cffa630c1747bb170d135ae8f1",
+      "bytes": 6953
     },
     {
       "path": "port/tools/intro_host.py",
@@ -9840,8 +9870,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "3e7ead10b5ba223cd085f9ea1f71e8b35542f2ce5bda0c02a596e245392366f6",
-      "bytes": 34366
+      "sha256": "4d4bb44689bcc8b3a9e5b259fd55324f2e2746e376205c813fd38f09876c5097",
+      "bytes": 34459
     },
     {
       "path": "port/tools/linkage.py",
@@ -9890,8 +9920,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "53233daf96e15f7c4a205d82c8ed6859a8e79809e68d646547a125ecffed5c3c",
-      "bytes": 22014
+      "sha256": "23baad7e052eee3fc23e64c532fea1ce3c5e782d4ed9ee77cd47b62a452665bd",
+      "bytes": 23011
     },
     {
       "path": "port/tools/native_kit_data.py",

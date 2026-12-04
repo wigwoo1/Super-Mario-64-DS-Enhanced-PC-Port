@@ -19,7 +19,7 @@ def main() -> int:
     headers = {p: p.read_text(encoding="utf-8", errors="replace") for p in include.rglob("*.h")}
     # Quoted nested includes search beside their parent first. Mirror all
     # consumers of the adapted state header so none bypass the host overlay.
-    native = {'dMgState_c.h', 'daObj_Mip_Key_c.h', 'daObjCannonShutter_c.h',
+    native = {'daBgSnmHed_c.h', 'daBgSnmBdy_c.h', 'dMgState_c.h', 'daObj_Mip_Key_c.h', 'daObjCannonShutter_c.h',
               'daObjHatenaBlock_c.h', 'daPgBby_c.h', 'daPgRcer_c.h', 'daUdlift_c.h', 'PathLift.h', 'daObjKsWater_c.h', 'daWater_Ring_c.h'}
     while True:
         expanded = native | {p.name for p, text in headers.items() if any(
@@ -38,11 +38,21 @@ def main() -> int:
         if source.name == 'daObj_Mip_Key_c.h':
             transformed = transformed.replace('typedef int (daObj_Mip_Key_c::*MipKeyPMF)();',
                 'typedef int (*MipKeyPMF)(daObj_Mip_Key_c *);')
+        if source.name == 'decl_common.h':
+            for name in ('data_ov072_02122bc4','data_ov072_02121ffc'):
+                anchor='extern void*'+name+';'
+                if transformed.count(anchor)!=1: raise ValueError('Snowman data declaration changed')
+                transformed=transformed.replace(anchor,'extern int '+name+'[2];')
         if source.name == 'daPgRcer_c.h':
             anchor='typedef void (daPgRcer_c::*daPgRcerStateMethod)();'
             if transformed.count(anchor)!=1: raise ValueError('Racing penguin callback layout changed')
             transformed=transformed.replace(anchor,
                 'struct daPgRcerStateMethod { int (*call)(daPgRcer_c *); int adjustment; };')
+        if source.name in ('daBgSnmHed_c.h','daBgSnmBdy_c.h'):
+            cls=source.stem
+            anchor=f'typedef int ({cls}::*StateFunc)();'
+            if transformed.count(anchor)!=1: raise ValueError('Snowman callback typedef changed')
+            transformed=transformed.replace(anchor,f'struct StateFunc {{ int (*call)({cls} *); int adjustment; }};')
         if source.name == 'daPgBby_c.h':
             anchor='typedef int (daPgBby_c::*StateFunc)();'
             if transformed.count(anchor)!=1: raise ValueError('Baby penguin callback layout changed')

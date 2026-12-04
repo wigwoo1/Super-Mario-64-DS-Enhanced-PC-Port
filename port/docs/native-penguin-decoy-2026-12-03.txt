@@ -1,0 +1,12 @@
+Native penguin decoy rejection - 2026-12-03
+VERIFIED bounded Mario test S115: ordinary-input pickup of param1=1 baby,
+recovery after a hard landing, delivery to mother, message174 at tick9595,
+completed dialogue and mother idle, player control restored by10000.
+Mother gave_star remained0; Power Star actor IDs unchanged across interaction;
+prepared save remained32 Stars and save bytes unchanged. Muted10000-frame run
+exit0, audio errors0, zero submitted audible samples. Screens8950/9950 reviewed.
+QA-only optional target/second pickup/delivery recovery in port/main.cpp;
+original actor, reward and physics logic unchanged. Build and four focused
+input smoke tests passed. Full suite not rerun on this build.
+This is not full campaign acceptance or a fresh reconstructed kit check.
+No new F install or release. Other characters/re-entry remain separate checks.

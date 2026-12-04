@@ -15,6 +15,34 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Native Cool, Cool Mountain ice-sheet actor295 is connected with its original
+  Wario-only ground-pound rule, Mega-hit path and resources. The build, native
+  data audit and all72 host tests pass. A muted prepared-Wario startup verifies
+  initialization/collider enable, normal control and unchanged saves. The
+  traversal pilot still stops at the house approach before reaching the ice;
+  physical contact, breaking, effects and course reset remain unverified.
+  This is source-build evidence, not new kit acceptance. See
+  `port/docs/native-ice-board-2026-12-03.txt`.
+
+- Native Cool, Cool Mountain snowman manager, head and rolling body pass a
+  prepared Mario mission5 test: dialogue, original checkpoint, reunion,
+  physical Star5 collection and Save & Continue35 to36. A fresh-process repeat
+  of that earned save collects the blue Star again and stays36, preserving
+  the primary save byte-for-byte. A separate original Mission1 Exit Course,
+  castle/painting and mission re-entry creates a fresh completed-assembly
+  manager, with saves unchanged. A Mission5 cycle also recreates the head
+  and body at their original placements with fresh identities and unchanged
+  saves. These cycle checks use a spawn-area census, not close-up visual
+  acceptance or a full reunion repeated after in-process re-entry.
+  A separate saved-manager approach shows its assembled head/body textures
+  in selected views; an unobstructed full-model/shadow check remains open.
+  The unchanged current build passes the
+  native data audit and all72 host tests; runtime checks are muted. Normally
+  earned initial access, initial head/body state fields, other characters
+  and close dialogue-camera presentation remain open. No
+  new kit acceptance is claimed. See
+  `port/docs/native-big-snowman-2026-12-03.txt`.
+
 - Native ice-slide manager356 now uses its original profile and behavior.
   A prepared Mario test triggers its countdown, exits through the original
   castle/course route, and triggers a fresh instance after re-entry. Native

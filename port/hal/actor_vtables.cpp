@@ -343,6 +343,16 @@ static PcNativeActorProfile pc_boo_profile = {
 extern "C" void *daFPknBall_c_classInit();
 extern "C" void *daPkn_c_classInit();
 extern "C" void *daSpd_c_classInit();
+extern "C" void *daBgSnwmn_c_classInit();
+static PcNativeActorProfile pc_big_snowman_profile={(void *)&daBgSnwmn_c_classInit,272,131,3,1,0x12c000,0x1000000,0x1000};
+extern "C" void *daBgSnmBdy_c_classInit();
+extern "C" void *daBgSnmHed_c_classInit();
+static PcNativeActorProfile pc_big_snowman_body_profile={(void *)&daBgSnmBdy_c_classInit,274,133,2,0x82000,0x82000,0x1000000,0x1000000};
+static PcNativeActorProfile pc_big_snowman_head_profile={(void *)&daBgSnmHed_c_classInit,273,132,3,0x96000,0x96000,0x1194000,0xbb8000};
+extern "C" void *daObjIceBoard_c_classInit();
+static PcNativeActorProfile pc_ice_board_profile={
+    (void *)&daObjIceBoard_c_classInit,295,168,2,0,0x200000,0x1000000,0
+};
 extern "C" void *daPgBby_c_classInit();
 extern "C" void *daPgMthr_c_classInit();
 static PcNativeActorProfile pc_baby_penguin_profile = {
@@ -1153,6 +1163,10 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[209] = &pc_boo_profile;
     data_020a4bb8_storage[250] = &pc_piranha_profile;
     data_020a4bb8_storage[255] = &pc_scuttlebug_profile;
+    data_020a4bb8_storage[272] = &pc_big_snowman_profile;
+    data_020a4bb8_storage[273] = &pc_big_snowman_head_profile;
+    data_020a4bb8_storage[274] = &pc_big_snowman_body_profile;
+    data_020a4bb8_storage[295] = &pc_ice_board_profile;
     data_020a4bb8_storage[256] = &pc_baby_penguin_profile;
     data_020a4bb8_storage[257] = &pc_mother_penguin_profile;
     data_020a4bb8_storage[210] = &pc_big_boo_profile;

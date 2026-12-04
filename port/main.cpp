@@ -44,6 +44,7 @@
 #include "daObjMarioCap_c.h"
 #include "daPropeller_Heyho_c.h"
 #include "daSnowman_c.h"
+#include "daBgSnmBdy_c.h"
 #include "PathPtr.h"
 #include "daC_Jugem_c.h"
 #include "daDoor_c.h"
@@ -585,7 +586,9 @@ static bool replay_pillar_controls() {
         }
     return false;
 }
+static bool replay_big_snowman_following=false;
 static uint16_t replay_route_window_buttons(unsigned waypoint,bool settling=false) {
+    if(replay_big_snowman_following && data_0209f2f8==10)return 0;
     // A castle return route can reuse the course's waypoint numbers. Keep
     // explicitly scoped QA button windows in their intended level only.
     if(const char *text=std::getenv("SM64DS_PC_TEST_ROUTE_BUTTON_LEVEL")) {
@@ -4710,6 +4713,38 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if(racer_reward_started)route=racer_reward_route;
     }
 
+    // Opt-in pilot continuation after the original body dialogue starts rolling.
+    auto &big_snowman_following=replay_big_snowman_following;
+    const char *big_snowman_route=std::getenv("SM64DS_PC_TEST_BIG_SNOWMAN_ROUTE");
+    if(!route_override && data_0209f2f8==10 && big_snowman_route && *big_snowman_route) {
+        auto *body=static_cast<daBgSnmBdy_c *>(dActor_c::FindWithActorID(274,nullptr));
+        if(!big_snowman_following && body && body->mStateValue==2) {
+            big_snowman_following=true;
+            replay_course_route_waypoint=0;
+            replay_course_route_complete=false;
+            std::fprintf(stderr,"[native big snowman pilot] rolling route begins tick=%llu\n",
+                static_cast<unsigned long long>(ntr::rt_frame()));
+        }
+        if(big_snowman_following)route=big_snowman_route;
+    }
+
+    static bool snowman_reward_started=false;
+    const char *snowman_reward_route=std::getenv("SM64DS_PC_TEST_BIG_SNOWMAN_REWARD_ROUTE");
+    if(!route_override && big_snowman_following && data_0209f2f8==10 && snowman_reward_route && *snowman_reward_route) {
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(!snowman_reward_started && p && !data_0209d660 && !p->mIsNoControl && !p->mIsControlDisabled) {
+            for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+                if(a->aliveState!=1 || a->param1!=0x45 || static_cast<daStar_c *>(a)->mState!=4)continue;
+                snowman_reward_started=true;
+                replay_course_route_waypoint=0;replay_course_route_complete=false;
+                std::fprintf(stderr,"[native snowman reward] route begins tick=%llu uid=%u pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),a->uniqueID,a->mPosX,a->mPosY,a->mPosZ);
+                break;
+            }
+        }
+        if(snowman_reward_started)route=snowman_reward_route;
+    }
+
     static bool penguin_decoy_delivery=false;
     const char *penguin_decoy_route=std::getenv("SM64DS_PC_TEST_PENGUIN_DECOY_ROUTE");
     if(!route_override && penguin_decoy_delivery && data_0209f2f8==10 && penguin_decoy_route && *penguin_decoy_route)
@@ -5481,7 +5516,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
     // Keep moving past the two Bullies after clearing the island lip.
     const bool lava_guarded_island=level==14 && (waypoint==172 || waypoint==173) &&
         std::getenv("SM64DS_PC_TEST_LAVA_MESH_LIFT_ROUTE");
-    const bool precise=route_override || (settle && !std::strcmp(settle,"1") && !slide_course && !evading &&
+    const bool precise=route_override || (!big_snowman_following && settle && !std::strcmp(settle,"1") && !slide_course && !evading &&
         (!wdw_timed_route || wdw_cage_steps) && !lava_guarded_island &&
         !(replay_rainbow_course_ready && level==28));
     const char *uphill_push=std::getenv("SM64DS_PC_TEST_ROUTE_UPHILL_PUSH");
@@ -9456,7 +9491,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(std::sscanf(target,"%d:%d%c",&block_level,&block_actor,&extra)!=2 ||
                block_level<0 || block_level>=52 ||
                (block_actor!=15 && block_actor!=16 && block_actor!=17 && block_actor!=19 &&
-                block_actor!=20 && block_actor!=21 && block_actor!=46))
+                block_actor!=20 && block_actor!=21 && block_actor!=46 && block_actor!=295))
                 block_level=-1;
         }
         const bool soaked_brick=level==21 && block_actor==15 &&
@@ -9753,6 +9788,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 block_contact_seen=true;reward_x=block->mPosX;reward_z=block->mPosZ;
             }
             if(block_contact_seen && (!block || block_distance>=260*4096.0)) {
+                // The ice sheet opens access below it; it does not spawn a coin.
+                // Stop the isolated input pilot after the original break callback.
+                if(block_actor==295 && !block) {
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
                 dActor_c *coin=nullptr;double nearest=500*4096.0;
                 for(auto *a=dActor_c::FindWithActorID(288,nullptr);a;
                     a=dActor_c::FindWithActorID(288,a)) {
@@ -10452,6 +10492,58 @@ static bool replay_course_route(const char *route_override=nullptr) {
     // Input-only QA windows follow route progress, so preceding travel and
     // door animations cannot shift combat inputs onto a different encounter.
     // Records are first:last:hex-mask:period:hold[:include-settle[:delay]]; last is exclusive.
+    // Ordinary jump input at the upper snow-track corner; the original
+    // slide state decides whether it is supported and can take off.
+    if(big_snowman_following && level==10 && std::getenv("SM64DS_PC_TEST_BIG_SNOWMAN_JUMP")) {
+        static uint64_t corner_jump=0;
+        if(!corner_jump && waypoint==7 && !player->mIsAirborne &&
+           player->mMeshClsn.IsOnGround() && !std::strcmp(pc_player_state_name(player),"St_ButtSlide_Main") &&
+           player->mStatePhase==0 && player->mStateWaitTimer==0 &&
+           player->mPosX<-3800*4096 && player->mPosY>790*4096 &&
+           player->mPosZ<-1700*4096 && player->mPosZ>-1900*4096) {
+            corner_jump=ntr::rt_frame();
+            std::fprintf(stderr,"[native snowman corner] jump tick=%llu pos=%d,%d,%d speed=%d phase=%u wait=%u\n",
+                static_cast<unsigned long long>(corner_jump),player->mPosX,player->mPosY,player->mPosZ,
+                player->mHorzSpeed,unsigned(player->mStatePhase),unsigned(player->mStateWaitTimer));
+        }
+        if(corner_jump && ntr::rt_frame()-corner_jump<16)buttons|=2;
+    }
+    if(big_snowman_following && level==10 && std::getenv("SM64DS_PC_TEST_BIG_SNOWMAN_BRAKE")) {
+        static unsigned lower_brake=0;
+        static uint64_t lower_jump=0;
+        if(lower_brake==2 && !lower_jump && waypoint==15 &&
+           std::getenv("SM64DS_PC_TEST_BIG_SNOWMAN_LOWER_JUMP") &&
+           !player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
+           !std::strcmp(pc_player_state_name(player),"St_ButtSlide_Main") &&
+           player->mStatePhase==0 && player->mStateWaitTimer==0 &&
+           player->mPosX<-3500*4096 && player->mPosX>-3850*4096 &&
+           player->mPosZ<-3200*4096 && player->mPosZ>-3700*4096) {
+            lower_jump=ntr::rt_frame();
+            std::fprintf(stderr,"[native snowman lower] jump tick=%llu pos=%d,%d,%d speed=%d\n",
+                static_cast<unsigned long long>(lower_jump),player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed);
+        }
+        if(lower_jump && ntr::rt_frame()-lower_jump<16)buttons|=2;
+        if(!lower_brake && waypoint==14 && !player->mIsAirborne &&
+           player->mPosX<-900*4096 && player->mPosX>-1500*4096 &&
+           player->mPosZ<-3300*4096 && player->mPosZ>-3900*4096) {
+            lower_brake=1;
+            std::fprintf(stderr,"[native snowman lower] brake begins tick=%llu speed=%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),player->mHorzSpeed);
+        }
+        if(lower_brake==1) {
+            if(player->mHorzSpeed<=32*4096) {
+                lower_brake=2;
+                std::fprintf(stderr,"[native snowman lower] brake ends tick=%llu pos=%d,%d,%d speed=%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed);
+            } else {
+                const double angle=(int(player->mPrevAngleY)+32768-GetAngleToCamera(0))*6.283185307179586/65536.0;
+                sx=static_cast<int16_t>(std::sin(angle)*32767);
+                sy=static_cast<int16_t>(-std::cos(angle)*32767);
+                if(ntr::rt_frame()%20==0)std::fprintf(stderr,"[native snowman lower] braking tick=%llu pos=%d,%d,%d speed=%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),player->mPosX,player->mPosY,player->mPosZ,player->mHorzSpeed);
+            }
+        }
+    }
     buttons|=replay_route_window_buttons(waypoint);
     buttons|=replay_lava_platform_jump(player, waypoint);
     if (level == 14 && std::getenv("SM64DS_PC_TEST_VOLCANO_BRIDGE_JUMP")) {

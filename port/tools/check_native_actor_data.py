@@ -63,6 +63,10 @@ def main():
     audit_piranha_native(ROOT,args,named,pe_bytes)
     from scuttlebug_host import audit_native as audit_scuttlebug_native
     audit_scuttlebug_native(ROOT,args,named,pe_bytes)
+    from big_snowman_host import audit_native as audit_snowman_native
+    audit_snowman_native(ROOT,args,named,pe_bytes)
+    from ice_board_host import audit_native as audit_ice_board_native
+    audit_ice_board_native(ROOT,args,named,pe_bytes)
     from penguin_host import audit_native as audit_penguin_native
     audit_penguin_native(ROOT,args,named,pe_bytes)
     from racing_penguin_host import audit_native as audit_racer_native
@@ -857,6 +861,10 @@ def main():
             ('pc_manta_profile','daManta_c_classInit',90,0x02134218),
             ('pc_piranha_profile','daPkn_c_classInit',84,0x02130c04),
             ('pc_scuttlebug_profile','daSpd_c_classInit',71,0x02122c08),
+            ('pc_big_snowman_profile','daBgSnwmn_c_classInit',72,0x02122954),
+            ('pc_big_snowman_head_profile','daBgSnmHed_c_classInit',72,0x02122898),
+            ('pc_big_snowman_body_profile','daBgSnmBdy_c_classInit',72,0x0212279c),
+            ('pc_ice_board_profile','daObjIceBoard_c_classInit',18,0x02113b10),
             ('pc_baby_penguin_profile','daPgBby_c_classInit',72,0x02122a6c),
             ('pc_mother_penguin_profile','daPgMthr_c_classInit',18,0x02113998),
             ('pc_racing_penguin_profile','daPgRcer_c_classInit',19,0x021132ec),

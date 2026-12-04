@@ -1,0 +1,69 @@
+Native big snowman reunion - 2026-12-03
+
+Status: VERIFIED selected prepared-Mario mission5 path; full campaign incomplete.
+
+The native port connects the original BIG_SNOWMAN manager272, head273 and
+rolling body274. Native resource handles and twenty state callbacks retain
+the recovered actor behavior. Layout assertions and the linked-data audit
+check native descriptors, callback tables and resource/texture pointers.
+
+The prepared mission5 test selects the original course, approaches the body,
+finishes message176, follows its rolling path and satisfies the original
+checkpoint. The body enters its successful reunion state, joins the head,
+and message177 completes. The original Power Star5 spawns and is physically
+collected. Save & Continue advances the prepared total35 to36, then restores
+ordinary player control. The saved course mask changes30 to62, adding exactly
+the fifth-Star bit. The course coin record changes0 to6; other course reward
+bits and minigame saves are preserved. Save checksums validate.
+
+The QA pilot uses ordinary stick/button input. It anticipates slippery turns,
+jumps from the original ButtSlide state, brakes before the final bend and
+jumps around the base to collect the actual reward. These opt-in replay
+controls do not alter player physics, actor checkpoints or reward rules.
+
+Current development executable SHA256:
+eca0f2ed2c3507ac36e995c7e8f289507f5c8012fdbf536e96ff3bee7dadb790
+Build, linked-data audit and all72 host CTests pass (67.21 seconds).
+The final isolated replay runs8000 muted frames, exits0 and reports zero
+audio errors/zero submitted audible samples. Runtime screenshots reviewed.
+
+Fresh-process repeat S130 also passes on this unchanged executable: the
+actually earned36-Star save reloads, Mission5 repeats its original dialogue,
+checkpoint/reunion, physical blue Star5 collection and Save & Continue.
+The total stays36, course mask62 and the primary save is byte-for-byte
+unchanged. The8000-frame muted run exits0 with zero audio errors and normal
+control restored. This is actual repeat collection, not just an unchanged
+counter observed while standing still.
+
+Saved-state manager S131 passes an original Mission1 Exit Course, castle
+door/corridor, painting and Mission1 re-entry cycle. The completed assembly
+manager272 is alive on both visits with fresh IDs122 then302; loose head273
+and body274 are absent. All isolated save/backup files stay byte-identical,
+with36 Stars and control restored. The7000-frame muted run exits0 without
+audio errors. This is a spawn-area census check, not close-up visual proof.
+
+Mission5 head/body S132 also passes its original Exit Course, castle,
+painting and Mission5 re-entry cycle on the earned36-Star save. Body274
+changes ID121 to301 and head273 changes122 to302, retaining their original
+placements and parameters. Manager272 is absent as expected in Mission5.
+All four isolated save/backup files remain byte-identical with valid checksums;
+the total stays36 and normal control returns. The7000-frame muted run exits0
+with zero audio errors. No head/body Behavior traces are produced from this
+spawn viewpoint, so initial idle/checkpoint fields are not runtime-accepted.
+
+Saved-manager approach S133/S134 reaches the lower snowman with ordinary
+Mario movement in Mission1. Selected approach screenshots show the assembled
+head, face and body with their textures. A subsequent ordinary free-camera
+turn is recorded by input and camera logs, but a foreground tree partly
+obscures the model. A clean full-model view and the snowman's shadow are not
+visually accepted. Both4500-frame muted runs exit0; S134 preserves all four
+save/backup files and their valid checksums, with36 Stars and normal control.
+The camera turn occurs after Mario stops and introduces no movement input.
+
+Scope limits: initial access uses prepared prior-Star prerequisites, not
+normally earned campaign progression. A complete reunion after an original
+in-process course cycle, initial head/body state fields, other characters,
+an unobstructed full-manager/shadow view, dialogue camera presentation and audible accuracy remain
+open. The dialogue camera is visibly too close in the quest route. No new
+ROM-free kit or F: installation is certified by these source-build checks.
+Older kits retain their own pinned scope.

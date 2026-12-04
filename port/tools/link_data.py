@@ -5,6 +5,7 @@ File-backed ARM9/overlay bytes are copied from this checkout's extracted ROM;
 BSS starts zeroed. The generated C++ and manifest stay in the build tree.
 """
 
+from big_snowman_host import owned_names as snowman_owned_names
 import json
 import pathlib
 import re
@@ -26,7 +27,7 @@ FILE_BACKED_AFTER_BSS = ((0x020994D4, 0x02099CE4),
 # These globals already have canonical C-linkage storage in the HAL. The
 # production linker map showed C++ references landing in separate generated
 # ROM/BSS copies. Bind every recovered spelling to the live HAL object.
-HAL_OWNED_DATA = set(penguin_owned_names()) | set(racer_owned_names()) | {
+HAL_OWNED_DATA = set(snowman_owned_names()) | set(penguin_owned_names()) | set(racer_owned_names()) | {
     "data_ov071_02122f80", "data_ov071_02122f88", "data_ov071_02122fa8",
     "data_ov084_02130dfc", "data_ov084_02130e14", "data_ov084_02130e24",
     "data_ov084_02130e0c", "data_ov084_02130df4", "data_ov084_02130e04",

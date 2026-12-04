@@ -1,0 +1,48 @@
+Native Cool, Cool Mountain ice sheet - 2026-12-03
+
+Status: PARTIALLY VERIFIED. Physical contact and destruction remain open.
+
+The native registry and source closure now connect original ICE_BOARD actor
+295. Its original profile, model/collision resources and shared collision
+surface are retained. Resource startup waits for the native file system;
+the original actor source/header remain unchanged and their hashes are checked.
+Native class/handle layout assertions and a linked-data audit verify the
+profile, file IDs and collision surface against the user's local ROM.
+The source tool stores a surface digest, not extracted surface bytes.
+
+Original behavior remains intact: a normal ground pound breaks the sheet
+only for Wario (character parameter2). A Mega-character hit can also break
+it. The original break invokes sound65, particle effects116/117/118 and
+destruction. These effects and the character guard are connected source
+behavior, not yet accepted physical gameplay in this checkpoint.
+
+Current source-build executable SHA256:
+0f7ff4ae4e0e659851bda3ef826d0eba8aab069304051bad55ac42ea92659495
+Native compilation, full linked-data audit and72/72 host tests pass.
+The host suite ran in59.68 seconds.
+
+A2400-frame muted startup check uses an isolated synthetic Wario prerequisite
+save and original Mission1 selection. Wario loads correctly; the ice actor
+initializes at its original placement and its collider enables. The run exits0,
+reports zero audio errors and restores normal control. All four isolated
+save/backup files remain byte-identical with valid checksums and36 Stars.
+This spawn-area check does not prove visible ice geometry, player contact,
+ground-pound dispatch, particles, access below the sheet or scene reset.
+
+The traversal pilot has two stopped diagnostic attempts before reaching the
+sheet. Original uphill walking loses Wario's speed on the house roof; a second
+attempt's added jumps disrupt the preceding successful segment. No gameplay
+physics or attack guard was changed. Further route work must preserve the
+working prefix and verify ordinary jump edges/landings before claiming a break.
+These stopped attempts are not passing gameplay acceptance.
+
+Optional private diagnostics observe original initialization, render, collision
+enable, attack, destruction and cleanup events. The isolated input pilot can
+target295 using its existing jump-then-ground-pound sequence and stops after a
+break because this actor does not itself spawn a coin. These controls require
+the opt-in automation environment and do not alter ordinary player input.
+
+Prepared Wario access is not normally earned campaign evidence. Other characters'
+refusal, Mega hits, actual shatter appearance/audio, original course re-entry
+and full campaign coverage remain unverified. No new ROM-free reconstruction,
+release or F: installation is certified by this source-build checkpoint.

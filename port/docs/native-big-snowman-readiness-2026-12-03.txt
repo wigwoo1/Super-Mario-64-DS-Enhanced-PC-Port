@@ -1,0 +1,111 @@
+NATIVE BIG SNOWMAN INTEGRATION READINESS - 2026-12-03
+HISTORICAL IMPLEMENTATION LOG - superseded by native-big-snowman-2026-12-03.txt.
+The entries below preserve earlier investigation states; they do not describe
+current registration or acceptance. Later S129-S132 checks establish the selected
+reunion/reward/save, fresh-process repeat and actor-recreation scopes in that
+authoritative checkpoint. Remaining-work statements below are historical.
+
+Status: source review only; not runtime accepted.
+
+Next missing original-game component: Cool, Cool Mountain snowman reunion.
+Recovered sources src/actors/daBgSnmBdy_c.cpp and daBgSnmHed_c.cpp exist.
+No matching BgSnm native registration was found in port/hal/actor_vtables.cpp.
+Do not confuse these with already integrated daSnowman_c/daSnowball_c hazards.
+
+Body profile274, head273. Body owns six pairs of member callbacks in
+ov072 data_02122b64; head owns four pairs in data_02122c00. Use native
+pointer-to-member tables, not copied DS function pointers. Source headers
+pin original sizes body0x3a8/head0x338; verify host layout before registration.
+Body model handle02122b20; head model02122bc4, texture handles02122bcc/02122bd4.
+Head uses pointer table02121ffc. Body initializer02122018 also initializes
+reach point02122b40 and landing point02122b58. Head initializer021221f8 owns
+its callback table. Recover exact resource IDs/profile constants from original
+metadata and local ROM initializer evidence, never invent values.
+
+Original behavior to preserve: body waits within270, dialogue0xb0,21-frame
+pause, rolls authored path param1 low byte up to40 and grows to1.5 scale.
+Player must reach original checkpoint. Success joins head; failure rolls
+away and later resets offscreen. Head owns reunion dialogue/reward behavior.
+Native adapters must preserve these conditions and actor cleanup.
+
+Implementation sequence:
+1. Recover profile constants/resource IDs and wire native callback/resource
+   initialization following existing actor adapter architecture.
+2. Build/link and native linked-data audit; fix actual missing dependencies.
+3. Muted isolated original mission entry: both authored actors render/init.
+4. Ordinary-input dialogue/path pursuit/reunion and physical Star collection.
+5. Save/reload/no duplicate reward and original course re-entry/reset.
+No completion claim from profile presence alone. No new executable, runtime
+screenshots, build kit or F install produced by this readiness review.
+
+2026-12-03 ORIGINAL METADATA CHECK PASS:
+Added port/tools/big_snowman_host.py verification scaffold. Ran against local
+original overlay72: all3 profiles,20 callback records (including adjustment0)
+and the head's two-entry texture pointer table match. Texture order is
+02122bd4 then02122bcc, not numeric-address order.
+Additional required actor272 daBgSnwmn_c is the saved-state manager: if course10
+Star5 is absent it spawns273 and marks itself for destruction; otherwise it
+renders the assembled snowman. Include all3 profiles in native integration.
+Verified original model IDs from sinit: body0x2ad, head0x2af; texture IDs0x2ae
+and0x2b0. This tool currently validates metadata ONLY; no native transform,
+registration, compilation, spawn or mission acceptance claimed yet.
+
+2026-12-03 HEAD/BODY NATIVE BUILD PASS (PARTIAL INTEGRATION):
+Added head273/body274 profiles, source closure roots, explicit8-byte native
+callback adapters, resource construction and body path-point initialization.
+Host header overlays preserve original source and fix callback/data declarations.
+Initial compiler errors from header ordering/vector constructors were corrected;
+head scalar-vs-array declarations corrected in host overlay. Latest build-big-
+snowman-20261203.cmd exits0; four focused replay/input/state/history CTests pass.
+Original metadata check remains passing. No runtime spawn/reunion/reward proof.
+Manager272 is NOT YET connected. Add manager adapter/closure/profile next,
+then linked-data validation for all three actors and muted mission5 entry.
+No kit/publication/F install. Current local executable is development-only.
+
+2026-12-03 ALL THREE ACTORS BUILD/LINK PASS:
+Manager272 closure/profile uses existing generic native SharedFilePtr constructor
+adapters. Added empty derived SnwmnCylOffset destructor (Vector3 base tears down
+normally). Original source untouched. Build exits0; extended native actor data
+audit passes all three profiles and20 native callbacks/resource texture tables.
+Runtime S116 failed acceptance: omitted menu inputs, remained development room.
+S117 restores menu inputs and reaches original CCM selector, but seed S69 only
+unlocks first two missions; screenshot2200 shows exactly2 stars. Mission5 cannot
+be selected from this fixture. No actor spawn/mission success claimed.
+Next: use explicit isolated prepared mission5 prerequisite save (or earn prior
+Stars); do not modify retail selection rules. Preserve all personal saves.
+Muted screenshots1400/1800/2200 captured. No install/release/publication.
+
+2026-12-03 S118 PREPARED MISSION5 ENTRY PASS:
+EXE343a53a9847d274cb822b0539021ba9c8e0ccc81ff35cf0cceede4d72031b48c.
+Separate synthetic35-Star fixture adds CCM Stars1-4, leaves Star5 clear;
+personal saves/source seed untouched. Original selector confirms mission5 at
+level10. Actor census1400/1800: body274 UID121 alive at(2500,2599.78,-1050),
+head273 UID122 alive at(-4100,-1313.52,1790). 2400 mutedframes exit0,
+zero submitted audible samples/audio errors; isolated save bytes unchanged.
+Frame2200 shows stable spawn-area play, NOT close-up snowman visual acceptance.
+Private proof big-snowman-entry-s118-verification-20261203.json.
+Next ordinary-input approach to body/dialogue0xb0, authored rolling path,
+player checkpoint/reunion, Star pickup/save/repeat. No gameplay completion claim.
+
+2026-12-03 regression suite: current343a53 executable passed all72 host CTests in65.89 seconds. Log work/big-snowman-full-ctest-20261203.log stays private. This verifies host regression checks only, not snowman dialogue/reunion/reward. S119/S120 routes did not reach the body; no gameplay acceptance extension. Awaiting model confirmation for route investigation.
+
+2026-12-03 approach/dialogue follow-up: ordinary-input pilot now reaches body,
+finishes original message176 and observes rolling. Widened approach marker
+and removed its repeating jump to resolve orbit/chimney stall. New opt-in
+body/head traces include native layout assertions; follow-route handoff occurs
+only after original body enters rolling state2. Original gameplay unchanged.
+Two following routes fail checkpoint: tight markers cause backtracking; wider
+continuous markers get ahead but overshoot the north corner onto lower track.
+Checkpoint remains0; no reunion/Star accepted. Dialogue camera too close.
+Current06a861 build/4 focused input CTests/native linked-data audit pass.
+5600 mutedframes exit0/audioerrors0/all4 isolated saves unchanged/35Stars.
+Full72 pass belongs older343a53. No install/kit. Highest Sol effort selected
+for next checkpoint steering analysis; goal active.
+
+2026-12-03 S129 COMPLETES selected prepared-Mario reunion/reward/save.
+See native-big-snowman-2026-12-03.txt for authoritative current acceptance.
+Current eca0f2ed build, linked-data audit, full72/72 CTests67.21sec pass.
+8000 mutedframes exit0/audioerrors0; physical Star5 and Save & Continue35->36,
+mask30->62, only course coin record additionally0->6; control restored.
+At this historical S129 checkpoint, fresh reload/duplicate credit and original
+scene reset were still open. See the authoritative checkpoint for later results.

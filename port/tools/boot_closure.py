@@ -13,7 +13,7 @@ import re
 import sys
 
 
-DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
+DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_c_classInit", "func_0201a054", "func_020197b8",
                  "daKpa_c_classInit", "daKpaTail_c_classInit", "daKpaFire_c_classInit", "daKirai_c_classInit", "daObjKey_c_classInit_OBJ_KEY",
                  "_ZN10dScStage_c14GraphCallback1Ev",
                  "func_0204c194", "func_0204c0a8", "func_0204c0e8",
@@ -54,6 +54,7 @@ DEFAULT_ROOTS = ("func_0201a054", "func_020197b8",
                  "daKing_Donketu_c_classInit", "daPgDfdr_c_classInit",
                  "daSnmBth_c_classInit", "_ZN6Player8BlowAwayEs",
                  "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit",
+                 "daObjIceBoard_c_classInit",
                  "daObjSlIceBlock_c_classInit_SL_ICEBLOCK", "daObjSlIceBlock_c_classInit_SL_ICEBLOCK_SHOT",
                  "daBbl_c_classInit", "daObjFlamethrower_c_classInit",
                  "daObjFire_c_classInit_OBJ_RED_FIRE", "daObjFire_c_classInit_OBJ_BLUE_FIRE",
@@ -942,6 +943,20 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name in ('d_a_pg_bby.cpp','d_a_pg_mthr.cpp'):
                     import penguin_host
                     transformed=penguin_host.transform(root,transformed,path.name=='d_a_pg_bby.cpp')
+                    rewrites+=1
+                if path.name == 'daBgSnwmn_c.cpp':
+                    # Native helper owns only its Vector3 base; no extra teardown.
+                    anchor='    ~SnwmnCylOffset();'
+                    if transformed.count(anchor)!=1: raise ValueError('Snowman helper destructor changed')
+                    transformed=transformed.replace(anchor,'    ~SnwmnCylOffset() {}')
+                    rewrites+=1
+                if path.name in ('daBgSnmBdy_c.cpp','daBgSnmHed_c.cpp'):
+                    import big_snowman_host
+                    transformed=big_snowman_host.transform(root,transformed,path.name=='daBgSnmBdy_c.cpp')
+                    rewrites+=1
+                if path.name == 'd_a_obj_ice_board.cpp':
+                    import ice_board_host
+                    transformed=ice_board_host.transform(root,transformed)
                     rewrites+=1
                 if path.name == 'Scuttlebug.cpp':
                     import scuttlebug_host

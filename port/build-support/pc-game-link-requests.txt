@@ -3295,5 +3295,7 @@ unresolved external symbol _data_ov065_0211cb28 referenced in function ___sinit_
 unresolved external symbol _data_ov065_0211cb50 referenced in function ___sinit_ov065_0211c110
 unresolved external symbol _data_ov065_0211cb38 referenced in function ___sinit_ov065_0211c110
 unresolved external symbol _data_ov065_0211cb48 referenced in function ___sinit_ov065_0211c110
-unresolved external symbol _data_ov002_0210d6dc
-unresolved external symbol _data_ov064_0211c3d0
+unresolved external symbol "void __cdecl ApproachLinear(int &,int,int)" (?ApproachLinear@@YAXAAHHH@Z) referenced in function "int __cdecl pc_ring_02119c60(struct daWater_Ring_c *)" (?pc_ring_02119c60@@YAHPAUdaWater_Ring_c@@@Z)
+unresolved external symbol _data_ov064_0211c3d0 referenced in function "public: virtual int __thiscall daWater_Ring_c::InitResources(void)" (?InitResources@daWater_Ring_c@@UAEHXZ)
+unresolved external symbol _data_ov002_0210d6dc referenced in function "public: virtual int __thiscall daWater_Ring_c::InitResources(void)" (?InitResources@daWater_Ring_c@@UAEHXZ)
+unresolved external symbol _data_ov002_0210d754 referenced in function "public: virtual int __thiscall daObjIceBoard_c::InitResources(void)" (?InitResources@daObjIceBoard_c@@UAEHXZ)
