@@ -6729,6 +6729,11 @@
       "bytes": 1869
     },
     {
+      "path": "port/docs/native-ccm-red-bridge-2026-12-04.txt",
+      "sha256": "ca910e0e230cae4257ba0cf296a975003500aee25ff9c99508c8e34198f8d691",
+      "bytes": 3690
+    },
+    {
       "path": "port/docs/native-ccm-shortcut-penalty-2026-12-04.txt",
       "sha256": "44fcc1235f3d70cec743385e4fd46977f562cb05e3fa04b2b7db875fce49ae3c",
       "bytes": 1849
@@ -8315,8 +8320,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "01abd83a73605582ff232c634a497e4438905b51eeb093b82624d3433c978598",
-      "bytes": 987514
+      "sha256": "bbea16bfb0c26ef6e8a8d1afd20790d8aaaf3d1c3c9d93653af37963cdc8a859",
+      "bytes": 990891
     },
     {
       "path": "port/ntr/audio.cpp",

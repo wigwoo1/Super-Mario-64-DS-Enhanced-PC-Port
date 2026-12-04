@@ -1,0 +1,57 @@
+Cool, Cool Mountain red-coin bridge checkpoint (2026-12-04)
+
+Prepared Yoshi Mission 1; original fire acquisition, upper and lower ice
+melting, two red coins, then lower-bank descent and the bridge red coin.
+The opt-in replay pilot previously used slide steering while grounded against
+a wall beyond the ice interaction, leaving Yoshi stuck. It now yields to
+ordinary route walking for that later wall state. Earlier fire/ice wall
+handling is retained. No original player, collision, bridge or coin mechanics
+changed.
+
+Native build passed. Four existing focused replay/input/input-state/clock
+tests passed. A 6000-frame muted runtime passed the entire route: three red
+coins collected (six course coins, five red actors remaining), normal control
+and idle state, 32 Stars unchanged, all four isolated save/backup payloads
+unchanged, exit code zero and zero audio-engine errors/audible output samples.
+Screenshots inspected. The two previous failed routes are diagnostic only.
+
+Limits: prepared access, automated input, three of eight red coins only.
+The full red-coin Star, save/reload, hardware controls and normally earned
+campaign access are not certified. No new kit or installed-build claim.
+
+Follow-up: four red coins verified in one 7000-frame muted run. A second
+QA-only fix recognizes a grounded crossing of one descent waypoint at a time,
+with height/lateral/overshoot limits, after the fire/ice interaction markers.
+This prevents returning toward an obsolete higher marker after a long fall.
+The route then follows the outside of the original cliff and crosses the
+lower bridge normally. Coin count reaches eight, four red actors remain,
+32 Stars and all isolated save/backup payloads are unchanged; final idle with
+normal control, exit zero, zero audio errors/audible samples. Build and four
+focused replay/input/clock tests passed. No original movement or collision
+mechanics changed. The remaining four coins and Star reward remain open.
+
+Further route check: five red coins verified in one 8000-frame muted run.
+The lower bridge was crossed back, then the outer bank followed around the
+void to the fifth coin. A return waypoint finishes safely on the platform;
+the earlier diagnostic stopped in a ledge hang after collection. Final count:
+10 course coins, three red actors remaining, 32 Stars unchanged, normal idle,
+four isolated saves/backups unchanged, exit zero and zero audio errors or
+audible samples. No additional game-code changes were needed. Three coins
+and the original eight-red-coin Star/save/reload remain unverified.
+
+Sixth-coin checkpoint: the full prepared Yoshi route passed 9500 muted frames,
+including the lower tree climb, headstand, physical red coin collection, jump
+off and grounded idle. The downhill test pilot now yields during Climb and
+Headstand so the existing input-only tree controller can run. Native player
+climbing mechanics are unchanged. Build and four focused tests passed; 12
+course coins, two red actors remaining, 32 Stars and four save/backup payloads
+unchanged, exit zero, zero audio errors/audible samples. Hoot wakes normally.
+The final two red coins and original Star/save/reload remain open.
+
+Tree-to-lift continuation: an opt-in TREE_RESUME replay switch returns control
+to the route after the observed headstand and grounded, controllable dismount.
+It consumes only the original climb waypoint if still pending. Default tree
+acceptance behavior is unchanged. Build and four focused tests passed. A
+9500-frame muted full six-coin route resumed at tick 8560 and reached the lower
+ski-lift landing, finishing idle with all six coins and unchanged saves.
+The lift ride and final two red coins were not tested in this checkpoint.

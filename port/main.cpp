@@ -4529,6 +4529,10 @@ static bool replay_ccm_indoor_slide_path(Player *p, const char *route) {
 
 static bool replay_ccm_slide_path(Player *p, const char *route) {
     const char *player_state=p ? pc_player_state_name(p) : "";
+    // Tree attachment also sets the airborne flag. Let the dedicated climb
+    // pilot handle it instead of applying downhill steering to the trunk.
+    if(!std::strcmp(player_state,"St_Climb_Main") ||
+       !std::strcmp(player_state,"St_Headstand_Main"))return false;
     const bool lower_route_state=p &&
         (!std::strcmp(player_state,"St_ButtSlide_Main") ||
          !std::strcmp(player_state,"St_Hurt_Main") ||
@@ -4612,6 +4616,38 @@ static bool replay_ccm_slide_path(Player *p, const char *route) {
     }
     const bool interaction_ready=!(current_waypoint==lower_fire_waypoint && !p->unk_6f4) &&
                                  !(current_waypoint==lower_ice_waypoint && !lower_ice_melted);
+    // A falling player can land past a descent marker. Requiring proximity
+    // to its successor sends the pilot back uphill, especially when two
+    // adjacent route points share a position. Accept one crossed marker only
+    // after real ground contact at its height, within the incoming lane.
+    if(current_waypoint>lower_ice_waypoint+1 && !p->mIsAirborne &&
+       p->mMeshClsn.IsOnGround()) {
+        for(size_t i=1;i+1<points.size();++i)if(points[i].waypoint==current_waypoint) {
+            const auto &b=points[i];
+            size_t j=i;
+            while(j>0 && std::hypot(b.x-points[j-1].x,b.z-points[j-1].z)<1)--j;
+            if(!j)break;
+            const auto &a=points[j-1];
+            const double dx=b.x-a.x,dz=b.z-a.z,length=std::hypot(dx,dz);
+            const double beyond=((px-b.x)*dx+(pz-b.z)*dz)/length;
+            const double lateral=std::abs((px-b.x)*dz-(pz-b.z)*dx)/length;
+            if(beyond>=0 && beyond<=600 && lateral<=(std::max)(160,b.radius) &&
+               std::abs(py-b.y)<=200) {
+                replay_course_route_waypoint=current_waypoint+1;
+                std::fprintf(stderr,"[native CCM grounded marker] tick=%llu waypoint=%u beyond=%.1f lateral=%.1f height=%.1f\n",
+                    static_cast<unsigned long long>(tick),current_waypoint,beyond,lateral,std::abs(py-b.y));
+                ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
+            break;
+        }
+    }
+    // Wall contact near the fire needs the interaction pilot above. Beyond
+    // the ice/coin, however, a grounded wall state is ordinary walking:
+    // slide yaw amplification can hold the player against a bridge approach
+    // indefinitely instead of turning back toward the pending waypoint.
+    if(current_waypoint>lower_ice_waypoint+1 && !p->mIsAirborne &&
+       !std::strcmp(player_state,"St_OnWall_Main"))return false;
     if(interaction_ready && next_waypoint==current_waypoint+1 &&
        !p->mIsAirborne && p->mMeshClsn.IsOnGround()) {
         for(const auto &point:points)if(point.waypoint==next_waypoint) {
@@ -10419,10 +10455,27 @@ static bool replay_course_route(const char *route_override=nullptr) {
             static uint64_t attached_at=0;
             static const char *last_state=nullptr;
             static unsigned climb_player=0;
-            if(climb_player!=player->uniqueID){climb_player=player->uniqueID;attached_at=0;last_state=nullptr;}
-            if(!attached_at && player->mIsAirborne && !std::strcmp(state,"St_Climb_Main"))attached_at=tick;
+            static unsigned climb_waypoint=0;
+            static bool reached_top=false,climb_complete=false;
+            if(climb_player!=player->uniqueID){climb_player=player->uniqueID;attached_at=0;last_state=nullptr;reached_top=false;climb_complete=false;}
+            if(!climb_complete && !attached_at && player->mIsAirborne && !std::strcmp(state,"St_Climb_Main")) {
+                attached_at=tick;climb_waypoint=replay_course_route_waypoint;
+            }
             if(attached_at) {
                 const auto elapsed=tick-attached_at;
+                if(!std::strcmp(state,"St_Headstand_Main"))reached_top=true;
+                const char *resume=std::getenv("SM64DS_PC_TEST_TREE_RESUME");
+                if(resume && !std::strcmp(resume,"1") && reached_top && elapsed>=700 &&
+                   !player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
+                   !player->mIsNoControl && (!std::strcmp(state,"St_Wait_Main") ||
+                                           !std::strcmp(state,"St_Walk_Main"))) {
+                    if(replay_course_route_waypoint==climb_waypoint)++replay_course_route_waypoint;
+                    std::fprintf(stderr,"[native tree replay] completed tick=%llu waypoint=%u next=%u\n",
+                        static_cast<unsigned long long>(tick),climb_waypoint,replay_course_route_waypoint);
+                    climb_complete=true;attached_at=0;
+                    ntr::input_test_controls(true,0,0,0);
+                    return true;
+                }
                 if(!last_state || std::strcmp(last_state,state)) {
                     std::fprintf(stderr,"[native tree replay] tick=%llu elapsed=%llu state=%s y=%d attachment=%p\n",
                         static_cast<unsigned long long>(tick),static_cast<unsigned long long>(elapsed),
