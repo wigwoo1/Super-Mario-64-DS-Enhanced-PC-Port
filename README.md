@@ -36,21 +36,25 @@ compatible ROM and remains an incomplete diagnostic preview.
   `port/docs/native-ccm-ski-lift-2026-12-04.txt`.
 
 - Native Cool, Cool Mountain ice-sheet actor295 is connected with its original
-  Wario-only ground-pound rule, Mega-hit path and resources. The build, native
-  data audit and all72 host tests pass. A muted prepared-Wario startup verifies
-  initialization/collider enable, normal control and unchanged saves. The
-  traversal pilot still stops at the house approach before reaching the ice;
-  physical contact, breaking, effects and course reset remain unverified.
-  This is source-build evidence, not new kit acceptance. See
+  Wario-only ground-pound rule, Mega-hit path and resources. Current source
+  passes a prepared-Wario roof/chimney/slide approach and physical ground-pound
+  break, including collision removal and visible shatter particles. A separate
+  original course exit and painting re-entry recreates the sheet with collision
+  enabled; saves remain unchanged. Mario refusal passes. Luigi/Yoshi refusal,
+  Mega hits, and a second
+  break after that same-process reset remain unverified. The latest changes
+  repair opt-in test steering only. This is source-build evidence, not new kit
+  acceptance or normally earned campaign access. See
   `port/docs/native-ice-board-2026-12-03.txt`.
 
-- A separate opt-in Yoshi test route for the lower Cool, Cool Mountain ice
-  block now gets past a blocking wall and reaches the nearby fire, but the
-  latest muted run did not swallow it. The ice block stayed solid and its red
-  coin was not collected. An isolated charged-fire fixture exercises the
-  original fire-to-ice action, but bypasses ordinary fire acquisition and is
-  not proof of that gameplay route. No kit reconstruction or release includes
-  these newest test-only changes.
+- Two fresh muted Yoshi runs now verify swallowing the lower campfire,
+  melting the lower Cool, Cool Mountain ice block, and collecting its red
+  coin. A separate original Exit Course/painting re-entry test verifies both
+  objects respawn and course coins reset. Saves remain unchanged. These tests
+  use automated route inputs, not forced fire charge; manual controller checks,
+  all eight red coins and their Star remain open. No new kit reconstruction
+  or release includes the latest test-route fix. See
+  `port/docs/native-ccm-lower-ice-2026-12-04.txt`.
 
 - Native Cool, Cool Mountain snowman manager, head and rolling body pass a
   prepared Mario mission5 test: dialogue, original checkpoint, reunion,

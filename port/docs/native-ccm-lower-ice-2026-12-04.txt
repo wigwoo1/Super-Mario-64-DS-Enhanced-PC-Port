@@ -1,0 +1,25 @@
+Cool, Cool Mountain lower ice / Yoshi fire checkpoint (2026-12-04)
+
+Scope: prepared Yoshi mission 1 with 32 Stars, normal game fire acquisition,
+fire attack, lower ice melting, and physical red-coin collection. Automated
+route steering is test-only; this is not a manual controller acceptance test.
+
+Two independent fresh-process 5,000-frame muted runs passed on executable
+775829dffc34afa5b20d7f1f3e3b89623ebcafa492ef84c640ff2352b8aa5974.
+Both swallowed the lower campfire, applied the original fire hit to the lower
+ice, and collected the exposed red coin. Course coins increased from 2 to 4;
+remaining red coins decreased from 7 to 6. Control returned, total Stars stayed
+32, and all four isolated save/backup files remained byte-identical to seed.
+Both processes exited successfully, with zero audio errors and muted output.
+
+The fix is confined to the opt-in test route: an observed melting block now
+advances the interaction marker even if fire recoil moves Yoshi outside its
+position tolerance. No fire, ice, reward, or player physics was changed.
+Optional read-only ice collision diagnostics record the early melting branch.
+
+Not covered: all eight red coins and their Star, manual controller acceptance,
+other characters, or fresh ROM-free kit reconstruction. In-session course
+exit/re-entry reset verification is pending separately. No installed-build or
+downloadable-kit claim is made for this checkpoint.
+
+Follow-up: an 8,000-frame same-process test passed original Exit Course, castle painting re-entry into mission 1, and respawn of the lower ice and red coin with new actor IDs at their original positions. All eight red coins were alive again, course coins reset to zero, controls returned, and all four saves stayed unchanged. Exit/audio/mute checks passed. Second collection after that same-process reset and close-up reset rendering were not tested.

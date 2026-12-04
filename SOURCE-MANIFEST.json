@@ -6724,6 +6724,11 @@
       "bytes": 5013
     },
     {
+      "path": "port/docs/native-ccm-lower-ice-2026-12-04.txt",
+      "sha256": "6d7732f1f4b7075b7b8d02d6b5640abc8cd0b76826604b83f8a6acbcd83c26f1",
+      "bytes": 1869
+    },
+    {
       "path": "port/docs/native-ccm-shortcut-penalty-2026-12-04.txt",
       "sha256": "44fcc1235f3d70cec743385e4fd46977f562cb05e3fa04b2b7db875fce49ae3c",
       "bytes": 1849
@@ -6950,8 +6955,8 @@
     },
     {
       "path": "port/docs/native-ice-board-2026-12-03.txt",
-      "sha256": "61aa8ffb3259fd7c807d94b76e5532237a521cc570746756553e0824282ece7e",
-      "bytes": 2887
+      "sha256": "242dbea36ff013341609a426d337673ff81007a2fde3ebd8cc826e1f572564d6",
+      "bytes": 4125
     },
     {
       "path": "port/docs/native-internal-resolution-2026-10-21.txt",
@@ -7680,8 +7685,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "0fa66f6a1ce2dbf085630b474fd476e0adf7e093911275e13dcac7f511cf6328",
-      "bytes": 44167
+      "sha256": "495eaaf57ec8299a052455a713f9610d9feac0711989f5e74cafaa6d388e2dfb",
+      "bytes": 44419
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8310,8 +8315,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "70fa8685eeb597479dcd449d64e2093d0597d8027b05bfc38f01bef2651d78b9",
-      "bytes": 983689
+      "sha256": "01abd83a73605582ff232c634a497e4438905b51eeb093b82624d3433c978598",
+      "bytes": 987514
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9930,8 +9935,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "c1ffec817a0b1807d795e106f53a9dbacbbfd2751e34236103701168e8bad736",
-      "bytes": 23706
+      "sha256": "1ffdf4175355042fb8ecb52f97ea20c205616304ccd8507101553c3a6193a4bc",
+      "bytes": 23855
     },
     {
       "path": "port/tools/native_kit_data.py",

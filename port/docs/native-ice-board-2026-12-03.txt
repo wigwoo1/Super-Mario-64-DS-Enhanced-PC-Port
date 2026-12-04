@@ -46,3 +46,7 @@ Prepared Wario access is not normally earned campaign evidence. Other characters
 refusal, Mega hits, actual shatter appearance/audio, original course re-entry
 and full campaign coverage remain unverified. No new ROM-free reconstruction,
 release or F: installation is certified by this source-build checkpoint.
+
+2026-12-04 follow-up supersedes the stopped traversal above: current source build3ad47a1c072d53e63c7f088e2f7d70cf0107b546a8cb1ab141dec6d68cff5113 passes prepared Wario roof jump/dive, chimney, full slide, lower exit, and original ground-pound destruction of actor295. Collision cleanup lets Wario descend below the sheet. Three original particle effects116/117/118 create/render, and a close screenshot shows ice shards and impact effects. A separate9500-frame muted run repeats the break and uses original Exit Course/castle painting re-entry; a new sheet spawns at the original position with collision enabled. Both runs exit0/audioerrors0/outputmuted; four saves unchanged. Only QA steering was fixed (indoor slide separated from outdoorYoshi pilot, outdoor pilot restricted toYoshi); original actor/physics unchanged. Reset closeup, second break after same-process reset, non-Wario refusal and Mega hits remain open. No kit or F-install acceptance.
+
+Additional current-build check: prepared Mario repeatedly hits the sheet with original ground-pound callbacks; it remains intact and collision-enabled through a6500-frame muted run (exit0/audioerrors0). This verifies Mario refusal specifically; Luigi/Yoshi and Mega remain untested.
