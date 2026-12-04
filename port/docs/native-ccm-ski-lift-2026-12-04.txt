@@ -1,0 +1,92 @@
+Cool, Cool Mountain ski lift -- 2026-12-04
+
+Status: VERIFIED selected prepared-Mario boarding/ride; broader game incomplete.
+Native executable SHA256:
+d36ad1dfa97c1a7dde0a527018765067d762438705ed9f291478e57ac4b068be
+
+Connected recovered daObjSm_Lift_c through native factory/profile63. Original
+behavior/render priorities63/230, flags2, radius0x300000 and distance0x1000000
+are checked against overlay18 profile0x021138a8 by the build adapter and linked
+actor audit. Native allocation0x354 and path field0x334 are compile-time checked.
+The original recovered actor/header, path movement, collision/rider callbacks,
+physics and resource IDs are retained. Generated host code lazily initializes
+model1715/collision1716, and resolves original24-byte CLPS from course10's active
+overlay. The host adapter adds optional read-only movement/collision diagnostics.
+Rider contact is sampled before the original per-frame rider-pointer clear.
+
+Build PASS, four focused CTests PASS (replay path, input, collision veneer,
+actor), full linked native actor/data audit PASS. Initial approach S154 visibly
+spawns the original lift beside the lower bank after the original chimney/
+slide/lower-door route. The initial course instance unloads when entering the
+slide and a distinct exterior instance is loaded on return. That is not a full
+course exit/castle/re-entry acceptance test.
+
+S155 walks from the lower bank onto the open east end of the lift at tick4540.
+The model adds a quarter turn to actor yaw; collision uses the resulting model
+matrix. Neutral deck y=-4500 matches the bank. A jump is not needed for this
+specific approach. Do not infer the collider orientation from raw actor yaw.
+
+The player remains grounded on native moving-collision owner63/UID219 through
+tick9000. From4700 the stick and held gameplay buttons are neutral:861 grounded
+contact samples span4300 ticks and2250.015 world units of vertical movement.
+The original five-node path reverses at5515/6495/7475/8455. Original rider
+callback and rider-induced platform pitch are observed. Player control remains
+enabled, Star credit stays32 and all four isolated save/backup files remain
+byte-identical. The9000-frame run exits0; mixer errors0, submitted audible
+samples0 and output muted. Ride screenshots were reviewed.
+
+S157 further verifies jumping off at the lower bank and reboarding. Original
+walking alone in S156 hit the bank lip when rider-induced pitch lowered the
+east deck end; that route fell and is rejected. S157 retains original physics
+and presses an ordinary jump at6580 while grounded and walking. The native
+upward jump state and pressed bit are observed. Mario lands on the static
+bank6610, walks/waits there with normal control until6845, and reboards the
+same lift6850. The empty lift waits at its base between rides. The second
+neutral ride reverses at7835/8805/9785/10765 and carries Mario through2253.278
+vertical units. All four isolated saves remain identical and32Stars unchanged.
+The11000-frame muted process exits0 with zero mixer errors or audible samples.
+The checker rejects the earlier ride-only and failed walking-dismount runs.
+This verifies a jump dismount; it does not establish that walking off the
+tilted east end is safe. No game code or rebuild was needed after S155.
+
+S158 verifies a full original course/castle round trip on the same executable.
+Original Pause/Exit Course at7000 returns to castle scene2 at7245; the old
+lift's last behavior sample is7015. The original castle door/painting route
+and mission1 selection return to the mountain at8930. Fresh lift UID404
+initializes8935, before the replay driver announces input readiness9034.
+Lifecycle notifications therefore must not be used as actor-load boundaries.
+The original chimney and lower door return11625, creating fresh lift UID613.
+Both fresh instances restore authored position(549,-4350,6272), path1/node1,
+five nodes, positive step, pause60 and no rider. No lift survives in the castle.
+
+Mario physically boards fresh moving-collision owner63/UID613 at12190 and
+remains supported with neutral controls. Endpoint reversals13165/14145/15125/
+16105 and original rider callbacks are observed. The17000-frame muted run
+exits0 with zero mixer errors/audible samples, unchanged32Stars and four
+byte-identical isolated save/backup files. Fresh-ride screenshots reviewed.
+The reset checker rejects both prior runs without an original course exit.
+No game-code change or rebuild was needed after S155.
+
+At S158, upper-bank exit, another character, Mega interaction, extended cleanup
+and audible accuracy remained open. S161 below closes the selected Mario
+upper-bank exit. Initial access uses prepared Mario/prior-Star prerequisites,
+not a normally earned campaign. S158 itself did not install or publish a kit.
+
+S161 verifies the upper-bank jump and one original red coin on the sameD36
+build. An earlier press during the original Wait turn did not jump. Waiting
+for walking and holding ordinary jump5580..5599 produces native upward Jump
+and bank landing5615. The authored red coin at(-3700,-2100,6300) is collected
+5640: timer210to0, counter70to72, player within95.05units, actor disappears
+and remaining red count8to7. Transient collider hit bits were not captured.
+Final control on the ledge,32Stars and all four saves remain unchanged.
+The8000-frame muted run exits0/errors0/audible0; screenshot reviewed.
+No game-code change/rebuild/install was needed. This is one coin, not the
+whole red-coin mission. Upper-bank exit is now verified for this Mario route;
+other characters, Mega interaction and audible accuracy remain open.
+
+Source-publication checks later reran all72 host CTests on the current source
+build:72 passed,0 failed,35.04seconds, with audio output muted and a dummy SDL
+audio driver. The linked native actor/data audit also passed, including the
+ski-lift profile's original metadata. These are host/data checks, not a fresh
+ROM-free kit reconstruction or further gameplay acceptance. Existing kits keep
+their own exact revisions and runtime scopes.

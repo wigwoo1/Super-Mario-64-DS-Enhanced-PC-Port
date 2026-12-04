@@ -20,6 +20,7 @@
 #include "daStarBase_c.h"
 #include "daSCre_c.h"
 #include "daSldMng_c.h"
+#include "daObjSm_Lift_c.h"
 #include "SharedFilePtr.h"
 #endif
 #include "daObjYajirusi_c.h"
@@ -417,6 +418,12 @@ static PcNativeActorProfile pc_last_star_profile = {
 extern "C" void *daOwl_c_classInit();
 static PcNativeActorProfile pc_owl_profile = {(void *)&daOwl_c_classInit,234,89,0,409600,819200,16777216,16777216};
 extern "C" void *daObjPathLift_c_classInit();
+extern "C" void *daObjSm_Lift_c_classInit();
+static_assert(sizeof(daObjSm_Lift_c)==0x354, "native ski lift layout");
+static_assert(offsetof(daObjSm_Lift_c,mPathId)==0x334, "native ski lift path offset");
+static PcNativeActorProfile pc_ski_lift_profile = {
+    (void *)&daObjSm_Lift_c_classInit,63,230,2,0,0x300000,0x1000000,0
+};
 static PcNativeActorProfile pc_path_lift_profile = {
     (void *)&daObjPathLift_c_classInit,31,299,2,0,0x300000,0x1000000,0x1000000
 };
@@ -1184,6 +1191,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[31] = &pc_path_lift_profile;
     data_020a4bb8_storage[32] = &pc_haunt_lift_profile;
     data_020a4bb8_storage[33] = &pc_hmc_lift_profile;
+    data_020a4bb8_storage[63] = &pc_ski_lift_profile;
     data_020a4bb8_storage[131] = &pc_rainbow_lift_profile;
     data_020a4bb8_storage[130] = g_profile_RC_CARPET;
     data_020a4bb8_storage[94] = &pc_wdw_disc_profile;

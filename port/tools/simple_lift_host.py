@@ -2,6 +2,42 @@
 import re,struct
 from battlefield_platform_host import lazy_handles,observe
 
+def transform_ski_lift(root, text):
+    """Bind the original CCM ski lift to native handles and course surfaces."""
+    rom=(root/'extracted/overlays/overlay_0018.bin').read_bytes()
+    base=0x021111a0
+    assert struct.unpack_from('<IHHIiiii',rom,0x021138a8-base)==(
+        0x02111818,63,230,2,0,0x300000,0x1000000,0)
+    assert struct.unpack_from('<4sHH',rom,0x02112f48-base)==(b'CLPS',8,2)
+    text=lazy_handles(text,('SmLiftModelFilePtr','SmLiftClsnFileHandle'))
+    text=text.replace('s32 daObjSm_Lift_c::','int daObjSm_Lift_c::')
+    anchor='int daObjSm_Lift_c::InitResources()\n{'
+    assert text.count(anchor)==1
+    old='c + 0x124, kf, c + 0x2ec, 0x1000, mAngleY, data_ov018_02112f48);'
+    assert text.count(old)==1
+    text=text.replace(anchor,anchor+'''
+    auto *surface=static_cast<CLPS_Block *>(pc_level_overlay_address(10,0x02112f48));
+    if(!surface)return 0;
+    static const bool ready=[] {
+        data_ov018_02113bc8.Construct(1715);
+        data_ov018_02113bc0.Construct(1716);
+        return true;
+    }();
+    (void)ready;
+''')
+    text=text.replace(old,'c + 0x124, kf, c + 0x2ec, 0x1000, mAngleY, surface);')
+    text=text.replace('extern int data_ov018_02112f48[];','')
+    behavior='int daObjSm_Lift_c::Behavior()\n{'
+    assert text.count(behavior)==1
+    # Retail clears the rider pointer at the end of Behavior. Sample the
+    # previous collision callback's value before that clear, for QA only.
+    text=text.replace(behavior,behavior+'\n    const bool pc_ski_rider=unk_320!=nullptr;')
+    text+='\nstatic_assert(sizeof(daObjSm_Lift_c)==0x354,"native ski lift layout");\n'
+    return '#include "hal/level_overlay.h"\n'+observe(
+        text,'daObjSm_Lift_c','path,node,nodes,step,move,timer,rider',
+        ['int(mPathId)','int(mNodeIndex)','int(mNodeCount)','int(mNodeStep)',
+         'int(unk_330)','int(unk_331)','int(pc_ski_rider)'])
+
 def observe_dorifu(text):
     """Add opt-in, read-only state/collider sampling for Dark World stairs."""
     start=text.index('s32 daObjDorifu_c::Behavior()')

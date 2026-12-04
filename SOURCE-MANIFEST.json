@@ -6565,8 +6565,8 @@
     },
     {
       "path": "port/docs/native-big-snowman-2026-12-03.txt",
-      "sha256": "defda19ab77871b87db511307293d2ac8e2524e972f29c26511b9628a5cb437c",
-      "bytes": 4290
+      "sha256": "dff95e45ac3ba040e814c5926f5349e99bebb7ad58d36127a97123e63eaf69e3",
+      "bytes": 5259
     },
     {
       "path": "port/docs/native-big-snowman-readiness-2026-12-03.txt",
@@ -6722,6 +6722,16 @@
       "path": "port/docs/native-castle-tower-entry-2026-10-27.txt",
       "sha256": "61ae94f5e5c2559be65835f427ab705f9ab98a6850c898a8e48ba41e195311fe",
       "bytes": 5013
+    },
+    {
+      "path": "port/docs/native-ccm-shortcut-penalty-2026-12-04.txt",
+      "sha256": "44fcc1235f3d70cec743385e4fd46977f562cb05e3fa04b2b7db875fce49ae3c",
+      "bytes": 1849
+    },
+    {
+      "path": "port/docs/native-ccm-ski-lift-2026-12-04.txt",
+      "sha256": "a436af5a89b912292d92c123217ae37b788c378e12601a1c10c49f7b156c2dd6",
+      "bytes": 6031
     },
     {
       "path": "port/docs/native-chain-chomp-camera-star-2026-10-20.txt",
@@ -7205,8 +7215,8 @@
     },
     {
       "path": "port/docs/native-piranha-plant-2026-12-02.txt",
-      "sha256": "7b7125fd7ea4b4526e16c9e6ac628b8a6f980fb2d0f3b6df672e0adf1895ee33",
-      "bytes": 4678
+      "sha256": "2e1214a0a6b8100a73d1987c5a0af64798ceb1a7f5e64eba6c864f671f40bdf8",
+      "bytes": 6279
     },
     {
       "path": "port/docs/native-question-block-ambient-regression-2026-10-27.txt",
@@ -7670,8 +7680,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "022f6592607851a42630bf3d81e6f9343676874a62e976ebbd0c4aee342e0b6d",
-      "bytes": 42429
+      "sha256": "28af63cf44ac62e5c9feaa821cdccde3b58aa97a15c87b6a45d72d759b67dc38",
+      "bytes": 43470
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7825,8 +7835,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "f65e3c5cb17845627c2f63bd21fcad80a18e7c3b715b5fdd665dc39b12e13764",
-      "bytes": 82107
+      "sha256": "f57be1a70d027e9b40037d2a1daecff9aebf04dd7185fd8a603ea7843103a461",
+      "bytes": 82518
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9335,8 +9345,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "47c17a199416f2c080395467c23b68835dc55c60e3e394b274ec911485a72448",
-      "bytes": 79606
+      "sha256": "e75855b72047badea274cbceb6883b48ebacc5257b92b33935c6f77382c86a1e",
+      "bytes": 79850
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9500,8 +9510,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "94aeb2b72eb780ba32a0881e8607996e8182c6c362a21ffec1c0d02d892a9469",
-      "bytes": 119963
+      "sha256": "51885170d7e16d96dbc797bcdb4f14552d56b7006bfb743e402306d4ebf67474",
+      "bytes": 120041
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10095,8 +10105,8 @@
     },
     {
       "path": "port/tools/simple_lift_host.py",
-      "sha256": "c20a53a3b35e64dfd6d5ac7dbe3f992cfb617aa7a8baa6240375eea1c4525bba",
-      "bytes": 51437
+      "sha256": "66eda352dfcff7efb136440074b26e446305aa6db6935371499e20efa46ab62e",
+      "bytes": 53310
     },
     {
       "path": "port/tools/skeeter_host.py",

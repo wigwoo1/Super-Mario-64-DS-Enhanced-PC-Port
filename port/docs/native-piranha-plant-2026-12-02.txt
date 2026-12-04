@@ -60,11 +60,36 @@ reward and timing rules; no gameplay state is written to force acceptance.
 No new compilation or CTest run accompanies these unchanged-binary replays.
 The initial71/71 and final six focused results above keep their exact scopes.
 
-Remaining: complete original course-cycle/new-visit reward collection,
-direct damage with safe recovery, other characters/placements/courses,
-Sunshine/Goomboss and fire-breathing plants, complete visual fidelity and
-audio listening. Center flower-patch occlusion still needs visual review.
-Stop the course-cycle replay branch after R185/R186 until its timing review;
-do not loosen the pickup requirement or change the original coin lifetime.
-No F installation, public source push or ROM-free release was made for this
-candidate. The previously verified installed/public Manta build remains intact.
+R187 closes the selected Mario new-visit reward check on the current
+0F7FF4AE executable. It repeats the accepted Mission1 course exit, castle
+return, painting re-entry and fresh plant initialization. A neutral route
+handoff keeps Mario beside the defeated plant while its original blue coin
+falls; the actor spawns at7150 and Mario physically collects it at7186,
+raising the course counter to5. The route resumes at7700. This changes only
+the test route timing: original plant damage/death, coin lifetime and reward
+code are unchanged. The 12,000-frame run exits0, output remains muted with zero
+submitted audible samples, audio errors are0, and all four isolated save files
+match their seed. The strict R187 verifier passes; frame7350 shows the pickup
+result and five-coin HUD. See
+work/piranha-course-cycle-r187-verification-20261204.json and
+work/check-piranha-course-cycle-r187-20261204.py.
+
+R188 tested direct bite contact but kept the route moving into the Piranha:
+Mario was hit repeatedly and died. It is diagnostic only. R189 stops forward
+route input at the first hurt state and retreats with ordinary stick input.
+Mario's hurt state begins at3410, walking resumes at3470, the plant returns to
+sleep, and Mario finishes alive, grounded and in normal neutral control at
+6000. The trace records seven head-collision samples during the bite. The
+6,000-frame run exits0, output is muted with zero submitted audible samples,
+audio errors are0, and all four isolated save files match their seed. The
+strict verifier passes; frame5000 shows the surviving Mario and HUD. See
+work/piranha-direct-hit-recovery-r189-verification-20261204.json and
+work/check-piranha-direct-hit-recovery-r189-20261204.py.
+
+Remaining: other characters/placements/courses, Sunshine/Goomboss and
+fire-breathing plants, complete visual fidelity and audio listening. Center
+flower-patch occlusion still needs visual review.
+No gameplay source or new build/CTest run accompanied R187; it reused the
+verified executable identified above. Those Piranha checks did not themselves
+install or publish a new kit. Later source publication does not change the
+exact tested executable or certify these checks against another build.

@@ -899,6 +899,7 @@ def main():
             ('pc_hmc_lift_profile','daUdlift_c_classInit_UDLIFT',95,0x021375e8),
             ('pc_rainbow_lift_profile','daUdlift_c_classInit_RC_RIFT02',95,0x02137604),
             ('pc_path_lift_profile','daObjPathLift_c_classInit',100,0x02148558),
+            ('pc_ski_lift_profile','daObjSm_Lift_c_classInit',18,0x021138a8),
             ('g_profile_RC_CARPET','daObjRcCarpet_c_classInit',36,0x02113f78),
             ('pc_wdw_disc_profile','daObjWc_Obj07_c_classInit',29,0x02113ff4),
             ('pc_rainbow_disc_profile','daObjRc_Kaitendai_c_classInit',36,0x02113b50),

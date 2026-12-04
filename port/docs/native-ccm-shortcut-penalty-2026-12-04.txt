@@ -1,0 +1,30 @@
+Cool, Cool Mountain: original race shortcut penalty -- 2026-12-04
+
+Status: VERIFIED selected prepared-Mario mission3 route on native executable
+0f7ff4ae4e0e659851bda3ef826d0eba8aab069304051bad55ac42ea92659495.
+The game code was unchanged for this check. The private input pilot was routed
+through the original hidden tunnel, its loop and descending return tube.
+
+The earlier hillside test did not enter that tunnel. Its closest approach to
+the original cheat sphere was about969 units; the sphere radius is640. Its
+cheat flag came from the original terminal-fall detector, followed by death.
+It cannot support a claim that shortcut gameplay or penalty dialogue worked.
+
+The corrected run physically enters the sphere at tick3105 and the original
+race marks cheating at the same sampled tick. Mario reaches the finish3855,
+receives original message169 at4535, completes the result8715, responds to
+ordinary attack input8780 and finishes waiting with controls enabled. No race
+Star3 actor is spawned. Runtime and saved Star credit remain33, and all four
+isolated save/backup files are byte-identical to their seeds.
+
+The12000-frame process exits0 with output muted, zero submitted audible
+samples and zero mixer errors. The acceptance checker also rejects the earlier
+fatal-fall test and a genuine unshortcutted losing race, preventing those two
+different branches from being mistaken for shortcut acceptance. Reviewed
+screenshots show the original penalty card and restored control afterward.
+
+This uses prepared initial Mario/Star prerequisites and selected input replay.
+It does not certify a normally earned campaign, physical controllers, other
+characters, listening fidelity or long sessions. No new F installation or
+public build kit was promoted by this check. Earlier kits retain their own
+source revisions and reconstruction/runtime scopes.

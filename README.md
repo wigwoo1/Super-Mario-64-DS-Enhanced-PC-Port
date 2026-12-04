@@ -22,6 +22,17 @@ keeping 36 Stars, plus a separate 2,400-frame prepared-Wario startup check.
 Ice-sheet contact and breaking remain unverified. The kit requires your own
 compatible ROM and remains an incomplete diagnostic preview.
 
+- Current source additionally connects the original Cool, Cool Mountain ski
+  lift (actor63). Prepared Mario tests verify boarding, neutral riding,
+  lower-bank jump dismount/reboarding, original castle/course re-entry with a
+  fresh lift, and an upper-bank jump followed by one red-coin pickup. The linked
+  native-data audit and all72 host tests pass on this source build. Walking
+  off the tilted lower end failed; other characters, all eight red coins,
+  their Star reward and full campaign progression remain unverified. The
+  current ski-lift source has not yet received its own fresh-folder ROM-free
+  kit reconstruction. The downloadable snowman kit above does not include it.
+  See `port/docs/native-ccm-ski-lift-2026-12-04.txt`.
+
 - Native Cool, Cool Mountain ice-sheet actor295 is connected with its original
   Wario-only ground-pound rule, Mega-hit path and resources. The build, native
   data audit and all72 host tests pass. A muted prepared-Wario startup verifies
@@ -76,8 +87,12 @@ compatible ROM and remains an incomplete diagnostic preview.
   then collects Star3 and saves33 to34 with normal castle control restored.
   A fresh earned-save repeat completes the same round trip and collection/save
   with the total still34 and course Star credit unchanged.
-  Initial access uses prepared prerequisites. Shortcut penalties, normally
-  earned initial access, other characters and long sessions remain unverified.
+  A separate prepared source-build run also enters the actual shortcut tunnel,
+  receives the original shortcut penalty dialogue, restores control and awards
+  no race Star, with unchanged saves. A prior fatal hillside fall was rejected
+  as shortcut evidence. See `port/docs/native-ccm-shortcut-penalty-2026-12-04.txt`.
+  Initial access uses prepared prerequisites. Normally earned initial access,
+  other characters and long sessions remain unverified.
   Each kit requires its own fresh reconstruction/runtime
   check. See `port/docs/native-racing-penguin-2026-12-03.txt`.
   The [racing-penguin development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-racer-verified)

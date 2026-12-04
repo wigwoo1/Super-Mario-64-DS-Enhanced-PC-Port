@@ -21,7 +21,7 @@ jumps from the original ButtSlide state, brakes before the final bend and
 jumps around the base to collect the actual reward. These opt-in replay
 controls do not alter player physics, actor checkpoints or reward rules.
 
-Current development executable SHA256:
+Original source acceptance executable SHA256:
 eca0f2ed2c3507ac36e995c7e8f289507f5c8012fdbf536e96ff3bee7dadb790
 Build, linked-data audit and all72 host CTests pass (67.21 seconds).
 The final isolated replay runs8000 muted frames, exits0 and reports zero
@@ -60,10 +60,23 @@ visually accepted. Both4500-frame muted runs exit0; S134 preserves all four
 save/backup files and their valid checksums, with36 Stars and normal control.
 The camera turn occurs after Mario stops and introduces no movement input.
 
+Fresh reconstructed published kit S137 also verifies first-time reward credit.
+The source is pinned to98d44c1083431869f7187f120c72bbecf36378ac and the
+reconstructed executable SHA256 is
+dc0106fa537ffc194ce086dc50f48aa685cd4e3ad02131be19b8f900aec12c04.
+Prepared Mario35-Star prerequisites load, then the same ordinary-input route
+completes both dialogues, checkpoint, reunion, physical gold Star5 collection
+and Save & Continue35->36. Only the expected Star bit and coin record change;
+backup/minigame preservation and all four save checksums pass. The8000-frame
+muted run exits0 without audio errors and restores normal player control.
+The exact live executable path, fresh asset root and26 locally reconstructed
+data-source hashes are checked. No new gameplay code or physics change was
+needed for this regression. Selected reunion and reward screenshots reviewed.
+The earlier fresh-kit S135 run separately covers repeat collection36->36.
+
 Scope limits: initial access uses prepared prior-Star prerequisites, not
 normally earned campaign progression. A complete reunion after an original
 in-process course cycle, initial head/body state fields, other characters,
 an unobstructed full-manager/shadow view, dialogue camera presentation and audible accuracy remain
-open. The dialogue camera is visibly too close in the quest route. No new
-ROM-free kit or F: installation is certified by these source-build checks.
-Older kits retain their own pinned scope.
+open. The dialogue camera is visibly too close in the quest route. The published snowman preview kit has the fresh-kit scope above. No F:
+installation is certified here; older kits retain their own pinned scope.
