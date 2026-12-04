@@ -536,6 +536,18 @@ def transform_ice_block(text):
     }''')
     text = text.replace('*(s32 *)((u8 *)sys + 0x44)', 'sys->emitterScale')
     text = text.replace('void *_ZN8Particle6System9NewSimple', 'void _ZN8Particle6System9NewSimple')
+    # Read-only diagnostics before the early melting return and collision clear.
+    anchor = 's32 daObjIceBlock_c::Behavior()\n{'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor, anchor + r'''
+    if (std::getenv("SM64DS_PC_BATTLEFIELD_PLATFORM_TRACE") &&
+        (mMeltTimer || mCollider.otherOwner)) {
+        std::fprintf(stderr,"[native ice contact] tick=%llu uid=%u timer=%u hit=%08x other=%u scale=%d\n",
+            static_cast<unsigned long long>(ntr::rt_frame()), unsigned(uniqueID),
+            unsigned(mMeltTimer), unsigned(mCollider.hitFlags),
+            unsigned(mCollider.otherOwner), int(mScale));
+    }
+''')
     return observe(text, 'daObjIceBlock_c', 'melt_timer,scale,contained_actor',
                    ['int(mMeltTimer)', 'mScale',
                     'mContainedActor ? int(mContainedActor->uniqueID) : 0'],
@@ -1078,3 +1090,4 @@ def transform_wdw_float_board(text, name):
     declarations = (f'extern WcObj{leaf}ModelFilePtr data_ov029_{model};\n'
                     f'extern WcObj{leaf}CollisionFilePtr data_ov029_{collision};\n')
     return '#include "hal/level_overlay.h"\n' + text.replace(anchor, declarations + anchor, 1)
+

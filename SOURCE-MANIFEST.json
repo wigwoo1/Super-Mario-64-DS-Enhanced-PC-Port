@@ -10105,8 +10105,8 @@
     },
     {
       "path": "port/tools/simple_lift_host.py",
-      "sha256": "66eda352dfcff7efb136440074b26e446305aa6db6935371499e20efa46ab62e",
-      "bytes": 53310
+      "sha256": "106f65281cb7d3c27f3e801054545883395500c2b8e5eaa43f53730477f8cb25",
+      "bytes": 53956
     },
     {
       "path": "port/tools/skeeter_host.py",
