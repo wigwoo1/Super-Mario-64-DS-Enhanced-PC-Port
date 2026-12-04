@@ -38,6 +38,7 @@
 #include "daYegg_c.h"
 #include "daGmch_c.h"
 #include "daCoin_c.h"
+#include "daObjIceBlock_c.h"
 #include "daStar_c.h"
 #include "daObjWc_Mizu_c.h"
 #include "daStarBase_c.h"
@@ -99,6 +100,7 @@ static_assert(offsetof(Player,mState)==0x370,"Player state telemetry offset");
 static_assert(offsetof(Player,mIsControlDisabled)==0x6f6,"Player control telemetry offset");
 
 extern "C" Player::State data_ov002_0211052c; // Original crouch-jump/backflip descriptor; shares SideFlip main.
+extern "C" Player::State data_ov002_02110034; // Native Yoshi power/fire state, used only by the opt-in CCM interaction fixture below.
 extern "C" void func_0201a054(void);
 extern "C" void func_020197b8(void);
 extern "C" void func_02048fd4(int);
@@ -4458,16 +4460,26 @@ static bool replay_penguin_snowman_avoidance(const char *route) {
 // Opt-in input-only pilot for the ice slide. Follow a forward path target,
 // rather than turning back toward a waypoint missed at sliding speed.
 static bool replay_ccm_slide_path(Player *p, const char *route) {
-    if(data_0209f2f8!=11 || !std::getenv("SM64DS_PC_TEST_CCM_SLIDE_PATH") ||
-       !p || !route || std::strcmp(pc_player_state_name(p),"St_ButtSlide_Main"))return false;
-    struct Point {double x,y,z,d; unsigned waypoint;};
+    const char *player_state=p ? pc_player_state_name(p) : "";
+    const bool lower_route_state=p &&
+        (!std::strcmp(player_state,"St_ButtSlide_Main") ||
+         !std::strcmp(player_state,"St_Hurt_Main") ||
+         !std::strcmp(player_state,"St_StomachSlide_Main") ||
+         !std::strcmp(player_state,"St_OnWall_Main"));
+    if(data_0209f2f8!=10 || !std::getenv("SM64DS_PC_TEST_CCM_SLIDE_PATH") ||
+       !p || !route || replay_course_route_waypoint<32 ||
+       (!p->mIsAirborne && !lower_route_state))return false;
+    struct Point {double x,y,z,d; unsigned waypoint; int radius;};
     std::vector<Point> points;
     unsigned route_index=0;
     for(const char *text=route;text && *text;++route_index) {
         int level,x,y,z,r,j;
-        if(std::sscanf(text,"%d:%d:%d:%d:%d:%d",&level,&x,&y,&z,&r,&j)==6 && level==11) {
+        // Course routes use the zero-based stage ID (CCM is 10); the live
+        // course-state guard above is one-based (11). Keep these conventions
+        // separate so the opt-in slide pilot can actually load its waypoints.
+        if(std::sscanf(text,"%d:%d:%d:%d:%d:%d",&level,&x,&y,&z,&r,&j)==6 && level==10) {
             double d=points.empty()?0:points.back().d+std::hypot(x-points.back().x,z-points.back().z);
-            points.push_back({double(x),double(y),double(z),d,route_index});
+            points.push_back({double(x),double(y),double(z),d,route_index,r});
         }
         text=std::strchr(text,',');if(text)++text;
     }
@@ -4475,36 +4487,92 @@ static bool replay_ccm_slide_path(Player *p, const char *route) {
     const auto tick=ntr::rt_frame();
     static uint64_t last_tick=0;
     static double progress=0;
-    if(!last_tick || tick>last_tick+30 || tick<last_tick)progress=0;
+    if(!last_tick || tick>last_tick+30 || tick<last_tick) {
+        progress=0;
+        const unsigned completed_waypoint=replay_course_route_waypoint-1;
+        for(const auto &point:points)
+            if(point.waypoint<=completed_waypoint)progress=point.d;
+    }
     last_tick=tick;
     const double px=p->mPosX/4096.0,py=p->mPosY/4096.0,pz=p->mPosZ/4096.0;
     double best=1e100,projected=progress;
-    unsigned next_waypoint=replay_course_route_waypoint;
+    const unsigned current_waypoint=replay_course_route_waypoint;
+    unsigned next_waypoint=current_waypoint;
+    // The airborne projection is useful for steering down the drop, but a
+    // closest point far ahead must never consume several lower interactions.
+    // Inspect only the current target and its immediate successor.
+    const unsigned projection_limit=current_waypoint+1;
     for(size_t i=1;i<points.size();++i) {
         const auto &a=points[i-1], &b=points[i];
-        if(b.d<progress || a.d>progress+2200)continue;
+        if(b.waypoint>projection_limit || b.d<progress || a.d>progress+2200)continue;
         const double length=b.d-a.d;if(length<1)continue;
         double t=std::clamp(((px-a.x)*(b.x-a.x)+(pz-a.z)*(b.z-a.z))/(length*length),0.0,1.0);
         const double d=a.d+t*length;
         if(d+1<progress)continue;
         const double dx=px-(a.x+t*(b.x-a.x)),dz=pz-(a.z+t*(b.z-a.z));
         const double dy=py-(a.y+t*(b.y-a.y));
-        const double score=dx*dx+dz*dz+dy*dy;
+        // During a jump, vertical separation from the downhill route is
+        // expected; weighting it can snap the cursor backward to a high
+        // waypoint. Keep projection horizontal in air, and retain floor-height
+        // disambiguation while grounded on the slide.
+        const double score=dx*dx+dz*dz+(p->mIsAirborne?0.0:dy*dy);
         if(score<best){best=score;projected=d;next_waypoint=b.waypoint;}
     }
     // Reject wrong-floor/falling projections; never skip to a lower track.
     if(best>800*800)return false;
     progress=(std::max)(progress,projected);
-    // Only the QA cursor advances: hand normal walking back the next nearby
-    // route point if the original player leaves the sliding state.
-    replay_course_route_waypoint=(std::max)(replay_course_route_waypoint,next_waypoint);
+    // Lower route targets deliberately wait for native events: the nearby
+    // campfire must be swallowed before moving to the ice, and the lower ice
+    // must enter its original melt timer before the red-coin waypoint starts.
+    bool lower_ice_melted=false;
+    for(auto *actor=dActor_c::FindWithActorID(18,nullptr);actor;
+        actor=dActor_c::FindWithActorID(18,actor)) {
+        auto *block=static_cast<daObjIceBlock_c *>(actor);
+        if(block->aliveState==1 && std::abs(block->mPosX-(-919*4096))<160*4096 &&
+           std::abs(block->mPosZ-2146*4096)<160*4096 && block->mMeltTimer>0) {
+            lower_ice_melted=true;break;
+        }
+    }
+    // The S246 mesh-following test route has many floor waypoints between
+    // the landing and the lower fire. Find its interaction markers by their
+    // authored coordinates instead of assuming the fire/block are points 34/35.
+    unsigned lower_fire_waypoint=34,lower_ice_waypoint=35;
+    for(const auto &point:points) {
+        if(std::abs(point.x+250)<1 && std::abs(point.z-2350)<1)
+            lower_fire_waypoint=point.waypoint;
+        if(std::abs(point.x+650)<1 && std::abs(point.z-2250)<1)
+            lower_ice_waypoint=point.waypoint;
+    }
+    const bool interaction_ready=!(current_waypoint==lower_fire_waypoint && !p->unk_6f4) &&
+                                 !(current_waypoint==lower_ice_waypoint && !lower_ice_melted);
+    if(interaction_ready && next_waypoint==current_waypoint+1 &&
+       !p->mIsAirborne && p->mMeshClsn.IsOnGround()) {
+        for(const auto &point:points)if(point.waypoint==next_waypoint) {
+            const double distance=std::hypot(px-point.x,pz-point.z);
+            const double height=std::abs(py-point.y);
+            const int handoff_radius=point.waypoint==33 ? 650 : point.radius;
+            if(distance<=(std::max)(160,handoff_radius) &&
+               height<=(std::max)(200,handoff_radius)) {
+                replay_course_route_waypoint=next_waypoint;
+                std::fprintf(stderr,"[native CCM waypoint handoff] tick=%llu waypoint=%u distance=%.1f height=%.1f charge=%u lower-melt=%u\n",
+                    static_cast<unsigned long long>(tick),next_waypoint,distance,height,
+                    unsigned(p->unk_6f4),unsigned(lower_ice_melted));
+            }
+            break;
+        }
+    }
     const double speed=std::abs(p->mHorzSpeed)/4096.0;
     const double target_d=(std::min)(points.back().d,progress+std::clamp(speed*12.0,300.0,1200.0));
+    double target_limit=points.back().d;
+    for(const auto &point:points)if(point.waypoint==projection_limit) {
+        target_limit=point.d;break;
+    }
+    const double bounded_target_d=(std::min)(target_limit,target_d);
     Point target=points.back();
-    for(size_t i=1;i<points.size();++i)if(points[i].d>=target_d) {
+    for(size_t i=1;i<points.size();++i)if(points[i].d>=bounded_target_d) {
         const auto &a=points[i-1], &b=points[i];
-        const double t=(target_d-a.d)/(std::max)(1.0,b.d-a.d);
-        target={a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),a.z+t*(b.z-a.z),target_d,b.waypoint};break;
+        const double t=(bounded_target_d-a.d)/(std::max)(1.0,b.d-a.d);
+        target={a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),a.z+t*(b.z-a.z),bounded_target_d,b.waypoint,b.radius};break;
     }
     const double unit=6.283185307179586/65536.0;
     const double desired=std::atan2(target.x-px,target.z-pz);
@@ -4514,17 +4582,143 @@ static bool replay_ccm_slide_path(Player *p, const char *route) {
     // that input into turns; opposite longitudinal input provides braking.
     const double command=movement+std::clamp(error*3.0,-2.6,2.6);
     const double input=command-GetAngleToCamera(0)*unit;
-    ntr::input_test_controls(true,0,int16_t(std::sin(input)*32767),int16_t(-std::cos(input)*32767));
+    const int16_t stick_x=int16_t(std::sin(input)*32767);
+    const int16_t stick_y=int16_t(-std::cos(input)*32767);
+    ntr::input_test_controls(true,replay_route_window_buttons(replay_course_route_waypoint),stick_x,stick_y);
     static uint64_t logged=0;
     if(tick>=logged+20) {
         logged=tick;
-        std::fprintf(stderr,"[native CCM slide path] tick=%llu progress=%.1f target=%.1f speed=%.1f error=%.3f pos=%.1f,%.1f,%.1f air=%u\n",
-            static_cast<unsigned long long>(tick),progress,target_d,speed,error,px,py,pz,unsigned(p->mIsAirborne));
+        std::fprintf(stderr,"[native CCM slide path] tick=%llu progress=%.1f target=%.1f speed=%.1f error=%.3f move_yaw=%d face_yaw=%d command_delta=%.3f stick=%d,%d pos=%.1f,%.1f,%.1f air=%u\n",
+            static_cast<unsigned long long>(tick),progress,target_d,speed,error,p->mPrevAngleY,p->mAngleY,
+            std::clamp(error*3.0,-2.6,2.6),stick_x,stick_y,px,py,pz,unsigned(p->mIsAirborne));
     }
     return true;
 }
 
+// Isolate Yoshi's original fire-to-ice interaction from the long CCM approach.
+// This opt-in QA fixture only places the player and supplies the already-held
+// fire charge; the original Yoshi state, attack cylinder, ice actor, and red
+// coin pickup all run normally. Retail gameplay is untouched unless explicitly
+// enabled by a private muted replay.
+static bool replay_ccm_ice_interaction(Player *p) {
+    const char *fixture=std::getenv("SM64DS_PC_TEST_CCM_ICE_INTERACTION");
+    const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    if(!fixture || std::strcmp(fixture,"1") || !automation ||
+       std::strcmp(automation,"1") || data_0209f2f8!=10 || !p ||
+       p->aliveState!=1 || p->mCharacter!=3)return false;
+
+    const uint64_t tick=ntr::rt_frame();
+    static bool placed=false, attack_sent=false, melt_seen=false, done=false;
+    static uint64_t fixture_start=0, last_log=~uint64_t(0);
+    static int baseline_red_coins=-1;
+    if(done)return false;
+
+    uint64_t requested_start=1500;
+    if(const char *text=std::getenv("SM64DS_PC_TEST_CCM_ICE_FIXTURE_TICK")) {
+        char *end=nullptr;const auto value=std::strtoull(text,&end,10);
+        if(end!=text && !*end && value>=1 && value<=100000)requested_start=value;
+    }
+    if(!placed) {
+        ntr::input_test_controls(true,0,0,0);
+        const char *state=pc_player_state_name(p);
+        if(tick<requested_start || (std::strcmp(state,"St_Walk_Main") &&
+                                     std::strcmp(state,"St_Wait_Main")))return true;
+        // This point is on the verified lower-bank floor, south of UID 44.
+        p->mPosX=p->mPrevPosX=p->mPreClsnPosX=-919*4096;
+        p->mPosY=p->mPrevPosY=p->mPreClsnPosY=-500*4096;
+        p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=1850*4096;
+        p->mAngleY=p->mPrevAngleY=0; // fire toward +Z, into the block face
+        p->mHorzSpeed=p->mVertSpeed=0;
+        p->unk_6f4=1; // one isolated charge; enter the original state so its Init consumes the charge and starts the fire attack.
+        placed=true;fixture_start=tick;
+        p->ChangeState(data_ov002_02110034);
+        attack_sent=true;
+        baseline_red_coins=0;
+        for(auto *actor=dActor_c::FindWithActorID(0x121,nullptr);actor;
+            actor=dActor_c::FindWithActorID(0x121,actor))
+            if(actor->aliveState==1)++baseline_red_coins;
+        std::fprintf(stderr,"[native CCM ice fixture] native-fire-state tick=%llu player=%d,%d,%d state=%s step=%u timer=%u charge=%u block_target=-919,-500,2146\n",
+            static_cast<unsigned long long>(tick),p->mPosX,p->mPosY,p->mPosZ,pc_player_state_name(p),
+            unsigned(p->mStateStep),unsigned(p->mStateTimer),unsigned(p->unk_6f4));
+    }
+
+    daObjIceBlock_c *block=nullptr;
+    for(auto *actor=dActor_c::FindWithActorID(18,nullptr);actor;
+        actor=dActor_c::FindWithActorID(18,actor)) {
+        auto *candidate=static_cast<daObjIceBlock_c *>(actor);
+        if(candidate->aliveState==1 && std::abs(candidate->mPosX-(-919*4096))<100*4096 &&
+           std::abs(candidate->mPosZ-2146*4096)<100*4096) {block=candidate;break;}
+    }
+    if(block && block->mMeltTimer>0)melt_seen=true;
+
+    uint16_t buttons=0;int16_t stick_x=0,stick_y=0;
+    if(attack_sent && !melt_seen && tick>fixture_start+60) {
+        done=true;
+        std::fprintf(stderr,"[native CCM ice fixture] no-melt timeout tick=%llu block=%u timer=%u hit=%08x other=%u state=%s step=%u charge=%u\n",
+            static_cast<unsigned long long>(tick),block?unsigned(block->uniqueID):0,
+            block?unsigned(block->mMeltTimer):0,block?unsigned(block->mCollider.hitFlags):0,
+            block?unsigned(block->mCollider.otherOwner):0,pc_player_state_name(p),
+            unsigned(p->mStateStep),unsigned(p->unk_6f4));
+    }
+
+    if(melt_seen && (!block || block->aliveState!=1 || block->mMeltTimer==0)) {
+        daCoin_c *coin=nullptr;double closest=1e30;
+        for(auto *actor=dActor_c::FindWithActorID(0x121,nullptr);actor;
+            actor=dActor_c::FindWithActorID(0x121,actor)) {
+            auto *candidate=static_cast<daCoin_c *>(actor);
+            if(candidate->aliveState!=1)continue;
+            const double distance=std::hypot(double(candidate->mPosX)-p->mPosX,
+                                             double(candidate->mPosZ)-p->mPosZ);
+            if(distance<closest){closest=distance;coin=candidate;}
+        }
+        if(coin && closest>16*4096.0) {
+            const double angle=std::atan2(double(coin->mPosX)-p->mPosX,
+                                          double(coin->mPosZ)-p->mPosZ)-
+                               GetAngleToCamera(0)*6.283185307179586/65536.0;
+            const double magnitude=closest<100*4096.0?12000.0:22000.0;
+            stick_x=static_cast<int16_t>(std::sin(angle)*magnitude);
+            stick_y=static_cast<int16_t>(-std::cos(angle)*magnitude);
+        }
+        if(tick>fixture_start+220 && !done) {
+            done=true;
+            std::fprintf(stderr,"[native CCM ice fixture] coin-timeout tick=%llu alive=%u distance=%.1f\n",
+                static_cast<unsigned long long>(tick),coin?unsigned(coin->aliveState):0,
+                coin?closest/4096.0:-1.0);
+        }
+    }
+
+    int red_coins_alive=0;
+    for(auto *actor=dActor_c::FindWithActorID(0x121,nullptr);actor;
+        actor=dActor_c::FindWithActorID(0x121,actor))
+        if(actor->aliveState==1)++red_coins_alive;
+    if(melt_seen && baseline_red_coins>=0 && red_coins_alive<baseline_red_coins) {
+        done=true;
+        std::fprintf(stderr,"[native CCM ice fixture] red-coin-collected tick=%llu baseline=%d now=%d\n",
+            static_cast<unsigned long long>(tick),baseline_red_coins,red_coins_alive);
+    }
+
+    if(tick>=last_log+5 || tick==fixture_start) {
+        last_log=tick;
+        daCoin_c *coin=nullptr;
+        for(auto *actor=dActor_c::FindWithActorID(0x121,nullptr);actor;
+            actor=dActor_c::FindWithActorID(0x121,actor)) {
+            auto *candidate=static_cast<daCoin_c *>(actor);
+            if(std::abs(candidate->mPosX-(-915*4096))<160*4096 &&
+               std::abs(candidate->mPosZ-2146*4096)<160*4096) {coin=candidate;break;}
+        }
+        std::fprintf(stderr,"[native CCM ice fixture] tick=%llu state=%s step=%u timer=%u charge=%u pos=%d,%d,%d ice=%u melt=%u hit=%08x other=%u coin=%u coin_alive=%u\n",
+            static_cast<unsigned long long>(tick),pc_player_state_name(p),unsigned(p->mStateStep),
+            unsigned(p->mStateTimer),unsigned(p->unk_6f4),p->mPosX,p->mPosY,p->mPosZ,
+            block?unsigned(block->uniqueID):0,block?unsigned(block->mMeltTimer):0,
+            block?unsigned(block->mCollider.hitFlags):0,block?unsigned(block->mCollider.otherOwner):0,
+            coin?unsigned(coin->uniqueID):0,coin?unsigned(coin->aliveState):0);
+    }
+    ntr::input_test_controls(true,buttons,stick_x,stick_y);
+    return true;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
+    if(replay_ccm_ice_interaction(static_cast<Player *>(data_0209f394[0])))return true;
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
     const char *route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
     if(!route_override && replay_book_puzzle_complete && data_0209f2f8==12) {
@@ -5373,6 +5567,17 @@ static bool replay_course_route(const char *route_override=nullptr) {
             ++waypoint;
         }
         return false;
+    }
+    if(std::getenv("SM64DS_PC_TEST_CCM_SLIDE_PATH") && player &&
+       !std::strcmp(pc_player_state_name(player),"St_ButtSlide_Main")) {
+        static uint64_t last_ccm_slide_call_trace=0;
+        const auto tick=ntr::rt_frame();
+        if(tick>=last_ccm_slide_call_trace+60) {
+            last_ccm_slide_call_trace=tick;
+            std::fprintf(stderr,"[native CCM slide call] tick=%llu level=%d waypoint=%u override=%u route=%s\n",
+                static_cast<unsigned long long>(tick),int(data_0209f2f8),replay_course_route_waypoint,
+                unsigned(route_override!=nullptr),route?"present":"missing");
+        }
     }
     if(!route_override && replay_ccm_slide_path(player,route))return true;
     static int logged_level=-1;
@@ -10341,7 +10546,33 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // the route skip forward while the player falls back to the lower floor.
         const char *trapdoor_recovery=std::getenv("SM64DS_PC_TEST_TRAPDOOR_RECOVERY");
         const bool trapdoor_mode=level==46 && jump==3 && trapdoor_recovery && !std::strcmp(trapdoor_recovery,"1");
-        if(horizontal_reached && height_reached && !trapdoor_mode) {
+        // Optional CCM replay: leave the campfire after the original swallow
+        // finishes with a fire charge. The marker is behind the fire's solid
+        // support, so reaching its center is not the interaction's success gate.
+        const bool ccm_fire_captured = level == 10 && waypoint == 18 &&
+            x == 900 && z == -350 && player->mCharacter == 3 &&
+            std::getenv("SM64DS_PC_TEST_CCM_FIRE_RETURN") && player->unk_6f4 != 0 &&
+            !player->mObjInMouth && (!std::strcmp(state, "St_Walk_Main") ||
+                                    !std::strcmp(state, "St_OnWall_Main"));
+        bool ccm_lower_block_melted=false;
+        const bool ccm_lower_test=!route_override && level==10 &&
+            std::getenv("SM64DS_PC_TEST_CCM_SLIDE_PATH") && player->mCharacter==3;
+        // S246's collision-mesh route places the lower ice interaction after
+        // its detour around the wall; these markers follow that authored route.
+        if(ccm_lower_test && waypoint==43) {
+            for(auto *actor=dActor_c::FindWithActorID(18,nullptr);actor;
+                actor=dActor_c::FindWithActorID(18,actor)) {
+                auto *block=static_cast<daObjIceBlock_c *>(actor);
+                if(block->aliveState==1 && std::abs(block->mPosX-(-919*4096))<160*4096 &&
+                   std::abs(block->mPosZ-2146*4096)<160*4096 && block->mMeltTimer>0) {
+                    ccm_lower_block_melted=true;break;
+                }
+            }
+        }
+        const bool ccm_lower_hold=(ccm_lower_test &&
+            ((waypoint==38 && player->unk_6f4==0) ||
+             (waypoint==43 && !ccm_lower_block_melted)));
+        if((horizontal_reached && height_reached && !trapdoor_mode && !ccm_lower_hold) || ccm_fire_captured) {
             // Opt-in Scuttlebug QA: replay the proven ordinary inputs from
             // the same entrance marker on both visits, not from wall time.
             const char *scuttle_cycle=std::getenv("SM64DS_PC_TEST_SCUTTLEBUG_YOSHI_CYCLE");
@@ -10400,7 +10631,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     waypoint,level,x,z,static_cast<unsigned long long>(ntr::rt_frame()));
             ++waypoint;
             if(precise && !maintain_uphill)settle_until=tick+20;
-        } else if(horizontal_reached) {
+        } else if(horizontal_reached && !(level==10 && waypoint>=32 && waypoint<=42 &&
+                                           player->mCharacter==3 && player->mIsAirborne &&
+                                           std::getenv("SM64DS_PC_TEST_CCM_SECOND_RED_ROUTE"))) {
             // Stay under the height target while the normal jump input retries.
             // Horizontal-only routes and their original controls are unchanged.
             sx=0;sy=0;
@@ -10416,6 +10649,14 @@ static bool replay_course_route(const char *route_override=nullptr) {
             const double effective_minimum=maintain_uphill?22000.0:minimum;
             if(magnitude<effective_minimum)magnitude=effective_minimum;
             if(magnitude>22000)magnitude=22000;
+            // Input-only QA: allow a selected run-up to use the controller's
+            // full travel. Normal play and existing replays keep their inputs.
+            if(const char *window=std::getenv("SM64DS_PC_TEST_ROUTE_FULL_STICK_WINDOW")) {
+                unsigned first=0,last=0;char trailing=0;
+                if(std::sscanf(window,"%u:%u%c",&first,&last,&trailing)==2 &&
+                   first<last && last<=4096 && waypoint>=first && waypoint<last)
+                    magnitude=32767;
+            }
             // Isolated comparison of full controller travel on uphill ground.
             // Ground contact is bit 1; cached wall normals are not contact flags.
             const char *full_uphill=std::getenv("SM64DS_PC_TEST_ROUTE_FULL_UPHILL");
@@ -10545,6 +10786,27 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
     }
     buttons|=replay_route_window_buttons(waypoint);
+    // Opt-in input-only QA: wait for actual travel alignment before jumping.
+    // Keep holding an accepted jump through its normal ascent; never alter yaw.
+    if (level == 10 && std::getenv("SM64DS_PC_TEST_CCM_ALIGNED_JUMP")) {
+        static bool launched = false;
+        if (waypoint != 6) launched = false;
+        else {
+            const double bearing = std::atan2(double(x)*4096-player->mPosX,
+                                              double(z)*4096-player->mPosZ);
+            const int target = int(bearing*65536/6.283185307179586);
+            const int error = std::abs(int(static_cast<int16_t>(target-player->mPrevAngleY)));
+            if (!launched && x == -1500 && z == -820 && (buttons & 2) && !player->mIsAirborne &&
+                (player->mClsnFlags & 1) && player->mHorzSpeed > 0 && error <= 0x800) {
+                launched = true;
+                std::fprintf(stderr,"[native aligned jump] tick=%llu yaw=%d desired=%d target=%d error=%d speed=%d pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),int(player->mPrevAngleY),
+                    int(player->mDesiredAngleY),target,error,player->mHorzSpeed,
+                    player->mPosX,player->mPosY,player->mPosZ);
+            }
+            if (!launched) buttons &= ~uint16_t(2);
+        }
+    }
     buttons|=replay_lava_platform_jump(player, waypoint);
     if (level == 14 && std::getenv("SM64DS_PC_TEST_VOLCANO_BRIDGE_JUMP")) {
         // The saved run reaches each edge at a different frame from the first clear.
@@ -16320,6 +16582,7 @@ int main(int argc, char **argv)
     trace("terminating process after native shutdown");
     ExitProcess(0);
 }
+
 
 
 
