@@ -9930,8 +9930,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "23baad7e052eee3fc23e64c532fea1ce3c5e782d4ed9ee77cd47b62a452665bd",
-      "bytes": 23011
+      "sha256": "c1ffec817a0b1807d795e106f53a9dbacbbfd2751e34236103701168e8bad736",
+      "bytes": 23706
     },
     {
       "path": "port/tools/native_kit_data.py",
