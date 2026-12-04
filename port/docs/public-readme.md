@@ -15,6 +15,13 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The [snowman development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-snowman-preview-verified)
+is pinned to source `98d44c1083431869f7187f120c72bbecf36378ac`. Fresh
+reconstruction passed an 8,000-frame muted snowman repeat collection/save check,
+keeping 36 Stars, plus a separate 2,400-frame prepared-Wario startup check.
+Ice-sheet contact and breaking remain unverified. The kit requires your own
+compatible ROM and remains an incomplete diagnostic preview.
+
 - Native Cool, Cool Mountain ice-sheet actor295 is connected with its original
   Wario-only ground-pound rule, Mega-hit path and resources. The build, native
   data audit and all72 host tests pass. A muted prepared-Wario startup verifies
