@@ -6910,8 +6910,8 @@
     },
     {
       "path": "port/docs/native-fish-school-2026-12-05.txt",
-      "sha256": "211720d25a5a2dd49c67c5d9151f306527e71b3f5409dcf80827d8fb3ad270ed",
-      "bytes": 1995
+      "sha256": "ea51ec4888e7389c7255989f47af5d4df08ee683677a783e67120921d2e93298",
+      "bytes": 2152
     },
     {
       "path": "port/docs/native-floor-switch-integration-2026-10-23.txt",
@@ -7370,8 +7370,8 @@
     },
     {
       "path": "port/docs/native-seaweed-2026-12-05.txt",
-      "sha256": "c0b1594c438db266bafc0565f2ae5a6aec2ca85c7dfddade758ab27df34588cb",
-      "bytes": 2094
+      "sha256": "e135543c7aa631d8fd4bf8440f12fd174bed409bafc0863b19b34a6dfdf0f8c8",
+      "bytes": 2237
     },
     {
       "path": "port/docs/native-second-cannon-2026-10-19.txt",
@@ -7620,8 +7620,8 @@
     },
     {
       "path": "port/docs/native-waterfall-mist-2026-12-05.txt",
-      "sha256": "e0ff87f1b147f31c4058ad82858d6c3155eef10533a5640e202366f9b231f52c",
-      "bytes": 1320
+      "sha256": "ea99c51caaf92bbd3d2e2506fd74a8f0abc65e662ac2dbc2224d82aefd550e73",
+      "bytes": 1401
     },
     {
       "path": "port/docs/native-white-door-no-key-2026-12-02.txt",
@@ -7720,8 +7720,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "34fc7a125a4c86c2acff4d509771ff251bd0665482e59ac15d44d1305f9b4b61",
-      "bytes": 46467
+      "sha256": "875910c3fcb5f0fdfd4dbc975240812ce105532cf1beabb185c4dbff95318916",
+      "bytes": 46988
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",

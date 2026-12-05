@@ -15,12 +15,19 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The [waterfall-mist diagnostic kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-05-waterfall-mist-verified)
+is pinned to source `bc918ad027ca98f2a05bdb2f42e9e6e5822f9e36` and must be
+reconstructed using your own compatible ROM. Its fresh-build muted runtime
+check covers one prepared Tall, Tall Mountain lower-waterfall view; the fish
+and seaweed checks below were separate source-build tests, not fresh-kit tests.
+The kit is a diagnostic preview, not a complete game release.
+
 - Current source connects the original waterfall-mist actor197. A muted
   prepared-save Tall, Tall Mountain mission2 run found all 12 authored actors
   alive at three sampled frames. A lower-pool view shows white spray beside
   the waterfall. The native data audit and all 72 host tests passed; both isolated saves stayed
   unchanged. Other placements, course variants and reset remain unverified.
-  Older downloadable kits do not include this actor. See
+  Earlier downloadable kits do not include this actor. See
   `port/docs/native-waterfall-mist-2026-12-05.txt`.
 
 - Current source connects the original seaweed scenery actor296. A muted
@@ -30,8 +37,8 @@ Audio listening accuracy and complete gameplay remain unverified.
   Jolly Roger Bay mission7 run found all four authored seaweed actors; a
   focused deep-water route visibly rendered one model. An original Docks exit
   and mission re-entry recreated eight seaweed actors and showed textured models
-  beside the chest again. A fresh build-kit reconstruction remains open.
-  Older downloadable kits do not contain this change. See
+  beside the chest again. A fresh-kit seaweed runtime check remains open.
+  Earlier downloadable kits do not contain this change. See
   `port/docs/native-seaweed-2026-12-05.txt`.
 
 - Current source connects the original fish-school actor344. A source-built,
@@ -42,8 +49,8 @@ Audio listening accuracy and complete gameplay remain unverified.
   actor-data audit checks the original profile, callback order and resource
   pointers. A separate prepared-save Jolly Roger Bay mission7 run found its
   four spawners and 12 spawned fish, exited cleanly and preserved both saves.
-  Other course placements and a fresh build-kit reconstruction
-  remain unverified. Existing downloads are pinned to earlier revisions and
+  Other course placements and a fresh-kit fish runtime check
+  remain unverified. Earlier downloads are pinned to older revisions and
   do not contain this change. See `port/docs/native-fish-school-2026-12-05.txt`.
 
 The [snowman development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-snowman-preview-verified)

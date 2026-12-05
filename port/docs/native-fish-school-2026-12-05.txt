@@ -29,5 +29,7 @@ This verifies spawning and rendering in two courses and one Docks course
 reset in prepared-save diagnostics. Other course placements, swimming
 interactions, long sessions, manual controller play and full campaign
 progression remain unverified.
-The current source revision has no fresh-folder native build-kit acceptance;
-older downloadable kits do not include this actor integration.
+The ROM-free kit pinned to bc918ad027ca98f2a05bdb2f42e9e6e5822f9e36
+reconstructed and ran a separate muted Tall, Tall Mountain waterfall test.
+These fish course checks were not repeated with that fresh kit; they remain
+source-build evidence. Earlier downloadable kits lack this actor integration.

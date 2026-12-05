@@ -16,6 +16,7 @@ before completing the final route waypoint.
 This verifies native spawning and a visible lower-waterfall spray view in Tall,
 Tall Mountain. It does not establish exact particle timing or appearance
 against retail hardware, the other 11 placements' visibility, other course
-variants, course reset, or full campaign behavior. A fresh-folder ROM-free kit
-reconstruction and public build release remain open. Existing downloads are
-pinned to earlier source revisions and do not include this actor.
+variants, course reset, or full campaign behavior. A ROM-free kit pinned to
+source bc918ad027ca98f2a05bdb2f42e9e6e5822f9e36 was freshly reconstructed
+and passed the same prepared mist view in a separate 7,000-frame muted run.
+Earlier downloads are pinned to older source revisions and lack this actor.

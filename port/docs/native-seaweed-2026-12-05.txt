@@ -30,5 +30,7 @@ This verifies initial spawning and visible rendering in both water courses,
 plus a Docks course reset with visible resource reload. Animation fidelity,
 Bay course reset, long sessions, manual controller play and full campaign
 progression remain open.
-This source revision has not passed a fresh-folder ROM-free kit reconstruction
-or installation check. Earlier downloadable kits do not include this actor.
+The ROM-free kit pinned to bc918ad027ca98f2a05bdb2f42e9e6e5822f9e36
+reconstructed and ran a separate muted Tall, Tall Mountain waterfall test.
+These seaweed course checks were not repeated with that fresh kit; they remain
+source-build evidence. Earlier downloadable kits do not include this actor.
