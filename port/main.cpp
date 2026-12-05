@@ -11518,6 +11518,23 @@ static bool replay_lava_bridge_lifecycle() {
                     static_cast<unsigned long long>(ccm_shell_first_entry),
                     static_cast<unsigned long long>(tick));
             }
+            // The selected Battlefield Mega-brick replay deliberately holds
+            // its first course waypoint until the verified input epoch. Make
+            // the second visit's timed buttons relative to that same epoch.
+            if(course_level==6) {
+                const char *block_target=std::getenv("SM64DS_PC_TEST_BLOCK_TARGET");
+                const char *resume=std::getenv("SM64DS_PC_TEST_ROUTE_RESUME");
+                unsigned held_waypoint=0;unsigned long long held_until=0;
+                if(block_target && !std::strcmp(block_target,"6:15") && resume &&
+                   std::sscanf(resume,"%u:%llu",&held_waypoint,&held_until)==2 &&
+                   held_waypoint==10 && held_until<=tick) {
+                    replay_blizzard_route_clock_shift=tick-held_until;
+                    ntr::input_test_button_schedule_shift(replay_blizzard_route_clock_shift);
+                    std::fprintf(stderr,"[native Mega block cycle] re-entry input shift=%llu anchor=%llu now=%llu\n",
+                        static_cast<unsigned long long>(replay_blizzard_route_clock_shift),
+                        held_until,static_cast<unsigned long long>(tick));
+                }
+            }
             if(course_level==35){replay_lava_bridge_reentered=true;phase=4;return controls();}
             if(course_level==28 && std::getenv("SM64DS_PC_TEST_RAINBOW_REENTRY_READY") && !std::getenv("SM64DS_PC_TEST_RAINBOW_REPEAT_RIDE")){phase=4;return controls();}
             if(course_level==12) {

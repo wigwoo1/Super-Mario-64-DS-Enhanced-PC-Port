@@ -1,7 +1,7 @@
 Block item reward tags - 2026-12-05
 Status: PARTIALLY VERIFIED. The native profiles and source build are connected.
-The Mega Mushroom tag has a physical block-hit, spawn, pickup and growth check;
-course re-entry is not yet accepted. The selected Jolly Roger Bay shell tag
+The Mega Mushroom tag has physical block-hit, pickup and growth checks on two
+visits separated by original course exit and painting re-entry. The selected Jolly Roger Bay shell tag
 passes a physical payout and ride check, including original course re-entry
 and a second shell payout. The Cool, Cool Mountain shell tag now passes two
 selected brick-hit, spawn and short-ride checks separated by original course
@@ -59,7 +59,7 @@ audit and focused replay-path test also pass on this build. These are prepared-s
 diagnostics, not an earned campaign completion. Private screenshots, saves and
 logs remain local.
 
-The course-reentry check remains open. Two focused muted lifecycle replays
+The initial course-reentry check stalled in its test route. Two focused muted lifecycle replays
 entered the original Battlefield mission-4 scene but their input-only route
 stopped at an earlier wall before the Mega block. The first replay used the
 previous absolute-time button pulses; the second removed those pulses after
@@ -76,6 +76,32 @@ state-driven mission selector never entered the course and is not counted as
 a jump result. These are test-route failures, not evidence that the Mega
 reward fails to reset. Stop changing timings without a collision/route review.
 The muted screenshots, logs and isolated saves remain private.
+
+A route-clock comparison explained those old replay failures. The previously
+successful Mega pickup route reached its first Battlefield waypoint at tick
+4953. The lifecycle pilot entered about 980 frames earlier, so fixed-time
+button presses landed at different points. A new opt-in route hold aligned
+the first visit with the verified route. That replay ground-pounded the
+authored brick UID 330 at tick 9569, and the original Exit Course and painting
+re-entry completed at tick 12894. A fresh brick UID 602 and linked Mega tag
+UID 618, param 0x7f, were alive on the second visit. Its first repeat route
+stalled because the button schedule still used first-visit absolute time.
+The test-only lifecycle pilot now shifts that schedule by 7941 frames for
+this selected Mega-block replay; no normal game input rule changed.
+
+The next muted 20500-frame prepared-save mission-4 replay ground-pounded the
+fresh brick UID 602 at tick 17511. The linked tag disappeared, and Mario's
+mIsMega flag changed from 0 to 1 at tick 17660. His three model scales rose
+from 4096 to 12288 (3x) by tick 17730, the effect timer was 600, and ordinary
+walking control returned by tick 17840 while Mega remained active. A muted
+frame at tick 17750 was visually reviewed. The process exited 0 with zero
+audio errors and zero submitted audible samples. All six starting isolated
+save files stayed byte-identical; the two extra files were empty lock files.
+The source build and five focused replay/input/actor smoke tests passed. This
+accepts a second physical Mega reward and growth after original course
+re-entry for the selected prepared-save mission, not a normally earned
+campaign run or all Mega placements. Private screenshots, logs, saves and the
+full executable stay local.
 
 An initial One-Up-tag scene check also remains unverified. The first isolated
 Whomp's Fortress route stalled outside the castle before course entry. A

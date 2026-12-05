@@ -321,7 +321,9 @@ compatible ROM and remains an incomplete diagnostic preview.
   Mushroom and Koopa shell block-item tag profiles are linked and ROM-data
   audited. A prepared mission-4 Mega block produced a rendered mushroom that
   Mario collected; the original growth flag and 3× model scale were verified.
-  Its course re-entry reset remains unverified.
+  After original Exit Course and painting re-entry, a fresh tagged brick
+  paid out a second Mega Mushroom and Mario grew to 3× again in the selected
+  prepared-save mission-4 replay. Other placements remain unverified.
   Selected One-Up and shell tags spawn beside their bricks in Whomp's Fortress
   and Jolly Roger Bay. A prepared Jolly Roger Bay replay breaks the tagged
   brick, spawns a shell and has Mario ride it. A prepared Whomp's Fortress
