@@ -326,6 +326,7 @@ static PcNativeActorProfile pc_goomboss_vanish_profile = {
     (void *)&daKuriKing_c_classInit_KURIKING_VANISH, 199, 23, 0x24800002, 0, 0x100000, 0x3000000, 0x3000000
 };
 extern "C" void *da1up_c_classInit_ONEUPKINOKO();
+extern "C" void *da1up_c_classInit_SCALEUP_KINOKO();
 extern "C" void *daObjTatefuda_c_classInit();
 extern "C" void *daObjC1Hikari_c_classInit();
 extern "C" void *daSetSE_c_classInit();
@@ -449,6 +450,9 @@ static PcNativeActorProfile pc_blue_coin_switch_profile = {
 };
 extern "C" void *daObjPushblock_c_classInit();
 extern "C" void *daObjBlockItemTag_c_classInit_BLK_SLVSTAR_TAG();
+extern "C" void *daObjBlockItemTag_c_classInit_BLK_OKINOKO_TAG();
+extern "C" void *daObjBlockItemTag_c_classInit_BLK_SKINOKO_TAG();
+extern "C" void *daObjBlockItemTag_c_classInit_BLK_GNSHELL_TAG();
 extern "C" void *daObjNumber_c_classInit();
 extern "C" void pc_init_number_resources();
 static PcNativeActorProfile pc_push_block_profile = {
@@ -456,6 +460,15 @@ static PcNativeActorProfile pc_push_block_profile = {
 };
 static PcNativeActorProfile pc_silver_star_block_tag_profile = {
     (void *)&daObjBlockItemTag_c_classInit_BLK_SLVSTAR_TAG,324,322,2,0x60000,0x200000,0x1000000,0
+};
+static PcNativeActorProfile pc_oneup_block_tag_profile = {
+    (void *)&daObjBlockItemTag_c_classInit_BLK_OKINOKO_TAG,321,319,2,0x60000,0x200000,0x1000000,0
+};
+static PcNativeActorProfile pc_mega_block_tag_profile = {
+    (void *)&daObjBlockItemTag_c_classInit_BLK_SKINOKO_TAG,322,320,2,0x60000,0x200000,0x1000000,0
+};
+static PcNativeActorProfile pc_shell_block_tag_profile = {
+    (void *)&daObjBlockItemTag_c_classInit_BLK_GNSHELL_TAG,323,321,2,0x60000,0x200000,0x1000000,0
 };
 extern "C" void *daObjTbox_c_classInit(), *daObjAbuku_c_classInit();
 extern "C" void *daObjShell_c_classInit();
@@ -571,6 +584,9 @@ static PcNativeActorProfile pc_signpost_profile = {
 // Original ONEUPKINOKO descriptor with its native factory.
 static PcNativeActorProfile pc_oneup_profile = {
     (void *)&da1up_c_classInit_ONEUPKINOKO,276,140,3,0x32000,0x12c000,0x1000000,0x1000000
+};
+static PcNativeActorProfile pc_mega_mushroom_profile = {
+    (void *)&da1up_c_classInit_SCALEUP_KINOKO,277,141,3,0x32000,0x12c000,0x1000000,0x1000000
 };
 extern "C" void *daObj1UpLogo_c_classInit();
 static PcNativeActorProfile pc_oneup_logo_profile = {
@@ -1232,6 +1248,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[306] = g_profile_POWER_UP_ITEM;
     data_020a4bb8_storage[345] = &pc_feather_profile;
     data_020a4bb8_storage[276] = &pc_oneup_profile;
+    data_020a4bb8_storage[277] = &pc_mega_mushroom_profile;
     data_020a4bb8_storage[184] = &pc_signpost_profile;
     data_020a4bb8_storage[194] = &pc_crate_profile;
     data_020a4bb8_storage[331] = &pc_oneup_logo_profile;
@@ -1346,6 +1363,9 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[180] = &pc_star_marker_profile;
     data_020a4bb8_storage[192] = &pc_push_block_profile;
     data_020a4bb8_storage[324] = &pc_silver_star_block_tag_profile;
+    data_020a4bb8_storage[321] = &pc_oneup_block_tag_profile;
+    data_020a4bb8_storage[322] = &pc_mega_block_tag_profile;
+    data_020a4bb8_storage[323] = &pc_shell_block_tag_profile;
     data_020a4bb8_storage[329] = g_profile_SECRET_COIN;
     data_020a4bb8_storage[330] = &pc_number_profile;
     data_020a4bb8_storage[13] = &pc_treasure_chest_profile;

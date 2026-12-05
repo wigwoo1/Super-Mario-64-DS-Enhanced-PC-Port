@@ -33,6 +33,19 @@ def transform(text):
         old = 'extern SharedFilePtr data_ov002_0210da18;'
         assert text.count(old) == 1
         text = text.replace(old, 'extern "C" SharedFilePtr data_ov002_0210da18;')
+        # These three variants share the same handles as the native 1-Up,
+        # Mega Mushroom and shell actors. Construct only when uninitialized:
+        # Construct resets a live handle's reference count and file pointer.
+        anchor = 'int daObjBlockItemTag_c::InitResources()\n{'
+        assert text.count(anchor) == 1
+        text = text.replace(anchor, anchor + '''
+    if (actorID == 0x141 && *reinterpret_cast<const unsigned *>(&data_ov002_0210d9d8) == 0)
+        data_ov002_0210d9d8.Construct(0x9c0f);
+    if (actorID == 0x142 && *reinterpret_cast<const unsigned *>(&data_ov002_0210da30) == 0)
+        data_ov002_0210da30.Construct(0x49f);
+    if (actorID == 0x143 && *reinterpret_cast<const unsigned *>(&data_ov002_0210da18) == 0)
+        data_ov002_0210da18.Construct(0x3c7);
+''', 1)
         return ('#include <stddef.h>\n' + text +
                 '\nstatic_assert(sizeof(daObjBlockItemTag_c)==0xdc && '
                 'offsetof(daObjBlockItemTag_c,mActionPending)==0xd6);\n')

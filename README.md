@@ -317,7 +317,12 @@ compatible ROM and remains an incomplete diagnostic preview.
   acceptance.
 - Selected Battlefield question blocks have native underside-hit and reward
   checks for Yoshi's fire, Mario's wings, Luigi's vanish and Wario's metal
-  abilities, including course exit/re-entry. Mario's active-wing refresh also
+  abilities, including course exit/re-entry. The separate One-Up, Mega
+  Mushroom and Koopa shell block-item tag profiles are linked and ROM-data
+  audited. A prepared mission-4 Mega block produced a rendered mushroom that
+  contacted Mario; its visible transformation and reset remain unverified.
+  One-Up and shell physical payouts remain unverified; see
+  `port/docs/native-block-item-tags-2026-12-05.txt`. Mario's active-wing refresh also
   passes after fixing an incomplete native music-call signature. The original
   question-block activation switch now presses, animates, saves and reloads;
   its earned save enables a real Battlefield block reward. Original castle

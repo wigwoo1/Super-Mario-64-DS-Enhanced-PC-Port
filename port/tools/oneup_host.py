@@ -27,8 +27,10 @@ def transform(text):
     extern SharedFilePtr data_ov002_0210da30;
     static bool ready=false;
     if(!ready) {
-        data_ov002_0210d9d8.Construct(0x9c0f);
-        data_ov002_0210da30.Construct(0x49f);
+        if (*reinterpret_cast<const unsigned *>(&data_ov002_0210d9d8) == 0)
+            data_ov002_0210d9d8.Construct(0x9c0f);
+        if (*reinterpret_cast<const unsigned *>(&data_ov002_0210da30) == 0)
+            data_ov002_0210da30.Construct(0x49f);
         ready=true;
     }
 ''', 1)

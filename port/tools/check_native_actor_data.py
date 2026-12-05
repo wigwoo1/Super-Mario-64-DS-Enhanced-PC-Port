@@ -399,13 +399,17 @@ def main():
         if actual[0] != named(factory) or actual[1:] != expected[1:]:
             raise ValueError(f'{profile}: secret mission profile/factory differs from the original')
     print('PASS: original secret trigger, push block and number popup profiles and native factories')
-    block_tag = struct.unpack_from('<IHHIiiii', surface_rom, 0x02108bd8 - surface_base)
-    native_tag = struct.unpack('<IHHIiiii', pe_bytes(
-        args.exe, named('pc_silver_star_block_tag_profile'), 28))
-    if (native_tag[0] != named('daObjBlockItemTag_c_classInit_BLK_SLVSTAR_TAG')
-            or native_tag[1:] != block_tag[1:]):
-        raise ValueError('Silver Star brick tag profile/factory differs from the original')
-    print('PASS: original Silver Star brick tag profile and native factory')
+    for profile, factory, address in (
+        ('pc_oneup_block_tag_profile', 'daObjBlockItemTag_c_classInit_BLK_OKINOKO_TAG', 0x02108bf4),
+        ('pc_mega_block_tag_profile', 'daObjBlockItemTag_c_classInit_BLK_SKINOKO_TAG', 0x02108ba0),
+        ('pc_shell_block_tag_profile', 'daObjBlockItemTag_c_classInit_BLK_GNSHELL_TAG', 0x02108bbc),
+        ('pc_silver_star_block_tag_profile', 'daObjBlockItemTag_c_classInit_BLK_SLVSTAR_TAG', 0x02108bd8),
+    ):
+        original = struct.unpack_from('<IHHIiiii', surface_rom, address - surface_base)
+        native = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named(profile), 28))
+        if native[0] != named(factory) or native[1:] != original[1:]:
+            raise ValueError(f'{profile}: brick tag profile/factory differs from the original')
+    print('PASS: original One-Up, Mega Mushroom, shell and Silver Star brick tag profiles')
     offset = 0x0210d814 - surface_base
     if struct.unpack_from('<4sHH', surface_rom, offset) != (b'CLPS', 8, 1):
         raise ValueError('Unexpected original warp pipe surface table')
@@ -939,6 +943,7 @@ def main():
             ('pc_merry_go_round_profile','daTrsTrap_c_classInit_MERRYGOROUND',63,0x0211ea48),
             ('pc_teresapit_profile','daTrsTrap_c_classInit_TERESAPIT',63,0x0211ea64),
             ('pc_oneup_profile','da1up_c_classInit_ONEUPKINOKO',2,0x02108388),
+            ('pc_mega_mushroom_profile','da1up_c_classInit_SCALEUP_KINOKO',2,0x021083a4),
             ('pc_oneup_logo_profile','daObj1UpLogo_c_classInit',2,0x0210b188),
             ('pc_bookshelf_profile','daTrsTrap_c_classInit_BOOKSHELF',63,0x0211ea2c),
             ('pc_book_switch_profile','daBook_c_classInit_BOOK_SWITCH',20,0x02114898),

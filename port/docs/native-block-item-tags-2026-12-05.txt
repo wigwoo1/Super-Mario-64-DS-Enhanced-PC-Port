@@ -1,0 +1,47 @@
+Block item reward tags - 2026-12-05
+Status: PARTIALLY VERIFIED. The native profiles and source build are connected.
+The Mega Mushroom tag has a physical block-hit, spawn and player-contact check;
+its transformation effect and course re-entry are not yet accepted. The One-Up
+and shell variants still need separate physical reward checks.
+
+The original overlay 2 profiles identify IDs 321 (One-Up tag), 322 (Mega
+Mushroom tag) and 323 (Koopa shell tag). The recovered item-tag class already
+contains their original attachment search and spawn actions. This change
+registers those three existing factories with their original profile fields.
+The original Silver Star tag (324) remains registered.
+
+The host adapter now initializes each shared model handle before a tag first
+loads it. The native One-Up adapter checks whether its shared handle is
+already initialized, since Construct resets the handle's reference count and
+file pointer. The shell adapter already initializes its model at registry
+startup. No reward type, height, block proximity or player-input rule changed.
+
+The current native build links. The ROM-backed actor/data audit checks the
+factory and all seven profile fields against the user's local European Rev 0
+ROM for all four item tags. Of 72 host tests, 71 passed on the full run; the
+real-time scene-clock test missed its threshold on that run and passed when
+repeated alone. This does not establish an in-game reward.
+
+Two muted Battlefield scouts used a protected, isolated one-Star Yoshi save.
+Both entered mission 2. The second explicitly requested mission 5 through
+the test-only selector, but the save exposed only two mission plates, so the
+request was not available. Both scouts ended without audio errors and showed
+the ordinary Battlefield scene; neither exercised the authored Mega Mushroom
+tag in mission 5. Their screenshots and all private saves/logs remain local.
+The mission-2 scouts did not exercise the authored Mega tag. A later prepared
+save allowed the mission-4 test below. The visible Mega transformation and
+course reset still need acceptance. One-Up and shell tags need separate
+physical reward checks.
+
+Later isolated Mario mission-4 replay used a save exposing all seven mission
+plates. It reached the authored brick and tag at (-4845,1000,-750); the brick
+received a real ground-pound and was destroyed at tick 9570. The first run
+revealed that reward actor 277 lacked its native profile. The original Mega
+Mushroom profile was then registered and checked against the local ROM. A
+second muted run showed actor 277 spawning and rendering. A third reached
+player contact at tick 9716: its collision records Mario as the other actor,
+then the mushroom disappears and Mario briefly enters St_NoControl. The
+third run exited 0 with audio errors 0 and muted output. This supports contact,
+but the visible Mega effect has not yet been checked. These are prepared-save
+diagnostics, not an earned campaign completion. Private screenshots, saves and
+logs remain local.

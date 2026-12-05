@@ -10267,6 +10267,17 @@ static bool replay_course_route(const char *route_override=nullptr) {
             dActor_c *block=nullptr;double block_distance=1e100;
             for(auto *candidate=dActor_c::FindWithActorID(block_actor,nullptr);candidate;
                 candidate=dActor_c::FindWithActorID(block_actor,candidate)) {
+                // An opt-in replay can name one authored brick. Otherwise the
+                // normal nearest-block pilot may hit a different brick en route.
+                if(const char *position=std::getenv("SM64DS_PC_TEST_BLOCK_POSITION")) {
+                    int tx=0,ty=0,tz=0;char extra=0;
+                    if(std::sscanf(position,"%d:%d:%d%c",&tx,&ty,&tz,&extra)!=3) {
+                        std::fprintf(stderr,"Invalid test block position: %s\n",position);
+                        std::abort();
+                    }
+                    if(candidate->mPosX!=tx*4096 || candidate->mPosY!=ty*4096 ||
+                       candidate->mPosZ!=tz*4096)continue;
+                }
                 const double bx=double(candidate->mPosX)-player->mPosX;
                 const double by=double(candidate->mPosY)-player->mPosY;
                 const double bz=double(candidate->mPosZ)-player->mPosZ;
@@ -10287,20 +10298,31 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if(block_actor==295 && !block) {
                     ntr::input_test_controls(true,0,0,0);return true;
                 }
-                dActor_c *coin=nullptr;double nearest=500*4096.0;
-                for(auto *a=dActor_c::FindWithActorID(288,nullptr);a;
-                    a=dActor_c::FindWithActorID(288,a)) {
+                int reward_actor=288;
+                if(const char *requested=std::getenv("SM64DS_PC_TEST_BLOCK_REWARD_ACTOR")) {
+                    char extra=0;
+                    if(std::sscanf(requested,"%d%c",&reward_actor,&extra)!=1 ||
+                       (reward_actor!=276 && reward_actor!=277 && reward_actor!=285)) {
+                        std::fprintf(stderr,"Invalid test block reward actor: %s\n",requested);
+                        std::abort();
+                    }
+                }
+                const double radius=(reward_actor==288?600:3000)*4096.0;
+                dActor_c *reward=nullptr;double nearest=(reward_actor==288?500:3000)*4096.0;
+                for(auto *a=dActor_c::FindWithActorID(reward_actor,nullptr);a;
+                    a=dActor_c::FindWithActorID(reward_actor,a)) {
                     if(a->aliveState!=1 || std::hypot(double(a->mPosX)-reward_x,
-                       double(a->mPosZ)-reward_z)>600*4096.0)continue;
+                       double(a->mPosZ)-reward_z)>radius)continue;
                     double d=std::hypot(double(a->mPosX)-player->mPosX,double(a->mPosZ)-player->mPosZ);
-                    if(d<nearest){nearest=d;coin=a;}
+                    if(d<nearest){nearest=d;reward=a;}
                 }
                 sx=sy=0;
-                if(coin) {
-                    double angle=std::atan2(double(coin->mPosX)-player->mPosX,
-                        double(coin->mPosZ)-player->mPosZ)-GetAngleToCamera(0)*6.283185307179586/65536.0;
-                    sx=static_cast<int16_t>(std::sin(angle)*18000);
-                    sy=static_cast<int16_t>(-std::cos(angle)*18000);
+                if(reward) {
+                    double angle=std::atan2(double(reward->mPosX)-player->mPosX,
+                        double(reward->mPosZ)-player->mPosZ)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                    const int speed=reward_actor==288?18000:27000;
+                    sx=static_cast<int16_t>(std::sin(angle)*speed);
+                    sy=static_cast<int16_t>(-std::cos(angle)*speed);
                 }
                 ntr::input_test_controls(true,0,sx,sy);return true;
             }

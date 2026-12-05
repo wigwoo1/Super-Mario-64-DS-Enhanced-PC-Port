@@ -6584,6 +6584,11 @@
       "bytes": 2714
     },
     {
+      "path": "port/docs/native-block-item-tags-2026-12-05.txt",
+      "sha256": "7b2fe9fc292cfd9da668e695741d042f0d59c053dfb0df7f17fe561ca8801a65",
+      "bytes": 3009
+    },
+    {
       "path": "port/docs/native-block16-verified-2026-10-23.txt",
       "sha256": "014ca22e6aa5e76db34b3faf884127e598d13cbdaf16b0415933b8d9f0a13d9f",
       "bytes": 4260
@@ -7720,8 +7725,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "875910c3fcb5f0fdfd4dbc975240812ce105532cf1beabb185c4dbff95318916",
-      "bytes": 46988
+      "sha256": "d8cd08fcded2fc8636fe7257945d6d2883b28132c610b55bccb1297581318bdf",
+      "bytes": 47353
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7875,8 +7880,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "a5b9de3ee1ca21b043f97df683e3c4e0924cea87a08aec6bcc63d83fab4d5d19",
-      "bytes": 83241
+      "sha256": "8049566c1a5a5396c61ce2b35e6ab8a0cf51849e17eb30055b51a3efb459c504",
+      "bytes": 84369
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8350,8 +8355,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "9ef7943d2d5fac7e9cc954e078a67c47476644cd2347d643477f7bed14635d14",
-      "bytes": 1006545
+      "sha256": "73fb61bf923acd1f2fcc377c9dc9a3d43dacd65591027226cdc3108d583a2310",
+      "bytes": 1007935
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9385,8 +9390,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "1a5d19b9f6076465b09516f6a90d81097c444f7c1bf3a3aef112c3bcc686f2bf",
-      "bytes": 80337
+      "sha256": "42014486aa244ac22322fe9f98cbfecc679d3aa5251db8c84bcae7ed39881af1",
+      "bytes": 80588
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9550,8 +9555,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "de9fcbdc3a2e580d2dfa48e3bf6bd12688447a3d34ff88f1d93a77cb10b9e256",
-      "bytes": 123231
+      "sha256": "66971708b0036bb91b6a8f914234b39c986235bc3529602054992ac160d44d8b",
+      "bytes": 123700
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9995,8 +10000,8 @@
     },
     {
       "path": "port/tools/oneup_host.py",
-      "sha256": "2d8b00800dcf7be5a04a7741741fa8b40371d47b76a1d585a9054ded5b8f5e06",
-      "bytes": 5058
+      "sha256": "be534a260e877e8650be32b77525381dd0463e251f7234a882ebf71097f6fae3",
+      "bytes": 5218
     },
     {
       "path": "port/tools/overlay1_image.py",
@@ -10105,8 +10110,8 @@
     },
     {
       "path": "port/tools/reward_host.py",
-      "sha256": "531321b1dcba16e2c13edad01d29674d94a27c64ace30900a9e9451aa6b0c1d4",
-      "bytes": 10732
+      "sha256": "55eaa0f02e9ab679dac704c56c38dd27f3532bd301f2ed1911a4be07da3d8169",
+      "bytes": 11534
     },
     {
       "path": "port/tools/romdata.py",
