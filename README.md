@@ -328,6 +328,10 @@ compatible ROM and remains an incomplete diagnostic preview.
   replay breaks the upper One-Up brick, spawns the green mushroom and raises
   Mario's life count from 4 to 5. After original Exit Course and painting
   re-entry, the brick resets and a second pickup raises lives from 5 to 6.
+  A separate replay breaks the lower Whomp's Fortress One-Up brick and
+  physically collects its mushroom, raising lives from 4 to 5. After an
+  original Exit Course and painting re-entry, this lower brick resets and
+  a second physical pickup raises lives from 5 to 6.
   In a selected Jolly Roger Bay course cycle, the shell brick also resets and
   Mario rides a second shell after painting re-entry. Other One-Up and shell
   placements remain unverified. See

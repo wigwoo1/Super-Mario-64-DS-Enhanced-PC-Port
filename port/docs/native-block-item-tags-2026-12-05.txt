@@ -6,7 +6,9 @@ passes a physical payout and ride check, including original course re-entry
 and a second shell payout. The upper Whomp's Fortress One-Up
 tag now passes a physical payout and life-counter check. Its other placements
 remain open. The same upper brick and One-Up reward also reset after an
-original Exit Course and painting re-entry.
+original Exit Course and painting re-entry. The lower Whomp's Fortress
+One-Up brick also passes physical payout, pickup and repeat collection
+after an original course re-entry.
 
 The original overlay 2 profiles identify IDs 321 (One-Up tag), 322 (Mega
 Mushroom tag) and 323 (Koopa shell tag). The recovered item-tag class already
@@ -117,8 +119,8 @@ had risen from 4 to 5. The second muted run reproduced the hit, spawn and
 pickup, exited 0 with zero audio errors, and kept both nonempty copied saves
 byte-identical to its starting fixture. The first long run also exited 0,
 reported zero audio errors and preserved its copied saves. These are selected
-prepared-save mission-1 checks; the lower One-Up brick, other authored scenes,
-and full campaign remain unverified.
+prepared-save mission-1 checks; other authored scenes and full campaign
+remain unverified.
 Private frames, logs and saves stay local.
 
 A muted prepared-save lifecycle replay used the original Exit Course menu at
@@ -136,6 +138,34 @@ to their seed. This accepts a second physical One-Up payout after course
 re-entry for this selected brick; other One-Up placements and shell-tag
 placements still need tests. Private screenshots, logs and saves stay
 local.
+
+A separate 5800-frame muted prepared-save mission-1 replay crossed the
+fortress's moving platforms and jumped over the fence onto the lower grass.
+Mario ground-pounded the authored lower brick at (3945,100,-4905), actor 15
+UID 58; its linked One-Up tag, actor 321 param 0x71 UID 165, disappeared.
+The spawned green mushroom, actor 276 UID 167, was visible in the tick-4600
+census. Frame 5000 shows the lower brick gone and the original HUD increasing
+from four to five lives after physical pickup. The process exited 0, had zero
+audio errors with output muted, and all nonempty copied saves matched the
+starting seed. The first course-entered lower-area replay stopped at the
+fence because its jump began too early; a later run cleared the fence but
+ended its input route before the block pilot could finish. A corrected
+lower-ground marker and continuation produced this accepted result. Course
+re-entry had not yet been checked in that first run.
+Private screenshots, logs and saves stay local.
+
+A later 12300-frame muted replay collected this same lower One-Up, selected
+the original Exit Course at tick 4800, returned to the castle at 5144 and
+re-entered the painting at 6996. The authored lower brick and tag reappeared
+at their original position with fresh actor UIDs 291 and 398, compared with
+58 and 165 on the first visit. Mario crossed the moving platforms and fence
+again, ground-pounded the fresh brick around tick 9790, and collected its
+second One-Up: frame 11200 shows the lower brick gone and six lives, versus
+five after the first pickup and four before it. The process exited 0 with
+zero audio errors and all eight isolated save files matching their starting
+copies. This verifies reset and repeat payout for this selected lower brick.
+Other authored placements and normally earned course access remain open.
+Private screenshots, logs and saves stay local.
 
 A separate selector-state-driven Jolly Roger Bay mission-1 run found the
 Koopa-shell tag (actor 323, param 0x7f) and its paired brick (15) alive at
@@ -162,3 +192,16 @@ the seed. An earlier first-cycle scout completed course re-entry but did not
 break the brick because its test-only approach radius was too short; it is
 not reward evidence. Other authored shell placements and a long ride after
 re-entry remain unverified. These screenshots, logs and saves stay local.
+
+The other authored shell tag is present in a selected Cool, Cool Mountain
+mission-1 scene. A muted actor census at tick 5800 found actor 323 param
+0x7f UID 330 at (-3359,-1405,1279), paired with brick actor 15 UID 263
+at (-3361,-1405,1280). The tag and brick positions differ by a few units;
+the exact brick position matters to the opt-in block test. This is spawn
+evidence only. A replay based on an earlier lower-mountain route first missed
+the uphill ledge when its original input options were omitted. With those
+options restored, one focused run still missed the uphill handoff; a delayed
+prefix crossed it, but the full route later fell before reaching the brick.
+No Cool, Cool Mountain block hit, shell payout or ride has been verified.
+The two focused route outcomes warrant a movement/collision review before
+another full replay. Private screenshots, logs and saves stay local.
