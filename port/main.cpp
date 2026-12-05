@@ -6159,10 +6159,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if (distance<best) {target=a;best=distance;}
             }
             if (!target) {
-                if (!cleared_at)cleared_at=now;
-                const uint64_t clear_delay=(saw_course_reentry &&
-                    std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT")) ? 270 : 90;
-                if (now-cleared_at==clear_delay) {
+                const bool payout_phase=saw_course_reentry &&
+                    std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT");
+                // The egg is carried after swallowing. Absence of floor coins
+                // cannot finish this QA waypoint until the ordinary spit input
+                // has been sent and the reward has had time to land.
+                if (payout_phase && !egg_attack_done) cleared_at=0;
+                else if (!cleared_at) cleared_at=now;
+                const uint64_t clear_delay=payout_phase ? 270 : 90;
+                if (cleared_at && now-cleared_at>=clear_delay) {
                     std::fprintf(stderr,"[native Moneybags replay] no remaining reward actors tick=%llu uid=%u; advancing route\n",
                         static_cast<unsigned long long>(now),uid);
                     ++waypoint;
@@ -6249,6 +6254,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
         static int payout_coin_baseline=-1;
         static int payout_anchor_x=0, payout_anchor_y=0, payout_anchor_z=0;
         static bool payout_collecting=false;
+        static bool pond_payout_done=false;
         static uint64_t payout_slide_jump_tick=0;
         static bool payout_seen_reentry=false;
         static std::vector<unsigned> preexisting_coin_ids, payout_coin_ids;
@@ -6260,13 +6266,17 @@ static bool replay_course_route(const char *route_override=nullptr) {
             payout_seen_reentry=true;uid=0;launch=0;pond_bounce=0;
             payout_collect_tick=0;payout_coin_baseline=-1;
             payout_anchor_x=payout_anchor_y=payout_anchor_z=0;
-            payout_collecting=false;payout_slide_jump_tick=0;
+            payout_collecting=false;pond_payout_done=false;payout_slide_jump_tick=0;
             preexisting_coin_ids.clear();payout_coin_ids.clear();
             std::fprintf(stderr,"[native Spindrift payout] reset on course reentry tick=%llu\n",
                 static_cast<unsigned long long>(now));
         }
         constexpr double angle_unit=6.283185307179586/65536.0;
         const bool collect_spindrift_coins=std::getenv("SM64DS_PC_TEST_SPINDRIFT_COINS")!=nullptr;
+        if(pond_spindrift && collect_spindrift_coins && pond_payout_done) {
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
         if(payout_coin_baseline<0) {
             payout_coin_baseline=data_0209f358[player->mPlayerNo];
             for(auto *coin=dActor_c::FindWithActorID(288,nullptr);coin;
@@ -6292,7 +6302,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(data_0209f358[player->mPlayerNo]>=payout_coin_baseline+3 && payout_coin_ids.size()==3) {
                 std::fprintf(stderr,"[native Spindrift payout] three coins collected tick=%llu before=%d after=%d\n",
                     static_cast<unsigned long long>(now),payout_coin_baseline,int(data_0209f358[player->mPlayerNo]));
-                ++waypoint;
+                if(pond_spindrift) pond_payout_done=true;
+                else ++waypoint;
                 ntr::input_test_controls(true,0,0,0);
                 return false;
             }
@@ -6393,12 +6404,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if (launch && !std::strcmp(state,"St_Spin_Main")) {
             std::fprintf(stderr,"[native Spindrift replay] spin tick=%llu uid=%u\n",
                          static_cast<unsigned long long>(now),uid);
-            if (pond_spindrift) {
-                pond_bounce=now;
-                ntr::input_test_controls(true,2,0,0);
-                return true;
-            }
-            if(snowfield_spindrift && collect_spindrift_coins) {
+            if(collect_spindrift_coins) {
                 payout_collecting=true;
                 payout_collect_tick=now;
                 payout_coin_baseline=data_0209f358[player->mPlayerNo];
@@ -6415,6 +6421,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 std::fprintf(stderr,"[native Spindrift payout] collect start tick=%llu uid=%u baseline=%d spawned=%u\n",
                     static_cast<unsigned long long>(now),uid,payout_coin_baseline,unsigned(payout_coin_ids.size()));
                 ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
+            if (pond_spindrift) {
+                pond_bounce=now;
+                ntr::input_test_controls(true,2,0,0);
                 return true;
             }
             ++waypoint;

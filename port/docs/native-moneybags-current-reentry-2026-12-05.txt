@@ -1,0 +1,30 @@
+2026-12-05 current-build Snowman's Land Moneybags re-entry and reward check.
+
+The isolated muted Mission 6 replay used the original castle/painting route.
+Yoshi swallowed the first Moneybags UID197 at tick10417, exited the course,
+and re-entered it at tick15054. A new Moneybags UID429 was swallowed at
+tick16777. The ordinary Yoshi attack input spat its reward egg at ticks
+16958-16966. Five distinct physical yellow coin actors, UIDs530-534, were
+collected at ticks17100,17124,17150,17212 and17218. The course coin count
+rose from0 to5. The total Power Star count remained50. The player returned
+to ordinary movement and the isolated save payloads stayed byte-identical.
+
+The tested native executable has SHA256
+79B5556DA16532FF79FC94FE660B9C6119E280FAB64CE6615204AB907670320E.
+The build and three focused replay/input/save smoke tests passed. The runtime
+exited0 with muted output, zero submitted audible samples, and zero audio
+errors. Screenshots at ticks17000 and18500 were reviewed and shown in chat;
+they remain private. The acceptance checker and full proof are local at
+work/check-moneybags-current-build-r50-20261205.py and
+work/moneybags-current-build-r50-reentry-five-coins-verification-20261205.json.
+
+An earlier R49 case omitted the existing payout flag from its case name, so
+the runner skipped the egg-spit input. R49 exited cleanly but is not payout
+evidence. The opt-in Moneybags test pilot now starts its no-coin timeout only
+after it sends the ordinary egg-spit input. The production Moneybags actor,
+Yoshi, coin rewards and save logic were not changed by that QA correction.
+
+This is selected-encounter acceptance on a prepared Mission 6 save, not a
+whole-campaign, other-character, all-placement or stable-install claim. No
+ROM-derived assets, generated data, saves or private screenshots are part of
+the public source documentation.

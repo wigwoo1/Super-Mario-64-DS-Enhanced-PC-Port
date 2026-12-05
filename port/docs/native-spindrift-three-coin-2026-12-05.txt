@@ -32,3 +32,26 @@ This proves the selected physical payout over one original course re-entry.
 Other Spindrifts, full-campaign coverage and a stable install remain separate
 acceptance work. No ROM-derived data or private screenshots belong in the
 public source export.
+
+Second surveyed placement, west pond (2026-12-05): The older original
+Mission 4 Star route had already shown that its first Spindrift spawned three
+coin actors, but followed the bounce toward the Star without collecting them.
+An opt-in coin-test branch now uses the same ordinary input chase at this
+placement; the default pond Star route is unchanged. On current EXE
+693126762EB185B90FA3F3C147BB53897B63A261B2DCAA062931D00AC44A57D6,
+Yoshi triggered the original spin from UID223 at tick9733. The three native
+yellow coins UIDs299-301 spawned then; physical pickups at ticks9895,9957
+and9959 raised the course count 0->1->2->3. Power Star total stayed48, all
+four isolated save payloads remained byte-identical, the 12000-frame process
+exited0 with muted output/audio errors0, and the native build plus three
+focused replay/input/save tests passed. Screenshot10000 shows the three-coin
+HUD and remains private. Local strict proof is
+work/snowland-pond-spindrift-three-coin-r2-verification-20261205.json.
+
+Post-payout survival is not accepted. In two focused QA route attempts,
+Yoshi entered the pond and later reached St_DeadPit_Main; one attempt kept
+the older follow-up steering and the next released input after coin three.
+Screenshot11500 shows him underwater with an empty power meter. Whether a
+safe swimming exit can be reached from the reward pickup position needs a
+separate route and collision review. This is not evidence of a native
+Spindrift reward defect or a full Mission 4 clear on the current build.

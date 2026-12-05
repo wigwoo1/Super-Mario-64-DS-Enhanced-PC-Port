@@ -7149,6 +7149,11 @@
       "bytes": 1306
     },
     {
+      "path": "port/docs/native-moneybags-current-reentry-2026-12-05.txt",
+      "sha256": "5e394bfb633f05c354a131c6f7b9848953fcc4f32ce91dca4c510a77312ee057",
+      "bytes": 1857
+    },
+    {
       "path": "port/docs/native-mri-course-reentry-2026-10-30.txt",
       "sha256": "4217dc8c797c49f98ef8c043de312bdf4973ea91874a7852fe0a83b1f137ff71",
       "bytes": 1613
@@ -7475,8 +7480,8 @@
     },
     {
       "path": "port/docs/native-spindrift-three-coin-2026-12-05.txt",
-      "sha256": "891554f14a6eda5c8c794d7f0ac458e4677f23bdeb770eefbdb8a7b5af5bdce5",
-      "bytes": 2165
+      "sha256": "b8b0e3aa6da1ac66bc505a80da23620f8d17f7f96da2c0885b88a4fdb9a6f767",
+      "bytes": 3683
     },
     {
       "path": "port/docs/native-stage-options-controller-2026-10-20.txt",
@@ -8330,8 +8335,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "00b47a52784efd5f61fd68a82835fa8b557bd673b9127c3697592f5b0d7c3ac2",
-      "bytes": 1002702
+      "sha256": "9a7f355d5d0ff3849fcc8205025f88b7909c5793aff21c4538402302d5682383",
+      "bytes": 1003339
     },
     {
       "path": "port/ntr/audio.cpp",
