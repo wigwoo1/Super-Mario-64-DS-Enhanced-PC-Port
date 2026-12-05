@@ -11384,6 +11384,7 @@ static bool replay_lava_bridge_lifecycle() {
     }
     const unsigned mission_target=lifecycle_mission ? lifecycle_mission-1 : unsigned(pc_test_mission()-1);
     static int phase=0;static uint64_t began=0,jumpUntil=0,nextJump=0;
+    static uint64_t ccm_shell_first_entry=0;
     const auto tick=ntr::rt_frame();
     auto event=[&](const char *name){std::fprintf(stderr,"[native lava bridge lifecycle] %s tick=%llu level=%d phase=%d\n",name,static_cast<unsigned long long>(tick),int(data_0209f2f8),phase);};
     if(phase>=4){
@@ -11392,6 +11393,15 @@ static bool replay_lava_bridge_lifecycle() {
         return false;
     }
     if(!phase) {
+        // The selected CCM shell cycle replays timed inputs after the
+        // original painting re-entry. Record the first playable course tick
+        // so its route holds and button pulses keep their relative timing.
+        if(course_level==10 && std::getenv("SM64DS_PC_TEST_BLOCK_TARGET") &&
+           !ccm_shell_first_entry && data_0209f2f8==course_level) {
+            auto *first=static_cast<Player *>(data_0209f394[0]);
+            if(first && first->aliveState==1 && !first->mIsNoControl &&
+               !first->mIsControlDisabled)ccm_shell_first_entry=tick;
+        }
         // The initial course selector can appear much later than the early
         // boot button pulses when shaders/assets are cold. For the
         // opt-in re-entry replays, select the requested mission from the
@@ -11493,6 +11503,15 @@ static bool replay_lava_bridge_lifecycle() {
         }
         if(data_0209f2f8==course_level && ready) {
             phase=3;began=tick;event("original-course-reentry");
+            if(course_level==10 && ccm_shell_first_entry &&
+               std::getenv("SM64DS_PC_TEST_BLOCK_TARGET")) {
+                replay_blizzard_route_clock_shift=tick-ccm_shell_first_entry;
+                ntr::input_test_button_schedule_shift(replay_blizzard_route_clock_shift);
+                std::fprintf(stderr,"[native CCM shell cycle] re-entry input shift=%llu first=%llu now=%llu\n",
+                    static_cast<unsigned long long>(replay_blizzard_route_clock_shift),
+                    static_cast<unsigned long long>(ccm_shell_first_entry),
+                    static_cast<unsigned long long>(tick));
+            }
             if(course_level==35){replay_lava_bridge_reentered=true;phase=4;return controls();}
             if(course_level==28 && std::getenv("SM64DS_PC_TEST_RAINBOW_REENTRY_READY") && !std::getenv("SM64DS_PC_TEST_RAINBOW_REPEAT_RIDE")){phase=4;return controls();}
             if(course_level==12) {

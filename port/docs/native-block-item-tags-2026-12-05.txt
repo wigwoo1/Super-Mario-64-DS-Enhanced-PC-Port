@@ -3,7 +3,9 @@ Status: PARTIALLY VERIFIED. The native profiles and source build are connected.
 The Mega Mushroom tag has a physical block-hit, spawn, pickup and growth check;
 course re-entry is not yet accepted. The selected Jolly Roger Bay shell tag
 passes a physical payout and ride check, including original course re-entry
-and a second shell payout. The upper Whomp's Fortress One-Up
+and a second shell payout. The Cool, Cool Mountain shell tag now passes a
+selected brick-hit, spawn and short-ride check; its long ride and course
+re-entry remain open. The upper Whomp's Fortress One-Up
 tag now passes a physical payout and life-counter check. Its other placements
 remain open. The same upper brick and One-Up reward also reset after an
 original Exit Course and painting re-entry. The lower Whomp's Fortress
@@ -190,18 +192,55 @@ UID 528) shown in frame 6100. The 7200-frame process exited 0, reported
 zero audio errors, and left both nonempty isolated saves byte-identical to
 the seed. An earlier first-cycle scout completed course re-entry but did not
 break the brick because its test-only approach radius was too short; it is
-not reward evidence. Other authored shell placements and a long ride after
-re-entry remain unverified. These screenshots, logs and saves stay local.
+not reward evidence. A long ride after re-entry remains unverified. The
+Cool, Cool Mountain placement is tested separately below. These screenshots,
+logs and saves stay local.
 
 The other authored shell tag is present in a selected Cool, Cool Mountain
 mission-1 scene. A muted actor census at tick 5800 found actor 323 param
 0x7f UID 330 at (-3359,-1405,1279), paired with brick actor 15 UID 263
 at (-3361,-1405,1280). The tag and brick positions differ by a few units;
-the exact brick position matters to the opt-in block test. This is spawn
-evidence only. A replay based on an earlier lower-mountain route first missed
+the exact brick position matters to the opt-in block test. This initial
+census was spawn evidence only. A replay based on an earlier lower-mountain route first missed
 the uphill ledge when its original input options were omitted. With those
 options restored, one focused run still missed the uphill handoff; a delayed
 prefix crossed it, but the full route later fell before reaching the brick.
-No Cool, Cool Mountain block hit, shell payout or ride has been verified.
-The two focused route outcomes warrant a movement/collision review before
+At that point no Cool, Cool Mountain block hit, shell payout or ride had
+been verified. The two focused route outcomes warranted a movement/collision review before
 another full replay. Private screenshots, logs and saves stay local.
+
+An additional movement review compared the failed Mario path with an older
+successful Yoshi red-coin route to the upper ledge. Two first follow-ups
+omitted the saved route-resume and button-window settings; they stuck at the
+earlier slide wall and do not test the later jump. With those settings
+restored, the corrected Mario replay matched the earlier lower route through
+waypoint 110 at tick 4756. Delaying his jump beyond tick 5580 did not help:
+he left the supported lift/slope path at tick 5605 near
+(-2743,-2763,6296), entered the pit and returned to the castle. In the
+earlier run, the tick-5580 jump rose briefly but also landed short of the
+upper ledge and fell. The older Yoshi replay reached that ledge by a
+different route with different approach settings and cannot establish that
+Mario can make the same jump. The corrected 8000-frame muted run exited 0,
+reported zero audio errors, and left all eight isolated save copies
+unchanged. Comparing sampled positions found that the QA pilot resumed walking
+at tick 5520 while the moving lift was still climbing; Mario walked off at
+tick 5605. In the earlier successful Yoshi route, the pilot waited until the
+lift carried him much higher before resuming. This was a test-input timing
+problem, not evidence that the normal lift collision was broken. Private
+screenshots, logs and saves stay local.
+
+With the Mario pilot's second route resume delayed to tick 5725, an
+8500-frame muted prepared-save mission-1 replay stayed aboard the original
+lift and reached the upper ledge at tick 5834. Mario continued down the
+lower path, then ground-pounded the exact authored brick actor 15 UID 263
+at (-3361,-1405,1280) at tick 7199. The linked shell tag actor 323 param
+0x7f UID 330 was present before the hit and absent afterward. The spawned
+green shell actor 285 UID 342 was alive at tick 7400; Mario entered
+St_Shell_Main by tick 7240 and remained in that state through tick 7670.
+The opt-in input pilot subsequently steered the shell off the mountain,
+and Mario returned to the castle. This verifies the selected block hit,
+original shell payout and short ride, not a safe long ride or reset after
+course re-entry. The process exited 0 with zero audio errors and output
+muted; all eight isolated save copies were unchanged. Screenshots, actor
+traces, logs and saves stay local. Other characters and a normally earned
+course approach remain unverified.
