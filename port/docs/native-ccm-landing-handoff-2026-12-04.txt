@@ -1,0 +1,62 @@
+CCM replay landing handoff (2026-12-04)
+
+An explicit automation-only waypoint window now allows a grounded player to
+consume one marker passed during a jump. Previously, the slide-path helper
+returned early during ordinary walking, so the replay turned back toward the
+missed marker and triggered an original icy-floor slide.
+
+The new handoff is separate from the existing slide-path helper. It requires
+outdoor CCM, Yoshi, automation and the explicit handoff window, ground contact,
+a walking/waiting/jump state, a valid incoming lane, height separation <=200,
+lateral separation <=max(160, marker radius), and forward overshoot <=600.
+It changes only the replay cursor and submits one neutral controller frame.
+The original slide cursor and original game physics/collision/reward code are
+unchanged. Without the new replay option, the previous route is preserved.
+
+Build and four focused replay/input/input-state/clock tests passed. In a
+16500-frame muted run, 2511 state samples through tick12550 exactly matched
+the earlier route across level, player position/state, input, red-coin count
+and Star count. Marker120 handed off at12554, and marker121 was reached12582
+without the former backward turn. All eight red coins and Star spawning were
+retained. Exit0, no audio-engine errors or audible output samples.
+
+Two later route variants still failed to reach the Star. Turning downhill
+triggered sliding, and jumping on the icy incline entered the original short
+slope-hop state. These failures do not certify Star collection or saving.
+All test evidence remains private. No installation, new release or complete
+campaign acceptance is asserted. Next work is the late takeoff/approach,
+then physical Star contact, original saving, reload and duplicate credit.
+
+
+2026-12-05 follow-up: first collection and saving verified
+
+The late route now takes off near the end of the shallow launch surface,
+keeps Yoshi's flutter input held, and releases/represses jump after reaching
+the flat shelf. The original jump and slide state machines remain unchanged.
+The opt-in landing handoff also permits actual grounded arrival at the next
+small-radius marker, within 80 horizontal and 100 vertical units.
+
+The replay steering now accounts for negative horizontal speed: within the
+explicit landing window, with automation enabled, it adds a half-turn to the
+stored movement heading before calculating steering error. This corrects the
+pilot's interpretation of backward travel; it does not write player movement,
+physics, collision, or reward state. Outside that window behavior is unchanged.
+
+S288 completed 16500 muted frames with exit zero and no audio errors. Its first
+2531 sampled states through tick12650 matched S287. All eight original red
+coins were collected; the original Power Star was physically contacted and
+passed through collection states5/6/7. Original saving committed, course3's
+Star mask changed4->20, and total saved Stars changed32->33. Other Star credits
+were unchanged. Save CRC/backup, return to castle, idle and restored control
+checks passed. Build and four focused input/replay/clock tests passed.
+
+This uses a prepared access save, not a complete campaign playthrough.
+Fresh-process reload and repeat collection without duplicate credit remain
+pending. No public kit or stable installation is certified by this note.
+
+Fresh-process repeat S289 also passed: loaded the saved33Stars, collected all
+eight red coins again, physically collected the same Star through original
+collection states, and committed the original save. Total remained33 and
+course3mask remained20; other credits unchanged. All repeat assertions passed,
+including CRC/backup, muted audio, zero errors, castle return and idle control.
+This closes this prepared-save first/repeat acceptance, not campaign completion.

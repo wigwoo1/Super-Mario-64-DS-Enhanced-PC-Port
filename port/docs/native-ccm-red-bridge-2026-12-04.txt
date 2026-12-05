@@ -55,3 +55,26 @@ acceptance behavior is unchanged. Build and four focused tests passed. A
 9500-frame muted full six-coin route resumed at tick 8560 and reached the lower
 ski-lift landing, finishing idle with all six coins and unchanged saves.
 The lift ride and final two red coins were not tested in this checkpoint.
+
+Yoshi lift ride: a 12500-frame muted continuation passed six red coins and
+boarding. Grounded lift contact spans 2255.9 units of vertical travel and
+three direction reversals; 701 sampled states match neutral input with
+grounded lift contact. Final control remains enabled, 32 Stars and all four
+save/backup payloads unchanged, exit zero, zero audio errors/audible samples.
+Screenshot inspected. Upper dismount and the last two coins remain separate
+unverified steps. No new game-code change or build was needed for this run.
+
+Seventh coin verified:11000 muted frames retain the full six-coin prefix,
+ride the lift, jump onto the upper bank and collect its red coin. Final
+grounded idle with control enabled,14 course coins/one red remaining,32
+Stars and all four saves/backups unchanged; exit zero and no audio errors
+or audible samples. Screenshot inspected. No additional game code needed.
+The final red coin, spawned Power Star and save/reload remain unverified.
+
+Eight-coin checkpoint verified:13500 muted frames. Longer ordinary jump
+button holds and a corrected approach clear the upper landing steps; the
+last red coin is collected and the original Power Star spawns and settles.
+Final normal grounded idle,16 coins/no red coins remaining,32 Stars and
+all four saves unchanged; exit zero/no audio errors or audible samples.
+Screenshot inspected. Star collection/save/reload remain unverified.
+Only test inputs changed; original movement/collision/reward code unchanged.

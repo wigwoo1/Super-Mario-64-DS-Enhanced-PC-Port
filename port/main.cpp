@@ -4527,6 +4527,60 @@ static bool replay_ccm_indoor_slide_path(Player *p, const char *route) {
     return true;
 }
 
+// Opt-in replay landing handoff. Its explicit waypoint window keeps earlier
+// fire/ice interactions and fixed lift timing on the verified input route.
+// No player state, position, collision, reward or slide cursor is modified.
+static bool replay_ccm_landing_handoff(Player *p, const char *route) {
+    const char *window=std::getenv("SM64DS_PC_TEST_CCM_LANDING_HANDOFF");
+    const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    if(!window || !automation || std::strcmp(automation,"1") ||
+       !std::getenv("SM64DS_PC_TEST_CCM_SLIDE_PATH") || data_0209f2f8!=10 ||
+       !p || p->mCharacter!=3 || !route || p->mIsAirborne ||
+       !p->mMeshClsn.IsOnGround())return false;
+    unsigned first=0,last=0;char extra=0;
+    if(std::sscanf(window,"%u:%u%c",&first,&last,&extra)!=2 || first>=last ||
+       replay_course_route_waypoint<first || replay_course_route_waypoint>=last)return false;
+    const char *state=pc_player_state_name(p);
+    if(std::strcmp(state,"St_Walk_Main") && std::strcmp(state,"St_Wait_Main") &&
+       std::strcmp(state,"St_Jump_Main"))return false;
+    struct Point {int level,x,y,z,radius;};
+    std::vector<Point> points;
+    for(const char *text=route;text && *text;) {
+        Point point;int jump;
+        if(std::sscanf(text,"%d:%d:%d:%d:%d:%d",&point.level,&point.x,&point.y,
+                       &point.z,&point.radius,&jump)!=6)return false;
+        points.push_back(point);
+        text=std::strchr(text,',');if(text)++text;
+    }
+    const size_t index=replay_course_route_waypoint;
+    if(!index || index+1>=points.size())return false;
+    const auto &b=points[index];size_t previous=index;
+    while(previous>0 && points[previous-1].level==10 &&
+          std::hypot(double(b.x)-points[previous-1].x,double(b.z)-points[previous-1].z)<1)--previous;
+    if(!previous || b.level!=10 || points[previous-1].level!=10)return false;
+    const auto &a=points[previous-1];
+    const double dx=double(b.x)-a.x,dz=double(b.z)-a.z,length=std::hypot(dx,dz);
+    const double px=p->mPosX/4096.0,py=p->mPosY/4096.0,pz=p->mPosZ/4096.0;
+    const double beyond=((px-b.x)*dx+(pz-b.z)*dz)/length;
+    const double lateral=std::abs((px-b.x)*dz-(pz-b.z)*dx)/length;
+    const bool crossed=beyond>=0 && beyond<=600 && lateral<=(std::max)(160,b.radius) &&
+                       std::abs(py-b.y)<=200;
+    // A flutter can carry the rider around a corner onto the successor's
+    // floor. Accept that actual grounded arrival as well, without treating
+    // an in-air projection as completion or changing the slide cursor.
+    const auto &next=points[index+1];
+    const bool reached_next=next.level==10 && next.radius>0 && next.radius<=160 &&
+        std::hypot(px-next.x,pz-next.z)<=(std::max)(80,next.radius) &&
+        std::abs(py-next.y)<=100;
+    if(!crossed && !reached_next)return false;
+    ++replay_course_route_waypoint;
+    std::fprintf(stderr,"[native CCM landing handoff] tick=%llu waypoint=%u next=%u beyond=%.1f lateral=%.1f height=%.1f successor=%u\n",
+        static_cast<unsigned long long>(ntr::rt_frame()),unsigned(index),
+        replay_course_route_waypoint,beyond,lateral,std::abs(py-b.y),unsigned(reached_next));
+    ntr::input_test_controls(true,0,0,0);
+    return true;
+}
+
 static bool replay_ccm_slide_path(Player *p, const char *route) {
     const char *player_state=p ? pc_player_state_name(p) : "";
     // Tree attachment also sets the airborne flag. Let the dedicated climb
@@ -4679,7 +4733,15 @@ static bool replay_ccm_slide_path(Player *p, const char *route) {
     }
     const double unit=6.283185307179586/65536.0;
     const double desired=std::atan2(target.x-px,target.z-pz);
-    const double movement=p->mPrevAngleY*unit;
+    // Signed speed can reverse travel without reversing the stored yaw.
+    // Limit this pilot correction to the explicitly enabled landing test.
+    unsigned landing_first=0,landing_last=0;
+    const char *landing_window=std::getenv("SM64DS_PC_TEST_CCM_LANDING_HANDOFF");
+    const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    const bool reverse_travel=automation && !std::strcmp(automation,"1") &&
+        landing_window && std::sscanf(landing_window,"%u:%u",&landing_first,&landing_last)==2 &&
+        current_waypoint>=landing_first && current_waypoint<landing_last && p->mHorzSpeed<0;
+    const double movement=(p->mPrevAngleY+(reverse_travel?32768:0))*unit;
     const double error=std::atan2(std::sin(desired-movement),std::cos(desired-movement));
     // Original sliding steering scales angular input by sine(error). Lead
     // that input into turns; opposite longitudinal input provides braking.
@@ -5682,7 +5744,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 unsigned(route_override!=nullptr),route?"present":"missing");
         }
     }
-    if(!route_override && (replay_ccm_indoor_slide_path(player,route) || replay_ccm_slide_path(player,route)))return true;
+    if(!route_override && (replay_ccm_landing_handoff(player,route) ||
+       replay_ccm_indoor_slide_path(player,route) || replay_ccm_slide_path(player,route)))return true;
     static int logged_level=-1;
     if(logged_level!=level) {
         logged_level=level;

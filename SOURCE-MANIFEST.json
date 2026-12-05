@@ -6724,14 +6724,19 @@
       "bytes": 5013
     },
     {
+      "path": "port/docs/native-ccm-landing-handoff-2026-12-04.txt",
+      "sha256": "36ae4d6d281dcaf0457dc5798d8e496425a7d1404f90cab8a73c37360787802c",
+      "bytes": 3804
+    },
+    {
       "path": "port/docs/native-ccm-lower-ice-2026-12-04.txt",
       "sha256": "6d7732f1f4b7075b7b8d02d6b5640abc8cd0b76826604b83f8a6acbcd83c26f1",
       "bytes": 1869
     },
     {
       "path": "port/docs/native-ccm-red-bridge-2026-12-04.txt",
-      "sha256": "ca910e0e230cae4257ba0cf296a975003500aee25ff9c99508c8e34198f8d691",
-      "bytes": 3690
+      "sha256": "b5378260e8ff17e18201401b695a5a43abae5d5fafc9e1560fc371a68853a4f7",
+      "bytes": 5169
     },
     {
       "path": "port/docs/native-ccm-shortcut-penalty-2026-12-04.txt",
@@ -8320,8 +8325,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "bbea16bfb0c26ef6e8a8d1afd20790d8aaaf3d1c3c9d93653af37963cdc8a859",
-      "bytes": 990891
+      "sha256": "abd7dd37baaf847863fb70af51e29b1d3a14dfb3f0f1df064a998b3aca7fbf8c",
+      "bytes": 994814
     },
     {
       "path": "port/ntr/audio.cpp",
