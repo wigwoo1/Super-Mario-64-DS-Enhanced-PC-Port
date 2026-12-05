@@ -6255,6 +6255,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         static int payout_anchor_x=0, payout_anchor_y=0, payout_anchor_z=0;
         static bool payout_collecting=false;
         static bool pond_payout_done=false;
+        static unsigned pond_exit_waypoint=0;
+        static bool pond_exit_complete=false;
         static uint64_t payout_slide_jump_tick=0;
         static bool payout_seen_reentry=false;
         static std::vector<unsigned> preexisting_coin_ids, payout_coin_ids;
@@ -6266,7 +6268,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
             payout_seen_reentry=true;uid=0;launch=0;pond_bounce=0;
             payout_collect_tick=0;payout_coin_baseline=-1;
             payout_anchor_x=payout_anchor_y=payout_anchor_z=0;
-            payout_collecting=false;pond_payout_done=false;payout_slide_jump_tick=0;
+            payout_collecting=false;pond_payout_done=false;
+            pond_exit_waypoint=0;pond_exit_complete=false;payout_slide_jump_tick=0;
             preexisting_coin_ids.clear();payout_coin_ids.clear();
             std::fprintf(stderr,"[native Spindrift payout] reset on course reentry tick=%llu\n",
                 static_cast<unsigned long long>(now));
@@ -6274,6 +6277,49 @@ static bool replay_course_route(const char *route_override=nullptr) {
         constexpr double angle_unit=6.283185307179586/65536.0;
         const bool collect_spindrift_coins=std::getenv("SM64DS_PC_TEST_SPINDRIFT_COINS")!=nullptr;
         if(pond_spindrift && collect_spindrift_coins && pond_payout_done) {
+            if(std::getenv("SM64DS_PC_TEST_SPINDRIFT_POND_EXIT")) {
+                // Production KCL probes show the west-bank wall ends near
+                // z=2800; its east-side floor rises from y~799 to y~1000.
+                // Follow that measured opening instead of swimming into wall.
+                constexpr int targets[][2]={{-4200,3000},{-3850,2900},{-3700,2580}};
+                const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                // Cross the ends of the measured wall before turning back
+                // toward the narrow y~975 shelf. Do not chase a passed point.
+                if(pond_exit_waypoint==0 && pz>=2880)pond_exit_waypoint=1;
+                if(pond_exit_waypoint==1 && px>=-3910 && pz>=2780)pond_exit_waypoint=2;
+                if(!std::strcmp(state,"St_Walk_Main") && player->mPosY>=950*4096 &&
+                    pond_exit_waypoint>=2) pond_exit_complete=true;
+                if(pond_exit_complete) {
+                    ntr::input_test_controls(true,0,0,0);
+                    if(now%100==0)std::fprintf(stderr,"[native Spindrift pond exit] landed tick=%llu pos=(%.1f,%.1f,%.1f)\n",
+                        static_cast<unsigned long long>(now),player->mPosX/4096.0,
+                        player->mPosY/4096.0,player->mPosZ/4096.0);
+                    return true;
+                }
+                const unsigned target=pond_exit_waypoint<2 ? pond_exit_waypoint : 2;
+                const double dx=targets[target][0]*4096.0-player->mPosX;
+                const double dz=targets[target][1]*4096.0-player->mPosZ;
+                const double distance=std::hypot(dx,dz)/4096.0;
+                const double heading=std::atan2(dx,dz)-GetAngleToCamera(0)*angle_unit;
+                const double speed=std::abs(double(player->mHorzSpeed))/4096.0;
+                const int strength=distance>speed*14.0+95.0?14000:0;
+                if(now%100==0)
+                    std::fprintf(stderr,"[native Spindrift pond exit] tick=%llu state=%s pos=(%.1f,%.1f,%.1f) waypoint=%u distance=%.1f\n",
+                        static_cast<unsigned long long>(now),state,player->mPosX/4096.0,
+                        player->mPosY/4096.0,player->mPosZ/4096.0,target,distance);
+                // Original swim state 3 requires releasing both buttons and
+                // the movement input: its t4 mask includes 0x800 (stick).
+                // State 4 accepts the next stroke when its timer expires.
+                uint16_t buttons=0;
+                const bool between_strokes=!std::strcmp(state,"St_Swim_Main") &&
+                    (player->mStateStep==3 ||
+                     (player->mStateStep==4 && player->mStateTimer!=0));
+                if(!between_strokes && !std::strcmp(state,"St_Swim_Main"))buttons=2;
+                ntr::input_test_controls(true,buttons,
+                    between_strokes?0:static_cast<int16_t>(std::sin(heading)*strength),
+                    between_strokes?0:static_cast<int16_t>(-std::cos(heading)*strength));
+                return true;
+            }
             ntr::input_test_controls(true,0,0,0);
             return true;
         }

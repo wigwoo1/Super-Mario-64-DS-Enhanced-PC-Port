@@ -7480,8 +7480,8 @@
     },
     {
       "path": "port/docs/native-spindrift-three-coin-2026-12-05.txt",
-      "sha256": "b8b0e3aa6da1ac66bc505a80da23620f8d17f7f96da2c0885b88a4fdb9a6f767",
-      "bytes": 3683
+      "sha256": "78e0c3f9518b6ab863a2a69048f1746eab75cf8df77e415b16086c0a86587e40",
+      "bytes": 9344
     },
     {
       "path": "port/docs/native-stage-options-controller-2026-10-20.txt",
@@ -8335,8 +8335,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "9a7f355d5d0ff3849fcc8205025f88b7909c5793aff21c4538402302d5682383",
-      "bytes": 1003339
+      "sha256": "9ef7943d2d5fac7e9cc954e078a67c47476644cd2347d643477f7bed14635d14",
+      "bytes": 1006545
     },
     {
       "path": "port/ntr/audio.cpp",

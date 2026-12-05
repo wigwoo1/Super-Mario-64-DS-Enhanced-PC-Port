@@ -55,3 +55,89 @@ Screenshot11500 shows him underwater with an empty power meter. Whether a
 safe swimming exit can be reached from the reward pickup position needs a
 separate route and collision review. This is not evidence of a native
 Spindrift reward defect or a full Mission 4 clear on the current build.
+
+Pond exit diagnostic R4 (2026-12-05): A new opt-in QA branch held the normal
+swim button and steered toward the recorded grounded approach bank at
+(-3950,1805) after the same three-coin payout. The test runner needed an
+explicit switch because it clears inherited SM64DS_PC_* variables; R3 did
+not actually activate the branch and is not a swim test. In R4 the original
+spin and three physical pickups still occurred by tick9959. The held game
+input was 0x802 at tick10000, and Yoshi swam from (-4237,846,2503) toward
+the bank, reaching about (-4086,786,1795). Movement then stopped roughly
+136 world units from the target, still underwater; the health meter fell
+to one and St_DeadPit_Main began by tick11300. Screenshots10400 and11200
+show the underwater wall and are private. The 12000-frame muted run exited0,
+audio errors were zero, all four isolated saves were unchanged, and the
+native build plus three focused replay/input/save tests passed. Tested EXE
+SHA256: 62CFAF2B8621FE18095A1D9B796EE384A6DED00DB16E059C6F267485A3188147.
+This rejects that particular bank exit; it does not prove the pond has no
+safe exit or that swimming physics are broken. The remaining work is to map
+the underwater collision and a reachable surface entry before another route
+test. No production actor or player behavior changed for this diagnostic.
+
+Collision survey and measured-gap attempt (2026-12-05): The existing
+read-only ground and line probes ran on the original Mission 4 level at
+tick9409, before the Spindrift spin. The narrow scan sampled247 floor
+points/49 lines; the wider scan sampled615 floor points/205 lines. At
+z=1800, the west-bank wall intersects x about -4036 from y800 through
+y1000. It ends near z2800; beyond that point the east-side floor is about
+y799 at z2800 and rises toward y1000 by z2400. This explains why the
+earlier direct bank route stopped at x about -4086.
+
+One opt-in input-only route R7 followed that measured gap. It kept the
+same original spin and three physical coin pickups by tick9959. Yoshi
+cleared the first wall, passing (-4003,794,2927) at tick10200, but the
+route then stopped near (-3502,801,2449) in St_Swim_Main. He entered
+St_DeadPit_Main by tick11300. The held input remained 0x802; the recorded
+pressed input was zero after the first stroke, and the swim state stayed
+at step3. Those observations suggest the next focused check should
+inspect swim-button release/repress behavior and the east-bank lip before
+another route attempt. They do not establish a native swimming bug.
+
+R7 is diagnostic only and is not accepted as safe post-payout survival.
+Its tested executable SHA256 is
+94F6517B1C3958C4C7113F61E49C462AA55C9ED4928F1E8BBFBCFB817E6B4597.
+The 12000-frame run exited0 with muted output/audio errors0; all four
+isolated saves remained unchanged. The native build and three focused
+replay/input/save tests passed. Screenshot10400 shows Yoshi underwater
+beside the next rim; all geometry CSVs, traces and screenshots remain
+private in work/. No full Mission 4 clear or stable-install claim follows.
+
+Swim stroke input diagnosis (2026-12-05): The recovered Player::St_Swim_Main
+uses the held-input mask 0x802. A held stick alone contributes 0x800, so
+R8's button-only release still left the swimmer in step3 and repeated the
+R7 death. In opt-in R9, the QA pilot released both stick and button in
+step3 and during step4's timer, then requested the next ordinary stroke.
+The trace now cycles through swim steps1/2/3/4, and Yoshi briefly reached
+St_SideFlip_Main above the water at tick10800. This verifies the original
+stroke input can repeat; it does not verify safe pond exit. The broad
+three-waypoint QA route overshot east, Yoshi took water damage, and
+St_DeadPit_Main began by tick11200. The original three physical Spindrift
+coins still registered at tick9959, all four isolated saves were unchanged,
+the 12000-frame process exited0 with muted output/audio errors0, and the
+native build plus three focused replay/input/save tests passed. R9 EXE
+SHA256: 1B7EF7E368AEF4F964A2A89890448C4B6F35CE5233C6F434C506B76BEDD7B9DF.
+Screenshot10800 shows Yoshi briefly above the surface and remains private.
+Next work needs a measured landing area and speed/braking plan; repeated
+stroke input alone does not solve the route. No normal gameplay code changed.
+
+East-shore survey and one measured braking attempt (2026-12-05): Read-only
+production collision queries sampled414 floor points on the east shore at
+tick9409. The floor is about y1000 around x=-3700,z=2400; it slopes to
+y975 by z2600 and drops toward y799 by z2800. Farther east around
+x=-3500,z2400, the sampled floor is only y801. The R11 QA pilot therefore
+handed waypoints off when crossing measured z/x lines, aimed toward the
+narrow x=-3700,z2580 shelf, and reduced stick strength with a speed-based
+braking distance. The original spin and three physical pickups still
+occurred at tick9959. Yoshi briefly reached St_SideFlip_Main around
+(-3463,972,2344) at tick10700, but overshot the shelf, returned to deep
+water and entered St_DeadPit_Main by tick11400. The held/released swim
+stroke cycle remained active. The reduced stick setting did not supply
+enough directional braking for this route; no safe landing is accepted.
+The 12500-frame muted run exited0 with audio errors0 and unchanged
+isolated saves. Native build and three focused replay/input/save tests
+passed. Tested EXE SHA256:
+5D9AC394B528C195C6EFD8B7E70F26B287753CACF3B3E588640635B2187A7FCC.
+Screenshot10800 and local collision CSVs remain private. Further route
+adjustments should wait for a swim momentum and landing review. The
+normal player, actor, reward and save behavior were not edited.
