@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "913dfd2fe868ef70f1a5ebe3e8e4e90e94bfd882586f7dc8168c5dc22df70471",
-      "bytes": 96146
+      "sha256": "467b64078a6d675fa37a8dc0a47efca50873d4c887ae5bb6bc1b85581e110289",
+      "bytes": 96292
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7705,8 +7705,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "495eaaf57ec8299a052455a713f9610d9feac0711989f5e74cafaa6d388e2dfb",
-      "bytes": 44419
+      "sha256": "37f38c17b0cb6bf0852ce1e6658dfc8932c93d30814909a11a1a5bc982c4e18d",
+      "bytes": 44945
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7860,8 +7860,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "f57be1a70d027e9b40037d2a1daecff9aebf04dd7185fd8a603ea7843103a461",
-      "bytes": 82518
+      "sha256": "94b1e8038bf67f2988936a445b7e6c691c3bd3c1debd9d5be63c9c7abf8dc4c9",
+      "bytes": 82746
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9370,8 +9370,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "e75855b72047badea274cbceb6883b48ebacc5257b92b33935c6f77382c86a1e",
-      "bytes": 79850
+      "sha256": "b3eeb9332986ab6d9822bfa31db3ce18a26043590132b237d465703ec048ae7f",
+      "bytes": 80071
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9535,8 +9535,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "51885170d7e16d96dbc797bcdb4f14552d56b7006bfb743e402306d4ebf67474",
-      "bytes": 120041
+      "sha256": "19789130f064df84ad45b710b1409aa497482f8d21a91e54e7fe214f754f0297",
+      "bytes": 121779
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9772,6 +9772,11 @@
       "path": "port/tools/feather_host.py",
       "sha256": "9bd9712071fca025e0b1084a893641bd7180d173c2170ffe2bbabcdbab44077b",
       "bytes": 1739
+    },
+    {
+      "path": "port/tools/fish_host.py",
+      "sha256": "b5452d33e4a0e3249e85db6b5cca312b78c18cc4b7a577e69ae3fcd9beb8125a",
+      "bytes": 2821
     },
     {
       "path": "port/tools/flame_chomp_host.py",

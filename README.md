@@ -15,6 +15,14 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+- Current source connects the original fish-school actor344. A source-built,
+  muted Dire, Dire Docks mission1 diagnostic check observed all five placed
+  spawners and 15 spawned fish, with the school visible underwater and a clean
+  process exit. The native actor-data audit checks the original profile,
+  callback order and resource pointers. Course re-entry, all fish placements
+  and a fresh build-kit reconstruction remain unverified. Existing downloads
+  are pinned to earlier revisions and do not contain this change.
+
 The [snowman development kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-03-snowman-preview-verified)
 is pinned to source `98d44c1083431869f7187f120c72bbecf36378ac`. Fresh
 reconstruction passed an 8,000-frame muted snowman repeat collection/save check,

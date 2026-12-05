@@ -270,6 +270,32 @@ def main():
             raise ValueError('Spindrift initial resource handle mismatch')
     print('PASS: Spindrift profile, factory, and initial model and animation handles')
 
+    fish_base, fish_rom = overlay(100)
+    original_fish_profile = struct.unpack_from('<IHHIiiii', fish_rom, 0x02148498 - fish_base)
+    native_fish_profile = struct.unpack('<IHHIiiii',
+                                        pe_bytes(args.exe, named('pc_fish_profile'), 28))
+    if native_fish_profile != (named('daFish_c_classInit'), *original_fish_profile[1:]):
+        raise ValueError('Fish profile differs from the original')
+    pmf_constants = (0x02148450, 0x02148460, 0x02148448, 0x02148468,
+                     0x02148458, 0x02148470, 0x02148478)
+    original_state_targets = (0x02146828, 0x021467e8, 0x021467d4,
+                              0x02146640, 0x021464f4, 0x02146468, 0x021463b0)
+    for constant, target in zip(pmf_constants, original_state_targets):
+        if struct.unpack_from('<I', fish_rom, constant - fish_base)[0] != target:
+            raise ValueError('Fish state order differs from the original overlay')
+    native_states = struct.unpack('<7I', pe_bytes(args.exe,
+                                                 named('data_ov100_02148a1c'), 28))
+    if native_states != tuple(named(f'pc_fish_state_{i}') for i in range(7)):
+        raise ValueError('Fish native state callback order mismatch')
+    for table, names in (
+            ('data_ov100_021473a4', ('a4', 'bc', 'b4')),
+            ('data_ov100_021473b0', ('c4', 'ac', 'ac'))):
+        addresses = struct.unpack('<3I', pe_bytes(args.exe, named(table), 12))
+        if addresses != tuple(named('data_ov100_021489' + suffix)
+                              for suffix in names):
+            raise ValueError('Fish resource pointer table mismatch: ' + table)
+    print('PASS: Fish profile, seven original state callbacks and six resource handles')
+
     shared_base, shared_rom = overlay(2)
     surface = 0x0210d8d4 - shared_base
     if pe_bytes(args.exe, named('data_ov002_0210d8d4'), 16) != shared_rom[surface:surface+16]:

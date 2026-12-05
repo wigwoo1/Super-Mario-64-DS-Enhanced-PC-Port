@@ -684,6 +684,10 @@ extern "C" void *daHuwa_c_classInit();
 static PcNativeActorProfile pc_spindrift_profile = {
     (void *)&daHuwa_c_classInit, 312, 311, 0x10000003, 0x50000, 0x50000, 0x1000000, 0x7d0000
 };
+extern "C" void *daFish_c_classInit();
+static PcNativeActorProfile pc_fish_profile = {
+    (void *)&daFish_c_classInit, 344, 344, 0x00010002, 0, 0x1e000, 0x1000000, 0x4b0000
+};
 extern "C" void *daPropeller_Heyho_c_classInit();
 static PcNativeActorProfile pc_flyguy_profile = {
     (void *)&daPropeller_Heyho_c_classInit, 232, 87, 0x10000003,
@@ -1265,6 +1269,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[230] = &pc_skeeter_profile;
     data_020a4bb8_storage[261] = &pc_moneybags_profile;
     data_020a4bb8_storage[312] = &pc_spindrift_profile;
+    data_020a4bb8_storage[344] = &pc_fish_profile;
     data_020a4bb8_storage[232] = &pc_flyguy_profile;
     data_020a4bb8_storage[233] = &pc_flyguy_fireball_profile;
     data_020a4bb8_storage[270] = g_profile_KERONPA;

@@ -54,6 +54,7 @@ DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_
                  "daKing_Donketu_c_classInit", "daPgDfdr_c_classInit",
                  "daSnmBth_c_classInit", "_ZN6Player8BlowAwayEs",
                  "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit",
+                 "daFish_c_classInit",
                  "daObjIceBoard_c_classInit",
                  "daObjSlIceBlock_c_classInit_SL_ICEBLOCK", "daObjSlIceBlock_c_classInit_SL_ICEBLOCK_SHOT",
                  "daBbl_c_classInit", "daObjFlamethrower_c_classInit",
@@ -856,6 +857,10 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name == 'daHuwa_c.cpp':
                     import spindrift_host
                     transformed=spindrift_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'd_a_fish.cpp':
+                    import fish_host
+                    transformed=fish_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'daMenbo_c.cpp':
                     import skeeter_host
