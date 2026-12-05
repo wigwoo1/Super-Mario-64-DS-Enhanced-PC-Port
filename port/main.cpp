@@ -630,7 +630,13 @@ static uint16_t replay_route_window_buttons(unsigned waypoint,bool settling=fals
         const bool active=used>0 && (!s[used] || s[used]==',') && first<last && mask<=0xfff &&
             include_settle<=1 && delay<=600 && period>0 && period<=600 && hold>0 && hold<period &&
             waypoint>=first && waypoint<last;
-        uint64_t phase=ntr::rt_frame()-replay_lava_mesh_clock_shift;
+        // The selected CCM shell cycle reuses the same route-button rhythm
+        // after painting re-entry. Its other timed inputs already shift by
+        // this visit offset; keep these jump windows on the same clock.
+        const uint64_t ccm_cycle_shift=(data_0209f2f8==10 &&
+            std::getenv("SM64DS_PC_TEST_BLOCK_TARGET")) ?
+            replay_blizzard_route_clock_shift : 0;
+        uint64_t phase=ntr::rt_frame()-replay_lava_mesh_clock_shift-ccm_cycle_shift;
         const bool lava_combat_window=active && first>=194 && first<=196 &&
             data_0209f2f8==14 && std::getenv("SM64DS_PC_TEST_LAVA_PLATFORM_JUMPS");
         if(phase_offset>=0 || lava_combat_window) {

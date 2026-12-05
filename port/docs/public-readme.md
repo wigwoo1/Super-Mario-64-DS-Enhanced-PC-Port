@@ -334,9 +334,11 @@ compatible ROM and remains an incomplete diagnostic preview.
   a second physical pickup raises lives from 5 to 6.
   In a selected Jolly Roger Bay course cycle, the shell brick also resets and
   Mario rides a second shell after painting re-entry. A prepared Cool, Cool
-  Mountain replay now breaks its authored shell brick and has Mario ride the
-  spawned shell briefly. That input pilot then sends him off the mountain;
-  a long safe ride and course re-entry reset there remain unverified. Other
+  Mountain replay breaks its authored shell brick and has Mario ride the
+  spawned shell briefly. After original Exit Course and painting re-entry,
+  a fresh brick pays out another shell and Mario rides it briefly again.
+  The input pilot later sends him off the mountain, so a long safe ride
+  remains unverified. Other
   One-Up placements remain open. See
   `port/docs/native-block-item-tags-2026-12-05.txt`. Mario's active-wing refresh also
   passes after fixing an incomplete native music-call signature. The original

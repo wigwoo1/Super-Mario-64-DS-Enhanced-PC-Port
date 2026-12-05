@@ -3,9 +3,9 @@ Status: PARTIALLY VERIFIED. The native profiles and source build are connected.
 The Mega Mushroom tag has a physical block-hit, spawn, pickup and growth check;
 course re-entry is not yet accepted. The selected Jolly Roger Bay shell tag
 passes a physical payout and ride check, including original course re-entry
-and a second shell payout. The Cool, Cool Mountain shell tag now passes a
-selected brick-hit, spawn and short-ride check; its long ride and course
-re-entry remain open. The upper Whomp's Fortress One-Up
+and a second shell payout. The Cool, Cool Mountain shell tag now passes two
+selected brick-hit, spawn and short-ride checks separated by original course
+exit and painting re-entry; a long safe ride remains open. The upper Whomp's Fortress One-Up
 tag now passes a physical payout and life-counter check. Its other placements
 remain open. The same upper brick and One-Up reward also reset after an
 original Exit Course and painting re-entry. The lower Whomp's Fortress
@@ -244,3 +244,21 @@ course re-entry. The process exited 0 with zero audio errors and output
 muted; all eight isolated save copies were unchanged. Screenshots, actor
 traces, logs and saves stay local. Other characters and a normally earned
 course approach remain unverified.
+
+The Cool, Cool Mountain brick and tag reset after the original course exit.
+A first repeat pilot confirmed fresh brick UID 461 and tag UID 528 but failed
+the second uphill approach: its route-button pulse used absolute session time,
+which changed the jump phase on the second visit. An opt-in QA-only correction
+shifts that pulse clock with the already shifted route holds. The next muted
+17000-frame prepared-save mission-1 run reached the same upper ledge on both
+visits (ticks 5834 and 13834), then ground-pounded the fresh brick UID 671 at
+tick 15209 after re-entry at tick 9374. The second linked tag was UID 738,
+param 0x7f; it disappeared after the hit. Fresh shell actor 285 UID 750 was
+alive at tick 15300, while Mario was in St_Shell_Main at ticks 15300, 15350
+and 15500. Frame 15300 visually shows Mario on the green shell. The test
+pilot again steered the shell off the mountain afterward, so this accepts a
+repeat payout and short ride, not a safe long ride. The process exited 0,
+reported zero audio errors and muted output, and left all eight isolated
+save files byte-identical to their seed. Five focused replay/input/actor
+smoke tests passed for the source build. Private screenshots, logs, saves and
+the full executable remain local.
