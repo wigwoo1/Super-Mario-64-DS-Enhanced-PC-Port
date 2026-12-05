@@ -4527,6 +4527,47 @@ static bool replay_ccm_indoor_slide_path(Player *p, const char *route) {
     return true;
 }
 
+// Opt-in input-only final CCM jump. React to the original wall-slide state:
+// a scheduled press can arrive before contact and be held by the time Mario
+// can kick. Never modify movement, collisions, actor state or route progress.
+static bool replay_ccm_wall_kick() {
+    const char *window=std::getenv("SM64DS_PC_TEST_CCM_WALL_KICK");
+    const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    if(!window || !automation || std::strcmp(automation,"1") ||
+       data_0209f2f8!=10 ||
+       (!replay_course_route_complete && replay_course_route_waypoint!=150))return false;
+    unsigned first=0,last=0;char extra=0;
+    if(std::sscanf(window,"%u:%u%c",&first,&last,&extra)!=2 || first>=last)return false;
+    const auto tick=ntr::rt_frame();
+    if(tick<first || tick>last)return false;
+    auto *p=static_cast<Player *>(data_0209f394[0]);
+    if(!p || p->aliveState!=1 || p->mCharacter!=0 ||
+       p->mIsNoControl || p->mIsControlDisabled)return false;
+    static unsigned phase=0;
+    static uint64_t pressed=0;
+    const char *state=pc_player_state_name(p);
+    const auto event=[&](const char *name) {
+        std::fprintf(stderr,"[native CCM wall kick] tick=%llu event=%s state=%s pos=%d,%d,%d\n",
+            static_cast<unsigned long long>(tick),name,state,p->mPosX,p->mPosY,p->mPosZ);
+    };
+    if(phase==0 && !std::strcmp(state,"St_WallSlide_Main")) {
+        phase=1;pressed=tick;event("press-after-wall-slide");
+    }
+    if(phase==1 && !std::strcmp(state,"St_WallJump_Main")) {
+        phase=2;event("native-kick-observed");
+    }
+    if(phase && phase<3 && !p->mIsAirborne) {phase=3;event("landed");}
+    // Approach north; only steer west toward the shelf after the original
+    // state machine has accepted the kick. Neutral input brakes on landing.
+    const double heading=phase==2 ? -1.5707963267948966 : 0.0;
+    const double angle=heading-GetAngleToCamera(0)*6.283185307179586/65536.0;
+    const int magnitude=phase==3 ? 0 : 32700;
+    const uint16_t held=(phase==1 || phase==2) && tick-pressed<50 ? 2 : 0;
+    ntr::input_test_controls(true,held,static_cast<int16_t>(std::sin(angle)*magnitude),
+                            static_cast<int16_t>(-std::cos(angle)*magnitude));
+    return true;
+}
+
 // Opt-in replay landing handoff. Its explicit waypoint window keeps earlier
 // fire/ice interactions and fixed lift timing on the verified input route.
 // No player state, position, collision, reward or slide cursor is modified.
@@ -10970,6 +11011,73 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
     }
     buttons|=replay_route_window_buttons(waypoint);
+    // Saved-state CCM cannon replay: Buddy's longer repeat conversation
+    // changes the camera/turning phase before the old waypoint jump window.
+    // Request the same ordinary crouch/long jump only from the observed
+    // grounded, aligned takeoff. This changes QA inputs, never player state.
+    if (level==10 && player->mCharacter==0 &&
+        std::getenv("SM64DS_PC_TEST_CCM_CANNON_REPEAT_JUMP") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY")) {
+        static uint64_t cannon_jump_tick=0;
+        static bool cannon_jump_done=false;
+        static bool cannon_jump_requested=false;
+        const uint64_t cannon_tick=ntr::rt_frame();
+        const char *cannon_state=pc_player_state_name(player);
+        if (!cannon_jump_tick && !cannon_jump_done && waypoint>=114 && waypoint<=116 &&
+            !player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
+            !std::strcmp(cannon_state,"St_Walk_Main") && player->mHorzSpeed>=0x14000 &&
+            player->mPosX>=-1100*4096 && player->mPosX<=-900*4096 &&
+            player->mPosZ>=5450*4096 && player->mPosZ<=5750*4096) {
+            const double bearing=std::atan2(-3530.0*4096-player->mPosX,
+                                             4690.0*4096-player->mPosZ);
+            const int desired=int(bearing*65536/6.283185307179586);
+            // Long-jump travel follows mAngleY. mPrevAngleY can lead it by
+            // several thousand DS angle units during the approach turn.
+            const int error=std::abs(int(static_cast<int16_t>(desired-player->mAngleY)));
+            if (error<=0x800) {
+                cannon_jump_tick=cannon_tick;
+                std::fprintf(stderr,"[native CCM cannon repeat] aligned jump tick=%llu waypoint=%u pos=%d,%d,%d heading=%d prev=%d desired=%d error=%d\n",
+                    static_cast<unsigned long long>(cannon_tick),waypoint,player->mPosX,player->mPosY,
+                    player->mPosZ,int(player->mAngleY),int(player->mPrevAngleY),desired,error);
+            }
+        }
+        if (cannon_jump_tick && !cannon_jump_done) {
+            if (!std::strcmp(cannon_state,"St_Cannon_Main")) {
+                cannon_jump_done=true;
+                replay_course_route_waypoint=117;
+                sx=sy=0;
+                buttons=0;
+                std::fprintf(stderr,"[native CCM cannon repeat] cannon entered tick=%llu\n",
+                    static_cast<unsigned long long>(cannon_tick));
+            } else if (cannon_tick-cannon_jump_tick<180) {
+                const double angle=std::atan2(-3530.0*4096-player->mPosX,
+                                               4690.0*4096-player->mPosZ)-
+                    GetAngleToCamera(0)*6.283185307179586/65536.0;
+                sx=static_cast<int16_t>(std::sin(angle)*32767);
+                sy=static_cast<int16_t>(-std::cos(angle)*32767);
+                buttons&=~uint16_t(0x102);
+                if (!player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
+                    !std::strcmp(cannon_state,"St_Crouch_Main")) {
+                    buttons|=0x102;
+                    if (!cannon_jump_requested) {
+                        cannon_jump_requested=true;
+                        std::fprintf(stderr,"[native CCM cannon repeat] crouched jump requested tick=%llu pos=%d,%d,%d\n",
+                            static_cast<unsigned long long>(cannon_tick),player->mPosX,
+                            player->mPosY,player->mPosZ);
+                    }
+                } else if (!cannon_jump_requested && !player->mIsAirborne &&
+                           !std::strcmp(cannon_state,"St_Walk_Main")) {
+                    buttons|=0x100;
+                }
+            } else {
+                cannon_jump_done=true;
+                sx=sy=0;
+                buttons=0;
+                std::fprintf(stderr,"[native CCM cannon repeat] cannon entry timeout tick=%llu\n",
+                    static_cast<unsigned long long>(cannon_tick));
+            }
+        }
+    }
     // Opt-in input-only QA: wait for actual travel alignment before jumping.
     // Keep holding an accepted jump through its normal ascent; never alter yaw.
     if (level == 10 && std::getenv("SM64DS_PC_TEST_CCM_ALIGNED_JUMP")) {
@@ -15900,6 +16008,7 @@ static bool trace_script_progress(uint64_t)
     if(last_controls_tick!=ntr::rt_frame()) {
         last_controls_tick=ntr::rt_frame();
         replay_igloo_reward_collected();
+        if(!dispatch_probe("replay_ccm_wall_kick",replay_ccm_wall_kick()))
         if(!dispatch_probe("replay_goomboss_second_hit",replay_goomboss_second_hit()))
         if(!dispatch_probe("replay_big_mri_approach",replay_big_mri_approach()))
         if(!dispatch_probe("replay_mri_circle",replay_mri_circle()))
