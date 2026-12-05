@@ -1,0 +1,34 @@
+Native seaweed actor 296 — source-built diagnostic checkpoint
+
+The recovered daObjWakame_c scenery actor is linked through its original
+profile. The host adapter defers its model and animation resource handles
+until actor initialization, then renders and advances the original animation.
+The native actor-data check compares its profile and factory against the
+developer's compatible local ROM and checks the two original file IDs.
+
+The source build, native actor-data audit and all 72 host tests passed.
+A muted prepared-save Dire, Dire Docks mission 1 run reached
+the underwater treasure chest. All eight authored seaweed actors were alive
+at the sampled frames, and their textured models were visible beside the
+chest in frame 4,500. The process exited with code 0 and no audio errors;
+output was muted and both isolated save files stayed byte-for-byte unchanged.
+
+A second muted run used a prepared Mario save selecting Jolly Roger Bay
+mission 7. All four authored seaweed actors were alive at frames 2,200,
+4,000 and 6,500. Its original camera route did not frame a model clearly.
+A focused deep-water route then reached the nearest seaweed at frame 3,529;
+its textured model was visible at frames 3,600 and 4,200. This run exited
+with code 0 and no audio errors; both isolated saves stayed unchanged.
+
+An original Docks course exit at frame 9,000 returned to the castle at 9,286.
+The mission menu re-entered Docks at 14,438. Eight fresh seaweed actor
+identities replaced the first visit's eight; the second-visit chest view at
+frame 17,000 shows textured seaweed again. The 20,000-frame muted process
+exited with code 0 and no audio errors; both isolated saves stayed unchanged.
+
+This verifies initial spawning and visible rendering in both water courses,
+plus a Docks course reset with visible resource reload. Animation fidelity,
+Bay course reset, long sessions, manual controller play and full campaign
+progression remain open.
+This source revision has not passed a fresh-folder ROM-free kit reconstruction
+or installation check. Earlier downloadable kits do not include this actor.

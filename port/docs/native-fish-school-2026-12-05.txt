@@ -1,0 +1,33 @@
+Native fish-school actor 344 — source-built diagnostic checkpoint
+
+The recovered fish actor is connected through its original scene profile.
+The host adapter defers its six resource handles until actor initialization,
+translates seven DS member callbacks to native function callbacks, and
+preserves the two original resource pointer tables. The native actor-data
+check compares its profile, callback order and pointer tables with the
+developer's local compatible ROM.
+
+The source build and three focused host tests passed. In a muted original
+Dire, Dire Docks mission 1 replay, all five authored fish spawners were
+present and 25 fish appeared on the first visit. The game exited to the
+castle at frame 9,286 and re-entered through the original mission menu at
+frame 14,438. The old Docks actor identities were absent; five fresh
+spawners and 25 new fish appeared on the second visit. The school is visible
+underwater in the second-visit frame 18,000 screenshot. The process exited
+with code 0, audio errors 0, and muted output. Both isolated save files
+remained byte-for-byte unchanged.
+
+A second muted run used a prepared Mario save that selected Jolly Roger Bay
+mission 7. All four authored fish spawners and 12 spawned fish were present
+at frames 4,000 and 6,500. Small fish were visible in the latter screenshot.
+The process exited with code 0, audio errors 0 and muted output; both
+isolated save files stayed unchanged. An earlier run of this route was
+rejected only because the test expected mission 1 while this prepared save
+actually selected mission 7; the corrected run uses the observed mission.
+
+This verifies spawning and rendering in two courses and one Docks course
+reset in prepared-save diagnostics. Other course placements, swimming
+interactions, long sessions, manual controller play and full campaign
+progression remain unverified.
+The current source revision has no fresh-folder native build-kit acceptance;
+older downloadable kits do not include this actor integration.

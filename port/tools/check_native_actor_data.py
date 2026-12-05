@@ -296,6 +296,30 @@ def main():
             raise ValueError('Fish resource pointer table mismatch: ' + table)
     print('PASS: Fish profile, seven original state callbacks and six resource handles')
 
+    wakame_base, wakame_rom = overlay(2)
+    original_wakame = struct.unpack_from('<IHHIiiii', wakame_rom,
+                                         0x02109b94 - wakame_base)
+    native_wakame = struct.unpack('<IHHIiiii', pe_bytes(args.exe,
+                                       named('pc_wakame_profile'), 28))
+    if native_wakame != (named('daObjWakame_c_classInit'), *original_wakame[1:]):
+        raise ValueError('Wakame profile differs from the original')
+    original_file_ids = (struct.unpack_from('<I', wakame_rom,
+                         0x021018e4 - wakame_base)[0],
+                         struct.unpack_from('<I', wakame_rom,
+                         0x021018f4 - wakame_base)[0])
+    if original_file_ids != (1173, 1174):
+        raise ValueError('Wakame model/animation file IDs differ from the original')
+    print('PASS: Wakame profile, factory and original model/animation file IDs')
+
+    original_waterfall = struct.unpack_from('<IHHIiiii', wakame_rom,
+                                             0x0210947c - wakame_base)
+    native_waterfall = struct.unpack('<IHHIiiii', pe_bytes(args.exe,
+                                           named('pc_waterfall_profile'), 28))
+    if native_waterfall != (named('daObjWaterfall_c_classInit'),
+                            *original_waterfall[1:]):
+        raise ValueError('Waterfall mist profile differs from the original')
+    print('PASS: Waterfall mist profile and native factory')
+
     shared_base, shared_rom = overlay(2)
     surface = 0x0210d8d4 - shared_base
     if pe_bytes(args.exe, named('data_ov002_0210d8d4'), 16) != shared_rom[surface:surface+16]:

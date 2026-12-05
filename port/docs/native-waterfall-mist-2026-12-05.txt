@@ -1,0 +1,21 @@
+Native waterfall-mist actor 197 — source-built diagnostic checkpoint
+
+The recovered daObjWaterfall_c actor now uses its original native factory,
+profile, course-specific particle choice and emitter renewal callback. It has
+no model. The native actor-data audit compares the profile and factory against
+the developer's compatible local ROM.
+
+The source build, native actor-data audit and all 72 host tests passed. A muted, prepared-save
+Tall, Tall Mountain mission 2 test found all 12 authored mist actors alive at
+frames 2,200, 4,000 and 6,000. A corrected route took Yoshi to the lower pool,
+where white spray is visible beside the waterfall in frames 5,000 and 6,000.
+The process exited with code 0 and no audio errors; output was muted and both
+isolated save files stayed byte-for-byte unchanged. Yoshi entered the water
+before completing the final route waypoint.
+
+This verifies native spawning and a visible lower-waterfall spray view in Tall,
+Tall Mountain. It does not establish exact particle timing or appearance
+against retail hardware, the other 11 placements' visibility, other course
+variants, course reset, or full campaign behavior. A fresh-folder ROM-free kit
+reconstruction and public build release remain open. Existing downloads are
+pinned to earlier source revisions and do not include this actor.

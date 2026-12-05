@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "467b64078a6d675fa37a8dc0a47efca50873d4c887ae5bb6bc1b85581e110289",
-      "bytes": 96292
+      "sha256": "bae68f36bcd102cc346642aa63e8b4fe7f762427ca307052fc84f26689a5685a",
+      "bytes": 96442
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6909,6 +6909,11 @@
       "bytes": 4715
     },
     {
+      "path": "port/docs/native-fish-school-2026-12-05.txt",
+      "sha256": "211720d25a5a2dd49c67c5d9151f306527e71b3f5409dcf80827d8fb3ad270ed",
+      "bytes": 1995
+    },
+    {
       "path": "port/docs/native-floor-switch-integration-2026-10-23.txt",
       "sha256": "d46516159c76181f1d624f2e16932319c0ac42005685f83e3d1a01eec36e443b",
       "bytes": 5032
@@ -7364,6 +7369,11 @@
       "bytes": 3157
     },
     {
+      "path": "port/docs/native-seaweed-2026-12-05.txt",
+      "sha256": "c0b1594c438db266bafc0565f2ae5a6aec2ca85c7dfddade758ab27df34588cb",
+      "bytes": 2094
+    },
+    {
       "path": "port/docs/native-second-cannon-2026-10-19.txt",
       "sha256": "35669978b89e0d36149555ff92e1da66a1353e210345f0505be4d0e84c29fcc6",
       "bytes": 5142
@@ -7609,6 +7619,11 @@
       "bytes": 4364
     },
     {
+      "path": "port/docs/native-waterfall-mist-2026-12-05.txt",
+      "sha256": "e0ff87f1b147f31c4058ad82858d6c3155eef10533a5640e202366f9b231f52c",
+      "bytes": 1320
+    },
+    {
       "path": "port/docs/native-white-door-no-key-2026-12-02.txt",
       "sha256": "128339ac550765ba261665311225ffaac5d8f3008d7694fd5690e16df90e3c92",
       "bytes": 2672
@@ -7705,8 +7720,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "37f38c17b0cb6bf0852ce1e6658dfc8932c93d30814909a11a1a5bc982c4e18d",
-      "bytes": 44945
+      "sha256": "34fc7a125a4c86c2acff4d509771ff251bd0665482e59ac15d44d1305f9b4b61",
+      "bytes": 46467
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7860,8 +7875,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "94b1e8038bf67f2988936a445b7e6c691c3bd3c1debd9d5be63c9c7abf8dc4c9",
-      "bytes": 82746
+      "sha256": "a5b9de3ee1ca21b043f97df683e3c4e0924cea87a08aec6bcc63d83fab4d5d19",
+      "bytes": 83241
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9370,8 +9385,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "b3eeb9332986ab6d9822bfa31db3ce18a26043590132b237d465703ec048ae7f",
-      "bytes": 80071
+      "sha256": "1a5d19b9f6076465b09516f6a90d81097c444f7c1bf3a3aef112c3bcc686f2bf",
+      "bytes": 80337
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9535,8 +9550,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "19789130f064df84ad45b710b1409aa497482f8d21a91e54e7fe214f754f0297",
-      "bytes": 121779
+      "sha256": "de9fcbdc3a2e580d2dfa48e3bf6bd12688447a3d34ff88f1d93a77cb10b9e256",
+      "bytes": 123231
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10257,6 +10272,11 @@
       "path": "port/tools/ukiki_host.py",
       "sha256": "71e9f8c04f038c7ec9479e11105c256e9251d92bf0fdf6bd0be25a482c7f2a29",
       "bytes": 8268
+    },
+    {
+      "path": "port/tools/wakame_host.py",
+      "sha256": "008031417a8f60ccb07f9d2366f45b19b5f61f682c0170fb609a7a595070c65c",
+      "bytes": 1350
     },
     {
       "path": "port/tools/warp_host.py",
