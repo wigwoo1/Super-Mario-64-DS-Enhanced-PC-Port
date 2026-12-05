@@ -1,0 +1,34 @@
+2026-12-05 Snowman's Land Spindrift three-coin payout: selected runtime pass.
+
+The original Spindrift actor had already spawned three physical yellow coins
+after Yoshi defeated it, but the earlier replay pilot chased with stick input
+through the original ButtSlide state and slid away before the coins expired.
+The recovered Player::St_ButtSlide_Main accepts an ordinary jump input once
+its wait timer reaches zero. An opt-in automation-only input pilot now requests
+that jump; normal gameplay, native player/actor physics, coin callbacks and
+reward logic are unchanged.
+
+An isolated muted level-19 mission-4 replay observed Spindrift UID198 enter
+Spin at tick8447, three original coin actors UIDs290-292, slide-jump input at
+tick8641, the original Jump state at8650, and physical coin collections at
+8763/8767/8783. The course coin count rose 0->1->2->3 while the Power Star
+total stayed48. Yoshi returned to controlled Wait. The process exited0 with
+muted output, zero nonzero audio samples and no nonempty audio error fields.
+Both isolated save files remained byte-identical. The native build and six
+focused input/clock/replay/save smoke tests passed; frames8650 and8800 were
+visually reviewed and shown in chat. Private proof is retained locally at
+work/spindrift-three-coin-r6-verification-20261205.json.
+
+The follow-up same-process replay used the original Exit Course at tick9100,
+returned to the castle, and re-entered the painting at tick13114. Opt-in QA
+tracking reset at tick13777. A fresh Spindrift UID433 spawned three fresh
+coin actors, UIDs525-527, which Yoshi physically collected at ticks14144,
+14148 and14164. The new visit's course coin count again rose 0->3, with
+Power Star total48 unchanged. The muted process exited0 with no audio errors,
+and its isolated saves remained byte-identical. The tick14500 screenshot
+visually shows Yoshi under control with the three-coin HUD; it remains local.
+
+This proves the selected physical payout over one original course re-entry.
+Other Spindrifts, full-campaign coverage and a stable install remain separate
+acceptance work. No ROM-derived data or private screenshots belong in the
+public source export.

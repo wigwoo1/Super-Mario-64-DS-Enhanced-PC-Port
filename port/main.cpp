@@ -6249,9 +6249,22 @@ static bool replay_course_route(const char *route_override=nullptr) {
         static int payout_coin_baseline=-1;
         static int payout_anchor_x=0, payout_anchor_y=0, payout_anchor_z=0;
         static bool payout_collecting=false;
+        static uint64_t payout_slide_jump_tick=0;
+        static bool payout_seen_reentry=false;
         static std::vector<unsigned> preexisting_coin_ids, payout_coin_ids;
         const auto now=ntr::rt_frame();
         const char *state=pc_player_state_name(player);
+        if(replay_lava_bridge_reentered && !payout_seen_reentry) {
+            // The lifecycle pilot used the original Exit Course and painting.
+            // Clear only QA tracking so this visit discovers fresh actors.
+            payout_seen_reentry=true;uid=0;launch=0;pond_bounce=0;
+            payout_collect_tick=0;payout_coin_baseline=-1;
+            payout_anchor_x=payout_anchor_y=payout_anchor_z=0;
+            payout_collecting=false;payout_slide_jump_tick=0;
+            preexisting_coin_ids.clear();payout_coin_ids.clear();
+            std::fprintf(stderr,"[native Spindrift payout] reset on course reentry tick=%llu\n",
+                static_cast<unsigned long long>(now));
+        }
         constexpr double angle_unit=6.283185307179586/65536.0;
         const bool collect_spindrift_coins=std::getenv("SM64DS_PC_TEST_SPINDRIFT_COINS")!=nullptr;
         if(payout_coin_baseline<0) {
@@ -6302,7 +6315,19 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     std::fprintf(stderr,"[native Spindrift payout] chase tick=%llu coin=%u distance=%.1f stick=%d player=(%.1f,%.1f)\n",
                         static_cast<unsigned long long>(now),nearest_coin->uniqueID,distance,strength,
                         player->mPosX/4096.0,player->mPosZ/4096.0);
-                ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(heading)*strength),
+                // The original slide state accepts a normal jump once its
+                // wait timer reaches zero. Recover control before its
+                // momentum carries Yoshi away from the short-lived payout.
+                const bool slide_jump_ready=!std::strcmp(state,"St_ButtSlide_Main") &&
+                    !player->mIsAirborne && player->mStateWaitTimer==0;
+                if(slide_jump_ready && !payout_slide_jump_tick) {
+                    payout_slide_jump_tick=now;
+                    std::fprintf(stderr,"[native Spindrift payout] slide jump requested tick=%llu\n",
+                        static_cast<unsigned long long>(now));
+                }
+                const uint16_t buttons=slide_jump_ready && payout_slide_jump_tick &&
+                    now-payout_slide_jump_tick<12 ? 2 : 0;
+                ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(heading)*strength),
                     static_cast<int16_t>(-std::cos(heading)*strength));
                 return true;
             }
