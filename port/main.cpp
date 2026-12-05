@@ -10259,6 +10259,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
         if(block_replay && !std::strcmp(block_replay,"1") && level==block_level &&
            !shell_block && (!soaked_brick || (x==4400 && y==0 && z==1000))) {
+            int block_approach_radius=260;
+            if(const char *requested=std::getenv("SM64DS_PC_TEST_BLOCK_APPROACH_RADIUS")) {
+                char extra=0;
+                if(std::sscanf(requested,"%d%c",&block_approach_radius,&extra)!=1 ||
+                   block_approach_radius<260 || block_approach_radius>600) {
+                    std::fprintf(stderr,"Invalid test block approach radius: %s\n",requested);
+                    std::abort();
+                }
+            }
             if(soaked_brick && data_0209f310[0]>=5) {
                 ++waypoint;
                 ntr::input_test_controls(true,0,0,0);
@@ -10289,10 +10298,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
             static bool block_contact_seen=false;
             static int reward_x=0,reward_z=0;
-            if(block && block_distance<260*4096.0) {
+            static bool last_block_reentry=false;
+            const bool reset_block_pilot=replay_lava_bridge_reentered && !last_block_reentry;
+            if(reset_block_pilot) {
+                block_contact_seen=false;reward_x=reward_z=0;
+            }
+            if(block && block_distance<block_approach_radius*4096.0) {
                 block_contact_seen=true;reward_x=block->mPosX;reward_z=block->mPosZ;
             }
-            if(block_contact_seen && (!block || block_distance>=260*4096.0)) {
+            if(block_contact_seen && (!block || block_distance>=block_approach_radius*4096.0)) {
                 // The ice sheet opens access below it; it does not spawn a coin.
                 // Stop the isolated input pilot after the original break callback.
                 if(block_actor==295 && !block) {
@@ -10326,7 +10340,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
                 ntr::input_test_controls(true,0,sx,sy);return true;
             }
-            if(block && block_distance<260*4096.0 &&
+            if(block && block_distance<block_approach_radius*4096.0 &&
                (!std::strcmp(state,"St_LedgeHang_Main") ||
                 !std::strcmp(state,"St_Wait_Main") ||
                 !std::strcmp(state,"St_Walk_Main") ||
@@ -10342,6 +10356,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 static bool climb_jump_pending=false,pound_jump_pending=false;
                 static bool climbed_onto_block=false;
                 static uint64_t block_top_since=0;
+                if(reset_block_pilot) {
+                    r_until=climb_until=next_climb=next_pound=0;
+                    climb_jump_pending=pound_jump_pending=climbed_onto_block=false;
+                    block_top_since=0;
+                }
                 const bool grounded_state=!std::strcmp(state,"St_Wait_Main") ||
                     !std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_OnWall_Main");
                 const bool above_block=player->mPosY-block->mPosY>120*4096;
@@ -10354,6 +10373,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 const bool direct_ground_pound=pound_from_floor && !std::strcmp(pound_from_floor,"1");
                 static bool direct_pound_pending=false;
                 static uint64_t direct_next_jump=0,direct_r_until=0;
+                if(reset_block_pilot) {
+                    direct_pound_pending=false;
+                    direct_next_jump=direct_r_until=0;
+                }
+                last_block_reentry=replay_lava_bridge_reentered;
                 if(direct_ground_pound && direct_pound_pending && !player->mIsAirborne &&
                    tick>=direct_next_jump)direct_pound_pending=false;
                 if(direct_ground_pound && !direct_pound_pending && !player->mIsAirborne && grounded_state &&
@@ -10376,7 +10400,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 } else if(!direct_ground_pound && pound_jump_pending && !player->mIsAirborne && tick>=next_pound)
                     pound_jump_pending=false;
                 if(!direct_ground_pound && !climbed_onto_block && !player->mIsAirborne && grounded_state &&
-                   block_distance<260*4096.0 && tick>=next_climb) {
+                   block_distance<block_approach_radius*4096.0 && tick>=next_climb) {
                     buttons=2; // DS B jump; the PC A binding maps here.
                     climb_jump_pending=true;
                     climb_until=tick+5;
@@ -16456,6 +16480,13 @@ static bool trace_script_progress(uint64_t)
                     settings.minimap?1u:0u,settings.minimap_opacity,settings.minimap_scale,
                     settings.minimap_x,settings.minimap_y);
                 const auto *full=static_cast<const Player *>(player);
+                if(full && std::getenv("SM64DS_PC_TEST_BLOCK_REWARD_ACTOR") && tick%10==0) {
+                        std::fprintf(stderr,"[native mega player] tick=%llu mega=%u scale=%d,%d,%d timer=%u state=%s step=%u no_control=%u\n",
+                            static_cast<unsigned long long>(tick),full->mIsMega,
+                            full->mScaleX,full->mScaleY,full->mScaleZ,
+                            full->unk_6c2,pc_player_state_name(full),full->mStateStep,
+                            full->mIsNoControl);
+                }
                 uint32_t attachment=0;
                 if(full) std::memcpy(&attachment,&full->unk_37c,sizeof(attachment));
                 uint16_t game_held=0,game_pressed=0;int16_t reader_magnitude=0,reader_angle=0;

@@ -320,8 +320,10 @@ compatible ROM and remains an incomplete diagnostic preview.
   abilities, including course exit/re-entry. The separate One-Up, Mega
   Mushroom and Koopa shell block-item tag profiles are linked and ROM-data
   audited. A prepared mission-4 Mega block produced a rendered mushroom that
-  contacted Mario; its visible transformation and reset remain unverified.
-  One-Up and shell physical payouts remain unverified; see
+  Mario collected; the original growth flag and 3× model scale were verified.
+  Its course re-entry reset remains unverified.
+  Selected One-Up and shell tags spawn beside their bricks in Whomp's Fortress
+  and Jolly Roger Bay; their physical payouts remain unverified. See
   `port/docs/native-block-item-tags-2026-12-05.txt`. Mario's active-wing refresh also
   passes after fixing an incomplete native music-call signature. The original
   question-block activation switch now presses, animates, saves and reloads;

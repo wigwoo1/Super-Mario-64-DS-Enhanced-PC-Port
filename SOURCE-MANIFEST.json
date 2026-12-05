@@ -6585,8 +6585,8 @@
     },
     {
       "path": "port/docs/native-block-item-tags-2026-12-05.txt",
-      "sha256": "7b2fe9fc292cfd9da668e695741d042f0d59c053dfb0df7f17fe561ca8801a65",
-      "bytes": 3009
+      "sha256": "f3b1cbfbc8b1ae358515ef133207f638ac4f499c78b3a0a73acf3acaf79d0b64",
+      "bytes": 5989
     },
     {
       "path": "port/docs/native-block16-verified-2026-10-23.txt",
@@ -7725,8 +7725,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "d8cd08fcded2fc8636fe7257945d6d2883b28132c610b55bccb1297581318bdf",
-      "bytes": 47353
+      "sha256": "54b251a3fefd641271f05f5121df8697c07ac24b0fba5cc1b062960f139bf3b5",
+      "bytes": 47494
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8355,8 +8355,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "73fb61bf923acd1f2fcc377c9dc9a3d43dacd65591027226cdc3108d583a2310",
-      "bytes": 1007935
+      "sha256": "65f8d0b01547d297c84c3c89fb66841c07ccb5de1ec7a6bac2a58500fd0c6e0b",
+      "bytes": 1009765
     },
     {
       "path": "port/ntr/audio.cpp",
