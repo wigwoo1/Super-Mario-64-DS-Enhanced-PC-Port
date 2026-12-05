@@ -326,8 +326,11 @@ compatible ROM and remains an incomplete diagnostic preview.
   and Jolly Roger Bay. A prepared Jolly Roger Bay replay breaks the tagged
   brick, spawns a shell and has Mario ride it. A prepared Whomp's Fortress
   replay breaks the upper One-Up brick, spawns the green mushroom and raises
-  Mario's life count from 4 to 5. Other One-Up placements and both rewards'
-  course re-entry remain unverified. See
+  Mario's life count from 4 to 5. After original Exit Course and painting
+  re-entry, the brick resets and a second pickup raises lives from 5 to 6.
+  In a selected Jolly Roger Bay course cycle, the shell brick also resets and
+  Mario rides a second shell after painting re-entry. Other One-Up and shell
+  placements remain unverified. See
   `port/docs/native-block-item-tags-2026-12-05.txt`. Mario's active-wing refresh also
   passes after fixing an incomplete native music-call signature. The original
   question-block activation switch now presses, animates, saves and reloads;

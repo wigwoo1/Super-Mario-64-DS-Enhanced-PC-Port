@@ -2,9 +2,11 @@ Block item reward tags - 2026-12-05
 Status: PARTIALLY VERIFIED. The native profiles and source build are connected.
 The Mega Mushroom tag has a physical block-hit, spawn, pickup and growth check;
 course re-entry is not yet accepted. The selected Jolly Roger Bay shell tag
-passes a physical payout and ride check. The upper Whomp's Fortress One-Up
+passes a physical payout and ride check, including original course re-entry
+and a second shell payout. The upper Whomp's Fortress One-Up
 tag now passes a physical payout and life-counter check. Its other placements
-and course re-entry remain open.
+remain open. The same upper brick and One-Up reward also reset after an
+original Exit Course and painting re-entry.
 
 The original overlay 2 profiles identify IDs 321 (One-Up tag), 322 (Mega
 Mushroom tag) and 323 (Koopa shell tag). The recovered item-tag class already
@@ -32,8 +34,6 @@ the ordinary Battlefield scene; neither exercised the authored Mega Mushroom
 tag in mission 5. Their screenshots and all private saves/logs remain local.
 The mission-2 scouts did not exercise the authored Mega tag. A later prepared
 save allowed the mission-4 test below. The course reset still needs acceptance.
-One-Up and shell tags need separate
-physical reward checks.
 
 Later isolated Mario mission-4 replay used a save exposing all seven mission
 plates. It reached the authored brick and tag at (-4845,1000,-750); the brick
@@ -61,7 +61,17 @@ stopped at an earlier wall before the Mega block. The first replay used the
 previous absolute-time button pulses; the second removed those pulses after
 they were seen triggering attacks at the wrong point. Both stalled at the
 same wall, so neither proves a reward-reset failure in the game. The replay
-needs a waypoint-relative jump before its course-cycle result can be trusted.
+needs a route that avoids the upper-slope Goomba before its course-cycle
+result can be trusted. A later input-only route added two center-slope
+waypoints: Mario stayed on the slope up to about (341,627,5498), but a
+Goomba hit near (538,687,5532) knocked him north and down to ground level.
+A separate run used a waypoint-relative ordinary jump at that measured
+approach, reached St_Jump_Main, but still received a Goomba side hit near
+(511,678,5500) and fell from the ledge. An intermediate replay without the
+state-driven mission selector never entered the course and is not counted as
+a jump result. These are test-route failures, not evidence that the Mega
+reward fails to reset. Stop changing timings without a collision/route review.
+The muted screenshots, logs and isolated saves remain private.
 
 An initial One-Up-tag scene check also remains unverified. The first isolated
 Whomp's Fortress route stalled outside the castle before course entry. A
@@ -108,8 +118,24 @@ pickup, exited 0 with zero audio errors, and kept both nonempty copied saves
 byte-identical to its starting fixture. The first long run also exited 0,
 reported zero audio errors and preserved its copied saves. These are selected
 prepared-save mission-1 checks; the lower One-Up brick, other authored scenes,
-repeat collection after course re-entry and full campaign remain unverified.
+and full campaign remain unverified.
 Private frames, logs and saves stay local.
+
+A muted prepared-save lifecycle replay used the original Exit Course menu at
+tick 4800, reached the castle lobby at 5144, and re-entered mission 1 through
+the painting at 6996. The upper brick and tag reappeared with fresh actor
+UIDs 292 and 397, compared with 59 and 164 on the first visit. A small
+automation-only reset cleared the platform-crossing replay's per-visit
+waypoints; it does not reset any game actor or reward. Mario crossed the
+three moving platforms again, ground-pounded the fresh brick at tick 9685,
+and its linked tag disappeared. Frame 10000 shows Mario back on the upper
+ledge with the upper brick gone and the HUD at six lives, up from five after
+the first visit and four before it. The 13700-frame run exited 0, reported
+zero audio errors, and kept both nonempty isolated save copies byte-identical
+to their seed. This accepts a second physical One-Up payout after course
+re-entry for this selected brick; other One-Up placements and shell-tag
+placements still need tests. Private screenshots, logs and saves stay
+local.
 
 A separate selector-state-driven Jolly Roger Bay mission-1 run found the
 Koopa-shell tag (actor 323, param 0x7f) and its paired brick (15) alive at
@@ -124,5 +150,15 @@ the green shell; frame 2200 shows the shell and its visible trail. A shorter
 repeat independently reproduced the hit, spawn and ride. Both replay processes
 exited 0, reported zero audio errors and kept their copied saves unchanged.
 The route later steered Mario into the water, so neither run checks a long
-ride or course re-entry. Other authored placements and their course cycles
-remain unverified. These screenshots, logs and saves stay local.
+ride. A later muted prepared-save lifecycle replay ground-pounded the same
+brick at tick 2107, rode its shell (actor 285 UID 211), selected the original
+Exit Course menu at tick 2500, and returned to the castle at 2806. The game
+recreated the brick (actor 15 UID 425) and linked tag (actor 323 UID 518)
+at their original position, then re-entered mission 1 at 5676. Mario
+ground-pounded the fresh brick at 6007 and rode a fresh shell (actor 285
+UID 528) shown in frame 6100. The 7200-frame process exited 0, reported
+zero audio errors, and left both nonempty isolated saves byte-identical to
+the seed. An earlier first-cycle scout completed course re-entry but did not
+break the brick because its test-only approach radius was too short; it is
+not reward evidence. Other authored shell placements and a long ride after
+re-entry remain unverified. These screenshots, logs and saves stay local.

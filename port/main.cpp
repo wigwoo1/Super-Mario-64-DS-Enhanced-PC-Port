@@ -2751,6 +2751,8 @@ static bool replay_owl_ride(Player *p) {
     return controls(tick<jump_until?2:0,static_cast<int16_t>(std::sin(angle)*magnitude),static_cast<int16_t>(-std::cos(angle)*magnitude));
 }
 static bool replay_fortress_sliding_crossed;
+static bool replay_fortress_sliding_reset_pending;
+static bool replay_fortress_tail_started;
 
 static bool replay_king_whomp_encounter(Player *player) {
     if(!std::getenv("SM64DS_PC_TEST_KING_WHOMP"))return false;
@@ -3298,6 +3300,10 @@ static bool replay_fortress_sliding_crossing(bool northbound=true) {
     // movement and support come from the same collision path as manual play.
     struct Crossing {unsigned index=0;bool moving=false;};
     static Crossing north,south;
+    if(replay_fortress_sliding_reset_pending) {
+        north={};south={};
+        replay_fortress_sliding_reset_pending=false;
+    }
     Crossing &progress=northbound?north:south;
     auto &crossing=progress.index;
     auto &underway=progress.moving;
@@ -5013,9 +5019,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
     const char *fortress_tail=!route_override && data_0209f2f8==7 && replay_fortress_sliding_crossed
         ? std::getenv("SM64DS_PC_TEST_FORTRESS_TAIL_ROUTE") : nullptr;
     if(fortress_tail && *fortress_tail) {
-        static bool started=false;
-        if(!started) {
-            started=true;
+        if(!replay_fortress_tail_started) {
+            replay_fortress_tail_started=true;
             replay_course_route_waypoint=0;
             replay_course_route_complete=false;
         }
@@ -11500,6 +11505,13 @@ static bool replay_lava_bridge_lifecycle() {
                 std::fflush(stderr);
             }
             replay_lava_bridge_reentered=true;
+            if(course_level==7 && std::getenv("SM64DS_PC_TEST_FORTRESS_SLIDING_CROSS")) {
+                // Reset only this input-replay pilot for its second course visit.
+                // The original scene and reward actors are reloaded by the game.
+                replay_fortress_sliding_crossed=false;
+                replay_fortress_sliding_reset_pending=true;
+                replay_fortress_tail_started=false;
+            }
             replay_course_route_waypoint=0;
             const char *route=std::getenv("SM64DS_PC_TEST_LAVA_REENTRY_ROUTE");
             if(!route || !*route)route=std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
