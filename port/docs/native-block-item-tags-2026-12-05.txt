@@ -1,8 +1,10 @@
 Block item reward tags - 2026-12-05
 Status: PARTIALLY VERIFIED. The native profiles and source build are connected.
 The Mega Mushroom tag has a physical block-hit, spawn, pickup and growth check;
-course re-entry is not yet accepted. One-Up and shell tags now have selected
-in-course spawn checks, but still need separate physical reward checks.
+course re-entry is not yet accepted. The selected Jolly Roger Bay shell tag
+passes a physical payout and ride check. The upper Whomp's Fortress One-Up
+tag now passes a physical payout and life-counter check. Its other placements
+and course re-entry remain open.
 
 The original overlay 2 profiles identify IDs 321 (One-Up tag), 322 (Mega
 Mushroom tag) and 323 (Koopa shell tag). The recovered item-tag class already
@@ -83,10 +85,44 @@ hit and no One-Up reward was collected. The first live-menu replay had exited
 the course early when its route finished; the successful census delayed that
 test-only Exit Course action until after the run.
 
+Two later muted mission-1 approach replays tried to reach the upper One-Up
+brick through ordinary input. The first stopped at the fortress's initial
+raised ledge because its route omitted a jump. The second added a jump at
+that waypoint, cleared the ledge and reached the upper path, but fell from
+height 1050 to the lower ground at about (3772, 100, -849), short of the
+tagged brick at (3080, 1050, -3760). Neither run hit a One-Up brick or
+tested its payout. These approach failures are not evidence that the One-Up
+reward is broken. A later run used the existing platform-crossing pilot.
+Both runs used isolated saves and muted output; their screenshots and logs
+remain private.
+
+That existing input-only pilot waited for and crossed the three original
+moving platforms: bank arrivals occurred at ticks 3474, 3738 and 3996.
+A short tail route put Mario beside the upper One-Up brick. He ground-pounded
+actor 15 UID 59 at tick 4445; its linked tag (actor 321 UID 164, param 0x70)
+disappeared. A new One-Up actor 276 UID 167, param 0 appeared at tick 4450
+near the broken brick and is visibly green in frame 4460. By frame 4600 the
+mushroom was gone, the original 1UP popup was visible, and Mario's HUD lives
+had risen from 4 to 5. The second muted run reproduced the hit, spawn and
+pickup, exited 0 with zero audio errors, and kept both nonempty copied saves
+byte-identical to its starting fixture. The first long run also exited 0,
+reported zero audio errors and preserved its copied saves. These are selected
+prepared-save mission-1 checks; the lower One-Up brick, other authored scenes,
+repeat collection after course re-entry and full campaign remain unverified.
+Private frames, logs and saves stay local.
+
 A separate selector-state-driven Jolly Roger Bay mission-1 run found the
 Koopa-shell tag (actor 323, param 0x7f) and its paired brick (15) alive at
 ticks 1800, 2500 and 3300 at the same position. The 4500-frame muted run
 exited 0, reported zero audio errors and changed none of its three nonempty
 isolated save files. This verifies selected shell-tag spawning in the course,
-not the physical shell reward. Other authored placements and their course
-cycles remain unverified.
+not the physical shell reward. A subsequent muted prepared-save mission-1
+replay ground-pounded this exact brick (actor 15, UID 108) at tick 2107. The
+linked tag disappeared, and a new shell (actor 285, UID 211, param 0) spawned
+at the brick by tick 2110. Mario entered St_Shell_Main at tick 2150 and rode
+the green shell; frame 2200 shows the shell and its visible trail. A shorter
+repeat independently reproduced the hit, spawn and ride. Both replay processes
+exited 0, reported zero audio errors and kept their copied saves unchanged.
+The route later steered Mario into the water, so neither run checks a long
+ride or course re-entry. Other authored placements and their course cycles
+remain unverified. These screenshots, logs and saves stay local.

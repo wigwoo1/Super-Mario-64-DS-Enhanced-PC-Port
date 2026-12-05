@@ -323,7 +323,11 @@ compatible ROM and remains an incomplete diagnostic preview.
   Mario collected; the original growth flag and 3× model scale were verified.
   Its course re-entry reset remains unverified.
   Selected One-Up and shell tags spawn beside their bricks in Whomp's Fortress
-  and Jolly Roger Bay; their physical payouts remain unverified. See
+  and Jolly Roger Bay. A prepared Jolly Roger Bay replay breaks the tagged
+  brick, spawns a shell and has Mario ride it. A prepared Whomp's Fortress
+  replay breaks the upper One-Up brick, spawns the green mushroom and raises
+  Mario's life count from 4 to 5. Other One-Up placements and both rewards'
+  course re-entry remain unverified. See
   `port/docs/native-block-item-tags-2026-12-05.txt`. Mario's active-wing refresh also
   passes after fixing an incomplete native music-call signature. The original
   question-block activation switch now presses, animates, saves and reloads;
