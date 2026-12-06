@@ -5160,6 +5160,17 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     const int aim=static_cast<int16_t>(int(heading*65536.0/6.283185307179586)-player->mAngleY);
                     const bool charge=data_ov066_0211ae04==9 && last_hand->mSubState==1;
                     const bool charge_armed=last_hand->mdCcAcPos_c.vulnFlags&0x40;
+                    // After a successful counter, leave the original rear
+                    // depth band during recovery. Staying below Z-3154 makes
+                    // the body select its hopping pattern indefinitely.
+                    const bool recover=last_hand->mHitPoints<3 &&
+                        (data_ov066_0211ae04==4 ||
+                         (data_ov066_0211ae04==9 && last_hand->mSubState>=2));
+                    if(recover && pz<-3025) {
+                        const double angle=-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                        exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
+                        exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
+                    }
                     if(charge && !charge_armed && std::abs(aim)>0x800 &&
                        (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))) {
                         const double angle=heading-GetAngleToCamera(0)*6.283185307179586/65536.0;
@@ -5180,6 +5191,38 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
                 if(tick%60==0)std::fprintf(stderr,"[native Eyerok combat] tick=%llu clear=%d target=%u distance=%.1f state=%s\n",
                     static_cast<unsigned long long>(tick),int(combat_clear),target?target->uniqueID:0,distance,state);
+            }
+            if(eyerok_approach && !player->mIsNoControl && !player->mIsControlDisabled) {
+                dActor_c *reward=nullptr;
+                for(auto *star=dActor_c::FindWithActorID(178,nullptr);star;
+                    star=dActor_c::FindWithActorID(178,star))
+                    if(star->aliveState==1 && star->param1==0x44 && star->mAreaId==1){reward=star;break;}
+                if(reward) {
+                    static unsigned reward_seen=0;
+                    static uint64_t reward_jump_at=0,reward_jump_retry=0;
+                    const double rx=(reward->mPosX-player->mPosX)/4096.0;
+                    const double rz=(reward->mPosZ-player->mPosZ)/4096.0;
+                    const double distance=std::hypot(rx,rz);
+                    if(reward_seen!=reward->uniqueID) {
+                        reward_seen=reward->uniqueID;
+                        std::fprintf(stderr,"[native Eyerok reward] event=observed tick=%llu uid=%u pos=%d,%d,%d\n",
+                            static_cast<unsigned long long>(tick),reward_seen,reward->mPosX,reward->mPosY,reward->mPosZ);
+                    }
+                    exit_sx=exit_sy=0;exit_buttons=0;
+                    if(distance>25) {
+                        const double angle=std::atan2(rx,rz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                        exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
+                        exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
+                    }
+                    if(!player->mIsAirborne && tick>=reward_jump_retry &&
+                       (!std::strcmp(state,"St_OnWall_Main") ||
+                        (distance<200 && reward->mPosY-player->mPosY>100*4096))) {
+                        reward_jump_at=tick;reward_jump_retry=tick+100;
+                        std::fprintf(stderr,"[native Eyerok reward] event=jump tick=%llu distance=%.1f pos=%d,%d,%d\n",
+                            static_cast<unsigned long long>(tick),distance,player->mPosX,player->mPosY,player->mPosZ);
+                    }
+                    if(reward_jump_at && tick-reward_jump_at<36)exit_buttons=2;
+                }
             }
             ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
             return true;

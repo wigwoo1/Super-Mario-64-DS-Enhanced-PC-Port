@@ -30,12 +30,13 @@ prepared replay. Cage dismount, breaking the original brick barrier and the
 original interior room transition also pass selected prepared-input checks.
 Original course re-entry resets the opening event, closed top and four pillar
 triggers in the same running process. A second elevator ride/reset remains
-unverified. The original native Eyerok controller and both hands now initialize;
-selected prepared-input tests reach its introduction and damage/defeat one
-hand with three ordinary Mario punches. The full fight is still diagnostic:
-the earlier pilot fell into the arena pit, and a later counter test damages
-the remaining hand once without completing the fight. Final dialogue, Star
-collection, saving, duplicate credit and encounter reset remain unverified.
+unverified. Selected prepared Mario tests now finish the native Eyerok fight:
+six ordinary punches defeat both hands, followed by the original victory
+dialogue, gold Star4 spawn, physical pickup, original Save & Continue screen,
+valid disk save from31to32 Stars and restored castle control. Earlier failed
+combat routes remain documented. Fresh earned-save reload/duplicate credit,
+same-process encounter reset, other characters and full campaign coverage
+remain unverified; the initial course access is prepared.
 See `port/docs/native-eyerok-2026-12-06.txt` for the separate build/test scopes.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-docks-shutter-2026-12-06.txt`,

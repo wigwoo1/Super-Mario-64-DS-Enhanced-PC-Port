@@ -1,7 +1,8 @@
 NATIVE EYEROK / IWANTE176 - 2026-12-06
-Status: PARTIALLY VERIFIED. Native build/data profile, original introduction,
-three ordinary punch hits and one-hand defeat pass selected prepared tests.
-The remaining hand/full fight and Star reward are not accepted.
+Status: PARTIALLY VERIFIED overall. Selected prepared Mario tests verify native
+build/data, original introduction, six ordinary hits/both-hand defeat, victory
+dialogue, physical Star4 pickup, valid disk save31to32 and castle control.
+Fresh reload/duplicate credit, encounter reset and other characters remain open.
 Chronological checkpoints below retain earlier failures and pending scopes.
 Original src/actors/Eyerok.cpp and include/Eyerok.h remain unchanged. The
 native host adapter registers original ov066 profile0211ad40/factory0211a370,
@@ -161,3 +162,94 @@ E10. Earlier E9 acceptance remains scoped to that build. Full combat, final
 dialogue, Star collection/save/duplicate credit/reset and visual/audio fidelity
 remain OPEN. No fresh-folder reconstruction, downloadable kit, F install or
 stable promotion accompanies this source-only diagnostic checkpoint.
+
+E10 follow-up acceptance, December6
+All2419 sampled player/input prefix rows through12090 match E9 across eight
+fields. The four exact native hits above are confirmed. Mario remains in
+interior17 with normal grounded control and31Stars through16000; all eight
+isolated save files remain byte-identical to their seed. Screens12200/13500
+reviewed and shown: first hand is defeated, remaining hand survives and Mario
+stays on the floor. These are not complete visual-fidelity or victory checks.
+After the counter, Mario stops nearZ-3191. Original phase4 hopping repeats;
+the source intentionally remains in this pattern while the closest player's
+Z is below-3154. The apparent frozen phase9 animation was a misreading of the
+counter log, which omitted the actual phase. Full CSV/source inspection
+identifies active phase4, with alternating vertical motion. No animation or
+renderer patch is justified. Next test uses ordinary forward movement during
+the surviving hand's post-hit recovery to leave this depth band. Boss state,
+health, geometry, animation timing and rewards remain unchanged.
+
+E11 complete fight and original Star spawn VERIFIED, December6
+Input-only recovery now walks forward during the surviving hand's post-hit
+recovery, leaving the original rear depth band. All2437 sampled prefix rows
+through12180 match E10 across eleven movement/input/state fields, preserving
+the first three punches and the first counter. Exact original hand1 hits are
+11302/11700/12098 ->HP2/1/0; hand2 counters land12184/12478/12774 ->HP2/1/0.
+Original victory message0xb9 is visible in screenshot13000; normal advance
+inputs finish it. At census14000, controller165 and both hands166/167 are
+gone and the original gold Star178 UID172, param0x44/area1, is present. Its
+appearance is visible in screenshot14000. Earlier unrelated Star156/param3
+is in area0 and is not the boss reward. No boss phase/health/position or Star
+spawn/write is performed by the replay. Original actor/header remain intact.
+16000mutedframes exit0/audioerrors0/nonzero submitted samples0,31Stars/all8
+isolated saves unchanged; end interior17/normal grounded controlled Wait.
+Build/link, four focused CTests and native data/profile audit pass. Private
+E11 EXE SHA256300510547b3a369a6cc3e4a3c594d8a295b46d95462e765bb1aedd7429583584.
+This accepts the selected prepared31-Star Mario fight/introduction/victory
+and reward spawn, not collection/save/duplicate credit/reset, other characters,
+full campaign or full visual/audio fidelity. Next input-only reward pilot
+targets the actual original param0x44 Star and uses ordinary jumps as needed.
+Its first build used an incorrect area member name; the header's mAreaId
+corrects that compile error. No runtime used the failed build. No F install,
+new kit/release or public source export accompanies these local follow-ups.
+
+E12 physical Star4 pickup and original saving VERIFIED, December6
+Only the opt-in QA pilot changes: it targets the actual reward178/param0x44/
+area1, walks using normal sticks and jumps reactively at the dais. No actor
+spawn, health, phase, player position or save-data write is added by the pilot.
+All2621 sampled prefix rows through13100 match E11 across eleven fields;
+the six original hits repeat at the exact same ticks. Normal jumps13497/13613
+climb toward the Star; native player84 contact precedes STATE_COLLECT5 at13629.
+One original rewardUID172 traverses states0/2/3/4/5/6/7, StarID4/kind4/course7.
+The original clear screen appears14053; ordinary Save & Continue14175 leads
+to committed native disk save and control restored14317. End18000 is exterior1,
+grounded controlled Wait,32Stars. Screens14000/15000 reviewed and shown.
+Primary native save CRC is valid: total31->32, course7 mask0->0x10. All other
+Star bits are unchanged. The only other payload changes are original course7
+coin record0->8 and flags2|0x400. The latter is the Wing Feathers first-use
+flag set on the earlier preserved Feather pickup: unchanged
+Player::InitWingFeathers calls func_ov002_020c43c4 with1, whose original branch
+sets precisely0x400. It is not unexplained Star credit. Backup CRC is valid
+and equals the prior primary; unrelated saves and the source seed stay intact.
+Build/link, four focused CTests/native data-profile audit and23 scoped checks
+pass.18000mutedframes exit0/audioerrors0/nonzero submitted samples0. Private
+E12 EXE SHA256b07978eb7789f533bf2ed4135af458a3ea818b22fb5bcb25491e9903154c8955.
+Fresh earned-save reload/duplicate credit, same-process encounter reset, other
+characters and full campaign/visual/audio fidelity remain OPEN. No F install,
+public export/new kit/release or stable promotion in this milestone.
+
+E13 earned-save reload and repeat credit test VERIFIED, December6
+A fresh case loaded the saved32-Star primary (course7 mask0x10) from the E12
+physical pickup. It repeated the original fight: hands166/167 took the same
+six native hits at11302/11700/12098 and12184/12478/12774, each reaching HP0.
+The original Eyerok Star actor172/param0x44 physically contacted player84 and
+entered collect state5 at13629. Its StarID4/kind4/course7 and already-owned
+mask0x10 remained consistent; the overall save stayed at32Stars. The original
+course-clear screen and Save & Continue flow ran; native slot0 was committed,
+and the original control-restored event appeared at14317. The final trace at
+18000 is exterior1, normal Wait, control enabled, 32Stars. The primary payload
+after saving is byte-for-byte the seeded earned32 primary; the backup was
+refreshed to that same primary payload. Other isolated save files match seed.
+Both slot saves pass the native CRC check. Runtime exits0 with the output gate
+muted, zero submitted samples and zero audio errors. Screenshot14500 shows
+Mario back at the castle with32Stars;16000/18000 are retained as later states.
+
+The E13 input/movement trace diverges from the first-run E12 route before the
+boss (first mismatching sampled tick6990); exact route-prefix parity is not
+claimed. Despite that, this is an independent earned-save reload and a second
+complete fight, physical Star contact/collection, save and duplicate-credit
+check. Private proof: work/eyerok-repeat-e13-verification-20261206.json; local
+executable is the unchanged E12 hash b07978eb7789f533bf2ed4135af458a3ea818b22fb5bcb25491e9903154c8955.
+This does not verify resetting Eyerok inside one process, other characters,
+full-campaign acceptance, complete visual/audio fidelity, fresh kit rebuild,
+F installation or a user-facing release. The overall port remains in progress.
