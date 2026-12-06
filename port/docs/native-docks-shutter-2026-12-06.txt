@@ -1,0 +1,113 @@
+Native Docks Bowser shutter — 2026-12-06
+Status: PARTIALLY VERIFIED; original progression-gated startup accepted.
+
+Actor91/WL_KOOPA_SHUTTER was absent from the native registry even though its
+recovered daObjWlKoopaShutter_c source exists. Its source comment says Wet-Dry
+World; the actual authored scene is Docks/level18. Do not infer course identity
+from that misleading comment.
+
+Added the native profile and factory root, preserving the original descriptor.
+A generated-host adapter initializes the two original model/collision handles
+lazily, after native file services start. It adds only opt-in read-only traces
+and a render probe. The recovered actor/header, factory, model transform,
+collision scale, enable/cleanup and progression condition are unchanged.
+
+The original gate rejects the shutter when data_0209caa0[1]&0x204 is nonzero;
+the poles use the opposite condition. No test flag or story state is forced.
+The collision surface is one eight-byte CLPS entry after an eight-byte header.
+An interior entry label had truncated its generated storage; link_data now
+retains all16 bytes and explicitly seeds the surface for clean reconstruction.
+The compiled-data audit compares the profile and full surface to the local ROM.
+
+Current source executable SHA256:
+97D867103FA4032AC3BA3F1B2A8CB5B478D937DCF9CD309A734783FB8B1547BB
+
+Validation:
+- Explicit configure required because this local build suppresses automatic
+  CMake regeneration. The initial link omitted the new factory; after configure
+  the missing surface was made an explicit generator input. Final build passes.
+- All-target build and all72 technical tests pass49.89sec, muted.
+- Compiled native actor/data audit passes, including shutter profile/surface.
+- Two2500-frame muted diagnostic-entry tests pass: the closed fixture retains
+  the one authored shutter and rejects seven poles; the opened fixture rejects
+  the shutter and retains all seven original poles. Original positions/parameters,
+  normal player control, save hashes, exit0 and zero audio errors pass.
+- Prepared save fixtures are used. This is not earned campaign acceptance.
+
+Private evidence: docks-shutter-gate-verification-20261206.json contains three
+build/data checks and ten checks per fixture. The initial checker referenced a
+nonexistent health CSV column; it was corrected to check the actual recorded
+normal control/state fields. No health acceptance is inferred from that column.
+
+Ordinary underwater approach, visible shutter pixels, physical passage blocking,
+open-passage crossing and course-reset cleanup remain separate acceptance work.
+The longer closed-passage test is in progress; no successful barrier claim yet.
+No shutter candidate is installed or published. F: currently selects the earlier
+verified07BEEC99 moving-pole diagnostic. Full executables, assets, logs, captures,
+fixture saves and ROM-derived inventories remain private. A public build kit
+needs reviewed symbol-only support metadata and fresh reconstruction/runtime.
+
+
+FOLLOW-UP: original passage behavior accepted; full safe-route acceptance FAILED.
+T3 reaches the closed shutter and records three real surface hits/normal held
+swimming, then enters DeadPit10150 before its planned exit. T5 adds the accepted
+air-platform approach (arrival9409, screenshot9500health8), reaches the barrier
+again, and remains blocked atZ about-3790.95 with normal control. It still dies
+13350 before scheduled14000ExitCourse. The first route and air route remain
+failed whole-case tests; original health/physics have not been changed.
+T6 uses the identical air route with the progressed fixture. All2361 sampled
+player/input rows through11800 match T5 across eight fields. Its four surface
+queries are clear; Mario reaches the point behind the shutter11909, enters the
+original pipe, appears in castle moat12190 and recovers controllable swimming
+12195. It later dies13635 while left underwater. This verifies the opened
+passage/pipe, not safe completion of the full unattended route.
+Sixteen selected behavior checks PASS in private docks-shutter-paired-passage-
+verification-20261206.json; the JSON explicitly keeps full survival FALSE.
+Both processes exit0, muted/errors0, isolated saves unchanged. Closed12500
+Bowser shutter and open12500castle moat screenshots were inspected/shown.
+
+Stop route changes after the two focused closed-route failures. Next qualify
+health/death timing and an earlier closed exit, plus active moat recovery after
+the open pipe. The original Swim update explicitly enters death when GetHealth
+returns0. No source gameplay bug or arbitrary health change is justified.
+All live sessions are finished. Source97D86710 remains private/uninstalled;
+F default at this historical checkpoint stays the verified07BEEC99pole build.
+
+
+CURRENT FOLLOW-UP: SAFE CLOSED/OPEN ROUTES VERIFIED on641C979A.
+This supersedes the earlier pending-route notes above. T7 preserves
+2500 sampled input/movement rows from the accepted closed approach, records
+three actual shutter surface hits and sustained normal barrier contact, then
+uses original Exit Course12500 with health2. Castle return12839, cleanup and
+normal control13700 pass; no death, unchanged saves, muted/errors0.19checksPASS.
+T8 preserves2382 open-approach rows, crosses the passage11909 and enters the
+original castle-moat pipe12190. Ordinary swim input actively approaches the
+surface; health3->8 by13400, then neutral controllable swimming13520..13900.
+Old poles clean up, water/player remain alive, no death, save hashes unchanged,
+muted/errors0;21checksPASS. This accepts healthy swimming, not dry-bank walkout.
+Private proofs docks-shutter-safe-closed-t7-verification-20261206.json and
+docks-shutter-safe-open-t8-verification-20261206.json. Prepared prerequisites
+remain explicit; no earned campaign, re-entry or all-character claim.
+Original health/physics unchanged; earlier unattended underwater deaths remain
+failed historical cases, not evidence that the receiver fix caused recovery.
+Same641C979A build previously passed72technicaltests49.73sec/native-data audit.
+F delivery is a separate checkpoint; only its acceptance proof can establish
+installed-runtime/latest-launcher status. Full executable/evidence remain private.
+
+
+F INSTALLATION VERIFIED — current641C979A diagnostic.
+Actual new F: Play.cmd/executable/cache passed T9open13900 and T10closed13700
+muted frames. All40 selected runtime checks pass; 5522 sampled states match
+source T8/T7 across14 movement/input/control fields. Both live process records
+identify the exact installed executable, its launcher parent and F runtime ROM.
+Closed shutter model/collision blocks the passage; original safe exit returns
+to castle. Open passage/pipe returns to moat and health3->8/neutral Swim recovers.
+Normal exit/audioerrors0/zero device audible samples and isolated saves unchanged.
+All six protected personal settings/save files across old/new previews unchanged.
+Root Play Latest Diagnostic With Sound.cmd now selects diagnostic-docks-shutter-
+20261206/Play.cmd; prior pole preview and exact launcher backup preserved.
+Manual audio ON; automated QA MUTED. Audible fidelity not reviewed.
+Private proof docks-shutter-f-install-verification-20261206.json. Current72-test
+technical suite retained for unchanged executable; no redundant rebuild this
+installation-only milestone. No public export/kit/release changed. Full campaign,
+all-character/re-entry/mission coverage remain open; this is a local diagnostic.

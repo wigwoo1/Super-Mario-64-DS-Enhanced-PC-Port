@@ -1,0 +1,127 @@
+NATIVE SHIFTING SAND LAND PYRAMID — 2026-12-06
+Status: PARTIALLY VERIFIED. Original mechanism not yet interaction-accepted.
+Registered top85 and four required trigger86 instances using original ov024
+profiles/factories. Native adapter defers model1501/collision1502 handles until
+resource startup, retains original behavior and adds read-only observations.
+CLPS021129f0 retains full16-byte block; compiled profile/CLPS audit matches ROM.
+Recovered src/include unchanged. Native game build9452719B passes, all72technical
+tests pass52.36sec, compiled native-data audit passes (zero unknown data symbols).
+P2 original Mission1 level16 startup2500mutedframes: one85/four86 authored actors,
+all triggers bind actual topUID11, top remains authored(-2000,1500,-1000),
+original timer advances, mesh enabled, normal Wait/control,31Starunchanged,
+isolated savesunchanged, exit0/audioerrors0/zero deviceaudible samples.16checksPASS.
+P1 mistakenly enteredlevel0 because old button schedule was left default;
+corrected only private replay inputs forP2. No actor bug/fix inferred fromP1.
+Screenshot2400 shows actual desert startup, not closeup top rendering acceptance.
+NEXT: inspect route/floor to four pillars; verify actual player contacts once
+pertrigger, original jingle/spin/descent, collision movement/opening/Event0xE,
+original transition and course exit/re-entry reset. Do not force state/reward.
+No fullmission/campaign/othercharacter claim. F default remains641Cshutter build.
+Before newkit: reviewed symbol-only closure support/fresh reconstruction/runtime.
+Full EXEs/ROMderiveddata/assets/private placement inventories/saves/logs/screens
+staylocal. Private proof pyramid-startup-p2-verification-20261206.json.
+
+
+2026-12-06 PILLAR APPROACH STILL UNVERIFIED.
+P3 read-only1443-point collision scout PASS6checks, normalcontrol/mutedexit0/
+errors0/savesunchanged. Static grid yielded a candidate bank route; it was NOT
+proof of safety/traversability. P4 originalinput route reaches markers0/1
+2285/2359 then StomachSlide near dune base, nevermarker2. P5 preserves472sampled
+rows<=2355 across7gameplay/inputfields and adds normaljump window2:3:2:600:32.
+Jump reaches marker2 at2433 while airborne, lands2450, slides2470 beforemarker3;
+final4500 stillshortofbank. BOTH approach cases FAILED, not mechanism acceptance.
+No pillar contacts/opening/transition/re-entry tested. No physics/state/health
+changes or newbuild; current9452719B and prior72tests apply unchanged.
+Private proof pyramid-approach-p4-p5-verification-20261206.json; scripts
+run-pyramid-bank-approach-p4-20261206.ps1/run-pyramid-dune-jump-p5-20261206.ps1.
+After two focused route failures, stop further guesses.
+Next inspect actual landing, slope normals/materials
+and premature2Dwaypoint advancement before another focused route correction.
+F default641Cshutter and publication unchanged; all evidence remainsPRIVATE.
+
+
+2026-12-06 CREST ATTEMPTS P6/P7 FAILED; full mechanism still open.
+P6 retains first2markers, replaces intermediate north/east markers with sampled
+lower crest1000/268/5500 grounded target, fullstickwindow2:3 and jump32 ticks.
+Launch2400speed9, ordinaryJump apex~288, lands2450belowcrest at939/131/5635,
+slides2470. P7 changes ONLYjumpdelay20: gate2420speed19, but nativeSlopeJump,
+apex200, landsbelowcrest; no marker2. First472samplesP6/P5<=2355 and480samples
+P7/P6<=2395 match across9 movement/inputfields. Both4500mutedframes exit0/
+errors0/savesunchanged. No gamecode/physics/buildchange;9452719B remainscurrent.
+Original ordinaryJump_Init first calls func_ov002_020e2be4. This compares floor
+normal threshold selected by floorclass after func_020c04ac heading test; it
+can select original slopeJump before ordinary initialization. Second helper
+020e2b6c separately tests depth at0x68c. Do not change these rules for the pilot.
+P7trace2418Walk flags0000 speed73728;2420flags0001speed77824, thenSlopeJump.
+Earlier gate18 is only a candidate, not proven takeoff. Inspect actual floor
+normal/class/angle vsheading; add read-only observations if necessary.
+Do not confuse unused legacy source/global extern declarations with proven ABI
+bugs: the compiled source/header resolves the inspected no-argument helpers as
+Player member calls. No receiver defect was established in this investigation.
+Private proofpyramid-crest-p6-p7-verification-20261206.json. Two focused failures
+require source and geometry review before another route correction.
+Pillars/contact/opening/Event/transition/reset stillUNTESTED. F641Cshutter and
+publicsource/kitunchanged. Allruntimeevidence/ROMquerydata staysPRIVATE.
+
+
+2026-12-06 FIRST PILLAR CONTACT VERIFIED THROUGH ORIGINAL INPUT.
+P8 read-only eastern ground scout1624samples enabled a walking detour around
+failed entrance-dune jumps. P9 reaches8bank markers3737; stable neutralWait/
+control3800..6000(441samples), source9452719B/exit0/mutederrors0/savesunchanged.
+Actual traversal includes original Slide2485..2660 and Hurt2925..2985; do not
+claim no damage/fullhealth. Static no-slide graph did not certify the route;
+actual walk across predicted steep strip succeeds. Sole-momentum cause unproven.
+Private checker/proof check-pyramid-east-walk-p9-20261206.py and
+pyramid-east-walk-p9-verification-20261206.json:14checksPASS.
+P10 preserves748P9prefixrows<=3735 across14fields; ordinary eastface climb via
+2000/0/750 and1950/120/750 reaches real firstpillar top1750/1000/750 at4037.
+Exactly one cylindercallback4022 trigger12/top11/player4; count0->1once and
+stays1. Trigger12removes;13/14/15remain, topstillidle/alive.486neutralgrounded
+Waitsamples4075..6500 atY1000/control. No deaths/31Stars/4seedprimaries+backups
+unchanged/mutedexit0/errors0.21strictchecksPASS in private
+check-pyramid-first-contact-p10-20261206.py / pyramid-first-contact-p10-
+verification-20261206.json. Screenshot6200 inspected/shown. This is ONE contact,
+not fourpillar/opening/reward/reset/campaign completion.
+P11 directnorthcontinuation fails on original instant-deathquicksand: first
+contact/prefixpreserved, DeadPit4370reason3 near1799.5/-131.7/-1422.3, castle1
+return4485. Original Player::func_020bfec0 type9 ->func_020c5dec(this,3) matches.
+P12 stationary1456queryscout confirms secondpillar surrounded by type9 in
+sampled east region; no groundedpath to its foot established. Type6/7sink10/60
+units, notinstantdeath; type8fataldepth160; type9immediategroundeddeath.
+Source-supported ORIGINAL travel items are alive/eligible on flags803bad5f:
+actor20paramff05 Feather345 forMario at5750/850/4200(uid25),6750/250/-5200(uid29),
+-2900/500/750(uid33). Actor21paramff03 at5750/850/2300(uid27) releases shell285
+with timer180; original mRidingShell bypasses quicksand. Roof/pickup routes and
+flight/shell crossing stillUNVERIFIED. Qualify access before nextattempt; never
+change original hazard/force item or actorstate to pass the pilot.
+No gameplaycode/buildchange this followup; prior72technicaltests52.36sec apply
+to unchanged9452719B. No Fupdate/publicexport/kit/release. F641Cshutter remains.
+Suitable next: original WingCap/shell pickup and crossing.
+All fullEXEs/assets/collisionquerydata/fixtures/logs/screens remain PRIVATE.
+
+
+2026-12-06 TRAVEL ITEM ROOF ACCESS NOT ACCEPTED; TWO FOCUSED ATTEMPTS FAILED.
+P13read-only1370groundqueries: eastern shell/Feather blocks over hutroof600;
+farNE lowFeather has stone0 beneath but is behindtype9sand. Normalcontrol/
+mutedexit0/errors0/4savebackupfilesunchanged. Privateprobeoutputnotpublic.
+QA-only main.cpp adds ssl_roof_backflip marker16:5100:600:4200:35:2 to existing
+ordinary crouch/flip, oppositefacing, air steering and ledgepullup driver.
+Originalsrc/include/physics/hazards unchanged. NewEXEB34859A96C1CE7EA9886F2F8EB98181620E67ABE8E023C6A9E3214A4E5E63F14.
+Nativecompile/linkPASS; nativeprofile/dataauditPASS. Nineof10focusedtechnical
+checksPASS. smoke_scene_clock FAILEDin set and separateisolatedrerun; first
+failed delayedfirstdraw draws_after_stall0; isolated240fpsinterval2 produced431
+presentations vsrequired432. Do NOTclaimnew72or10/10pass. TimingfailureOPEN;
+do not loosen thresholds without underlying scheduler evidence.
+P14 ordinaryroute reaches westhutfoot4800/4200 at3577, nativeflip3605, ceiling
+nearx4984/rootY490 capsarc; roofmarker10neverreached. P15onlymoves foot150west
+(4650/4200marker3579), flip3607 reachesobservedmaxY544 butagainroofunreached.
+Bothrunsnormalmutedexit0/errors0/saves+backupsunchanged/nodeaths. P14collected2
+ordinarycoins; no scorepersistencewritten. NoShell/Featherpickup/flight claim.
+Screenshot4000shows Marioatwesternhutwall underroof. Failedcasespreserved in
+pyramid-roof-p14-p15-observations-20261206.json. Stop after these two failed approaches.
+Next review flipclearance vsactualroof600, possiblynorthground43at
+z1800 (candidate only, nottested); fixanypilot issue usingordinaryinput. Existing
+heightmax is limitedbyundersideinfirstcase; do not alter originaljumpheight.
+Also investigate scene-clocktimingfailure separately; no thirdblindrerun.
+F641Cdiagnostic unchanged; sourceB348isnotpromoted.
+FullEXEs/ROMassets/queries/logs/screens/saves stayPRIVATE; noexport/push/kit.

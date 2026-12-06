@@ -1,0 +1,20 @@
+Native cloud scenery 314 — source-built diagnostic checkpoint
+
+The recovered OBJ_KUMO cloud actor is connected to its original level-31
+profile. The PC host adapter resolves model file 1141 on first actor use,
+after filesystem startup, and otherwise keeps the recovered behavior and
+render code. The native actor-data audit compares the linked descriptor
+against the user's local compatible ROM, including priorities and flags.
+
+The source build, native actor-data audit, and four focused host tests pass.
+In a muted level-31 diagnostic-picker replay, all 17 authored cloud actors
+are alive at frames 2200 and 2500. The pre-integration replay had zero.
+The post-integration captures draw 416/441 triangles versus 404/425 in the
+pre-integration captures at the same frames, and the screenshots show the
+cloud scenery. The process exits 0, logs no audio errors, and leaves both
+isolated save files byte-identical to their seeds.
+
+This verifies the authored clouds in one prepared-save course entry. Actual
+castle entry, leaving and re-entering the level, long sessions, alternate
+camera positions, model ordering in all views, and full campaign completion
+remain unverified. Earlier downloadable builds do not include this change.

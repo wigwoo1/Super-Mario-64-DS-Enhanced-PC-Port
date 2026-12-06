@@ -68,9 +68,12 @@ extern "C" void pc_dark_world_island_resources() {
     if name == 'daObjSeesaw_c.cpp':
         text = lazy_handles(text, ('SeesawModelFilePtr','SeesawCollisionFilePtr'))
         # These three labels are parallel columns of one 12-byte-stride guest
-        # table. Battlefield uses row 1, whose native handles live in this TU.
-        # Rebase that reviewed row rather than dereferencing cartridge pointers.
-        declaration = '''extern SeesawModelFilePtr data_ov095_02137780;
+        # table. Each registered variant uses its original model/collision row.
+        # Bind live native handles rather than dereferencing cartridge pointers.
+        declaration = '''extern SeesawModelFilePtr data_ov095_02137790;
+extern SeesawCollisionFilePtr data_ov095_021377c8;
+extern "C" unsigned char data_ov002_0210d974[];
+extern SeesawModelFilePtr data_ov095_02137780;
 extern SeesawCollisionFilePtr data_ov095_021377a0;
 extern SeesawModelFilePtr data_ov095_02137798;
 extern SeesawCollisionFilePtr data_ov095_021377e0;
@@ -102,18 +105,21 @@ extern "C" unsigned char data_ov043_02111c20[];
                            ':(mVariant==3?&data_ov095_'+fire_sea_handle+
                            ':(mVariant==2?&data_ov095_'+dark_world_handle+
                            ':&data_ov095_'+handle+')))))')
+            hs_handle = '02137790' if symbol=='021374a0' else '021377c8'
+            replacement = '(mVariant==0?&data_ov095_'+hs_handle+':'+replacement+')'
             text, count = re.subn(pattern,replacement,text)
             assert count == 2, symbol
         old = '*(void **)(data_ov095_021374a8 + i * kFileStride)'
         assert text.count(old) == 1
         text = text.replace(old,
-            '(mVariant==6?data_ov036_02112ba8:'
+            '(mVariant==0?data_ov002_0210d974:(mVariant==6?data_ov036_02112ba8:'
             '(mVariant==4||mVariant==5?sky_surface:'
             '(mVariant==3?fire_sea_surface:'
-            '(mVariant==2?data_ov043_02111c20:data_ov014_02114598))))',1)
+            '(mVariant==2?data_ov043_02111c20:data_ov014_02114598)))))',1)
         anchor = '    idx = mVariant;'
         assert text.count(anchor) == 1
-        text = text.replace(anchor,'''    assert((actorID==ACTOR_BOMB_SEESAW && mVariant==1)||
+        text = text.replace(anchor,'''    assert((actorID==ACTOR_SEESAW && mVariant==0)||
+           (actorID==ACTOR_BOMB_SEESAW && mVariant==1)||
            (actorID==ACTOR_KM1_SEESAW && mVariant==2)||
            (actorID==ACTOR_KM2_YOKOSEESAW && mVariant==3)||
            (actorID==ACTOR_KM3_SEESAW && mVariant==4)||
@@ -130,7 +136,8 @@ extern "C" unsigned char data_ov043_02111c20[];
         if (!fire_sea_surface) return 0;
     }
     static bool ready=false;
-    if(!ready){data_ov095_02137780.Construct(1445);data_ov095_021377a0.Construct(1446);
+    if(!ready){data_ov095_02137790.Construct(1162);data_ov095_021377c8.Construct(1163);
+        data_ov095_02137780.Construct(1445);data_ov095_021377a0.Construct(1446);
         data_ov095_02137798.Construct(1623);data_ov095_021377e0.Construct(1624);
         data_ov095_021377b0.Construct(1645);data_ov095_021377d0.Construct(1646);
         data_ov095_02137788.Construct(1669);data_ov095_021377e8.Construct(1670);
@@ -172,16 +179,22 @@ extern "C" unsigned char data_ov043_02111c20[];
         text=text.replace(anchor,'extern "C" void pc_lift_init_resources();\n'+anchor+'\n    pc_lift_init_resources();',1)
         text+='''
 extern "C" unsigned char data_ov002_0210d834[];
+extern "C" unsigned char data_ov040_02111244[];
 extern "C" void pc_lift_init_resources() {
     static bool ready=false;if(ready)return;
     data_ov091_02135448.Construct(0x493);
     data_ov091_02135450.Construct(0x494);
-    // Only UPDOWN_LIFT29 is registered; its two ordinary course paths share files.
+    // The two ordinary paths share files; the HS variant has its own resources.
     for(int i=0;i<2;++i){
         pc_lift_models[i].file=&data_ov091_02135448;
         pc_lift_collisions[i].file=&data_ov091_02135450;
         pc_lift_clps[i].clps=reinterpret_cast<CLPS_Block *>(data_ov002_0210d834);
     }
+    data_ov091_02135440.Construct(0x61f);
+    data_ov091_02135458.Construct(0x620);
+    pc_lift_models[2].file=&data_ov091_02135440;
+    pc_lift_collisions[2].file=&data_ov091_02135458;
+    pc_lift_clps[2].clps=reinterpret_cast<CLPS_Block *>(data_ov040_02111244);
     ready=true;
 }
 '''

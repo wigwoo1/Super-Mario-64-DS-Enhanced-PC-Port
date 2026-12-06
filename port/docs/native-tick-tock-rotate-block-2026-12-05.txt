@@ -1,0 +1,85 @@
+Native Tick Tock Clock rotating cube/prism — local source checkpoint
+
+The recovered daObjCtRotateBlock_c now has native registry entries for
+CT_MECHA01 actor 108 (cube) and CT_MECHA02 actor 109 (prism). The original
+source and header are unchanged. The generated PC closure resolves its six
+original file IDs after filesystem startup, binds both original three-pointer
+resource rows to live host handles, and retains the two original CLPS surfaces
+and rotating-submodel pointers. Both original profile records and timing/angle
+bytes pass the local compatible-ROM native actor-data audit. The Win32 build
+and full 72/72 technical CTests pass on the final source candidate.
+
+S23: selected level-27 mission-2 replay with a prepared QA save spawns all
+eight authored actor-108 cubes (UIDs 6 through 13) at frames 2200 and 2400.
+The process exits 0, reports no audio-engine errors and submits no audible
+samples to the device. The ordinary spawn check does not establish a route to
+the cubes or their collision.
+
+S24: one-time automation-only placement above original cube UID 6 at tick
+2270. Its moving collision mesh enables. Mario is grounded with actor 108,
+UID 6 as his exact floor owner at ticks 2300, 2350 and 2450. The original
+tilt state advances from wait to turn, and angle Z reaches 6000 at 2450.
+The frame-2450 screenshot shows Mario supported on the tilted cube. The
+process exits 0, muted, with no audio-engine errors; the three isolated seed
+files remain byte-identical. This is controlled contact, not ordinary
+navigation, a full ride, course re-entry or all clock-speed settings.
+
+S25: this selected mission has no authored prism. An isolated automation-only
+actor-109 spawn at frame 2250 creates UID 110, alive at frames 2280 and
+2400 with the variant-1 target angle and timer. S26 places Mario above that
+instance at 2270. Its moving mesh enables; exact floor owner 109/110 holds
+at ticks 2300, 2350 and 2450. Frame 2450 shows the distinct prism model
+supporting him. After its first tilt completes, Mario is no longer grounded
+on it at 2600. This is not accepted as a complete ride. Both runs exit 0
+with zero audio-engine errors, muted device submission and byte-identical
+isolated saves. No original prism spawn path is established.
+
+S27: a separate controlled-cube replay applies ordinary stick input after
+Mario lands. He enters walking movement on original cube UID 6, then falls
+and lands on a lower platform with control intact. This does not establish
+normal navigation to the cube or a successful crossing.
+
+S28: the exact local executable was copied into a separate F: diagnostic
+playtest and run through that installed folder's Play.cmd with muted output
+and isolated QA saves. Tick Tock Clock mission 1 loaded; original cube 108/6
+was Mario's grounded floor at tick 2450. The 2750-frame replay exited 0,
+reported zero audio-engine errors and submitted zero nonzero samples to the
+device. The isolated saves matched their seeds. The screenshot at tick 2450
+shows Mario on the tilted cube. Only after this check was the F: Latest
+Diagnostic launcher updated to the new folder. The preceding F: playtest and
+its saves remain available; the new folder received matching copies of its
+save files. This is an experimental local diagnostic, not a stable release.
+
+The public ROM-free kits do not include these local changes. Neither a stable
+release nor complete Tick Tock Clock gameplay is claimed.
+
+Follow-up walking checks: S27 applied a -12000 stick Y value after controlled
+landing; the game entered Walk, Mario stepped off the rotating cube, and he
+landed on the lower floor. S29 attempted +6000, but the engine's input reader
+reported zero magnitude, so that case was neutral input and cannot test the
+opposite walking direction. It ended in LedgeHang, still associated with the
+cube's floor query; that query alone must not be called ordinary grounded
+walking. Corrected S30 used +12000, which the engine read at magnitude1794.
+Mario entered Walk, fell off by tick2470, and landed safely below by2510 with
+normal control by2600. The cube advanced to its next original target angle;
+its model/mesh did not freeze. S30's 2700-frame run exited0 with audio errors0,
+muted device output and unchanged isolated seed files. Both valid opposite
+direction tests fall rather than cross. Stop input guesses; next investigate
+the rotating top's geometry, rider movement and original transition timing
+before another route attempt. The existing course-cycle QA helper also lacks
+an original Tick Tock Clock clock-face entrance route, so re-entry is still
+unverified.
+
+S31 replaces further late-tilt route guessing with an earlier, source-timed
+walking check. Prior neutral replay shows cube108/6 flat at angleZ0 and Mario
+at its center from2300 through2380; the cube first lowers at2400 and tilts
+afterward. Ordinary -12000 stick input from2310 through2350 enters Walk at
+2320. Mario moves across the top while the cube remains his exact grounded
+floor owner at2320,2340,2360 and2400. The mesh stays enabled and the top
+remains level through2360; the screenshot at2340 shows Mario on it. After
+input ends, normal Wait resumes. The later tilt carries him toward an edge;
+Fall starts by2480 and normal control returns on the lower floor by2540.
+The 2550-frame process exits0 with audio errors0, muted device output and
+all three isolated seed files unchanged. This verifies ordinary walking
+support on one controlled placement, not a complete crossing, normal route,
+prism ride or course re-entry. No actor or gameplay code changed.

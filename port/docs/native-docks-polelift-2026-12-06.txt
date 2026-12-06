@@ -1,0 +1,241 @@
+Native WL_POLELIFT actor89 — December 6, 2026
+
+Status: conditional initialization and active-room path motion/pause/reversal
+VERIFIED in selected runs. Original Exit Course cleanup is also verified.
+Selected pole geometry is now visibly present during the stair approach.
+Mario grabbing/riding/releasing the authored path3 pole, and its reset/repeat
+through original course re-entry, are now verified. Other pole contacts and
+characters, broad visual fidelity and full mission acceptance remain open.
+
+The seven authored placements are in level18, area1 (the Docks submarine
+room). The recovered source/header's Wet-Dry World wording is not used to
+classify placements; the original scene table is authoritative.
+
+The native registry now uses the original ov026 profile02113abc and factory
+daObjWlPolelift_c_classInit: execute89/draw250, flags0, radius0x400000,
+distance/far0x1000000. The boot closure includes this recovered actor.
+The generated-only adapter replaces manual DS vtable/subobject construction
+with native typed construction, initializes model handle0x6db after the
+filesystem is available, and accesses model/shadow fields through typed
+members rather than literal DS offsets. Original movement, path endpoint
+pause/reversal, collision cylinder and shadow behavior are unchanged.
+
+The original data_0209caa0[1]&0x204 condition remains intact. The complete
+three-word collision offset atov026:02113a9c is generated locally; its +4
+interior label must not truncate the vector. Native-data validation checks
+the original profile/factory and all12 offset bytes. CMake watches the new
+polelift_host.py adapter so future changes regenerate the host closure.
+
+Build and native-data audit pass;72/72 CTests pass50.86sec. Dependency-only
+follow-up build also passes. Executable SHA256:
+54625976C9FA45545A3872E847CB73CE61062E81CCFD135BDC3E1D2511407ED8.
+
+Muted S1 uses the existing Mario QA seed: flags1=00002041, gatefalse.
+All seven authored initializers run and correctly refuse activation. No
+actor89 remains alive in either census. This verifies the blocked case.
+
+Muted S2 uses a byte-identical private copy of the saved output from the
+verified earned31-Star second-Bowser-key scenario. flags1=803bad5f, gatetrue.
+All seven original path IDs2/4/6/3/5/7/8 initialize and survive as actors
+UID88..94 in area1 at2200/2400. No save flags or retail gate were forced.
+This save includes prior QA prerequisites; it is not a new-save campaign.
+
+Each2500-frame run exits0 with audio errors0, zero audible device samples
+and isolated save files unchanged. The player stays in the entrance area0;
+the poles are distant/offscreen in area1. No Behavior trace is emitted and
+their census positions do not move during these checks. Therefore this is
+initialization/survival evidence, not active movement or visual acceptance.
+Do not bypass the visibility/area behavior just to make the test pass.
+Next approach the submarine room through the original underwater passage,
+then test path motion, pauses/reversal, grab/release and course re-entry.
+
+No F: playable update or public source/build-kit publication was performed.
+ROM-derived generated data, private saves, logs and screenshots stay local.
+
+S3 ordinary underwater approach and path motion, December 6 follow-up:
+The same54625976 checkpoint reaches all26 input-only swim route markers,
+ending in the submarine room at approximately(8982,1166,1622), normal Swim
+with control available. There are no player/actor placements or forced area
+flags. From tick5710 through9990, all seven original pole actors89/UID88..94
+emit Behavior traces. Each visits both original path nodes, moves in both
+directions and pauses at its endpoints. All have50+ distinct positions and
+sampled positive countdowns through at least50; consecutive positive-timer
+samples retain identical positions. Movement remains bounded by the original
+step. This supersedes the S2 observation that the distant entrance check
+produced no movement evidence; no retail behavior was changed to activate it.
+The10000-frame run exits0; audio errors0/device samples0; isolated seed files
+unchanged; Star total remains31. Thirteen scoped checks pass in the private
+docks-polelift-motion-s3-verification-20261206.json. The initial verifier
+incorrectly treated PowerShell's SwitchParameter object as truthy despite its
+IsPresent=false; that failure is retained and the corrected check reads the
+actual IsPresent field. This was a verifier error, not a gameplay change.
+Screenshot9000 shows Mario at the room's water surface, not a claimed pole
+close-up. Model visibility and actual grabbing/riding are not inferred from
+the motion trace. The next replay approaches the original switch bank with
+ordinary swim/jump input and adds read-only model-submission tracing.
+
+S4 original switch-bank approach and cleanup:
+The QA-only swim pilot now requests ordinary forward-stick/jump pulses at the
+exact level18 marker(10450,1353,2100), within450world units and atY>=1100.
+It reuses the established surface-jump input path; original player physics,
+actor movement, collision and progression conditions are untouched. The
+private harness also gains an explicit ActorRenderProbe switch to enable the
+existing read-only submission tracer without an unrelated enemy trace mode.
+Build passes and four relevant technical tests pass20.26sec. QA executable:
+EAA1B4086F1FA76239B243084633DF3E73000567438156B3B947312533649D2C.
+S4 preserves every sampled earlier route/input state through8590 againstS3.
+Normal swimming transitions through original jump/walk states and reaches the
+bank marker at8959. Mario remains grounded in normal Wait through9000..9600
+at approximately(10440.7,1367.1,2099.4). Screenshot9600 shows Mario on the
+original floor switch with an orange stair block visible beside it. The full
+stair crossing and switch countdown/reset are not established by this shot.
+All seven pole actors submit nonempty model geometry during8800..9700, but
+none of those submissions intersects the camera frustum: the bank view faces
+the wall. Do not promote this to visible-pixel or pole-art acceptance.
+Original Exit Course is requested9800, returns to castle2 at10139, and the
+10800 census contains no actor89. Final11200 is normal controllable Wait.
+All14 scoped checks pass; muted output/no audio errors; isolated saves and
+31-Star total unchanged. No controlled position/actor placement was used.
+Next continue across the authored temporary stairs to the raised platform,
+then test pole grabbing, actual travel/release and re-entry. No F installation
+or public build-kit refresh was performed for this QA-only input correction.
+
+S5 original staircase, switch countdown and selected visibility:
+The next input-only route preserves all earlier bank movement/input samples
+through8955. It walks over the first blocks and reaches the grounded markers
+(9800,1353,2100), (9500,1553,2100), (8900,1753,2100), at9051/9117/9229
+respectively.
+The original broken_block_l.kcl has X/Z bounds±100 andY0..200, consistent
+with the authored200-unit stair rises. The floor switch's original event0
+is active8920..9710, including the complete stair climb, then returns to
+state0/eventoff. No event or timer was forced.
+The final ordinary jump is NOT successful. After the route's settling pause,
+Mario launches almost from rest, peaks atY2007.698 versus platform2153.8,
+and falls into water. Holding jump alone does not supply the missing height.
+This is an unsuccessful pilot approach, not established broken game physics.
+Screenshot9300 shows the orange stairs and selected yellow/black pole geometry
+overhead. All seven pole UIDs have at least one nonempty submission inside
+the frustum during the run; this is selected visibility, not full art fidelity.
+The run still exits0 after the original Exit Course, restoring castle control,
+with audio muted/errors0 and isolated saves unchanged. Eleven scoped checks
+pass; docks-stairs-s5-verification explicitly records the failed final jump.
+Source inspection: St_Jump_Init chooses vertical launch from combo stage plus
+one-quarter current horizontal speed; St_BackFlip_Init gives Mario0x3e000
+vertical launch and0x10000 horizontal speed away from his facing direction.
+The next focused comparison uses the existing ordinary crouch/backflip pilot
+at the last Docks marker, turning away before crouching and steering toward
+the platform in air. Earlier stairs and original movement code stay unchanged.
+
+S6 second focused platform approach (unsuccessful):
+The exact final Docks marker now also supports mode2 through the existing
+input-only crouch/backflip pilot. It faces away, waits for a real stopped
+crouch, sends the original jump input and steers toward the platform in air.
+The earlier movement/inputs through9225 matchS5. Build and three relevant
+technical tests pass0.28sec. Current QA executable SHA256:
+0D0AE9D1AEC9277FA91E1A11CD48C73CC73206AF7EDD61405A36D9CC0E7789E2.
+The original backflip launches9283 (its shared update is named SideFlip_Main).
+Mario peaks atY2299.253, above the platformY2153.8, but begins nearZ2145
+after facing away. The platform's actual south edge is nearZ1651. He reaches
+its side too late in the descent and falls into the water; marker30 never
+completes. Grabbing/riding remains unverified. No physics/collision defect is
+established. Both focused failures are retained, rather than reporting a
+passing test suite as a successful gameplay landing.
+Original Exit Course and pole cleanup still pass; final12200 is controllable
+castle Wait. Muted audio/errors0, isolated saves and31-Star total unchanged.
+Private docks-backflip-s6-verification records the failed landing and trajectory.
+After two different failed attempts, further route edits stopped. Next inspect the
+launch position and original airborne control/ledge requirements, preserving
+all earlier stair encounters; do not modify retail jump physics to fit a pilot.
+
+S7 ordinary platform landing VERIFIED, December 6:
+Source review confirms BackFlip uses reduced rising gravity independently of
+holding Jump. The failedS6 turning input had moved Mario back toZ2145. The
+exact Docks input pilot now walks north on the original top stair untilZ2040,
+brakes naturally, then faces away using a smaller stick input. The original
+KCL/character physics, actor positions, path and progression gates are unchanged.
+All earlier recorded movement/input samples through9225 matchS6, including
+the complete underwater approach and three stair encounters. No placement,
+save flag or area override is used. Natural stop9297 is at approximately
+(8820.23,1753.00,2018.37); backflip begins9305. Mario lands on the static
+platform at9360/Y2153.8. A subsequent ordinary short jump from the generic
+mode2 pilot also lands safely; marker30 completes9409. Normal grounded Wait
+with control available persists9440..10800 at(8903.5,2153.8,1416.0).
+Screenshot9500 shows Mario on the platform beside the visible moving poles.
+All14 scoped acceptance checks pass in private docks-platform-s7-verification.
+Build and three relevant technical tests pass0.30sec. QA executable SHA256:
+1807511E2F77344A69F2DD4A9698AE1B5146F89F402B7C7E51674778005D5104.
+The12200-frame muted run exits0, submits zero nonzero device samples and has
+audio errors0. Original Exit Course11000 returns to castle2 at11311; no poles
+remain in the11900 census. Final control,31-Star total and all isolated save
+files are preserved. No F: installation or publication changed.
+Next approach an actual moving pole and test grabbing, riding, release and
+re-entry. This landing does not establish any of those interactions.
+
+S8 original pole grab, ride and release VERIFIED (selected path3):
+An exact opt-in route marker after the accepted platform approach drives only
+ordinary controller input. It approaches(8800,2154,1500), waits for the real
+path3 pole, and jumps when the actor is close enough. Read-only observation
+compares Player's existing climb-contact pointer against the actual native
+pole's typed dCcAcPos_c cylinder; no fabricated contact/state is supplied.
+The first1882 movement/input samples through9405 matchS7. Mario waits9501,
+jumps10827, then enters original Climb10829 attached to pole UID91. Across
+26 sampled contact rows10830..11080, the contact identity stays exact and
+playerX/Z equals poleX/Z with zero horizontal discrepancy. After the initial
+latched jump edge, both sticks and held buttons remain neutral10840..11080.
+This is actual movement with the pole, not a render-only result.
+After608.744 world units and258 runtime ticks attached, normal Jump requests
+release11087. The original shared WallJump update runs with contact cleared;
+normal swimming/control recovers11161. Screenshot11000 shows Mario riding.
+Original Exit Course13700 returns to castle2 at14011; no pole remains in
+the14500 census. Final15000 is controllable Wait. Audio errors0/device audible
+samples0, isolated saves and31-Star total unchanged. All17 selected-scope
+checks pass in private docks-pole-ride-s8-verification-20261206.json.
+Build and three relevant technical tests pass0.31sec. QA executable SHA256:
+07BEEC993F98B2CCEEABED7F9559C3C56A0FC8135819E8D28A03844D42832506.
+Only the QA input driver/observations in main.cpp changed; original actor,
+climbing and movement physics are unchanged. No F installation or public
+source/build-kit update was made. This verifies Mario/path3, not every pole,
+character, course reset or complete red-coin mission.
+Next use the original castle/basement/DDD portal route to re-enter, confirm
+fresh authored poles, and repeat contact/release on the fresh visit. Historical
+Docks chest/clam/Manta course-cycle scripts contain the original return route;
+the portal plane depends on the save's original DocksStar1 progress, so inspect
+the actual gate state rather than blindly applying the shifted-plane route.
+
+S9 original course re-entry, pole reset and repeat interaction VERIFIED:
+The same07BEEC99 executable is used without source changes or rebuilding.
+The private runner checks the existing native save wrapper and flags2 opened
+bit0x40000, then reuses the previously accepted castle/basement route plus
+the original bank detour around Fire Sea to the shifted Docks portal. It
+does not rewrite progress, entrance coordinates, player pose or scene state.
+All2741 recorded movement/input samples through13700 matchS8. First ride
+and release reproduce exactly. Original Exit Course13700 returns to castle2
+at14011; real doors, basement travel and original mission menus lead to Docks
+re-entry19138. The mission confirmations are2 then1: this is a course-reset
+test across the original menu selection, not a same-mission parity claim.
+All seven first-visit pole IDs88..94 disappear after exit. Fresh pole IDs
+399..405 initialize with the same original path parameters and allowed gate;
+the20000 census proves all seven reset to their original authored positions.
+The new path3 pole is UID402. Mario grabs it27750, rides608.744world units
+with exact player/poleX/Z alignment, releases28008 and recovers normal Swim
+28082. The route completes28084; screenshot28000 shows the second ride.
+Final33000 is normal swimming/control with31Stars. Exit0, audio errors0,
+device audible samples0 and byte-identical isolated saves. Nineteen cycle
+checks and both visits' interaction checks pass in the private
+docks-pole-cycle-s9-verification-20261206.json. The unchanged build retains
+its previously recorded build/technical-test passes; no fresh compile is
+claimed for this configuration-only run. No F install/publication changed.
+This closes selected Mario/path3 lifecycle acceptance. It does not establish
+all pole/character combinations, the entire red-coin mission or full campaign.
+
+
+F: diagnostic delivery finalized 2026-12-06:
+Installed exact07BEEC99 executable at playtests/diagnostic-docks-poles-20261206.
+The actual F: Play.cmd/executable completed15000mutedframes and all17 selected
+ride/release/cleanup checks. Current all-target build and72technical tests pass.
+Six personal save/settings files across old/new previews are unchanged; prior
+preview and root-launcher backup are preserved. The root Play Latest Diagnostic
+With Sound.cmd now points to this preview; manual audioON, QA MUTED. No audible
+review, complete mission or complete-game claim. The adjacent Moneybags
+runtime-assets cache remains required. Private proof docks-pole-f-install-
+verification-20261206.json. Full EXE contains ROM-derived data and stays local.

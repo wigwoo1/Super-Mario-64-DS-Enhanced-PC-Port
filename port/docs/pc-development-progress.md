@@ -1,3 +1,29 @@
+## 2026-12-05: Tick Tock Clock spinning platforms spawn and rotate
+
+The recovered spinning-platform actor 120 now has a native profile and lazy
+model/collision file handles. Source build, original-data audit and four
+focused host tests pass. A muted prepared-save Tick Tock Clock replay finds
+all 13 authored instances alive; opt-in read-only angle traces show rotation
+between two in-course frames. The same replay before integration found none.
+The ordinary route still falls before reaching a platform. A separate
+test-only placement lands Mario on original instance 18; the game's floor
+result names that platform as its owner at two checkpoints. Normal approach,
+long riding and course re-entry remain open. See
+`native-tick-tock-spinning-platform-2026-12-05.txt`. Current downloadable
+kits and F: playtests do not include this change.
+
+## 2026-12-05: Tick Tock Clock moving bars spawn and move
+
+The recovered moving-bar actor 113 now has a native profile and lazy model
+and collision-file setup. A source build, exact original-data audit, and four
+focused host tests pass. A muted prepared-save Tick Tock Clock replay found
+all 11 authored instances alive at two in-course frames, with positions
+changing between them; the pre-integration replay found none. A separate
+test-only placement lands Mario on original instance 7, and his floor result
+names that moving bar at two checkpoints. Normal approach, long riding, and
+course re-entry remain open. See `native-tick-tock-moving-bar-2026-12-05.txt`. No current
+downloadable kit or F: playtest includes this actor.
+
 ## 2026-10-27: Native question-block and activation-switch acceptance
 
 The selected Battlefield block now dispatches its original underside hit using
@@ -2625,3 +2651,47 @@ return and original course exit/re-entry with a fresh elevator. The full
 17000-frame lifecycle passes physical support and unchanged-save checks. Shared HMC33 and RainbowRide131
 variants are not registered or runtime-tested yet. No stable-install promotion
 or complete campaign acceptance is claimed.
+
+## 2026-12-05: Native cloud and Bowser arena billboard scenery
+
+The recovered cloud actor 314 and orange-ball billboard actor 301 now use
+their original profiles in the native scene registry. Both model handles
+resolve after filesystem startup. The source build, native actor-data audit
+and four focused host tests pass. Muted diagnostic replays show all 17
+authored clouds in level 31 and all 16 billboards in level 36, where earlier
+replays showed none. Both runs exit normally with unchanged isolated saves;
+screenshots show the added scenery. Original course entry, re-entry and
+long-session rendering remain unverified. See the two December 5 actor
+checkpoint documents. Earlier downloadable builds lack these actors.
+
+## 2026-12-05: Tick Tock Clock rotating gear
+
+The recovered actor 114 now spawns at all five authored positions in a muted
+prepared-save level-27 replay. Its angle advances, and a controlled fall onto
+original instance 21 confirms the enabled moving mesh is Mario's floor owner
+at two checkpoints. The screenshot shows Mario standing on the gear. Source
+build, original-data audit and four focused host tests pass; audio output is
+muted, runtime exits normally, and isolated saves remain unchanged. Actor
+115 shares the recovered class and has its original profile/resource row
+connected. An isolated QA spawn renders the triangle, and a controlled fall
+gives one exact grounded floor-owner sample before Mario slips away. No
+authored triangle appears in this mission's ordinary replay. Ordinary
+course traversal and complete campaign acceptance remain open. See
+native-tick-tock-gear-2026-12-05.txt.
+
+Tick Tock Clock rotating cube/prism (local 2026-12-05): recovered actor 108/109
+now build natively with original profiles/resources/surfaces audited. Eight
+authored cubes spawn in the selected replay; controlled Mario contact on the
+original cube and a QA-spawned prism passes with muted screenshots. Normal
+routes, full rides, re-entry and other clock settings remain open. Details:
+native-tick-tock-rotate-block-2026-12-05.txt.
+
+Follow-up (2026-12-05): the exact tested cube/prism executable was copied to a
+separate F: diagnostic playtest. Its own Play.cmd passed a muted 2750-frame
+Tick Tock Clock replay: the original cube was Mario's grounded floor at tick
+2450, exit was normal, audio errors and audible device samples were zero, and
+isolated QA saves were unchanged. Only then was Play Latest Diagnostic With
+Sound.cmd pointed to this new folder. The older playtest and saves remain in
+place, and the new playtest has copied saves. Public ROM-free kits still lag
+this local build. Ordinary platform traversal and full campaign remain open.
+

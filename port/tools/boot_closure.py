@@ -39,7 +39,7 @@ DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_
                  "daObjSeesaw_c_classInit_KM3_YOKOSEESAW",
                  "daObjSeesaw_c_classInit_KM3_SEESAW",
                  "daObjKm3_Kurumajiku_c_classInit", "daObjKm3_Kuruma_c_classInit",
-                 "daObjSeesaw_c_classInit_BOMB_SEESAW",
+                 "daObjDlPyramid_c_classInit", "daObjDlPyramidDummy_c_classInit", "daObjWlPolelift_c_classInit", "daObjWlKoopaShutter_c_classInit", "daObjSeesaw_c_classInit_SEESAW", "daObjSeesaw_c_classInit_BOMB_SEESAW",
                  "daObjSeesaw_c_classInit_RC_SEESAW",
                  "daObjKm1_Dorifu_c_classInit", "daObjKm3_Dorifu_c_classInit",
                  "daLinelift2_c_classInit_KM2_SUSUMU", "daLinelift2_c_classInit_KM3_LIFT",
@@ -55,7 +55,13 @@ DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_
                  "daSnmBth_c_classInit", "_ZN6Player8BlowAwayEs",
                  "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit",
                  "daFish_c_classInit", "daObjWakame_c_classInit",
-                 "daObjWaterfall_c_classInit",
+                 "daObjWaterfall_c_classInit", "daObjKumo_c_classInit",
+                 "daObjKb1Billboard_c_classInit",
+                 "daObjCtMecha05_c_classInit", "daObjCtMecha11_c_classInit",
+                 "daObjCtKaitendai_c_classInit_CT_MECHA06",
+                 "daObjCtKaitendai_c_classInit_CT_MECHA07",
+                 "daObjCtRotateBlock_c_classInit_CT_MECHA01",
+                 "daObjCtRotateBlock_c_classInit_CT_MECHA02",
                  "daObjIceBoard_c_classInit",
                  "daObjSlIceBlock_c_classInit_SL_ICEBLOCK", "daObjSlIceBlock_c_classInit_SL_ICEBLOCK_SHOT",
                  "daBbl_c_classInit", "daObjFlamethrower_c_classInit",
@@ -75,7 +81,7 @@ DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_
                  "daDonketu_c_classInit", "daBDonketu_c_classInit", "_ZN7daOts_c19InitResourcesCommonEv", "_ZN7daOts_c14BehaviorCommonEv",
                  "daIDonketu_c_classInit",
                  "daBar_c_classInit",
-                 "daObjWcObj01_c_classInit", "_ZN17daObjFloatBoard_c19func_ov002_020b5e58EP27daObjFloatBoard_c_Resources", "_ZN17daObjFloatBoard_c8BehaviorEv", "daObjWcObj06_c_classInit", "daObjWc_Obj02_c_classInit", "daObjWc_Obj03_c_classInit", "daObjWc_Mizu_c_classInit", "daObjSimpleLift_c_classInit_KM1_DERU", "daObjSimpleLift_c_classInit_KM2_RIFUT01", "daObjSimpleBg_c_classInit_DOKAN", "daObjWlSubmarine_c_classInit", "daObjRotateUpdownLift_c_classInit_UPDOWN_LIFT", "daObjKm1_Ukishima_c_classInit", "daObjKm1_Kuruma_c_classInit", "daObjKm1_Kurumajiku_c_classInit",
+                 "daObjWcObj01_c_classInit", "_ZN17daObjFloatBoard_c19func_ov002_020b5e58EP27daObjFloatBoard_c_Resources", "_ZN17daObjFloatBoard_c8BehaviorEv", "daObjWcObj06_c_classInit", "daObjWc_Obj02_c_classInit", "daObjWc_Obj03_c_classInit", "daObjWc_Mizu_c_classInit", "daObjSimpleLift_c_classInit_KM1_DERU", "daObjSimpleLift_c_classInit_KM2_RIFUT01", "daObjSimpleBg_c_classInit_DOKAN", "daObjWlSubmarine_c_classInit", "daObjRotateUpdownLift_c_classInit_UPDOWN_LIFT", "daObjRotateUpdownLift_c_classInit_HS_UPDOWN_LIFT", "daObjKm1_Ukishima_c_classInit", "daObjKm1_Kuruma_c_classInit", "daObjKm1_Kurumajiku_c_classInit",
                  "daObjBSwdoor_c_classInit",
                  "daRNk_c_classInit", "daRFlag_c_classInit",
                  "daObjBlockL_c_classInit_BLOCK_L",
@@ -99,9 +105,11 @@ DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_
                  "daObjHatenaSwitch_c_classInit",
                  "daObjC1Hikari_c_classInit",
                  "daSetSE_c_classInit",
+                 "daESwitch_c_classInit", "daECreate_c_classInit",
                  "daObjHeart_c_classInit",
                  "daObjYajirusi_c_classInit_YAJIRUSI_L", "daObjYajirusi_c_classInit_YAJIRUSI_R",
-                 "daObjTh_Fall_Block_c_classInit", "daObjFl_Fall_Block_c_classInit",
+                 "daObjTh_Fall_Block_c_classInit", "daObjBk_Fall_Block_c_classInit",
+                 "daObjFl_Fall_Block_c_classInit",
                  "daObjKm2_Fall_Block_c_classInit", "daKpa2Bg_c_classInit", "daKpa3Bg_c_classInit",
                  "daTrsTrap_c_classInit_MERRYGOROUND",
                  "daTrsTrap_c_classInit_TERESAPIT",
@@ -528,6 +536,18 @@ def main() -> int:
                     import battlefield_platform_host
                     transformed=battlefield_platform_host.transform(transformed,path.name)
                     rewrites+=1
+                if path.name=='d_a_obj_wl_polelift.cpp':
+                    import polelift_host
+                    transformed=polelift_host.transform(transformed)
+                    rewrites+=1
+                if path.name=='daObjDlPyramid_c.cpp':
+                    import pyramid_host
+                    transformed=pyramid_host.transform(transformed)
+
+                if path.name=='daObjWlKoopaShutter_c.cpp':
+                    import docks_shutter_host
+                    transformed=docks_shutter_host.transform(transformed)
+                    rewrites+=1
                 if path.name=='d_a_warpkun.cpp':
                     import warp_host
                     transformed=warp_host.transform(transformed)
@@ -614,6 +634,31 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name in ('daObjFallBlock_c.cpp', 'd_a_obj_th_fall_block.cpp'):
                     import fall_block_host
                     transformed=fall_block_host.transform(root,transformed,path.name=='d_a_obj_th_fall_block.cpp')
+                    rewrites+=1
+                if path.name == 'd_a_e_switch.cpp':
+                    transformed = '#include <cstdio>\n#include <cstdlib>\n' + transformed
+                    transformed = transformed.replace('        if (mHoldTimer == 0) {', '''        if (mHoldTimer == 0) {
+            if (std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT"))
+                std::fprintf(stderr,"[native enemy trigger reset] uid=%u event=%u\\n",uniqueID,unsigned(mEventID));''', 1)
+                    transformed = transformed.replace('    if (mdCcAc_c.otherOwner != 0) {', '''    if (mdCcAc_c.otherOwner != 0) {
+        if (std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT"))
+            std::fprintf(stderr,"[native enemy trigger] uid=%u other=%u event=%u reusable=%u timer=%u\\n",
+                uniqueID,mdCcAc_c.otherOwner,unsigned(mEventID),unsigned(mIsReusable),unsigned(mHoldTimer));''', 1)
+                    transformed = transformed.replace('        if (actor != 0)\n            func_ov102_0214ad14(actor);', '''        if (std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT"))
+            std::fprintf(stderr,"[native enemy spawn] source=%u event=%u actor=%u uid=%u\\n",
+                uniqueID,unsigned(mEventBit),actor ? unsigned(actor->actorID) : 0,actor ? actor->uniqueID : 0);
+        if (actor != 0)
+            func_ov102_0214ad14(actor);''', 1)
+                    transformed += '''
+static_assert(sizeof(daESwitch_c)==0x110,"native enemy switch allocation");
+static_assert(sizeof(daECreate_c)==0xe0,"native enemy spawner allocation");
+static_assert(offsetof(daESwitch_c, mdCcAc_c)==0xd4,"native enemy switch collider");
+static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner target");
+'''
+                    rewrites+=1
+                if path.name == 'd_a_obj_bk_fall_block.cpp':
+                    import fall_block_host
+                    transformed=fall_block_host.transform_fortress(root,transformed)
                     rewrites+=1
                 if path.name == 'd_a_obj_km2_fall_block.cpp':
                     import fall_block_host
@@ -870,6 +915,30 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name == 'd_a_obj_wakame.cpp':
                     import wakame_host
                     transformed=wakame_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'd_a_obj_kumo.cpp':
+                    import kumo_host
+                    transformed=kumo_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'd_a_obj_kb1_billboard.cpp':
+                    import kb1_billboard_host
+                    transformed=kb1_billboard_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjCtMecha05_c.cpp':
+                    import ct_mecha05_host
+                    transformed=ct_mecha05_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjCtMecha11_c.cpp':
+                    import ct_mecha11_host
+                    transformed=ct_mecha11_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjCtKaitendai_c.cpp':
+                    import ct_kaitendai_host
+                    transformed=ct_kaitendai_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjCtRotateBlock_c.cpp':
+                    import ct_rotate_block_host
+                    transformed=ct_rotate_block_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'daMenbo_c.cpp':
                     import skeeter_host
@@ -1152,6 +1221,8 @@ static_assert(offsetof(daFeather_c,mModel)==0xd4,"native Feather model");
                 if path.name == 'Player.cpp':
                     import player_music_host
                     transformed=player_music_host.transform(transformed)
+                    import player_swim_host
+                    transformed=player_swim_host.transform(transformed)
                     import item_block_host
                     transformed=item_block_host.trace_player_collision(transformed)
                     import tree_host

@@ -3299,3 +3299,23 @@ unresolved external symbol "void __cdecl ApproachLinear(int &,int,int)" (?Approa
 unresolved external symbol _data_ov064_0211c3d0 referenced in function "public: virtual int __thiscall daWater_Ring_c::InitResources(void)" (?InitResources@daWater_Ring_c@@UAEHXZ)
 unresolved external symbol _data_ov002_0210d6dc referenced in function "public: virtual int __thiscall daWater_Ring_c::InitResources(void)" (?InitResources@daWater_Ring_c@@UAEHXZ)
 unresolved external symbol _data_ov002_0210d754 referenced in function "public: virtual int __thiscall daObjIceBoard_c::InitResources(void)" (?InitResources@daObjIceBoard_c@@UAEHXZ)
+unresolved external symbol _data_ov065_0211c0c8 referenced in function "public: virtual int __thiscall daObjCtMecha05_c::InitResources(void)" (?InitResources@daObjCtMecha05_c@@UAEHXZ)
+unresolved external symbol _data_ov065_0211d26c referenced in function _func_ov065_0211ad70
+unresolved external symbol _data_ov035_02112258 referenced in function "public: virtual int __thiscall daObjCtMecha05_c::InitResources(void)" (?InitResources@daObjCtMecha05_c@@UAEHXZ)
+unresolved external symbol _data_ov035_02112b80
+unresolved external symbol _data_ov035_02112238
+unresolved external symbol _data_ov035_021120f8
+unresolved external symbol _data_ov035_02112158
+unresolved external symbol _data_ov065_0211d334 referenced in function "public: virtual int __thiscall daObjCtKaitendai_c::Behavior(void)"
+unresolved external symbol _g_profile_CT_MECHA01 referenced in function _pc_actor_spawn_table_init
+unresolved external symbol _g_profile_CT_MECHA02 referenced in function _pc_actor_spawn_table_init
+unresolved external symbol _data_ov035_02112138
+unresolved external symbol _data_ov035_02112178
+unresolved external symbol _data_ov065_0211cfa8 referenced in function "public: virtual int __thiscall daObjCtRotateBlock_c::Behavior(void)" (?Behavior@daObjCtRotateBlock_c@@UAEHXZ)
+unresolved external symbol _data_ov065_0211cfa4 referenced in function "public: virtual int __thiscall daObjCtRotateBlock_c::Behavior(void)" (?Behavior@daObjCtRotateBlock_c@@UAEHXZ)
+unresolved external symbol _daObjBk_Fall_Block_c_classInit
+unresolved external symbol _data_ov040_02111244 referenced in function "public: virtual int __thiscall daObjRotateUpdownLift_c::InitResources(void)" (?InitResources@daObjRotateUpdownLift_c@@UAEHXZ)
+unresolved external symbol _data_ov002_0210d974 referenced in function "public: virtual int __thiscall daObjSeesaw_c::InitResources(void)" (?InitResources@daObjSeesaw_c@@UAEHXZ)
+unresolved external symbol _data_ov026_02113a9c referenced in function "public: virtual int __thiscall daObjWlPolelift_c::Behavior(void)" (?Behavior@daObjWlPolelift_c@@UAEHXZ)
+unresolved external symbol _daObjWlKoopaShutter_c_classInit
+unresolved external symbol _data_ov026_02112f74 referenced in function "public: virtual int __thiscall daObjWlKoopaShutter_c::InitResources(void)" (?InitResources@daObjWlKoopaShutter_c@@UAEHXZ)

@@ -21,6 +21,10 @@ static void pc_probe_koopa_ground(Player *player) {
     if(done || !input || !output || !automation || std::strcmp(automation,"1") ||
        data_0209f2f8!=level || !player || player->aliveState!=1 ||
        (!probeLevel && !dActor_c::FindWithActorID(188,nullptr)))return;
+    if(const char *minimum=std::getenv("SM64DS_PC_GROUND_PROBE_MIN_TICK")) {
+        char *end=nullptr;const auto tick=std::strtoull(minimum,&end,10);
+        if(end==minimum || *end || tick>60000 || ntr::rt_frame()<tick)return;
+    }
     // Moving colliders can be intentionally disabled while the real player
     // is distant. Qualify their surfaces only after an ordinary approach;
     // never enable them or move the player to satisfy a probe.
@@ -31,7 +35,14 @@ static void pc_probe_koopa_ground(Player *player) {
         if(std::hypot(double(player->mPosX)/4096-x,double(player->mPosZ)/4096-z)>radius)return;
     }
     done=true;
-    if(auto *actor=dActor_c::FindWithActorID(39,nullptr)) {
+    int snapshot_actor=39;
+    if(const char *target=std::getenv("SM64DS_PC_GROUND_PROBE_ACTOR")) {
+        char *end=nullptr;const long parsed=std::strtol(target,&end,10);
+        // Only reviewed dBgActor subclasses may be inspected as moving meshes.
+        if(end==target || *end || (parsed!=28 && parsed!=30 && parsed!=39))return;
+        snapshot_actor=static_cast<int>(parsed);
+    }
+    if(auto *actor=dActor_c::FindWithActorID(snapshot_actor,nullptr)) {
         auto *bridge=static_cast<dBgActor_c *>(actor);
         char path[4096];std::snprintf(path,sizeof(path),"%s.bridge.csv",output);
         if(FILE *snapshot=std::fopen(path,"w")) {
@@ -41,8 +52,23 @@ static void pc_probe_koopa_ground(Player *player) {
                 std::fputc('\n',snapshot);
             };
             matrix("model",bridge->mModel.mat4x3);
+            matrix("actor_collision",bridge->mClsnMat);
             matrix("collider",bridge->mMeshCollider.newScaledMat);
             matrix("inverse",bridge->mMeshCollider.invScaledMat);
+            const auto &mesh=bridge->mMeshCollider;
+            std::fprintf(snapshot,"mesh,%u,%d,%d,%p\n",unsigned(mesh.slotIdx),
+                mesh.ownerUniqueID,*reinterpret_cast<const int *>(&mesh.scale),
+                static_cast<const void *>(mesh.kclFile));
+            if(const auto *kcl=mesh.kclFile) {
+                std::fprintf(snapshot,"kcl_first_position,%d,%d,%d\n",
+                    kcl->positions[0][0],kcl->positions[0][1],kcl->positions[0][2]);
+                std::fprintf(snapshot,"kcl_origin,%d,%d,%d\n",kcl->origin.x,kcl->origin.y,kcl->origin.z);
+            }
+            dBgCh_Gnd direct;
+            const Vector3 above={actor->mPosX,actor->mPosY+500*4096,actor->mPosZ};
+            direct.SetObjAndPos(above,player);
+            const int direct_hit=bridge->mMeshCollider.DetectClsn(direct);
+            std::fprintf(snapshot,"direct_ground,%d,%d\n",direct_hit,int(direct.clsnY));
             std::fprintf(snapshot,"state,%llu,%u,%u,%d,%d,%d\n",
                 static_cast<unsigned long long>(ntr::rt_frame()),unsigned(actor->uniqueID),
                 unsigned(bridge->mMeshCollider.IsEnabled()),int(actor->mAngleX),int(actor->mAngleY),int(actor->mAngleZ));

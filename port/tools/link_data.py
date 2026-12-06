@@ -28,6 +28,10 @@ FILE_BACKED_AFTER_BSS = ((0x020994D4, 0x02099CE4),
 # production linker map showed C++ references landing in separate generated
 # ROM/BSS copies. Bind every recovered spelling to the live HAL object.
 HAL_OWNED_DATA = set(snowman_owned_names()) | set(penguin_owned_names()) | set(racer_owned_names()) | {
+    "g_profile_CT_MECHA06", "g_profile_CT_MECHA07",
+    "data_ov065_0211d35c",  # live gear/triangle resource pointers
+    "g_profile_CT_MECHA01", "g_profile_CT_MECHA02",
+    "data_ov065_0211c0a8",  # live rotating cube/prism submodels
     "data_ov071_02122f80", "data_ov071_02122f88", "data_ov071_02122fa8",
     "data_ov084_02130dfc", "data_ov084_02130e14", "data_ov084_02130e24",
     "data_ov084_02130e0c", "data_ov084_02130df4", "data_ov084_02130e04",
@@ -189,6 +193,13 @@ def records(root: pathlib.Path):
         text_bounds = re.search(r"\.text\s+start:0x([0-9a-fA-F]+)", text)
         bss_bounds = re.findall(r"\.bss\s+start:0x([0-9a-fA-F]+)\s+end:0x([0-9a-fA-F]+)", text)
         start = int(text_bounds.group(1), 16) if text_bounds else 0x020AD660
+        if module == "ov040" and not text_bounds:
+            # This data-only course overlay starts with an empty .ctor section.
+            # Its CLPS offsets must use that actual load base, not ARM9's base.
+            bounds = re.findall(r"^\s*\.\S+\s+start:0x([0-9a-fA-F]+)", text, re.M)
+            if not bounds:
+                raise ValueError("HS course overlay has no load sections")
+            start = min(int(value, 16) for value in bounds)
         end = int(bss_bounds[-1][1], 16) if bss_bounds else start
         result += module_records(directory / "symbols.txt", module, start, end)
     dtcm_end = 0x023C0020
@@ -201,6 +212,26 @@ def records(root: pathlib.Path):
             following = next((item["address"] for item in group[index + 1:]
                               if item["address"] > row["address"]), row["segment_end"])
             row["size"] = max(4, min(following - row["address"], 0x100000))
+            if module == "ov026" and row["address"] == 0x02113a9c:
+                # Complete three-word offset; the +4 interior label is not an extent.
+                row["size"] = 12
+            if module == "ov024" and row["address"] == 0x021129f0:
+                # Pyramid CLPS: complete header and single entry.
+                row["size"] = 16
+            if module == "ov026" and row["address"] == 0x02112f74:
+                # Shutter CLPS: eight-byte header plus one eight-byte entry.
+                # The +8 label names the entry and must not truncate the block.
+                row["size"] = 16
+            if module == "ov035" and row["address"] == 0x021120f8:
+                # The gear CLPS header reports one eight-byte entry. An
+                # interior label at +12 names the entry's last word; it must
+                # not truncate the surface used by the native moving mesh.
+                overlay = (root / "extracted/overlays/overlay_0035.bin").read_bytes()
+                offset = row["address"] - row["segment_start"]
+                magic, stride, count = struct.unpack_from("<4sHH", overlay, offset)
+                if (magic, stride, count) != (b"CLPS", 8, 1):
+                    raise ValueError("unexpected Tick Tock Clock gear surface header")
+                row["size"] = 8 + stride * count
             if module == "ov043" and row["address"] in (
                     0x02111b60, 0x02111b80, 0x02111ba0, 0x02111bc0,
                     0x02111c20, 0x02111c40, 0x02111c60, 0x02111c80):
@@ -364,6 +395,10 @@ def main() -> int:
     external_names['_data_ov002_0210d8d4'] = 'data_ov002_0210d8d4'
     external_names['_data_ov027_021130e8'] = 'data_ov027_021130e8'
     external_names['_data_ov027_02113a1c'] = 'data_ov027_02113a1c'
+    # Native Docks shutter's complete original collision surface. Keep fresh
+    # builds independent of whether a previous link exposed this data name.
+    external_names['_data_ov026_02112f74'] = 'data_ov026_02112f74'
+    external_names['_data_ov024_021129f0'] = 'data_ov024_021129f0'
     from chief_chilly_host import ICE_SURFACES
     external_names.update({'_' + name: name for name in ICE_SURFACES})
     external_names['_data_ov073_02123040'] = 'data_ov073_02123040'

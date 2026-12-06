@@ -1,0 +1,153 @@
+
+LOCAL OPEN RENDER ISSUE 2026-12-06 PARTIAL RED SCREEN REPRODUCED.
+Same source7F4701F0 EXE, original walking route S16 captures8995/9000/9005;
+9000 reproduces large red-tinted left region and thin black vertical pieces.
+Player trace at9000 is Walk, not Hurt; health7 from earlier hit. Do not label
+this a proven damage-overlay defect. Existing GPU polygon dump now exposed
+by private runner PolygonDumpTick param after environment reset. Tick9000
+polygons.csv and actor-render.csv captured privately; untextured polygons
+are mode3 shadow masks (id0/id1 alpha15 black), no untextured red full-screen
+primitive observed. Textured polygons/composition/clipping remain candidates,
+no confirmed cause or speculative game-code fix yet.
+9100 mutedframes exit0/audioerrors0/submitted audible0; isolated saves
+unchanged. Screenshot9000 inspected/shown. No compiled changes/F install.
+Private case native-muted-audio-walk-enemy-tags-red-polygon-s16-20261206-20261021,
+proof red-polygon-s16-proof-20261206.json. Next inspect native composition
+and textured primitives at that exact frame, compare software if needed.
+Keep existing installed diagnostic and all game behavior unchanged until
+a source-supported fix and targeted visual comparison pass.
+
+FOLLOW-UP 2026-12-06 RED REGION IS INTRODUCED BY TRANSLUCENT GEOMETRY.
+S17 same7F4701F0EXE/native9000frame with existing FsrSceneTick diagnostic:
+scene-opaque-color.bgra has normal-colored terrain/tree/sky; scene-color.rgba
+(after translucent geometry, before HUD/foreground) has red left region.
+Both preserve narrow black vertical pieces. Thus HUD/foreground composition
+is ruled out for the red tint in this frame; opaque geometry is not source
+of red. Narrow focus to translucent textured geometry/near-camera clipping.
+Do not yet claim a specific particle/material cause or apply guessed fixes.
+Raw captures converted byte-for-byte to BMP using Python struct (Pillow
+runtime imports unavailable); scene-color.bmp and scene-opaque.bmp inspected
+and shown. Existing polygon data includes very large projected16x16texture
+triangles (e.g id25) but screen area alone does not identify culprit.
+9100mutedframes exit0/audioerrors0/submitted audible0; saves unchanged.
+Private case native-muted-audio-walk-enemy-tags-red-scene-s17-20261206-20261021.
+No compiled code/F install/publication. Previous renderer tests still apply;
+bug remains OPEN, source-supported fix plus targeted comparison still needed.
+
+FOLLOW-UP 2026-12-06 RED TRANSLUCENT TEXTURE IDENTIFIED AS SUSPECT.
+Extended existing opt-in gpu.cpp polygon dump with alpha-weighted RGB means,
+texture-address flags and locally written partial-alpha texture snapshots.
+Inactive without polygon-dump env; no gameplay/render behavior fix yet.
+S18 reproduces red9000frame. Texture snapshot2325 is16x16, alpha131..255,
+meanRGB217,0,0. It is used by mode0/id25/alpha31 triangles2324onward,
+including huge projected geometry. Snapshot enlarged by exact nearest texel
+replication for inspection (BMP serialization only); texture and9000frame
+inspected/shown. This identifies a suspect texture family, NOT source asset
+identity, intended behavior or decoding-vs-clipping root cause. Do not merely
+remove red geometry to make test pass. Next recover replacement key/source
+ownership and inspect intended original draw/VRAM format before fix.
+Win32 diagnostic build PASS;72/72CTests PASS67.73sec. S18 9100mutedframes
+exit0/errors0/deviceaudible0; isolated saves unchanged. Runtime snapshots/
+polygon data remain PRIVATE. No F replacement/kit/publication.
+Case native-muted-audio-walk-enemy-tags-red-texture-s18-20261206-20261021.
+Diagnostic EXE SHA256: 00ADAA1C9477C991D2E7A391A798FD86EDDAADAF20216C29691EA27FB8B93597
+
+
+FOLLOW-UP 2026-12-06 EXACT ASSET MATCH; CAMERA/BLOCK INTERSECTION LEAD.
+Offline original texture inventory comparison across80 16x16 bindings uses
+System.Drawing PNG decoding vs captured BGRA2325. Exact0 difference across
+all1024 RGBA bytes: source data/normal_obj/obj_hatena_box/hatena_karabox.bmd,
+texturehatena_kara,format6,key11f8631983c372e3,FAT695. Next nearest differs
+68415; private comparison red-texture-inventory-comparison-20261206.json.
+Thus source texture decoding matches for this suspect; do not alter alpha
+or palette as an unproven fix. Original HatenaBlock Render chooses mModel
+(or animated HATENA_BLOCK path while switch flag clear); model matrix uses
+actor translation/8 and actor unit scale. Frame9000 actor20 UID178 center
+(-6400,1250,-2300), near camera (~-6331,1334,-2212). Camera separation about
+(69,84,88) makes intersection with the ghost block a concrete lead, not yet
+verified local bounds/root cause. Other two actor20 instances are far away.
+Next verify original model bounds/transform and camera inside/outside state;
+preserve ghost-block appearance/gameplay, do not remove valid geometry just
+to eliminate red tint. No new compiled edits or runtime this milestone;
+previous S18 build72/72/pass/muted evidence apply. F diagnostic unchanged.
+
+FOLLOW-UP 2026-12-06 ORIGINAL EMPTY-BLOCK BOUNDS QUALIFIED.
+Private808bytecompressed source BMD decodes1616bytes,2bones,2display groups,
+28vertex submissions. Decoder handles original VTX16/10/XY/XZ/YZ/Diff.
+Root unit scale, stored quarter-turnX/Z rotations1024/0/1024 and translation
+0/7680/0; child identity/parent-1. Applying original XYZ Euler plus scaleShift2
+and world translation/8 conversion yields local world bounds X[-75,75],
+Y[0,150],Z[-75,75]. Static placement yaw0, actor unit scale as original init.
+Frame9000 relative camera(69.106,84.212,88.054): OUTSIDE box,13.054units from
+nearest face. Earlier simple inside-camera lead is not proven and should
+not be repeated as confirmed. Original dSc model transform helpers and
+bind rotation construction inspected. Private script/proof:
+check-empty-block-camera-bounds-20261206.py / empty-block-camera-bounds-proof-
+20261206.json. All input assertions pass; original source unchanged.
+Near-camera inactive block is a source-supported obstruction lead. Texture
+is exact original and red region belongs to translucent pass; no evidence
+yet justifies deleting/recoloring geometry or a broad shader fix. Next
+compare original camera clearance/near-plane behavior at this obstruction,
+or use narrowly scoped diagnostic comparison to confirm its contribution.
+No new gameplay test/build required for private offline analysis; prior
+S18 native build72/72CTest/runtime evidence applies. Installed F unchanged.
+
+FOLLOW-UP 2026-12-06 ORIGINAL INACTIVE BLOCK POLICY/ANIMATION VERIFIED.
+Recovered HatenaBlock Behavior explicitly advances mModelAnim and disables
+mMeshCollider while actor20 and activation flag31clear. Render explicitly
+draws mModelAnim. Handle0465 maps captured hatena_karabox.bmd; handle0464
+maps its hatena_karabox.bca. Original BCA decodes176bytes/2bones/32frames:
+root static quarter-turnX/Z and Ytranslation1.875 modelunits; child has
+per-frame Xrotation0..31*128 (full turn), unit scale/zero translation.
+Thus source policy intentionally allows animated translucent ghost geometry
+without collision. This does not establish a shader defect or DS visual
+parity; preserve original texture/alpha/collision while assessing camera.
+CORRECTION: previous13.054unit clearance is STATIC-POSE only, not screenshot
+animated pose clearance. Do not repeat as runtime proof. Offline parser now
+separates both display-group bounds; needs actual animated frame/bone
+transform to establish current near-plane intersection. Source files remain
+unchanged. Private raw model/animation, inventory/snapshot comparisons stay
+local. No new gameplay/build tests or F changes this source-analysis turn;
+previous S18build72/72CTest/muted runtime evidence applies. Visual issue
+remains an OPEN camera-clearance investigation, not verified rendering
+corruption; avoid speculative shader or object-visibility edits.
+
+FOLLOW-UP 2026-12-06 LIVE POSE TRACE EXACT-TICK MISS, WINDOW RUN ACTIVE.
+Generated-only item_block_host trace after mModelAnim.Render observes frame,
+bones/model/scale/collider for UID178 under existing polygon diagnostic.
+S19 build PASS,72/72CTests PASS52.25sec,9100 mutedframes exit0/errors0/
+submittedaudible0; but exact tick9000 pose log absent although census actor178
+and red geometry present. Do not claim runtime matrices captured. Likely
+render/presentation observation timing needs qualification, not guessed pose.
+Trace now observes8995..9005 and prints its actual render tick. Live exec
+session98883 configures/builds then runs fresh S20; do not restart while live.
+Logs ghost-pose-window-configure-20261206.log,ghost-pose-window-build-20261206.log,
+enemy-tags-ghost-pose-s20-console-20261206.log. Case once launched:
+native-muted-audio-walk-enemy-tags-ghost-pose-s20-20261206-20261021.
+If second focused capture still fails, stop observation guesses and inspect
+actual host Render dispatch/phase at stronger model per user rules.
+Previous verify-live-ghost-pose script targets S19 and must be adapted to
+window records/new case before use; it has not passed. Original actor code
+unchanged; observation only, no F install or rendering fix/publication.
+
+FOLLOW-UP 2026-12-06 LIVE POSE AND EXACT RED-BLOCK DRAW ATTRIBUTION VERIFIED.
+S20 widened trace8995..9005 emits odd render ticks8995/8997/8999/9001/9003/9005;
+this explains S19 exact-even-tick miss. Source phase9000 capture uses render8999.
+UID178 live model0E2293E4 components0E2293EC; scene-model-motion.csv instance
+e2293ec directly owns suspect triangle2324 and same mesh e29dd2c. This links
+captured red texture/geometry to actual block instance, not asset-name guess.
+Live root matrix exactly expected quarter-turnX/Z+translation; child rotates
+internal mark; actor yaw0/unit scale/collider disabled as original code.
+Private verify-live-ghost-pose-20261206.py now targets S20 and picks8999;
+proof live-ghost-pose-proof-20261206.json computes actual world bounds
+X[-6475,-6325],Y[1250,1400],Z[-2375,-2225]. Camera(-6330.894,1334.212,-2211.946)
+is OUTSIDE at13.054units clearance. Original texture and live scale/pose
+match; red is real near-camera ghost-block surface, not demonstrated
+palette/scale corruption. Original DS camera visual parity remains untested;
+preserve geometry and do not apply a speculative broad rendering fix.
+Camera-clearance presentation remains separately OPEN if desired.
+S20 EXE7C92358375C3D4592E45AB67FA857AC0C99C10E240443EA6DCC5CAA386D1B08E,
+Win32 build PASS;9100mutedframes exit0/errors0/deviceaudible0, isolated saves
+unchanged;9000screenshot inspected/shown. Prior S19diagnostic72/72CTests
+PASS52.25sec precede widened logging condition; no claim of new full-suite
+run on S20. No production behavior fix/F install/new kit/publication.

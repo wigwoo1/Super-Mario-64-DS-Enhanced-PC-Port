@@ -6250,23 +6250,23 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "4bd8df8271c05a0fae4468c0e09f4e73e1a4d7f4bbba2d812db86c3751f679cb",
-      "bytes": 467774
+      "sha256": "0ea1ebb0d482e26ce1ef954779145b657aa21c5fa6d858670b84a6a5df7bb7f0",
+      "bytes": 470088
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "00360dca68d79ea427c131d07124e1f7e3ec6e7f0f1d310947db339a85e6907f",
-      "bytes": 257624
+      "sha256": "46c3bcfbbaf329968d9e8c9fe400ce40c0d815e63fe16d7a80cfd4b7a5726639",
+      "bytes": 258510
     },
     {
       "path": "port/build-support/README.md",
-      "sha256": "25fc8e14784ebb78f221b41c2d95b992ecdfd8d53858568e917dd75b16380b22",
-      "bytes": 735
+      "sha256": "a95e09076255f11fdc0c14c1e76ff55693a1d9777c8d613ba9d835f443da817a",
+      "bytes": 1106
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "bae68f36bcd102cc346642aa63e8b4fe7f762427ca307052fc84f26689a5685a",
-      "bytes": 96442
+      "sha256": "a3a662fb3ecb3acfa111b7278d7c73acfc1da7f6fa83dd1672e2d3ed0d39679d",
+      "bytes": 97430
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6629,6 +6629,11 @@
       "bytes": 1683
     },
     {
+      "path": "port/docs/native-bowser-billboards-2026-12-05.txt",
+      "sha256": "661b91a7bc8e8eb87dcd6e5c0f32f7345a99939fbbc4a3decb5424132f286a3b",
+      "bytes": 1131
+    },
+    {
       "path": "port/docs/native-bowser-dark-world-2026-11-05.txt",
       "sha256": "2316305d5636ffb0623f7cad7543ea291393222274ba75d70c230de07b313b95",
       "bytes": 8046
@@ -6774,6 +6779,11 @@
       "bytes": 5200
     },
     {
+      "path": "port/docs/native-cloud-scenery-2026-12-05.txt",
+      "sha256": "6b3b9977ef4da769e1fcbdf01b1a37a511dfe8eb801b7f1467c2bd55c6c0ab99",
+      "bytes": 1231
+    },
+    {
       "path": "port/docs/native-coin-hud-audio-verified-2026-10-22.txt",
       "sha256": "479629571104f81d5a7b59b2cc9467fd89d5f2a59f4f840943a11ccf1b10faa4",
       "bytes": 1422
@@ -6884,6 +6894,21 @@
       "bytes": 4895
     },
     {
+      "path": "port/docs/native-docks-polelift-2026-12-06.txt",
+      "sha256": "536e1379be463566026377bebe1d7286432b5566a23314731a29c2f163e110ef",
+      "bytes": 16434
+    },
+    {
+      "path": "port/docs/native-docks-shutter-2026-12-06.txt",
+      "sha256": "fedbc1624e26249e96061d7033149ca83268e1916dbdc1cdd5211d3a6c630c51",
+      "bytes": 7459
+    },
+    {
+      "path": "port/docs/native-enemy-event-tags-2026-12-06.txt",
+      "sha256": "a50cf77416104e37b037c9e5e4491d9bdf2beb609991b06b33a40bd7fc1cfda0",
+      "bytes": 16156
+    },
+    {
       "path": "port/docs/native-extending-platform-2026-11-06.txt",
       "sha256": "3486d56da88defdf959b688f21b519b6e283e5f489180a66f15d3996b628c567",
       "bytes": 2825
@@ -6929,6 +6954,11 @@
       "bytes": 2649
     },
     {
+      "path": "port/docs/native-fortress-falling-block-2026-12-05.txt",
+      "sha256": "52ce4e94b95e9261536f0e77bf440f8026e58fb0d7e4fed21270984b2c0e5f13",
+      "bytes": 10183
+    },
+    {
       "path": "port/docs/native-giant-clam-2026-12-02.txt",
       "sha256": "eb88ba692ef96d8e7eb8f53fe56b6946250ef65b440e381ee5cd589a566d3b56",
       "bytes": 13709
@@ -6972,6 +7002,16 @@
       "path": "port/docs/native-hmc-original-entrance-verified-2026-10-26.txt",
       "sha256": "bce7a54a947539de1b7eae6f342160e711002d15a97e80ff0469b680ea222a2e",
       "bytes": 3077
+    },
+    {
+      "path": "port/docs/native-hs-seesaw-2026-12-06.txt",
+      "sha256": "9470ee81adedb2617b420f2648ebf29f87fd4b9749d3e0eed48faee5d24feaf4",
+      "bytes": 9191
+    },
+    {
+      "path": "port/docs/native-hs-updown-lift-2026-12-06.txt",
+      "sha256": "a9d99d5d4f46bce5efbcaac8011ecafcf1d3ae23b44e54a6eb4fbe6409d6b0c1",
+      "bytes": 4452
     },
     {
       "path": "port/docs/native-ice-board-2026-12-03.txt",
@@ -7189,6 +7229,11 @@
       "bytes": 18106
     },
     {
+      "path": "port/docs/native-partial-red-frame-2026-12-06.txt",
+      "sha256": "84d88c28df336ffae24a3e3440a3e424f0d8a03b879e79301275ae89da6f0a3e",
+      "bytes": 10678
+    },
+    {
       "path": "port/docs/native-particle-rendering-2026-10-23.txt",
       "sha256": "5c61f1fac15381fb67661b35b9f4f4338352ea2c019bfa23b7dea47e7a5beca2",
       "bytes": 6196
@@ -7247,6 +7292,11 @@
       "path": "port/docs/native-piranha-plant-2026-12-02.txt",
       "sha256": "2e1214a0a6b8100a73d1987c5a0af64798ceb1a7f5e64eba6c864f671f40bdf8",
       "bytes": 6279
+    },
+    {
+      "path": "port/docs/native-pyramid-mechanism-2026-12-06.txt",
+      "sha256": "fa3f956d9178e2f4f36045c7dca125f7f99fbee0a4c4059859ea609d4bf33c93",
+      "bytes": 9074
     },
     {
       "path": "port/docs/native-question-block-ambient-regression-2026-10-27.txt",
@@ -7519,6 +7569,11 @@
       "bytes": 4024
     },
     {
+      "path": "port/docs/native-swim-health-receiver-2026-12-06.txt",
+      "sha256": "f369c34d77f8dc5a15f8817a38f5d36882f88360c2d18b94a28bb43693155b18",
+      "bytes": 6185
+    },
+    {
       "path": "port/docs/native-switch-camera-2026-10-20.txt",
       "sha256": "d9dba0f878db8a42babf5177831b783e79288d3fcd12beb09f1764b835a8f3e8",
       "bytes": 6174
@@ -7547,6 +7602,26 @@
       "path": "port/docs/native-texture-streaming-checkpoint-2026-10-15.txt",
       "sha256": "da4f03bd452563fa1b9e31b61b625cf68900d3bcd3c5bd7b01aae033d8038345",
       "bytes": 5983
+    },
+    {
+      "path": "port/docs/native-tick-tock-gear-2026-12-05.txt",
+      "sha256": "80116547d2a07bc066d8fe110afba8d1cc9e48d2632d6c7987e1e3e0c3123e36",
+      "bytes": 2961
+    },
+    {
+      "path": "port/docs/native-tick-tock-moving-bar-2026-12-05.txt",
+      "sha256": "2a489189da8ce4563b4a7c84573d2ef9634885e74d77a992b32591d6c4f0f118",
+      "bytes": 1907
+    },
+    {
+      "path": "port/docs/native-tick-tock-rotate-block-2026-12-05.txt",
+      "sha256": "ef6d59269cd960b758cf34985b9176437b3adcb9d80bcee536b6a6c63e5527bb",
+      "bytes": 5549
+    },
+    {
+      "path": "port/docs/native-tick-tock-spinning-platform-2026-12-05.txt",
+      "sha256": "0104494b5f7029f624b08feea4d37746de11012476be7507c785acc6c1f78d5b",
+      "bytes": 1821
     },
     {
       "path": "port/docs/native-title-face-and-classic-physics-plan-2026-10-24.txt",
@@ -7685,8 +7760,8 @@
     },
     {
       "path": "port/docs/pc-development-progress.md",
-      "sha256": "afd7a36c10dfab4a54dc5f7622e56ea44f859e60511fb26c4e32d2ce029664fe",
-      "bytes": 318201
+      "sha256": "6e5d9c85b17c956c31f5524d71fa745dd3259ccb96cff4897e611b874ba5e3f5",
+      "bytes": 322449
     },
     {
       "path": "port/docs/pc-hud-and-secret-portal-roadmap-2026-10-22.txt",
@@ -7725,8 +7800,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "e0766bbb98a153df750c353349b1bbc0576f9d69ea5a82372558319028565efa",
-      "bytes": 48756
+      "sha256": "b34fd53d00317a4523be37ee26f9e610593134b97053dfa66c23ad0c7152d155",
+      "bytes": 49812
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7880,8 +7955,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "8049566c1a5a5396c61ce2b35e6ab8a0cf51849e17eb30055b51a3efb459c504",
-      "bytes": 84369
+      "sha256": "5792e16b876f312ca6a4178b92b037d3d0281171b613ac9c9a1047e74174e606",
+      "bytes": 87728
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8085,8 +8160,8 @@
     },
     {
       "path": "port/hal/koopa_replay.h",
-      "sha256": "a01a0289894ede56a2fe525796c925c3e02b1a1083c96897426d6bd4cf5d7b33",
-      "bytes": 25554
+      "sha256": "f0fb8cb5346c956aedcf3fc70e7d60c5f3d127ddd64f5a32dc61f6d729272806",
+      "bytes": 27164
     },
     {
       "path": "port/hal/level_overlay.cpp",
@@ -8355,8 +8430,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "6ca7c3fa0a3b9d0f1e3720273669fcf8641fcd092c5361ecccba07b08bc971b4",
-      "bytes": 1013326
+      "sha256": "41e6a21dda88cd42956ad6dd21541bf67ca2626b5f5073af73c35b52ee3a1be9",
+      "bytes": 1033222
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8395,8 +8470,8 @@
     },
     {
       "path": "port/ntr/gpu.cpp",
-      "sha256": "8baaf2d0c831f51290f64a675a368745dfe1522388cb7270c9f1d3ddad16febe",
-      "bytes": 97833
+      "sha256": "5219f76570c49f2a66c4aeed15e680de27edc06097ed0f2daaa07e94ff293e87",
+      "bytes": 99445
     },
     {
       "path": "port/ntr/gx.cpp",
@@ -9350,8 +9425,8 @@
     },
     {
       "path": "port/tools/battlefield_platform_host.py",
-      "sha256": "92449aff9bae790405edf54e60ff5ffcd14ae2a1cd6664e574c642886bf4233b",
-      "bytes": 14212
+      "sha256": "398278f62645f64b078ac0d50447c291333b9259f679e03fa9fe4e995f3e9b95",
+      "bytes": 14992
     },
     {
       "path": "port/tools/bay_pillar_host.py",
@@ -9390,8 +9465,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "42014486aa244ac22322fe9f98cbfecc679d3aa5251db8c84bcae7ed39881af1",
-      "bytes": 80588
+      "sha256": "43fb76dbc778fa85f53c498473cba4573ac7bca5ed0ec1f7f49adc001c0b3bea",
+      "bytes": 85176
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9555,8 +9630,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "66971708b0036bb91b6a8f914234b39c986235bc3529602054992ac160d44d8b",
-      "bytes": 123700
+      "sha256": "8f3a099032dadf704f56fd1a8eefd9ab166452d30ef7459621718c976716dfa0",
+      "bytes": 133550
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9744,6 +9819,26 @@
       "bytes": 5197
     },
     {
+      "path": "port/tools/ct_kaitendai_host.py",
+      "sha256": "9c48a9a496a8bd8997403742c5bba542d7c4ad4ed4033f3c6e027233a8d01fa4",
+      "bytes": 2728
+    },
+    {
+      "path": "port/tools/ct_mecha05_host.py",
+      "sha256": "c4aacf6f7d423f33889970301befa3c5a462060e98037691bc618f6e492f35c9",
+      "bytes": 1068
+    },
+    {
+      "path": "port/tools/ct_mecha11_host.py",
+      "sha256": "55890318a4732daa3604384cc9c582785760dac6ed04c8a3a2f954214d834cd2",
+      "bytes": 1033
+    },
+    {
+      "path": "port/tools/ct_rotate_block_host.py",
+      "sha256": "0d01e38284b611a65e5edfc4dbb9411f8975601ed4a59b5aa25d54c90a63a111",
+      "bytes": 3494
+    },
+    {
       "path": "port/tools/dark_world_wheel_host.py",
       "sha256": "2aa695614f0a40f2ab6126d6d348a46ced0980aa0365278d17eb2b30a58bbccd",
       "bytes": 6094
@@ -9769,6 +9864,11 @@
       "bytes": 1522
     },
     {
+      "path": "port/tools/docks_shutter_host.py",
+      "sha256": "327dcfa3df1e4705d652702f62141d84867b029dc223c827983aa48c59751cd2",
+      "bytes": 1618
+    },
+    {
       "path": "port/tools/dorrie_host.py",
       "sha256": "00d5a5b1d0b8a98feb80c1694e8851fca88466f53afcfcb8d5392a8c3bd11824",
       "bytes": 3043
@@ -9785,8 +9885,8 @@
     },
     {
       "path": "port/tools/fall_block_host.py",
-      "sha256": "6980fa0517a0a34660844919c2d9fd441535bcbb6e7c00ba10ff6fe34aaaf49e",
-      "bytes": 8819
+      "sha256": "25a1f58b829a8a40c13ab54acf785aabce9eced66318c9f4f52017b2522ffbad",
+      "bytes": 10584
     },
     {
       "path": "port/tools/feather_host.py",
@@ -9880,8 +9980,8 @@
     },
     {
       "path": "port/tools/item_block_host.py",
-      "sha256": "9917091939b7097c556ba84eb50a2f5eca0ac3c5734b2160ab40ce064784dc2e",
-      "bytes": 9568
+      "sha256": "549d34849192e15696283a772d5f1f970ca7c7d911380e12f90b6053f487c7e7",
+      "bytes": 10761
     },
     {
       "path": "port/tools/jump_input_host.py",
@@ -9889,9 +9989,19 @@
       "bytes": 676
     },
     {
+      "path": "port/tools/kb1_billboard_host.py",
+      "sha256": "74435d073133d3cfd7b3915e0f489bfd72c2d6599b4746eb1f2021dcb815b7a0",
+      "bytes": 1018
+    },
+    {
       "path": "port/tools/koopa_host.py",
       "sha256": "1f62cc41e4d996fbe53edb5a8e200c68f2c441d59569c102979113f990bf0459",
       "bytes": 3359
+    },
+    {
+      "path": "port/tools/kumo_host.py",
+      "sha256": "75d9d823c20a40040963068c23c8b9a1e3923b2d28c49b8c2bb521b5faaf19fe",
+      "bytes": 936
     },
     {
       "path": "port/tools/lakitu_host.py",
@@ -9930,8 +10040,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "4d4bb44689bcc8b3a9e5b259fd55324f2e2746e376205c813fd38f09876c5097",
-      "bytes": 34459
+      "sha256": "7cb627975b8bc5b119772002dd444283e893d01ccc3a629c74d86eedfb5181c3",
+      "bytes": 36768
     },
     {
       "path": "port/tools/linkage.py",
@@ -10064,6 +10174,16 @@
       "bytes": 2583
     },
     {
+      "path": "port/tools/player_swim_host.py",
+      "sha256": "71dae9f9db719fb3afe54aaedb2d22e84a5e93aebf1d9c2d3572789e1a4fc369",
+      "bytes": 1267
+    },
+    {
+      "path": "port/tools/polelift_host.py",
+      "sha256": "b091507357d2ae2d1aedce3097e733464eb7b6f36ae78f733c5b88aef5b76829",
+      "bytes": 2939
+    },
+    {
       "path": "port/tools/power_flower_host.py",
       "sha256": "51a7490a7b7f5be6a7e3a4aeb9ad9f657381edbe1bf6998c6adfd9d163192072",
       "bytes": 4036
@@ -10077,6 +10197,11 @@
       "path": "port/tools/propeller_heyho_host.py",
       "sha256": "84eb46db3d30326f43c1939d26508ab6b75129bd74969bd8e8609ae7376a2733",
       "bytes": 3694
+    },
+    {
+      "path": "port/tools/pyramid_host.py",
+      "sha256": "98e39fdc293d921738b73d5a74044a9bac13d90902ddb91e5dcf9a8a762f62fd",
+      "bytes": 1561
     },
     {
       "path": "port/tools/rabbit_host.py",
@@ -13185,8 +13310,8 @@
     },
     {
       "path": "src/actors/daObjCtMecha11_c.cpp",
-      "sha256": "e1b51ae305f68fb9fcb3d6d277fb847176d0331a99b3ce4a2d01cbff6f8715b5",
-      "bytes": 7795
+      "sha256": "8c03b4f3a9ba451e9b8170070d9d7a15cc69e60da1810238e67e1d7f07ea1284",
+      "bytes": 8342
     },
     {
       "path": "src/actors/daObjCtRotateBlock_c.cpp",

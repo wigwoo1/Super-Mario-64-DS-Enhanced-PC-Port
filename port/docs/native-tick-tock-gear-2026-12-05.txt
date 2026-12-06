@@ -1,0 +1,45 @@
+Native Tick Tock Clock gear and triangle — source-built checkpoint
+
+The recovered daObjCtKaitendai_c class is installed at original actor IDs
+114 (CT_MECHA06, rotating gear) and 115 (CT_MECHA07, rotating triangle).
+Its original model, moving collision mesh, shadow, rotation behavior and
+cleanup run as native code. The PC-only adapter binds the original two-row
+resource table to live host handles, resolving file IDs 0x5c4 through 0x5c7
+after filesystem startup. Profile metadata, speed data and complete CLPS
+surfaces are reconstructed from the user's local ROM, not embedded in source.
+
+The Win32 source build and full native actor-data audit pass. The audit checks
+both profile/factory records against the original overlay, both native
+resource rows against live pointers, the original two yaw speeds, and both
+complete collision surfaces. Four focused host tests pass.
+
+A muted prepared-save level-27 replay shows all five authored gear instances
+alive at frames 2200 and 2400. Their yaw changes from 4800 to 24800 over
+that span. An opt-in QA placement puts Mario above original gear instance
+21. Its collision mesh enables; at frames 2300 and 2350 Mario is grounded
+with actor 114 instance 21 as his exact floor owner. The frame-2350 capture
+visibly shows Mario standing on the rotating gear. The process exits 0,
+reports zero audio errors and muted device submission, and leaves the three
+isolated seed files byte-identical.
+
+No triangle instance appears in this mission's ordinary replay. An isolated
+automation-only actor-115 spawn at frame 2250 confirms its separate model and
+resource row load and render; it remains alive and its yaw advances. A second
+controlled test places Mario above that QA triangle. Its collision mesh
+enables, and Mario's exact floor owner at frame 2300 is actor 115 instance
+102. By frame 2350 he has slipped off the rotating surface. This verifies
+momentary physical support, not sustained riding or an authored spawn route.
+Both triangle replays exit 0 with zero audio errors, muted device submission,
+and all three isolated seed files unchanged. Ordinary route access, long
+rides, course re-entry, other clock settings, and complete campaign acceptance
+remain open. Earlier downloadable kits and F: playtests lack this checkpoint.
+
+Follow-up S22 extends the same controlled gear-114 placement to 3000 runtime
+frames. At frames 2300, 2350, 2450 and 2600 Mario remains grounded with the
+original gear instance 21 as his exact floor owner, in neutral Wait state
+with control enabled by the later checkpoints. The frame-2600 capture shows
+him standing on the gear. This proves selected sustained stationary support
+for 330 frames after placement, not a normal route onto it, motion transfer
+while walking, or an exit/re-entry cycle. The muted process exits 0, reports
+zero audio-engine errors and zero nonzero samples submitted to the device;
+all three isolated seed files remain byte-identical. No code changed for S22.

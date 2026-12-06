@@ -1,0 +1,19 @@
+Native orange-ball billboards 301 — source-built diagnostic checkpoint
+
+The recovered KB1_BILLBOARD actor is connected through its original
+level-36 profile. The native host adapter resolves model file 1570 on first
+actor use, after filesystem startup. Its original model transform, render
+and cleanup code remain intact. The native actor-data audit compares the
+linked profile and factory against the user's local compatible ROM.
+
+The source build, actor-data audit and four focused host tests pass. In a
+muted diagnostic-picker level-36 replay, all 16 authored billboards are
+alive at frames 2200 and 2500. The pre-integration baseline had none.
+At frame 2200 the orange ball at the right edge is visible; the capture
+draws 590 triangles versus 582 before integration. The process exits 0,
+logs no audio errors, and leaves both isolated save files unchanged.
+
+This verifies one prepared-save entry and visible rendering from one
+camera view. Arena re-entry, all camera angles, long sessions, boss-fight
+outcomes and full campaign completion remain unverified. Earlier
+downloadable builds do not include this actor integration.

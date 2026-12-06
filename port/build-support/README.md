@@ -11,3 +11,9 @@ declarations from past unresolved-symbol diagnostics, with machine paths removed
 The actual data is regenerated privately from the user's own cartridge dump.
 When the closure grows, update these metadata lists from a successfully linked
 development build, review them, and verify a fresh local generation/relink.
+
+December 6 diagnostic update: the symbolic lists include the new clock,
+seesaw/lift and Docks dependencies from a linked development build. The latest
+source still has an unresolved `smoke_scene_clock` failure. A fresh-folder
+reconstruction and runtime acceptance of this expanded closure are pending;
+this metadata update does not certify a new downloadable build kit.

@@ -1,0 +1,30 @@
+Native Tick Tock Clock moving bar 113 — source-built diagnostic checkpoint
+
+The recovered CT_MECHA05 actor is registered at its original actor ID 113.
+Its original model, moving mesh collider, shadow, behavior, render, and
+cleanup code run natively. The small PC adapter delays construction of the
+two shared file handles until filesystem startup; it keeps their original
+model and collision file IDs 0x5c2 and 0x5c3. Three original timing and
+collision data objects are generated privately from the user's ROM during
+the build and are not part of the public source or build kit.
+
+The source build links, the native data audit matches the original profile,
+factory, timing bytes and collision surface, and four focused host tests
+pass. In a muted prepared-save Tick Tock Clock replay, the full actor census
+found all 11 authored moving bars alive at frames 2200 and 2400. The same
+replay before this integration found none. Their positions changed between
+those frames; for example, actor instance 7 moved in Z from 8159232 to
+7129128 native fixed-point units. The process exited normally, logged no
+audio errors, and left both isolated saves byte-identical to their seeds.
+
+An isolated test-only placement put Mario above original bar instance 7,
+then let normal gravity and collision run. His floor result at frames 2300
+and 2350 names actor 113, instance 7 as its owner. The bar's moving mesh is
+enabled, Mario lands, and he remains grounded while his position follows the
+bar. A frame-2350 screenshot shows him standing on it. Both isolated saves
+stay unchanged; the muted run exits normally with zero audio errors.
+
+This confirms moving-mesh support in that controlled placement. Reaching the
+bar through ordinary course movement, long riding, course re-entry, other
+clock modes, and full campaign progression remain unverified. Earlier
+downloadable kits and F: playtests do not include this change.

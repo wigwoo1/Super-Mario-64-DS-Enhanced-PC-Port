@@ -5,6 +5,46 @@ import struct
 from battlefield_platform_host import lazy_handles
 
 
+def transform_fortress(root, text):
+    """Bind the original Whomp's Fortress leaf to native file handles."""
+    config = (root / 'config/arm9/overlays/ov015/delinks.txt').read_text()
+    base = int(re.search(r'\.text\s+start:0x([\da-f]+)', config)[1], 16)
+    raw = (root / 'extracted/overlays/overlay_0015.bin').read_bytes()
+    assert struct.unpack_from('<3I', raw, 0x02114880-base) == (
+        0x02114adc, 0x02114ad4, 0x021136b4)
+    assert struct.unpack_from('<IHHIiiii', raw, 0x021148b8-base) == (
+        0x02112dd0, 45, 198, 2, 0, 0xf0000, 0x1000000, 0)
+    assert struct.unpack_from('<4sHH', raw, 0x021136b4-base) == (b'CLPS', 8, 1)
+    text = lazy_handles(text, ('FallBlockModelFilePtr', 'FallBlockClsnFileHandle'))
+    anchor = '// @symbol daObjBk_Fall_Block_c_classInit'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor,
+        'static void pc_fortress_fall_init_files();\n\n' + anchor, 1)
+    anchor = '    return daObjFallBlock_c_InitResources(this, &data_ov015_02114880);'
+    assert text.count(anchor) == 1
+    text = text.replace(anchor, '''    auto *surface = pc_level_overlay_address(7, 0x021136b4);
+    if (!surface) return 0;
+    pc_fortress_fall_init_files();
+    data_ov015_02114880.clps = static_cast<CLPS_Block *>(surface);
+''' + anchor, 1)
+    return '#include "hal/level_overlay.h"\n' + text + '''
+extern "C" {
+ResourceDescriptor data_ov015_02114880{
+    &data_ov015_02114adc, &data_ov015_02114ad4, nullptr
+};
+}
+static void pc_fortress_fall_init_files() {
+    static const bool ready = [] {
+        data_ov015_02114adc.Construct(1423);
+        data_ov015_02114ad4.Construct(1424);
+        return true;
+    }();
+    (void)ready;
+}
+static_assert(sizeof(daObjBk_Fall_Block_c)==0x34c,"native BK_DOWN_B allocation");
+'''
+
+
 def transform_lava(root, text):
     config = (root / 'config/arm9/overlays/ov022/delinks.txt').read_text()
     base = int(re.search(r'\.text\s+start:0x([\da-f]+)', config)[1], 16)

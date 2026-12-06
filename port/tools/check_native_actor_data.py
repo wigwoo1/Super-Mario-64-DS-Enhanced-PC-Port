@@ -126,6 +126,107 @@ def main():
     if pe_bytes(args.exe, named('data_ov030_02114ee4'), 16) != mountain_rom[cage_surface:cage_surface + 16]:
         raise ValueError('Mountain cage collision surface differs from the original')
     print('PASS: mountain cage native profile and collision surface')
+    clock_base, clock_rom = overlay(65)
+    clock_profile_addr = 0x0211d290
+    original_clock_profile = struct.unpack_from(
+        '<IHHIiiii', clock_rom, clock_profile_addr - clock_base)
+    native_clock_profile = struct.unpack(
+        '<IHHIiiii', pe_bytes(args.exe, named('g_profile_CT_MECHA05'), 28))
+    if native_clock_profile != (named('daObjCtMecha05_c_classInit'),
+                                *original_clock_profile[1:]):
+        raise ValueError('Tick Tock Clock moving bar factory or profile differs from original')
+    for address, size in ((0x0211c0c8, 8), (0x0211d26c, 4)):
+        symbol = f'data_ov065_{address:08x}'
+        if pe_bytes(args.exe, named(symbol), size) != clock_rom[
+                address - clock_base:address - clock_base + size]:
+            raise ValueError(f'{symbol}: moving bar timing data differs from original')
+    clock_collision_base, clock_collision_rom = overlay(35)
+    surface_addr = 0x02112258
+    if pe_bytes(args.exe, named('data_ov035_02112258'), 16) != clock_collision_rom[
+            surface_addr - clock_collision_base:surface_addr - clock_collision_base + 16]:
+        raise ValueError('Tick Tock Clock moving bar collision surface differs from original')
+    print('PASS: Tick Tock Clock moving bar profile, timing data and collision surface')
+    spin_profile_addr = 0x02112ba8
+    original_spin_profile = struct.unpack_from(
+        '<IHHIiiii', clock_collision_rom, spin_profile_addr - clock_collision_base)
+    native_spin_profile = struct.unpack(
+        '<IHHIiiii', pe_bytes(args.exe, named('g_profile_CT_MECHA11'), 28))
+    if native_spin_profile != (named('daObjCtMecha11_c_classInit'),
+                               *original_spin_profile[1:]):
+        raise ValueError('Tick Tock Clock spinning platform profile differs from original')
+    for address, size in ((0x02112b80, 4), (0x02112238, 16)):
+        symbol = f'data_ov035_{address:08x}'
+        if pe_bytes(args.exe, named(symbol), size) != clock_collision_rom[
+                address - clock_collision_base:address - clock_collision_base + size]:
+            raise ValueError(f'{symbol}: spinning platform data differs from original')
+    print('PASS: Tick Tock Clock spinning platform profile, speed table and collision surface')
+    for profile, factory, address in (
+            ('g_profile_CT_MECHA06', 'daObjCtKaitendai_c_classInit_CT_MECHA06', 0x0211d374),
+            ('g_profile_CT_MECHA07', 'daObjCtKaitendai_c_classInit_CT_MECHA07', 0x0211d390)):
+        original = struct.unpack_from('<IHHIiiii', clock_rom, address - clock_base)
+        native = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named(profile), 28))
+        if native != (named(factory), *original[1:]):
+            raise ValueError(f'{profile}: rotating gear/triangle profile differs from original')
+    speed_addr = 0x0211d334
+    if pe_bytes(args.exe, named('data_ov065_0211d334'), 4) != clock_rom[
+            speed_addr - clock_base:speed_addr - clock_base + 4]:
+        raise ValueError('Tick Tock Clock gear/triangle yaw speeds differ from original')
+    original_resources = struct.unpack_from('<6I', clock_rom, 0x0211d35c - clock_base)
+    if original_resources != (0x0211d944, 0x0211d93c, 0x021120f8,
+                              0x0211d934, 0x0211d92c, 0x02112158):
+        raise ValueError('Tick Tock Clock original resource table changed')
+    native_resources = struct.unpack('<6I', pe_bytes(args.exe, named('data_ov065_0211d35c'), 24))
+    expected_resources = tuple(named(symbol) for symbol in (
+        'data_ov065_0211d944', 'data_ov065_0211d93c', 'data_ov035_021120f8',
+        'data_ov065_0211d934', 'data_ov065_0211d92c', 'data_ov035_02112158'))
+    if native_resources != expected_resources:
+        raise ValueError('Tick Tock Clock gear/triangle resources do not point at live native handles')
+    for address in (0x021120f8, 0x02112158):
+        offset = address - clock_collision_base
+        magic, stride, count = struct.unpack_from('<4sHH', clock_collision_rom, offset)
+        length = 8 + stride * count
+        if magic != b'CLPS' or stride != 8 or not count or pe_bytes(
+                args.exe, named(f'data_ov035_{address:08x}'), length) != clock_collision_rom[
+                offset:offset + length]:
+            raise ValueError('Tick Tock Clock gear/triangle collision surface differs from original')
+    print('PASS: Tick Tock Clock gear/triangle profiles, native resources, speeds and surfaces')
+    for profile, factory, address in (
+            ('g_profile_CT_MECHA01', 'daObjCtRotateBlock_c_classInit_CT_MECHA01', 0x0211cfe8),
+            ('g_profile_CT_MECHA02', 'daObjCtRotateBlock_c_classInit_CT_MECHA02', 0x0211d004)):
+        original = struct.unpack_from('<IHHIiiii', clock_rom, address - clock_base)
+        native = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named(profile), 28))
+        if native != (named(factory), *original[1:]):
+            raise ValueError(f'{profile}: rotating cube/prism profile differs from original')
+    for address, size in ((0x0211cfa4, 4), (0x0211cfa8, 4)):
+        if pe_bytes(args.exe, named(f'data_ov065_{address:08x}'), size) != clock_rom[
+                address - clock_base:address - clock_base + size]:
+            raise ValueError(f'rotating cube/prism timing or angle data {address:08x} differs')
+    original_parts = struct.unpack_from('<2I', clock_rom, 0x0211c0a8 - clock_base)
+    if original_parts != (0x0211d83c, 0x0211d81c):
+        raise ValueError('rotating cube/prism submodel pointer table differs')
+    native_parts = struct.unpack('<2I', pe_bytes(args.exe, named('data_ov065_0211c0a8'), 8))
+    expected_parts = tuple(named(x) for x in ('data_ov065_0211d83c', 'data_ov065_0211d81c'))
+    if native_parts != expected_parts:
+        raise ValueError('rotating cube/prism submodels do not use live native handles')
+    original_rows = struct.unpack_from('<6I', clock_rom, 0x0211cfd0 - clock_base)
+    if original_rows != (0x0211d814, 0x0211d834, 0x02112138,
+                         0x0211d824, 0x0211d82c, 0x02112178):
+        raise ValueError('rotating cube/prism original resource rows differ')
+    native_rows = struct.unpack('<6I', pe_bytes(args.exe, named('pc_ct_rotate_resources'), 24))
+    expected_rows = tuple(named(x) for x in (
+        'data_ov065_0211d814', 'data_ov065_0211d834', 'data_ov035_02112138',
+        'data_ov065_0211d824', 'data_ov065_0211d82c', 'data_ov035_02112178'))
+    if native_rows != expected_rows:
+        raise ValueError('rotating cube/prism rows do not use live native handles')
+    for address in (0x02112138, 0x02112178):
+        offset = address - clock_collision_base
+        magic, stride, count = struct.unpack_from('<4sHH', clock_collision_rom, offset)
+        length = 8 + stride * count
+        if magic != b'CLPS' or stride != 8 or count != 1 or pe_bytes(
+                args.exe, named(f'data_ov035_{address:08x}'), length) != clock_collision_rom[
+                offset:offset + length]:
+            raise ValueError('rotating cube/prism collision surface differs from original')
+    print('PASS: Tick Tock Clock cube/prism profiles, resources, timings and surfaces')
     snow_base, snow_rom = overlay(81)
     for profile, factory, address in (
             ('pc_snowman_profile', 'daSnowman_c_classInit', 0x021289cc),
@@ -319,6 +420,25 @@ def main():
                             *original_waterfall[1:]):
         raise ValueError('Waterfall mist profile differs from the original')
     print('PASS: Waterfall mist profile and native factory')
+
+    cloud_base, cloud_rom = overlay(39)
+    original_cloud = struct.unpack_from('<IHHIiiii', cloud_rom,
+                                         0x02111834 - cloud_base)
+    native_cloud = struct.unpack('<IHHIiiii', pe_bytes(args.exe,
+                                        named('pc_cloud_profile'), 28))
+    if native_cloud != (named('daObjKumo_c_classInit'), *original_cloud[1:]):
+        raise ValueError('Rainbow Ride cloud profile differs from the original')
+    print('PASS: Rainbow Ride cloud profile and native factory')
+
+    billboard_base, billboard_rom = overlay(44)
+    original_billboard = struct.unpack_from('<IHHIiiii', billboard_rom,
+                                             0x021115e0 - billboard_base)
+    native_billboard = struct.unpack('<IHHIiiii', pe_bytes(args.exe,
+                                             named('g_profile_KB1_BILLBOARD'), 28))
+    if native_billboard != (named('daObjKb1Billboard_c_classInit'),
+                            *original_billboard[1:]):
+        raise ValueError('Bowser arena billboard profile differs from the original')
+    print('PASS: Bowser arena billboard profile and native factory')
 
     shared_base, shared_rom = overlay(2)
     surface = 0x0210d8d4 - shared_base
@@ -892,6 +1012,12 @@ def main():
             ('pc_floor_switch_profile', 'daObjSwitch_c_classInit_HANSWITCH', 2, 0x02109900),
             ('pc_star_switch_profile', 'daObjSwitch_c_classInit_STAR_SWITCH', 2, 0x0210991c),
             ('pc_updown_lift_profile', 'daObjRotateUpdownLift_c_classInit_UPDOWN_LIFT',91,0x02134bf8),
+            ('pc_hs_updown_lift_profile', 'daObjRotateUpdownLift_c_classInit_HS_UPDOWN_LIFT',91,0x02134c14),
+            ('pc_docks_polelift_profile','daObjWlPolelift_c_classInit',26,0x02113abc),
+            ('pc_docks_shutter_profile','daObjWlKoopaShutter_c_classInit',26,0x02113b80),
+            ('pc_pyramid_top_profile','daObjDlPyramid_c_classInit',24,0x02113804),
+            ('pc_pyramid_trigger_profile','daObjDlPyramidDummy_c_classInit',24,0x02113820),
+            ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),
             ('pc_battlefield_seesaw_profile','daObjSeesaw_c_classInit_BOMB_SEESAW',95,0x02137484),
             ('pc_dark_world_seesaw_profile','daObjSeesaw_c_classInit_KM1_SEESAW',95,0x021373f8),
             ('pc_fire_sea_seesaw_profile','daObjSeesaw_c_classInit_KM2_YOKOSEESAW',95,0x02137414),
@@ -929,6 +1055,9 @@ def main():
             ('pc_arrow_left_profile','daObjYajirusi_c_classInit_YAJIRUSI_L',98,0x0213c398),
             ('pc_arrow_right_profile','daObjYajirusi_c_classInit_YAJIRUSI_R',98,0x0213c3b4),
             ('pc_th_fall_block_profile','daObjTh_Fall_Block_c_classInit',63,0x0211eb34),
+            ('pc_fortress_fall_block_profile','daObjBk_Fall_Block_c_classInit',15,0x021148b8),
+            ('pc_enemy_switch_profile','daESwitch_c_classInit',2,0x0210b324),
+            ('pc_enemy_spawner_profile','daECreate_c_classInit',2,0x0210b340),
             ('pc_lava_fall_block_profile','daObjFl_Fall_Block_c_classInit',22,0x021142a0),
             ('pc_firesea_fall_block_profile','daObjKm2_Fall_Block_c_classInit',45,0x021130d0),
             ('pc_firesea_arena_profile','daKpa2Bg_c_classInit',60,0x0211a88c),
@@ -1421,6 +1550,15 @@ def main():
         if pe_bytes(args.exe,named(f'data_ov002_{address:08x}'),32)!=rom2[address-base2:address-base2+32]:
             raise ValueError('Floor switch collision-material bytes differ from original')
 
+    # Data-only ov040 has no .text; use its actual first load section.
+    hs_sections=(ROOT / 'config/arm9/overlays/ov040/delinks.txt').read_text()
+    hs_base=min(int(x,16) for x in re.findall(r'^\s*\.\S+\s+start:0x([0-9a-fA-F]+)',hs_sections,re.M))
+    hs_bytes=(ROOT / 'extracted/overlays/overlay_0040.bin').read_bytes()
+    hs_surface=hs_bytes[0x02111244-hs_base:0x02111254-hs_base]
+    if hs_surface[:8]!=struct.pack('<4sHH',b'CLPS',8,1):
+        raise ValueError('Unexpected HS lift collision surface header')
+    if pe_bytes(args.exe,named('data_ov040_02111244'),16)!=hs_surface:
+        raise ValueError('HS lift collision properties differ from original scene')
     base64,rom64=overlay(64)
     # Complete movement paths and collision materials, rather than only their
     # first named coordinate/word. Interior labels must not truncate a table.
@@ -1429,7 +1567,8 @@ def main():
             (91,0x02134bac,12),(91,0x02134bd0,12),
             (91,0x02134bb8,12),(91,0x02134ba0,12),
             (95,0x02136f58,16),(14,0x02114578,32),
-            (14,0x02114598,32),(2,0x0210d834,32)):
+            (14,0x02114598,32),(2,0x0210d834,32),(2,0x0210d974,32),(26,0x02113a9c,12),
+            (26,0x02112f74,16),(24,0x021129f0,16)):
         base,rom=overlay(number)
         name=f'data_ov{number:03d}_{address:08x}'
         if pe_bytes(args.exe,named(name),size)!=rom[address-base:address-base+size]:

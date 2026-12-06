@@ -15,6 +15,23 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The December 6 source checkpoint remains diagnostic. It adds native moving
+mechanisms and scenery, the Docks moving poles and Bowser-pipe shutter, a
+native swimming health-call fix, and the pyramid's top/contact actors.
+Selected Docks passage and first pyramid-pillar contact checks pass; the full
+four-pillar opening, entrance transition and reset remain unverified.
+See `port/docs/native-docks-polelift-2026-12-06.txt`,
+`port/docs/native-docks-shutter-2026-12-06.txt`,
+`port/docs/native-swim-health-receiver-2026-12-06.txt`, and
+`port/docs/native-pyramid-mechanism-2026-12-06.txt` for their exact scope.
+
+The latest native compilation and linked-data audit pass, but the latest
+focused technical run passes nine of ten tests: `smoke_scene_clock` fails,
+including an isolated rerun. Its cause is unresolved. Earlier 72-test passes
+described below belong to their recorded checkpoints, not this latest build.
+This source update is not a new verified build-kit release or a complete-game
+release. Existing kits remain pinned to their own source revisions.
+
 The [waterfall-mist diagnostic kit](https://github.com/wigwoo1/Super-Mario-64-DS-Enhanced-PC-Port/releases/tag/dev-2026-12-05-waterfall-mist-verified)
 is pinned to source `bc918ad027ca98f2a05bdb2f42e9e6e5822f9e36` and must be
 reconstructed using your own compatible ROM. Its fresh-build muted runtime

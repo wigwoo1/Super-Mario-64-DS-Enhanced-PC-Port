@@ -103,6 +103,23 @@ def transform(text):
             static_cast<unsigned long long>(ntr::rt_frame()),unsigned(uniqueID),unsigned(other.param1),
             mState,unsigned(ClosestPlayer()->mIsUnderwater));
 ''',1)
+    render_anchor='            mModelAnim.Render(0);'
+    assert text.count(render_anchor)==1
+    text=text.replace(render_anchor,render_anchor+'''
+            if(std::getenv("SM64DS_PC_POLYGON_DUMP") && ntr::rt_frame()>=8995 && ntr::rt_frame()<=9005 && uniqueID==178) {
+                std::fprintf(stderr,"[native ghost pose] tick=%llu uid=%u model=%p frame=%d enabled=%u angle=%d pos=%d,%d,%d scale=%d,%d,%d\\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),uniqueID,&mModelAnim,int(mModelAnim.currFrame),unsigned(mMeshCollider.IsEnabled()),int(mAngleY),
+                    mPosX,mPosY,mPosZ,mScaleX,mScaleY,mScaleZ);
+                for(unsigned bone=0;bone<mModelAnim.data.modelFile->numBones;++bone) {
+                    std::fprintf(stderr,"[native ghost bone] index=%u",bone);
+                    for(int j=0;j<12;++j)std::fprintf(stderr,",%d",mModelAnim.data.transforms[bone].m[j]);
+                    std::fputc('\\n',stderr);
+                }
+                std::fputs("[native ghost model]",stderr);
+                for(int j=0;j<12;++j)std::fprintf(stderr,",%d",mModelAnim.mat4x3.m[j]);
+                std::fputc('\\n',stderr);
+            }
+''',1)
     text+='''
 static_assert(sizeof(daObjHatenaBlock_c)==0x3f8,"native item-block layout");
 static_assert(offsetof(daObjHatenaBlock_c,mModelAnim)==0x320,"native item-block animation");
@@ -164,3 +181,4 @@ def trace_player_collision(text):
             assert count == 1, label
         text=text.replace(anchor,anchor+'\n    pc_trace_jump_input(c,"'+label+'");')
     return '#include <cstdio>\n#include <cstdlib>\n#include "ntr/rt.h"\nextern "C" void pc_trace_jump_input(const void *,const char *);\n'+text
+

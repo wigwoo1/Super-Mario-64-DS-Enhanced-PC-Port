@@ -1,0 +1,162 @@
+Whomp's Fortress BK_DOWN_B falling blocks: native spawn checkpoint (2026-12-05)
+
+The original daObjBk_Fall_Block_c source and header remain unchanged. The PC
+registry now uses the original actor 45 profile values and factory. A generated
+host adapter defers model 1423 and collision 1424 handle construction until
+native asset startup, and resolves the original level-7 CLPS surface from the
+loaded overlay. The original recovered shared falling-block state machine is
+used for behavior and rendering. The host transform checks the resource row,
+profile and CLPS header against the local compatible-ROM overlay.
+
+Source-built Win32 game SHA256:
+4459946BE9113216CFE69F59DEE7ABBE0BD9337EDA5E2231D4D6E73ABA711FE2
+Build PASS, full native actor-data audit PASS, 72/72 CTests PASS (49.59s).
+
+In the same prepared-save, mission-1 Fortress menu replay, the previous build
+had no actor-45 census entries. The current build has all nine original authored
+instances (unique IDs 15..23) alive at ticks 2200, 2700 and 3200. The actor
+total rose from 147 to 156. A separate muted trace found all nine initialized
+with a non-null shared model pointer and continuing behavior samples through
+tick 2790. The distant spawn-side camera did not submit actor-45 render-probe
+rows; the trace reports their moving colliders disabled there. This is spawn
+and resource-initialization evidence, NOT a visible-render, floor-contact,
+shake/fall, group reset or full bridge-crossing acceptance.
+
+The accepted 3400-frame replay exited 0, confirmed original mission 1 in level
+7, reported zero audio-engine errors and zero submitted nonzero device samples;
+four isolated seed save/backup files stayed byte-identical. The first attempted
+replay omitted the diagnostic development-menu switch and stayed outside the
+course. It is invalid gameplay evidence. Frame 2700 was inspected from the
+accepted replay and shows the ordinary Fortress spawn view; the falling blocks
+are too distant to identify in that screenshot.
+
+Private evidence stays in work/native-muted-audio-walk-fortress-fall-block-
+spawn-r2-20261205-20261021 and work/native-muted-audio-walk-fortress-fall-
+block-trace-r3-20261205-20261021. The current private static inventory finds
+250 native profiles and 286 unprofiled authored placements over 52 scenes; its
+ROM-derived placement data must never be published.
+
+Next: route normally to the authored block row at approximately (1750,2437,
+1062..2062) world units, verify real model draw and player floor ownership,
+then original shake/fall/reset and course exit/re-entry. Do not infer those
+behaviors from actor census alone. No ROM-free kit, public release or F: install
+was made for this local checkpoint; the entire game remains unfinished.
+
+FOLLOW-UP: FIRST AUTHORED BLOCK CONTACT, DROP AND SAFE RECOVERY
+
+An original-input course route reached the upper terrace. An automation-only
+input branch steered Mario straight toward the authored falling-block row;
+it never changed an actor, player pose, velocity, collider or reward. Current
+source-built executable SHA256:
+CFF549B16D171C3F2553D313C8C6F6874C897B07B36DBFF5E3F723D8FC8E1523
+Build PASS and full 72/72 CTests PASS (75.41s).
+
+In the muted 10900-frame mission-4 replay, actor45/UID157 enabled its moving
+collider near the approach. The contact trace records real grounded player
+floor ownership on UID157 at ticks10175,10180,10185 and10190. The original
+stand callback fires ten times from10174 to10192. The actor goes state0->1
+(shake)->2 (drop), disables collision by10200, calls Kill at10234 and enters
+hidden state3. Mario falls from the edge, lands safely on the lower course
+floor and finishes in normal Wait with controls enabled at10900. Original
+bridge tiles are visible in the inspected frame10200 screenshot.
+
+This selected replay exits0, reports audio-engine errors0 and submitted
+nonzero device samples0, and preserves all four isolated seed save/backup
+files byte-for-byte. It establishes first-tile render/contact/shake/drop and
+safe recovery. The full row was NOT crossed, and UID157 remained hidden in
+state3 through the final trace. Group rearm and course reentry remain open.
+The earlier replay was interrupted at6630 by the user pause and was not used
+as completion evidence. Its actor-render probe nevertheless supplied an
+early narrow rendering clue; the completed replay supplies the contact proof.
+
+Private replay: work/native-muted-audio-walk-fortress-fall-block-cross-r3-
+20261205-20261021. Keep captures, traces, executable and isolated saves out
+of the ROM-free kit and public source export. No F: install or release for this
+source revision yet.
+
+FOLLOW-UP: COMPLETE AUTHORED ROW CROSSING WITH NORMAL INPUT
+
+A second focused muted mission-4 replay held the normal analog stick toward
+the far bank after the original upper-terrace approach. The actor/player
+positions and collision were not forced. Mario's actual grounded floor owner
+advanced across all nine authored falling blocks, UIDs157 through165 in order,
+at ticks10173,10193,10205,10211,10221,10225,10235,10239 and10249. The
+far-bank crossing was recorded at tick10261. All nine blocks received original
+stand callbacks and later Kill events. The frame10250 capture shows Mario
+leaving the final tile toward the bank. The final tick10900 is level7,
+St_Wait_Main, grounded with controls enabled.
+
+The accepted replay exited0 with audio errors0 and zero submitted audible
+samples while muted. Four isolated save/backup payloads match their original
+seed hashes byte-for-byte. This establishes one full crossing and ordinary
+recovery with this character and prepared mission. It does not establish
+group reset, original course exit/re-entry, every speed/mission/character or
+an earned full campaign. The earlier slow waypoint replay remains a separate
+first-tile fall/recovery check. Source build and 72/72 CTests passed before
+the opt-in continuous-input QA change; the modified QA branch compiled and
+its full runtime replay passed. No F: install, ROM-free kit or public release
+was made for this local revision. Private evidence is under work/native-muted-
+audio-walk-fortress-fall-block-cross-r4-20261205-20261021.
+
+FOLLOW-UP: ORIGINAL COURSE EXIT AND FRESH BLOCK ROW AFTER RE-ENTRY
+
+An isolated muted mission-4 replay repeated the ordinary full-stick crossing:
+Mario stood on UIDs157..165 and reached the far bank at tick10261. The
+original Exit Course menu returned him to the castle at tick10769. The
+original painting/mission selector brought him back into level7 at tick12576.
+On the second visit, nine new actor45 instances UIDs401..409 ran in their
+initial state0 and remained alive through tick18000. All nine first-visit
+blocks had received Kill events; no old UID was reused. Mario ended in normal
+St_Wait_Main with controls enabled. The run exited0 with audio errors0 and
+zero submitted audible samples while muted. All four isolated save/backup
+payloads matched their seed hashes. A second-visit screenshot at tick15400
+was inspected and shown in chat. This verifies group recreation across the
+original course round trip, not a second crossing or same-session in-course
+rearm. The second visit selected mission1; mission4 repeat remains untested.
+
+The first attempted cycle used a mission-selection helper that altered the
+opening route; Mario died before reaching the row and the later castle route
+stalled. It is invalid reset evidence. The corrected cycle left the opening
+mission inputs alone. No production actor behavior changed. Private evidence:
+work/native-muted-audio-walk-fortress-fall-block-cycle-r6-20261205-20261021.
+No F: install, ROM-free kit or public release was made for this local revision.
+
+FOLLOW-UP: REPEAT CROSSING STILL OPEN (2026-12-06)
+
+The automation-only Fortress route retained its first-visit red-coin and lift
+progress on course re-entry. Its bookkeeping now resets at the original course
+transition; no production actor, collision or save behavior changed. The
+revised Win32 game builds, and all72 CTests pass (51.03s).
+
+Two focused repeat-route attempts remain short of the new block row. R7
+restarted the route in mission1, crossed all three sliding-platform gaps,
+then fell at the upper terrace approach and was interrupted after that
+failure. R8 kept the verified first-visit inputs and selected mission4 on
+re-entry. It crossed first-visit UIDs157..165 at tick10261, exited normally
+and re-entered at tick12534. The red-coin and three sliding-platform stages
+ran again. Mario fell from the same upper terrace handoff near tick15800,
+landed safely on the lower floor, and finished at tick22000 in normal Wait
+with controls enabled. Fresh block UIDs401..409 remained alive in initial
+state0; none received a second-visit stand callback. This is NOT a repeat
+crossing or proof of an actor bug. The pilot needs measured terrace/lift
+geometry and timed movement review before another attempt.
+
+R8 exited0 with audio errors0, output muted and zero submitted audible
+samples. Four isolated save/backup payloads matched their seeds. Frame18000
+was inspected and shown in chat, documenting the lower-floor recovery.
+Private evidence: work/native-muted-audio-walk-fortress-fall-block-cycle-r8-
+20261206-20261021. No F: install, ROM-free kit or public release was made.
+
+FOLLOW-UP 2026-12-06: ORIGINAL COURSE CYCLE AND SECOND CROSSING VERIFIED.
+R9 preserves the complete first-visit route. R8 comparison found the first
+approach received jump2 at8123, while the matching second approach had no
+jump and entered OnWall/Hurt. Private runner R9 adds the same eight jump
+samples at15408..15443 (observed waypoint offset7285); no compiled gameplay
+or actor code changed. First crossing remains10261. After original Exit
+Course/castle/painting reentry, Mario stands on all nine fresh actor45
+UIDs401..409 at17460..17530 and reaches the far bank17542. This supersedes
+the repeat-crossing blocker above. Prepared Mario mission4 only; other
+characters/placements and full campaign remain open. Private R9 screenshots
+15500 and17500 inspected/shown. All four save/backup payloads unchanged.
+No F install, new kit or publication. Evidence folder:
+work/native-muted-audio-walk-fortress-fall-block-cycle-r9-20261206-20261021.

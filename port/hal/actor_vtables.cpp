@@ -332,6 +332,7 @@ extern "C" void *daObjC1Hikari_c_classInit();
 extern "C" void *daSetSE_c_classInit();
 extern "C" void *daObjHeart_c_classInit();
 extern "C" void *daObjTh_Fall_Block_c_classInit();
+extern "C" void *daObjBk_Fall_Block_c_classInit();
 extern "C" void *daObjFl_Fall_Block_c_classInit();
 extern "C" void *daObjKm2_Fall_Block_c_classInit();
 extern "C" void *daTrsTrap_c_classInit_KAIDAN();
@@ -547,6 +548,16 @@ static PcNativeActorProfile pc_merry_go_round_profile = {
 static PcNativeActorProfile pc_th_fall_block_profile = {
     (void *)&daObjTh_Fall_Block_c_classInit,66,209,2,0,0x80000,0x1000000,0
 };
+static PcNativeActorProfile pc_fortress_fall_block_profile = {
+    (void *)&daObjBk_Fall_Block_c_classInit,45,198,2,0,0xf0000,0x1000000,0
+};
+extern "C" void *daESwitch_c_classInit(), *daECreate_c_classInit();
+static PcNativeActorProfile pc_enemy_switch_profile = {
+    (void *)&daESwitch_c_classInit,357,357,0,0,0,0,0
+};
+static PcNativeActorProfile pc_enemy_spawner_profile = {
+    (void *)&daECreate_c_classInit,358,358,0,0,0,0,0
+};
 static PcNativeActorProfile pc_lava_fall_block_profile = {
     (void *)&daObjFl_Fall_Block_c_classInit,83,291,2,0x60000,0x150000,0x1000000,0
 };
@@ -623,6 +634,7 @@ static PcNativeActorProfile pc_koopa_flag_profile = {
     (void *)&daRFlag_c_classInit,205,30,2,0x190000,0x190000,0x13e8000,0x13e8000
 };
 extern "C" void *daObjRotateUpdownLift_c_classInit_UPDOWN_LIFT();
+extern "C" void *daObjRotateUpdownLift_c_classInit_HS_UPDOWN_LIFT();
 extern "C" void *daObjKm1_Ukishima_c_classInit();
 extern "C" void *daObjSimpleLift_c_classInit_KM1_DERU();
 extern "C" void *daObjSimpleLift_c_classInit_KM2_RIFUT01();
@@ -712,6 +724,18 @@ extern "C" void *daObjWaterfall_c_classInit();
 static PcNativeActorProfile pc_waterfall_profile = {
     (void *)&daObjWaterfall_c_classInit, 197, 21, 0x00800003, 0x60000, 0x300000, 0x2000000, 0
 };
+extern "C" void *daObjKumo_c_classInit();
+// ov039 OBJ_KUMO: scenery clouds use their original draw priority and no clip radius.
+static PcNativeActorProfile pc_cloud_profile = {
+    (void *)&daObjKumo_c_classInit, 314, 5, 0, 0, 0, 0, 0
+};
+extern "C" unsigned char g_profile_KB1_BILLBOARD[];
+extern "C" unsigned char g_profile_CT_MECHA05[];
+extern "C" unsigned char g_profile_CT_MECHA11[];
+extern "C" unsigned char g_profile_CT_MECHA06[];
+extern "C" unsigned char g_profile_CT_MECHA07[];
+extern "C" unsigned char g_profile_CT_MECHA01[];
+extern "C" unsigned char g_profile_CT_MECHA02[];
 extern "C" void *daPropeller_Heyho_c_classInit();
 static PcNativeActorProfile pc_flyguy_profile = {
     (void *)&daPropeller_Heyho_c_classInit, 232, 87, 0x10000003,
@@ -898,6 +922,7 @@ extern "C" unsigned char g_profile_KM3_KURUMA[],g_profile_KM3_KURUMAJIKU[];
 static PcNativeActorProfile pc_dark_world_island_profile = {
     (void *)&daObjKm1_Ukishima_c_classInit,135,176,2,0,0x300000,0x1000000,0
 };
+extern "C" void *daObjSeesaw_c_classInit_SEESAW();
 extern "C" void *daObjSeesaw_c_classInit_BOMB_SEESAW();
 extern "C" void *daObjSeesaw_c_classInit_RC_SEESAW();
 extern "C" void *daObjSeesaw_c_classInit_KM1_SEESAW();
@@ -926,6 +951,30 @@ extern "C" void *daObjBSwdoor_c_classInit();
 // Original ov091/095/014 descriptors; only the constructor pointer is rebased.
 static PcNativeActorProfile pc_updown_lift_profile = {
     (void *)&daObjRotateUpdownLift_c_classInit_UPDOWN_LIFT,29,297,0x01000002,0,0x200000,0x1000000,0x1000000
+};
+extern "C" void *daObjWlPolelift_c_classInit();
+static PcNativeActorProfile pc_docks_polelift_profile = {
+    (void *)&daObjWlPolelift_c_classInit,89,250,0,0,0x400000,0x1000000,0x1000000
+};
+extern "C" void *daObjDlPyramid_c_classInit();
+extern "C" void *daObjDlPyramidDummy_c_classInit();
+// Original ov024 profiles: only factory pointers are rebased for the host.
+static PcNativeActorProfile pc_pyramid_top_profile = {
+    (void *)&daObjDlPyramid_c_classInit,85,248,0,409600,1024000,13107200,6553600
+};
+static PcNativeActorProfile pc_pyramid_trigger_profile = {
+    (void *)&daObjDlPyramidDummy_c_classInit,86,249,1,409600,1024000,13107200,6553600
+};
+extern "C" void *daObjWlKoopaShutter_c_classInit();
+// Original ov026/02113b80 descriptor; the progression gate stays in the actor.
+static PcNativeActorProfile pc_docks_shutter_profile = {
+    (void *)&daObjWlKoopaShutter_c_classInit,91,252,0,0,0,0,0
+};
+static PcNativeActorProfile pc_hs_seesaw_profile = {
+    (void *)&daObjSeesaw_c_classInit_SEESAW,28,296,2,0,0x500000,0x1850000,0
+};
+static PcNativeActorProfile pc_hs_updown_lift_profile = {
+    (void *)&daObjRotateUpdownLift_c_classInit_HS_UPDOWN_LIFT,30,298,2,0,0x500000,0x1000000,0
 };
 static PcNativeActorProfile pc_battlefield_seesaw_profile = {
     (void *)&daObjSeesaw_c_classInit_BOMB_SEESAW,39,173,2,0,0x400000,0x1000000,0
@@ -1192,6 +1241,9 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[299] = &pc_arrow_left_profile;
     data_020a4bb8_storage[300] = &pc_arrow_right_profile;
     data_020a4bb8_storage[66] = &pc_th_fall_block_profile;
+    data_020a4bb8_storage[45] = &pc_fortress_fall_block_profile;
+    data_020a4bb8_storage[357] = &pc_enemy_switch_profile;
+    data_020a4bb8_storage[358] = &pc_enemy_spawner_profile;
     data_020a4bb8_storage[83] = &pc_lava_fall_block_profile;
     data_020a4bb8_storage[139] = &pc_firesea_fall_block_profile;
     data_020a4bb8_storage[65] = &pc_kaidan_profile;
@@ -1255,7 +1307,13 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[10] = &pc_blue_coin_switch_profile;
     data_020a4bb8_storage[11] = &pc_floor_switch_profile;
     data_020a4bb8_storage[12] = &pc_star_switch_profile;
+    data_020a4bb8_storage[89] = &pc_docks_polelift_profile;
+    data_020a4bb8_storage[85] = &pc_pyramid_top_profile;
+    data_020a4bb8_storage[86] = &pc_pyramid_trigger_profile;
+    data_020a4bb8_storage[91] = &pc_docks_shutter_profile;
+    data_020a4bb8_storage[28] = &pc_hs_seesaw_profile;
     data_020a4bb8_storage[29] = &pc_updown_lift_profile;
+    data_020a4bb8_storage[30] = &pc_hs_updown_lift_profile;
     data_020a4bb8_storage[135] = &pc_dark_world_island_profile;
     data_020a4bb8_storage[136] = g_profile_KM1_KURUMA;
     data_020a4bb8_storage[137] = g_profile_KM1_KURUMAJIKU;
@@ -1297,6 +1355,14 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[344] = &pc_fish_profile;
     data_020a4bb8_storage[296] = &pc_wakame_profile;
     data_020a4bb8_storage[197] = &pc_waterfall_profile;
+    data_020a4bb8_storage[314] = &pc_cloud_profile;
+    data_020a4bb8_storage[301] = g_profile_KB1_BILLBOARD;
+    data_020a4bb8_storage[113] = g_profile_CT_MECHA05;
+    data_020a4bb8_storage[120] = g_profile_CT_MECHA11;
+    data_020a4bb8_storage[114] = g_profile_CT_MECHA06;
+    data_020a4bb8_storage[115] = g_profile_CT_MECHA07;
+    data_020a4bb8_storage[108] = g_profile_CT_MECHA01;
+    data_020a4bb8_storage[109] = g_profile_CT_MECHA02;
     data_020a4bb8_storage[232] = &pc_flyguy_profile;
     data_020a4bb8_storage[233] = &pc_flyguy_fireball_profile;
     data_020a4bb8_storage[270] = g_profile_KERONPA;

@@ -1,0 +1,140 @@
+Native SEESAW actor28 — December 6, 2026
+
+The ordinary alternate-lift approach exposed an actual content gap: both
+authored seesaws in level32 had no native profile. The first lies between
+the ramp landing and the upper ledge; the second precedes another lift pair.
+Do not compensate for missing authored traversal objects with physics changes.
+
+Original actor28 is now registered with daObjSeesaw_c_classInit_SEESAW and
+original ov095 descriptor021373dc: execute28/draw296, flags2, radius0x500000,
+distance0x1850000. The existing shared recovered seesaw body is unchanged.
+Its variant0 now has original model1162/collision1163 and ov002 surface
+0210d974. All six previously enrolled variants retain their prior branches.
+The adapter initializes live handles after filesystem startup, allows the
+original variant selection, and uses its native collision/shadow/tilt code.
+The original-data audit checks the profile/factory and complete CLPS surface.
+
+Source build and original-data validation pass. All72 CTests pass in49.64sec
+on executable E3E4040F5C8538957AFC45D3C8967D5CDA2976FE9686286D95BA5B9961E8FD39.
+The final QA-only contact filter also permits actor28 in level32; it remains
+gated by explicit automation-only placement settings, not normal gameplay.
+
+Muted R9 replay finds both authored instances alive at2200/2400 (UID7/8);
+the baseline registry/census had neither. It exits0 with audio errors0,
+zero audible device samples and unchanged isolated saves. Prepared access
+is diagnostic, not normally earned campaign progression. No full crossing
+or ordinary approach acceptance is claimed by this spawn check.
+
+The preceding read-only R7 scout issued14,112 ground and71 line queries.
+The ramp's eastern rail descends with the floor; a high ray clearing its
+top is NOT proof of a passage. Ordinary R8 follows the ramp but carries
+butt-slide momentum beyond the lower landing, then falls/returns to the
+castle pool. Do not call that a collision fix or successful route. More
+waypoint guesses were stopped; braking/source review is needed for that
+separate test-pilot issue. The real missing seesaw registration is fixed.
+
+Normal approach, crossing/weight/ground-pound behavior, both placements,
+course re-entry and old-variant runtime regression remain open. Private
+logs, placements, scene inventories, saves and screenshots stay local.
+No F: playable install or public source/build-kit publication was made.
+
+R10 collision diagnostic: explicit placement2250 above original UID7.
+The wooden seesaw renders and its collider reports enabled, but Mario falls
+to the static floor Y=-3350; recorded floor owner is not28 at2300/2350/2600.
+Thus PHYSICAL SUPPORT FAILS and this candidate must remain diagnostic.
+Original obj_seesaw.kcl upward faces are localY100 (expected world-3200),
+with approximate boundsX[-300.63,300],Y[-.27,100.27],Z[-800.03,800.14].
+Do not treat the static floor as a successful stand. Next inspect active
+collider matrices/loaded geometry before another placement or physics change.
+R10 exits0, muted/errors0, saves unchanged. Screenshot2600 reviewed/shown.
+Sol High is recommended for the collider transform/registration investigation.
+
+R11 read-only diagnosis and R12 corrected fixture acceptance
+
+The optional ground probe now supports a minimum tick and a reviewed moving-
+actor snapshot target, defaulting to the previous actor39 behavior. Its output
+adds original model/collider/inverse matrices, registry slot and a direct mesh
+ray query. These diagnostics require explicit automation and local paths.
+No original actor, collision method, distance rule or physics was changed.
+
+R11 at2300: slot24/owner-1/enabled0. Direct mesh query hits the expected
+world surface at-3200.03125; model translation*8 matches the collider's world
+translation. The first in-view actor28 behavior trace appears at2560. Original
+Behavior explicitly disables its mesh while mFlags&8 marks it offscreen.
+The player was placed2250 and fell before the camera made the mesh active.
+Thus R10 did not demonstrate a bad collision mesh or transform.
+
+R12 uses two explicit QA placements2250/2650 without forcing activation.
+Original grounded results at2700/2800/3000 name actor28 UID7, with normal
+Wait/control at2800/2850/2900 and neutral raw input. The board responds to
+weight, reaches original pitch cap8192, and Mario later slides/falls and
+returns to the castle pool. This proves selected support/tilt, not a complete
+safe crossing or exact DS physics parity. All eight strict checks PASS,
+exit0, audio errors0, zero audible samples and unchanged isolated saves.
+Frame2850 visibly shows Mario on the board. Source build and four focused
+input/replay/game-clock/save tests PASS0.54sec on diagnostic executable
+4763A9EEA2219CADEC494679DF760DF876D5B256DA90DEA61794076D29457D76.
+Earlier72-test acceptance belongs to the pre-trace E3E4040F checkpoint.
+
+The collider investigation is resolved at this scope. Ordinary ramp braking,
+approach/crossing, ground-pound, the second seesaw and course re-entry remain
+open. No F install or public kit update was performed.
+
+R13 second authored seesaw and original cleanup VERIFIED. Same4763A9EE
+executable,4400mutedframes. Explicit QA placements2250/2650 aboveUID8;
+original grounded floor owner28/8 at2700/2800, normal Wait atsurfaceY-1770.
+Original Exit Course request2850, castle level2 return3209. At3600/4200
+no actors28 or30 remain; final castle Wait/control restored. Exit0, audio
+errors0, zero audible samples, isolated saves unchanged. Eleven strict checks
+PASS in private hs-seesaw-second-exit-r13-verification-20261206.json.
+Frame2800 visibly shows Mario on the second board. No game-code edits or
+new compilation needed; this replay uses the previously built/tested binary.
+Normal approach/crossing, ground-pound and original course re-entry stay open.
+
+R15 ordinary ramp braking segment VERIFIED with unchanged4763A9EE binary.
+Private route changes only: aimback atZ650 and release route controls2650.
+Source normal-floor class0 coefficient0xeb8 plus reverse-input term predicts
+about924units flat braking distance; actual descent stops on lower landing
+nearZ1469 by2525, before the edge. Pilot then walks back onto ramp, slides
+back and settles at(-4001.24,-3199.985,1125.36). Native Wait/control and zero
+raw input are stable2800..3025. A fire hazard hits by3050; final3100 state
+is BurnFire, not idle. No complete hazard-safe route claimed. No QA placement.
+Mutedexit0/audioerrors0/savesunchanged. Ten scoped checks PASS; initial
+checker incorrectly required bit-exact flat height and final idle through fire
+contact; its failure is retained privately and acceptance scope corrected.
+No source/build/F install change. Normal seesaw approach/crossing still open.
+
+R16/R17 ordinary approach and BOARDING VERIFIED, not complete crossing.
+A narrow opt-in automation-only main.cpp pilot handoff retargets old braking
+waypoint1 to the established lower landing after2800. Only input targets
+change; no player position/state/velocity writes. Build and four focused
+CTests pass0.56sec; QA build394162BA67233932B5D7C8A874816A923D9C27A03EBA9131E01C7652DB7C1959.
+R16 preserves all560 pre2800 samples across12 movement/input fields vsR15,
+walks around ramp end and reaches nearledge target3137. Stable Wait3200..3400;
+fire hits afterward. R17 appends ordinary jump with750-unit trigger range,
+preserving all628 samples through3135 across11 movement/input fields vsR16.
+Native Jump3150..3180 -> Land3190; grounded floor owner28/UID7 at3200/3300,
+boarding goal3209. No QA placement executes. The floor-trace setting names
+nonexistentUID0 at20000, beyond the3650-frame test. Pilot stops on near half,
+seesaw tilts and Mario eventually slides/falls into the castle pool. Do not
+claim full safe crossing. Muted exit0/errors0/savesunchanged,9checksPASS.
+Frame3300 shows Mario on the board after the entirely ordinary approach.
+No F update needed for QA-only handoff; installed4763A9EE gameplay unchanged.
+
+R18/R19 ordinary FORWARD CROSSING VERIFIED. R18 reached far wall too low;
+first jump peakY-2878.105 vsledgeY-2800. The only correction is opt-in QA
+held jump48 instead of12 runtime frames for the exact level32 far-ledge
+waypoint(-2000,-2800,-3150) with HS continuation enabled. Original jump
+physics untouched; route/launch position unchanged. Source build and four
+focused CTests PASS0.51sec, EXE E716D2CCD3BCE09ECA40B99710ABBABFE8C142ECEEA8B0D5FA6DB957F30C1F92.
+R19 preserves all656 sampled rows through3275 across12 movement/input fields
+against R18. Original seesaw floor at3250, static upper ledge groundY-2800
+at3350/3500/3800; target reached3445. Normal Wait/control on upperledge
+3500..3825, then fire hazard hits by3850 (final3900BurnFire). This verifies
+the forward traversal, not hazard immunity or an indefinitely safe idle.
+Mutedexit0/audioerrors0/audible0/savesunchanged, ten scoped checksPASS.
+No QA placement executed. Frame3800 shows Mario on the higher ledge.
+Initial checker incorrectly required idle after the fire hit; failure retained
+privately and interval corrected transparently. No game/F/public release
+change needed for the input-only QA correction. Reverse/re-entry/other
+characters and later lifts remain open.

@@ -40,6 +40,26 @@
  * does not call. */
 struct V3 { int x, y, z; };
 
+struct CtMecha11SpawnInfo {
+    daObjCtMecha11_c *(*factory)();
+    u16 executeOrder;
+    u16 drawOrder;
+    u32 actorFlags;
+    s32 clipOffsetY;
+    s32 clipRadius;
+    s32 clipDistance;
+    s32 farDistance;
+};
+typedef char CtMecha11SpawnInfo_size_must_be_0x1c[
+    sizeof(CtMecha11SpawnInfo) == 0x1c ? 1 : -1];
+
+extern "C" daObjCtMecha11_c *daObjCtMecha11_c_classInit();
+extern "C" CtMecha11SpawnInfo g_profile_CT_MECHA11 = {
+    daObjCtMecha11_c_classInit,
+    0x0078, 0x00f3, 0x00000002,
+    0x00060000, 0x00350000, 0x01000000, 0x01000000
+};
+
 /* Resource handles constructed by this TU's static initializer. The
  * constructor and destructor bodies stay out of line; mwcc registers them. */
 struct Mecha11ModelFilePtr : SharedFilePtr {

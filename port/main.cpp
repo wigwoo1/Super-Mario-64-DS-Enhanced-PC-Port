@@ -39,6 +39,7 @@
 #include "daGmch_c.h"
 #include "daCoin_c.h"
 #include "daObjIceBlock_c.h"
+#include "daObjCtRotateBlock_c.h"
 #include "daStar_c.h"
 #include "daObjWc_Mizu_c.h"
 #include "daStarBase_c.h"
@@ -62,6 +63,7 @@
 #include "daObj_Mip_Key_c.h"
 #include "daRedBombhei_c.h"
 #include "daObjCannonShutter_c.h"
+#include "daObjWlPolelift_c.h"
 #include "daCnn_c.h"
 #include "daWbm_c.h"
 #include "daMenbo_c.h"
@@ -2759,6 +2761,9 @@ static bool replay_owl_ride(Player *p) {
 static bool replay_fortress_sliding_crossed;
 static bool replay_fortress_sliding_reset_pending;
 static bool replay_fortress_tail_started;
+// Only the opt-in input replay uses this epoch. Real course reload owns actor reset.
+static unsigned replay_fortress_cycle_epoch;
+static bool replay_fortress_red_coin_launched;
 
 static bool replay_king_whomp_encounter(Player *player) {
     if(!std::getenv("SM64DS_PC_TEST_KING_WHOMP"))return false;
@@ -2997,6 +3002,13 @@ static bool replay_fortress_summit_lift() {
     static Phase phase=Waiting;
     static unsigned lift_uid=0;
     static uint64_t began=0;
+    static unsigned cycle_epoch=0;
+    if(cycle_epoch!=replay_fortress_cycle_epoch) {
+        cycle_epoch=replay_fortress_cycle_epoch;
+        phase=Waiting;
+        lift_uid=0;
+        began=0;
+    }
     const auto tick=ntr::rt_frame();
     const bool grounded=player->mMeshClsn.IsOnGround() && !player->mIsAirborne;
     const auto *floor=grounded?static_cast<dBgPi *>(player->mMeshClsn.GetFloorResult()):nullptr;
@@ -3016,6 +3028,64 @@ static bool replay_fortress_summit_lift() {
     };
     if(phase==Finished && replay_king_whomp_encounter(player))return true;
     if(player->mIsNoControl || player->mIsControlDisabled)return controls();
+    if(phase==Finished && std::getenv("SM64DS_PC_TEST_FALL_BLOCK_CROSSING") &&
+       std::getenv("SM64DS_PC_AUTOMATION_ONLY")) {
+        // Normal stick input across the authored BK_DOWN_B row. The separate
+        // level-46 pilot using this switch is gated to that level.
+        static unsigned point=0, last_floor_uid=0, cycle_epoch=0;
+        static bool fallen=false, crossed=false;
+        if(cycle_epoch!=replay_fortress_cycle_epoch) {
+            cycle_epoch=replay_fortress_cycle_epoch;
+            point=0;
+            last_floor_uid=0;
+            fallen=false;
+            crossed=false;
+        }
+        constexpr int route[][2]={{1591,-108},{1775,500},{1750,850},{1750,1000},
+                                  {1750,1125},{1750,1250},{1750,1375},
+                                  {1750,1500},{1750,1625},{1750,1750},
+                                  {1750,1875},{1750,2000},{1750,2125},
+                                  {1750,2300}};
+        if(owner && owner->actorID==45 && owner->uniqueID!=last_floor_uid) {
+            last_floor_uid=owner->uniqueID;
+            std::fprintf(stderr,"[native fortress falling row] floor tick=%llu uid=%u point=%u x=%d y=%d z=%d\n",
+                         static_cast<unsigned long long>(tick),last_floor_uid,point,
+                         player->mPosX,player->mPosY,player->mPosZ);
+        }
+        if(player->mPosY<1800*4096) {
+            if(!fallen) {
+                fallen=true;
+                std::fprintf(stderr,"[native fortress falling row] lower landing tick=%llu point=%u x=%d y=%d z=%d\n",
+                             static_cast<unsigned long long>(tick),point,
+                             player->mPosX,player->mPosY,player->mPosZ);
+            }
+            return controls();
+        }
+        if(point>=4 && std::getenv("SM64DS_PC_TEST_FORTRESS_FALL_SPRINT")) {
+            if(grounded && player->mPosZ>=2250*4096 &&
+               std::abs(player->mPosY-2500*4096)<50*4096) {
+                if(!crossed) {
+                    crossed=true;
+                    std::fprintf(stderr,"[native fortress falling row] crossed tick=%llu x=%d y=%d z=%d\n",
+                                 static_cast<unsigned long long>(tick),
+                                 player->mPosX,player->mPosY,player->mPosZ);
+                }
+                return controls();
+            }
+            return aim(1750*4096,2300*4096,0,31000);
+        }
+        if(point>=std::size(route))return controls();
+        const int x=route[point][0]*4096,z=route[point][1]*4096;
+        if(grounded && std::abs(player->mPosY-2500*4096)<50*4096 &&
+           std::hypot(double(x)-player->mPosX,double(z)-player->mPosZ)<32*4096) {
+            std::fprintf(stderr,"[native fortress falling row] waypoint tick=%llu point=%u x=%d y=%d z=%d\n",
+                         static_cast<unsigned long long>(tick),point,
+                         player->mPosX,player->mPosY,player->mPosZ);
+            ++point;
+            return controls();
+        }
+        return aim(x,z,0,point<2?20000:14500);
+    }
     if(phase==Finished && std::getenv("SM64DS_PC_TEST_FORTRESS_RED_TERRACE")) {
         static unsigned point=0;
         constexpr int route[][2]={{1591,-108},{1775,500},{1775,900},{1600,1000},{1480,1120},{1299,1266},
@@ -5275,20 +5345,19 @@ static bool replay_course_route(const char *route_override=nullptr) {
             auto *player=static_cast<Player *>(data_0209f394[0]);
             int16_t sx=0,sy=0;
             uint16_t buttons=0;
-            static bool launched=false;
             if(player && !player->mIsNoControl && !player->mIsControlDisabled) {
                 if(player->mState==&data_ov002_0211052c) {
-                    if(!launched)std::fprintf(stderr,"[native fortress red coin] backflip tick=%llu pos=%d,%d,%d\n",
+                    if(!replay_fortress_red_coin_launched)std::fprintf(stderr,"[native fortress red coin] backflip tick=%llu pos=%d,%d,%d\n",
                          static_cast<unsigned long long>(ntr::rt_frame()),player->mPosX,player->mPosY,player->mPosZ);
-                    launched=true;
-                } else if(launched && !player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
+                    replay_fortress_red_coin_launched=true;
+                } else if(replay_fortress_red_coin_launched && !player->mIsAirborne && player->mMeshClsn.IsOnGround() &&
                           !fortress_red_coin_present(3729,444) && std::getenv("SM64DS_PC_TEST_FORTRESS_RED_CONTINUE")) {
                     replay_fortress_red_coin_collected=true;
                     replay_course_route_complete=false;
                     waypoint=0;
                     std::fprintf(stderr,"[native fortress red coin] continue tick=%llu\n",
                                  static_cast<unsigned long long>(ntr::rt_frame()));
-                } else if(!launched && !player->mIsAirborne && player->mMeshClsn.IsOnGround()) {
+                } else if(!replay_fortress_red_coin_launched && !player->mIsAirborne && player->mMeshClsn.IsOnGround()) {
                     if(std::abs(int(player->mAngleY))>900) {
                         const double angle=-GetAngleToCamera(0)*6.283185307179586/65536.0;
                         sx=static_cast<int16_t>(std::sin(angle)*11500);
@@ -5700,6 +5769,13 @@ static bool replay_course_route(const char *route_override=nullptr) {
        (has_y && (y< -32768 || y>32767)))return false;
     auto *player=static_cast<Player *>(data_0209f394[0]);
     if(!player || player->aliveState!=1)return false;
+    // Explicit QA input handoff after the verified ramp-braking epoch.
+    // Only retarget the old pilot waypoint; never write player state/velocity.
+    if(!route_override && level==32 && has_y && waypoint==1 &&
+       x==-4000 && y==-3200 && z==650 && radius==70 && jump==0 &&
+       ntr::rt_frame()>=2800 && std::getenv("SM64DS_PC_TEST_HS_RAMP_CONTINUE")) {
+        z=1125;
+    }
     if(level==12 && !route_override && replay_courtyard_boo(player))return true;
     // The first staircase waypoint follows the main-hall approach in the
     // campaign replay and waits for the original boss to release the stairs.
@@ -6596,6 +6672,79 @@ static bool replay_course_route(const char *route_override=nullptr) {
     }
     if(precise && ntr::rt_frame()<settle_until && !maintain_uphill && !fortress_lower_gap) {
         ntr::input_test_controls(true,replay_route_window_buttons(waypoint,true),0,0);return true;
+    }
+    // Isolated Docks contact replay. Approach on the original platform, jump
+    // only when its moving pole arrives, observe the real climb contact, then
+    // release with the ordinary jump button. Never change pose or actor state.
+    if(level==18 && has_y && x==8760 && y==2300 && z==1500 && jump==2 &&
+       std::getenv("SM64DS_PC_TEST_SWIM_ROUTE")) {
+        static unsigned owner=~0u,phase=0;
+        static uint64_t hop=0,attached=0,released=0;
+        static int attach_x=0;
+        if(owner!=player->uniqueID){owner=player->uniqueID;phase=0;hop=attached=released=0;}
+        const auto tick=ntr::rt_frame();
+        const char *state=pc_player_state_name(player);
+        daObjWlPolelift_c *pole=nullptr;
+        for(auto *a=dActor_c::FindWithActorID(89,nullptr);a;a=dActor_c::FindWithActorID(89,a))
+            if(a->aliveState==1 && (a->param1&255)==3){pole=static_cast<daObjWlPolelift_c *>(a);break;}
+        dCc_c *contact=nullptr;
+        std::memcpy(&contact,&player->unk_37c,sizeof(contact));
+        const bool climbing=!std::strcmp(state,"St_Climb_Main");
+        const bool exact_contact=pole && contact==static_cast<dCc_c *>(&pole->clsn);
+        if(tick%10==0)
+            std::fprintf(stderr,"[native Docks pole contact] tick=%llu phase=%u pole=%u contact=%u state=%s player=%d,%d,%d polepos=%d,%d,%d\n",
+                static_cast<unsigned long long>(tick),phase,pole?unsigned(pole->uniqueID):0,
+                unsigned(exact_contact),state,player->mPosX,player->mPosY,player->mPosZ,
+                pole?pole->mPosX:0,pole?pole->mPosY:0,pole?pole->mPosZ:0);
+        auto input=[&](uint16_t buttons=0,int tx=0,int tz=0,int strength=0){
+            const double angle=std::atan2(tx*4096.0-player->mPosX,tz*4096.0-player->mPosZ)-
+                GetAngleToCamera(0)*6.283185307179586/65536.0;
+            ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(angle)*strength),
+                static_cast<int16_t>(-std::cos(angle)*strength));return true;
+        };
+        if(phase<2 && climbing && exact_contact) {
+            phase=2;attached=tick;attach_x=pole->mPosX;
+            std::fprintf(stderr,"[native Docks pole replay] attached tick=%llu uid=%u\n",
+                static_cast<unsigned long long>(tick),unsigned(pole->uniqueID));
+        }
+        if(phase==0) {
+            if(player->mIsAirborne || std::abs(player->mPosY-2154*4096)>4*4096)return input();
+            const double distance=std::hypot(8800*4096.0-player->mPosX,1500*4096.0-player->mPosZ)/4096.0;
+            if(distance>20)return input(0,8800,1500,12500);
+            if(player->mHorzSpeed!=0)return input();
+            phase=1;
+            std::fprintf(stderr,"[native Docks pole replay] waiting tick=%llu\n",static_cast<unsigned long long>(tick));
+        }
+        if(phase==1) {
+            if(hop && tick-hop<8)return input(2);
+            if(pole && (!hop || tick-hop>90) && !player->mIsAirborne &&
+               !std::strcmp(state,"St_Wait_Main") &&
+               std::hypot(double(pole->mPosX)-player->mPosX,double(pole->mPosZ)-player->mPosZ)<95*4096.0) {
+                hop=tick;
+                std::fprintf(stderr,"[native Docks pole replay] jump tick=%llu\n",static_cast<unsigned long long>(tick));
+                return input(2);
+            }
+            return input();
+        }
+        if(phase==2) {
+            if(!climbing || !exact_contact){phase=4;return input();}
+            if(tick-attached>=180 && std::abs(pole->mPosX-attach_x)>=600*4096) {
+                phase=3;released=tick;
+                std::fprintf(stderr,"[native Docks pole replay] release tick=%llu travelled=%d\n",
+                    static_cast<unsigned long long>(tick),std::abs(pole->mPosX-attach_x));
+            } else return input();
+        }
+        if(phase==3) {
+            if(!climbing && !player->mIsNoControl && !player->mIsControlDisabled &&
+               (!std::strcmp(state,"St_Swim_Main") ||
+                (!player->mIsAirborne && !std::strcmp(state,"St_Wait_Main")))) {
+                std::fprintf(stderr,"[native Docks pole replay] recovered tick=%llu state=%s\n",
+                    static_cast<unsigned long long>(tick),state);
+                ++waypoint;return input();
+            }
+            return input(tick-released<8?2:0,9000,1450,22000);
+        }
+        return input();
     }
     if (level == 14 && x == 2800 && y == 0 && z == -4500 &&
         std::getenv("SM64DS_PC_TEST_DIRECT_BULLY_LIFT")) {
@@ -9208,6 +9357,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // onto the middle of the raised walkway.
         const bool cage_backflip=level==21 && x==975 && y==600 && (z==-1510 || z==-1620) &&
             std::getenv("SM64DS_PC_TEST_WDW_HEAVE_HO_ASCENT");
+        // Input-only SSL roof approach; ordinary crouch/backflip and ledge pull-up.
+        const bool ssl_roof_backflip=level==16 && x==5100 && y==600 && z==4200 && jump==2;
         const bool castle_backflip=jump==2 &&
             ((level==5 && x==210 && y==3100 && z==550) ||
              (level==2 && x==1990 && y==800 && z==1180));
@@ -9216,6 +9367,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const bool deep_freeze_backflip=level==19 && x==3700 && y==1500 &&
             (z==4150 || z==4680) && jump==2;
         const bool snow_silver_backflip=level==19 && x==4300 && y==1345 && z==-4900 && jump==2;
+        const bool docks_backflip=level==18 && x==8900 && y==2154 && z==1450 && jump==2 &&
+            std::getenv("SM64DS_PC_TEST_SWIM_ROUTE");
         if(level==20 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE")) {
             if(tick%10==0)
                 std::fprintf(stderr,"[native igloo ability] tick=%llu vanish=%u timer=%u pos=%d,%d,%d state=%s\n",
@@ -9735,7 +9888,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
             ntr::input_test_controls(true,0,0,0);
             return true;
         }
-        if(maze_backflip || castle_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip || (level==21 &&
+        if(ssl_roof_backflip || maze_backflip || castle_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip || docks_backflip || (level==21 &&
            (cage_backflip || (x==-2200 && z==-2160) || (x==1110 && z==800) || (x==-3540 && z==4000) || (x==890 && z==3370) || (x==625 && (z==3370 || z==3625))) &&
            std::getenv("SM64DS_PC_TEST_WDW_PLATEAU_JUMP"))) {
             static unsigned launched_waypoint=~0u;
@@ -9745,7 +9898,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 launched_waypoint=~0u;
             }
             const bool launched=launched_waypoint==waypoint;
-            if((cage_backflip || snow_igloo_backflip) && launched &&
+            if((ssl_roof_backflip || cage_backflip || snow_igloo_backflip || docks_backflip) && launched &&
                !std::strcmp(state,"St_LedgeHang_Main")) {
                 if(snow_igloo_backflip && tick%12==0)
                     std::fprintf(stderr,"[native igloo bank] pull-up input tick=%llu pos=%d,%d,%d\n",
@@ -9778,26 +9931,56 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if(!launched) {
                     launched_waypoint=waypoint;
                     std::fprintf(stderr,"[native %s] tick=%llu heading=%d\n",
-                        maze_backflip ? "HMC exit backflip" : castle_backflip ? "castle upper landing backflip" :
+                        ssl_roof_backflip ? "SSL roof backflip" : maze_backflip ? "HMC exit backflip" : castle_backflip ? "castle upper landing backflip" :
                         deep_freeze_backflip ? "Deep Freeze block backflip" :
-                        snow_silver_backflip ? "Snowman silver backflip" : snow_igloo_backflip ? "igloo platform backflip" : "WDW walkway flip",
+                        snow_silver_backflip ? "Snowman silver backflip" : snow_igloo_backflip ? "igloo platform backflip" :
+                        docks_backflip ? "Docks platform backflip" : "WDW walkway flip",
                         static_cast<unsigned long long>(tick),int(player->mPrevAngleY));
                 }
                 const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
-                const int magnitude=horizontal>((maze_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip) ? 30 : 75)*4096.0 ? 14000 : 0;
+                const int magnitude=horizontal>((maze_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip) ? 30 : 75)*4096.0 ? (docks_backflip ? 32767 : 14000) : 0;
                 ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*magnitude),
                                          static_cast<int16_t>(-std::cos(angle)*magnitude));
                 return true;
             }
             if(!launched) {
-                if((deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip) && !player->mIsAirborne) {
+                if(docks_backflip) {
+                    // The previous attempt spent its descending arc crossing
+                    // empty water. Walk to the north side of the original
+                    // 200-unit stair, stop naturally, then face away slowly.
+                    // Only controller inputs change; the KCL and pose do not.
+                    static unsigned prepared_player=~0u;
+                    static bool braking=false,prepared=false;
+                    if(prepared_player!=player->uniqueID) {
+                        prepared_player=player->uniqueID;braking=false;prepared=false;
+                    }
+                    if(!prepared) {
+                        if(player->mIsAirborne || player->mPosY<1740*4096 || player->mPosY>1770*4096) {
+                            ntr::input_test_controls(true,0,0,0);return true;
+                        }
+                        if(player->mPosZ<=2040*4096)braking=true;
+                        if(braking && player->mHorzSpeed==0) {
+                            prepared=true;
+                            std::fprintf(stderr,"[native Docks takeoff preparation] stopped tick=%llu pos=%d,%d,%d\n",
+                                static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+                        }
+                        constexpr double unit=6.283185307179586/65536.0;
+                        const double north=(32768-GetAngleToCamera(0))*unit;
+                        const int strength=braking?0:12500;
+                        ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(north)*strength),
+                            static_cast<int16_t>(-std::cos(north)*strength));
+                        return true;
+                    }
+                }
+                if((ssl_roof_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip || docks_backflip) && !player->mIsAirborne) {
                     constexpr double angle_unit=6.283185307179586/65536.0;
                     const double away=std::atan2(-dx,-dz);
                     const auto facing=static_cast<int>(away/angle_unit);
                     if(std::abs(int(static_cast<s16>(facing-player->mAngleY)))>0x600) {
                         const double angle=away-GetAngleToCamera(0)*angle_unit;
-                        ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*12500),
-                                                 static_cast<int16_t>(-std::cos(angle)*12500));
+                        const int strength=docks_backflip?9000:12500;
+                        ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*strength),
+                                                 static_cast<int16_t>(-std::cos(angle)*strength));
                         return true;
                     }
                 }
@@ -9974,7 +10157,12 @@ static bool replay_course_route(const char *route_override=nullptr) {
                  (x==-1400 && z==-1350 &&
                   ((player->mPosZ>-1200*4096 && player->mPosZ<-950*4096) ||
                    (player->mPosZ<-1500*4096 && player->mPosZ>-1800*4096))));
-            if(((cannon_ramp && player->mPosY>=2610*4096) || igloo_bank) &&
+            // Input-only Docks replay: jump from the water onto the original
+            // switch bank. This exact waypoint is inside the opt-in swim pilot;
+            // no pose, collision or retail movement parameters are changed.
+            const bool docks_bank=level==18 && x==10450 && y==1353 && z==2100 && jump==1 &&
+                horizontal<450*4096.0 && player->mPosY>=1100*4096;
+            if(((cannon_ramp && player->mPosY>=2610*4096) || igloo_bank || docks_bank) &&
                std::abs(int(delta))<0x900) {
                 const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
                 ntr::input_test_controls(true,tick%12<6 ? 2 : 0,
@@ -10750,6 +10938,14 @@ static bool replay_course_route(const char *route_override=nullptr) {
             char *end=nullptr;const long distance=std::strtol(value,&end,10);
             if(end && !*end && distance>=64 && distance<=1200)jump_range=distance;
         }
+        // Exact input-only Docks stair markers. The upper step and platform
+        // need takeoff before the preceding block ends, plus a held jump.
+        const bool docks_stair=level==18 && has_y && x==8900 && y==1753 && z==2100 &&
+            std::getenv("SM64DS_PC_TEST_SWIM_ROUTE");
+        const bool docks_platform=level==18 && has_y && x==8900 && y==2154 && z==1450 &&
+            std::getenv("SM64DS_PC_TEST_SWIM_ROUTE");
+        if(docks_stair)jump_range=450;
+        if(docks_platform)jump_range=650;
         static bool fortress_lower_jumped[2]{};
         if(fortress_lower_gap) {
             const unsigned gap=z==-2025?0:1;
@@ -10870,7 +11066,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
             // Hold the ordinary jump input for this opt-in igloo gap test.
             const bool igloo_gap=level==20 && player->mCharacter==1 &&
                 x==-1050 && z==650 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
-            jump_until=tick+(igloo_gap?48:fortress_reward_gap?55:12);next_jump=tick+75;
+            const bool hs_far_ledge=level==32 && has_y && x==-2000 && y==-2800 &&
+                z==-3150 && std::getenv("SM64DS_PC_TEST_HS_RAMP_CONTINUE");
+            jump_until=tick+(igloo_gap||hs_far_ledge||docks_stair||docks_platform?48:fortress_reward_gap?55:12);next_jump=tick+75;
         }
         // These QA waypoints cross rising gaps. Keep the run-up on the near
         // block and wait until Mario can cover the gap before his apex.
@@ -11412,7 +11610,11 @@ static bool replay_lava_bridge_lifecycle() {
         // boot button pulses when shaders/assets are cold. For the
         // opt-in re-entry replays, select the requested mission from the
         // selector's actual state instead of relying on guessed poll times.
-        if(snow_mission_qa || lifecycle_mission) {
+        // The Fortress repeat-row check keeps its already-verified first
+        // mission inputs; select the requested mission only on re-entry.
+        const bool first_menu_auto= lifecycle_mission &&
+            !(course_level==7 && std::getenv("SM64DS_PC_TEST_FALL_BLOCK_CROSSING"));
+        if(snow_mission_qa || first_menu_auto) {
             unsigned selected=0,selectionPhase=0,selectionMode=0,confirmed=0,selectionReady=0;
             if(pc_star_select_status(&selected,&selectionPhase,&selectionMode,&confirmed,&selectionReady)) {
                 const unsigned target=mission_target;
@@ -11553,6 +11755,11 @@ static bool replay_lava_bridge_lifecycle() {
                 replay_fortress_sliding_crossed=false;
                 replay_fortress_sliding_reset_pending=true;
                 replay_fortress_tail_started=false;
+                if(std::getenv("SM64DS_PC_TEST_FALL_BLOCK_CROSSING")) {
+                    ++replay_fortress_cycle_epoch;
+                    replay_fortress_red_coin_collected=false;
+                    replay_fortress_red_coin_launched=false;
+                }
             }
             replay_course_route_waypoint=0;
             const char *route=std::getenv("SM64DS_PC_TEST_LAVA_REENTRY_ROUTE");
@@ -15770,6 +15977,30 @@ static void trace_actor_census(uint64_t frame)
             actor->uniqueID, actor->aliveState, actor->param1,
             static_cast<int>(actor->mAreaId), actor->mPosX, actor->mPosY,
             actor->mPosZ, actor->mFlags);
+        if ((actor->actorID == 113 || actor->actorID == 114 ||
+             actor->actorID == 115 || actor->actorID == 120) &&
+            actor->aliveState == 1) {
+            auto *platform = static_cast<dBgActor_c *>(actor);
+            std::fprintf(stderr,
+                "[native clock platform census] tick=%llu id=%u uid=%u angle_x=%u angle_y=%u mesh_enabled=%u\n",
+                static_cast<unsigned long long>(frame), actor->actorID,
+                actor->uniqueID,
+                static_cast<unsigned>(static_cast<uint16_t>(actor->mAngleX)),
+                static_cast<unsigned>(static_cast<uint16_t>(actor->mAngleY)),
+                unsigned(platform->mMeshCollider.IsEnabled()));
+        }
+        if ((actor->actorID == 108 || actor->actorID == 109) &&
+            actor->aliveState == 1) {
+            auto *block = static_cast<daObjCtRotateBlock_c *>(actor);
+            std::fprintf(stderr,
+                "[native clock rotate census] tick=%llu id=%u uid=%u "
+                "state=%u timer=%u angle_z=%u target_z=%u offset_y=%d mesh_enabled=%u\n",
+                static_cast<unsigned long long>(frame), actor->actorID,
+                actor->uniqueID, unsigned(block->mState), unsigned(block->mWaitTimer),
+                unsigned(static_cast<uint16_t>(block->mAngleZ)),
+                unsigned(static_cast<uint16_t>(block->mTargetAngleZ)),
+                block->mOffsetY, unsigned(block->mMeshCollider.IsEnabled()));
+        }
         if (actor->actorID == 261 && actor->aliveState == 1) {
             const auto *moneybags = static_cast<const daGmch_c *>(actor);
             std::fprintf(stderr,
@@ -15830,6 +16061,20 @@ static void trace_actor_census(uint64_t frame)
             static_cast<unsigned long long>(frame), boss->uniqueID, boss->mState,
             unsigned(boss->mSubState), unsigned(boss->mSizeIndex), boss->mScaleX,
             unsigned(boss->mSpawnedCount), int(boss->mAngleY));
+    }
+    if ((data_0209f2f8 == 27 || data_0209f2f8 == 32) && std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
+        auto *player = static_cast<Player *>(data_0209f394[0]);
+        const auto *floor = player && player->mMeshClsn.IsOnGround()
+            ? static_cast<const dBgPi *>(player->mMeshClsn.GetFloorResult())
+            : nullptr;
+        const auto *owner = floor && floor->colliderIdx < 24 ? floor->owner : nullptr;
+        std::fprintf(stderr,
+            "[native clock floor census] tick=%llu grounded=%u owner_id=%d owner_uid=%d ground_y=%d\n",
+            static_cast<unsigned long long>(frame),
+            unsigned(player && player->mMeshClsn.IsOnGround()),
+            owner ? int(owner->actorID) : -1,
+            owner ? int(owner->uniqueID) : -1,
+            player ? player->mGroundY : 0);
     }
     std::fprintf(stderr, "[native actor census] tick=%llu total=%u\n",
         static_cast<unsigned long long>(frame), count);
@@ -16045,6 +16290,95 @@ static bool trace_script_progress(uint64_t)
         }
     }
     trace_actor_census(ntr::rt_frame());
+    // No prism is authored in this mission. Spawn one only for the isolated
+    // automation check of its distinct original model/collision resource row.
+    if (const char *prism_test = std::getenv("SM64DS_PC_TEST_CLOCK_PRISM")) {
+        const char *automation_only = std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        if (automation_only && !std::strcmp(automation_only, "1") &&
+            !std::strcmp(prism_test, "1") && data_0209f2f8 == 27 &&
+            ntr::rt_frame() == 2250) {
+            for (auto *cube = dActor_c::FindWithActorID(108, nullptr); cube;
+                 cube = dActor_c::FindWithActorID(108, cube)) {
+                if (cube->aliveState != 1 || cube->uniqueID != 6) continue;
+                Vector3 position{cube->mPosX + 700 * 4096,
+                                 cube->mPosY, cube->mPosZ};
+                auto *prism = dActor_c::Spawn(109, 0xffff, position,
+                                             nullptr, cube->mAreaId, -1);
+                std::fprintf(stderr,
+                    "[native clock prism QA] tick=%llu uid=%u pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),
+                    prism ? prism->uniqueID : 0u,
+                    position.x, position.y, position.z);
+                break;
+            }
+        }
+    }
+    // The selected TTC mission has no triangle instance. Exercise its
+    // original second resource row only in an isolated automation replay.
+    if (const char *triangle_test = std::getenv("SM64DS_PC_TEST_CLOCK_TRIANGLE")) {
+        const char *automation_only = std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        if (automation_only && !std::strcmp(automation_only, "1") &&
+            !std::strcmp(triangle_test, "1") && data_0209f2f8 == 27 &&
+            ntr::rt_frame() == 2250) {
+            for (auto *gear = dActor_c::FindWithActorID(114, nullptr); gear;
+                 gear = dActor_c::FindWithActorID(114, gear)) {
+                if (gear->aliveState != 1 || gear->uniqueID != 21) continue;
+                Vector3 position{gear->mPosX + 700 * 4096,
+                                 gear->mPosY, gear->mPosZ};
+                auto *triangle = dActor_c::Spawn(115, 0xffff, position,
+                                                  nullptr, gear->mAreaId, -1);
+                std::fprintf(stderr,
+                    "[native clock triangle QA] tick=%llu uid=%u pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),
+                    triangle ? triangle->uniqueID : 0u,
+                    position.x, position.y, position.z);
+                break;
+            }
+        }
+    }
+    // Opt-in QA placement near an original clock platform. The game's own
+    // falling, mesh activation and support logic handle every later frame.
+    if (const char *clock_contact = std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
+        const char *automation_only = std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        unsigned actor_id = 0, unique_id = 0;
+        unsigned long long contact_tick = 0;
+        // QA-only comma-separated placements allow repeat-contact checks.
+        while (std::sscanf(clock_contact, "%u:%u:%llu", &actor_id, &unique_id,
+                           &contact_tick) == 3 && ntr::rt_frame() > contact_tick) {
+            const char *next = std::strchr(clock_contact, ',');
+            if (!next) break;
+            clock_contact = next + 1;
+        }
+        if (automation_only && !std::strcmp(automation_only, "1") &&
+            std::sscanf(clock_contact, "%u:%u:%llu", &actor_id, &unique_id,
+                        &contact_tick) == 3 &&
+            (data_0209f2f8 == 27 || (data_0209f2f8 == 6 && actor_id == 357) ||
+             (data_0209f2f8 == 32 && (actor_id == 28 || actor_id == 30))) &&
+            (actor_id == 28 || actor_id == 30 || actor_id == 108 || actor_id == 109 || actor_id == 113 ||
+             actor_id == 114 || actor_id == 115 ||
+             actor_id == 120 || actor_id == 357) &&
+            contact_tick >= 2250 && contact_tick <= 20000 &&
+            ntr::rt_frame() == contact_tick) {
+            auto *player = static_cast<Player *>(data_0209f394[0]);
+            for (auto *platform = dActor_c::FindWithActorID(actor_id, nullptr);
+                 platform;
+                 platform = dActor_c::FindWithActorID(actor_id, platform)) {
+                if (!player || player->aliveState != 1 || player->mIsNoControl ||
+                    player->mIsControlDisabled || platform->aliveState != 1 ||
+                    platform->uniqueID != unique_id) continue;
+                player->mPosX = player->mPrevPosX = player->mPreClsnPosX = platform->mPosX;
+                player->mPosY = player->mPrevPosY = player->mPreClsnPosY =
+                    platform->mPosY + 240 * 4096;
+                player->mPosZ = player->mPrevPosZ = player->mPreClsnPosZ = platform->mPosZ;
+                player->mHorzSpeed = player->mVertSpeed = 0;
+                std::fprintf(stderr,
+                    "[native clock contact QA] tick=%llu id=%u uid=%u player=%d,%d,%d\n",
+                    contact_tick, actor_id, unique_id, player->mPosX,
+                    player->mPosY, player->mPosZ);
+                break;
+            }
+        }
+    }
     // Explicit QA placement only: keep course geometry/ROM and ordinary play
     // intact while exercising the original Power Star pickup and exit path.
     // The host hook runs between game ticks on the same thread.

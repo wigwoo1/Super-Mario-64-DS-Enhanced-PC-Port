@@ -1,0 +1,96 @@
+Native swimming health receiver — 2026-12-06
+Status: VERIFIED for the compiled call and two short Mario swims.
+Long shutter-route survival remains PARTIALLY VERIFIED.
+
+The generated Player::St_Swim_Main declared/called the legacy health helper
+with no argument. The native C bridge requires a Player pointer, then calls
+Player::GetHealth(), which indexes the original health store by mPlayerNo.
+The old compiled call provided no stack argument. The bridge read the caller's
+saved EBX value as its parameter. That can happen to equal the current player
+in some call paths, but is not a valid native calling contract.
+
+player_swim_host.py now fixes only this declaration/call in the generated
+host copy: pass this explicitly. The original recovered Player.cpp/header,
+health values, underwater damage, healing and death rules remain unchanged.
+The module is tracked by CMake and applied alongside existing Player adapters.
+Existing opt-in platform diagnostics receive read-only player/slot/health
+observations. Manual play has no added trace output without that opt-in.
+
+Current source EXE SHA256:
+641C979AE463885571A82533A0C8B9912B5C58AF5F2CF2BAB8960C5376BFDEE7
+
+Verification:
+- Native build and all-target build pass.
+- All72 technical tests pass49.73seconds; native actor/data audit passes.
+- Compiled instructions retain actual this in EBX, push EBX immediately before
+  the native health bridge, and clean the single stack argument afterward.
+- Two5200-frame muted Docks swims use the existing accepted early route and
+  separate closed/open progression fixtures. Both finish in controllable Swim,
+  with no death states, exit0, mixer errors0 and zero audible device samples.
+- Both have29 health observations for live Player UID4/slot0, matching the
+  actual player census. Health changes from8 to6 during the underwater stay.
+  Isolated save files remain byte-identical. The original shutter gate retains
+  the expected value in both fixtures. A health6 screenshot was inspected/shown.
+- Private evidence: swim-health-receiver-verification-20261206.json, including
+  seven build/source checks, three compiled argument checks and11 per-case checks.
+
+Limits:
+These are prepared-save, diagnostic-entry Mario/slot0 checks. They do not
+certify every character/player slot, death recovery or the complete campaign.
+The corrected receiver is a proven native-call defect; it is not established
+as the cause of the older late deaths. No new long shutter-route attempt was
+made after the two earlier closed-route failures.
+
+Recovery planning from existing source/evidence:
+The original ordinary-water worker counts0xf0 updates before applying0x100
+damage, and resets its counter near the surface. The prior air-platform replay
+returns to Swim at sampled9510 and dies13350, a3840-VBlank difference consistent
+with eight240-update periods at the original two-VBlank stage cadence.
+This comparison supports a finite underwater time budget; do not extend it by
+changing health, physics or clock cadence to make a test pass.
+Closed-case contact was established by11900. A proposed12500 Exit Course would
+follow about600 observed barrier-contact ticks and precede the earlier death;
+it remains a proposed schedule requiring runtime verification. Preserve the
+accepted prefix and qualify actual pause/exit completion on the current build.
+The open pipe reaches castle moat12190 and restores swimming control. Its
+remaining test must actively surface/recover there, rather than wait underwater.
+Qualify the actual water plane and route dispatch after the scene change.
+
+SolMax remains recommended for completing the stopped long-route investigation,
+following the user's escalation order. No model switch is claimed here.
+No F installation/public export/build-kit/release changed. The F default remains
+the earlier verified07BEEC99 moving-pole diagnostic. Full executables, ROM/data,
+private disassembly, logs, screenshots and fixture saves remain local.
+
+
+FOLLOW-UP: the proposed safe routes now pass on unchanged641C979A.
+T7 closed barrier uses original Exit Course12500 before underwater depletion,
+returns to castle12839 and finishes normally;19checksPASS. T8 original open
+pipe reaches moat12190; ordinary swim strokes reach the surface, health3->8,
+then neutral swimming remains controllable through13900;21checksPASS.
+Both muted/exit0/errors0, unchanged isolated saves, no forced health/physics or
+actor placement. Earlier long-route deaths remain failed historical cases;
+this does not establish the ABI fix as their cause. Prepared prerequisites,
+Mario slot0 and selected routes only. Other characters/re-entry/campaign open.
+Native build72tests49.73sec apply unchanged; this follow-up is runtime/documentation.
+Private proofs docks-shutter-safe-closed-t7-verification-20261206.json and
+docks-shutter-safe-open-t8-verification-20261206.json. F installed-runtime and
+launcher promotion need their own current acceptance, not these source proofs.
+
+
+F INSTALLATION VERIFIED — current641C979A diagnostic.
+Actual new F: Play.cmd/executable/cache passed T9open13900 and T10closed13700
+muted frames. All40 selected runtime checks pass; 5522 sampled states match
+source T8/T7 across14 movement/input/control fields. Both live process records
+identify the exact installed executable, its launcher parent and F runtime ROM.
+Closed shutter model/collision blocks the passage; original safe exit returns
+to castle. Open passage/pipe returns to moat and health3->8/neutral Swim recovers.
+Normal exit/audioerrors0/zero device audible samples and isolated saves unchanged.
+All six protected personal settings/save files across old/new previews unchanged.
+Root Play Latest Diagnostic With Sound.cmd now selects diagnostic-docks-shutter-
+20261206/Play.cmd; prior pole preview and exact launcher backup preserved.
+Manual audio ON; automated QA MUTED. Audible fidelity not reviewed.
+Private proof docks-shutter-f-install-verification-20261206.json. Current72-test
+technical suite retained for unchanged executable; no redundant rebuild this
+installation-only milestone. No public export/kit/release changed. Full campaign,
+all-character/re-entry/mission coverage remain open; this is a local diagnostic.

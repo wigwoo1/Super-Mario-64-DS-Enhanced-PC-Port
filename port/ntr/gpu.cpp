@@ -1081,7 +1081,8 @@ bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture
             FILE *file=std::fopen(path,"wb");
             if(file) {
                 size_t n=0;const auto *list=gx_display_polygons(n);
-                std::fputs("index,attributes,mode,id,alpha,width,height,tex_alpha_min,tex_alpha_max,color,x0,y0,z0,x1,y1,z1,x2,y2,z2\n",file);
+                std::fputs("index,attributes,mode,id,alpha,width,height,tex_alpha_min,tex_alpha_max,color,x0,y0,z0,x1,y1,z1,x2,y2,z2,texture_address,texture_snapshot,avg_r,avg_g,avg_b\n",file);
+                std::map<const uint32_t *,size_t> snapshots;
                 for(size_t i=0;i<n;++i) {
                     const auto &t=list[i];unsigned amin=255,amax=0;
                     if(t.tex) for(int p=0;p<t.tw*t.th;++p) { amin=std::min(amin,t.tex[p]>>24);amax=std::max(amax,t.tex[p]>>24); }
@@ -1089,6 +1090,29 @@ bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture
                     std::fprintf(file,"%zu,%08x,%u,%u,%u,%d,%d,%u,%u,%08x",i,t.attributes,
                         (t.attributes>>4)&3,(t.attributes>>24)&63,(t.attributes>>16)&31,t.tw,t.th,amin,amax,t.v[0].color);
                     for(const auto &v:t.v) std::fprintf(file,",%.7g,%.7g,%.7g",v.x,v.y,v.z);
+                    size_t snapshot=0;uint64_t red=0,green=0,blue=0,total=0;
+                    if(t.tex) {
+                        for(int p=0;p<t.tw*t.th;++p) {
+                            const auto pixel=t.tex[p];const unsigned a=pixel>>24;
+                            red+=((pixel>>16)&255)*a;green+=((pixel>>8)&255)*a;blue+=(pixel&255)*a;total+=a;
+                        }
+                        if(amin<255 || ((t.attributes>>16)&31)<31) {
+                            const auto found=snapshots.find(t.tex);
+                            if(found!=snapshots.end())snapshot=found->second;
+                            else {
+                                snapshot=i+1;snapshots[t.tex]=snapshot;
+                                char texture_path[4096];
+                                std::snprintf(texture_path,sizeof(texture_path),"%s.texture-%zu.bgra",path,snapshot);
+                                if(FILE *texture=std::fopen(texture_path,"wb")) {
+                                    std::fwrite(t.tex,4,size_t(t.tw)*t.th,texture);std::fclose(texture);
+                                }
+                            }
+                        }
+                    }
+                    std::fprintf(file,",%u,%zu,%llu,%llu,%llu",t.texture_address,snapshot,
+                        static_cast<unsigned long long>(total?red/total:0),
+                        static_cast<unsigned long long>(total?green/total:0),
+                        static_cast<unsigned long long>(total?blue/total:0));
                     std::fputc('\n',file);
                 }
                 std::fclose(file);dumped=true;

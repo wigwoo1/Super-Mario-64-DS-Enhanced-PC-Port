@@ -1,0 +1,29 @@
+Native Tick Tock Clock spinning platform 120 — source-built checkpoint
+
+The recovered CT_MECHA11 actor is registered at its original actor ID 120.
+Its recovered model, moving mesh collider, cuboid shadow, rotation behavior,
+render, and cleanup code run natively. The PC host adapter resolves original
+model and collision file IDs 1488 and 1489 after filesystem startup. Its
+original speed table and collision surface are generated privately from the
+user's compatible ROM during the build. No ROM-derived bytes are in this
+source document or the public source tree.
+
+The source build links. The native actor-data audit matches the original
+profile, factory, four-byte speed table, and collision surface. Four focused
+host tests pass. In a muted prepared-save Tick Tock Clock replay, all 13
+authored instances are alive at frames 2200 and 2400; the prior build had
+none. An opt-in read-only actor trace shows each instance's X rotation angle
+advancing from 4800 to 24800 between those frames. The process exits 0,
+logs zero audio errors, and leaves both isolated saves unchanged.
+
+An isolated test-only placement put Mario above original platform instance
+18. The moving mesh enabled, and Mario fell onto it. His floor result at
+frames 2300 and 2350 names actor 120, instance 18 as its owner. He entered
+grounded landing and wait states, and his position changed with the rotating
+platform. Frame-2350 shows him on the clock hand. Both isolated saves remain
+unchanged; the muted run exits normally with zero audio errors.
+
+This confirms physical support in one controlled placement. Reaching the
+platform through ordinary course movement, long riding, cleanup on course
+exit, other clock settings, and full campaign progress remain unverified.
+Earlier downloadable kits and F: playtests do not include this integration.

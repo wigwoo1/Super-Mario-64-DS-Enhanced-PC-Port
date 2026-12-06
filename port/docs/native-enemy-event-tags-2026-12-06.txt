@@ -1,0 +1,236 @@
+Native enemy event actors357/358: dependency review and baseline, 2026-12-06
+PARTIAL; neither actor is connected yet. Recovered combined source
+src/game/actors/d_a_e_switch.cpp SHA256
+6C11AF3D8974005A29177C842EFB9BC88A6560797BE7A847A76093E2B0ADDF21.
+Headers EnemySwitchTag.h and EnemySpawner.h describe original sizes110/e0.
+357 collider contact sets param low5 event bit; reusable bit5 reloads hold
+timer (rotationZ if positive, otherwise150); cleanup clears event.
+358 watches rotationZ low5 for rising edge, spawns original Bob-omb206 param4,
+then invokes existing func_ov102_0214ad14 (fuse/chase state). Shared model
+handle data_ov002_0210d9e0 and Bob-omb helper already have native consumers.
+Review PC layout assertions, original profiles and handle startup before
+registration; preserve original actor code, conditions and event semantics.
+Private latest static inventory places six of each across levels6/27/42.
+New muted S1 level27 mission2 census at2200/2400:101 actors, no357/358.
+At2400 Mario is falling; later returns outside. This is absence baseline,
+not a trigger/contact or normal-entry test. Screenshot2400 inspected/shown.
+2700-frame exit0/audioerrors0/output_muted1/nonzero_samples0; seed payload
+hash check stored privately. No code edits/build/new kit/F install.
+Next implement host registration/resources/ABI audit, compile/focused tests,
+then physical event trigger, Bob-omb spawn, cleanup and course-cycle checks.
+Private evidence: work/native-muted-audio-walk-enemy-tags-baseline-s1-20261206-20261021.
+
+FOLLOW-UP: NATIVE SPAWN VERIFIED 2026-12-06; INTERACTION OPEN.
+Registered original357/358 profiles/factories in actor_vtables and both
+factories in boot closure. Generated-only size/collider/target-offset asserts
+pass; recovered original source SHA remains unchanged. Shared Bob-omb206
+profile/model/chase helper already linked; no duplicate file handle added.
+Added both profile comparisons to native actor-data audit, which PASSes.
+Explicit CMake regeneration and Win32 build PASS; final72/72 CTests PASS
+52.74sec. EXE SHA2565BA56EB912958866002CAF9F11E3804329097ADD94054110E18314282C5D5506.
+Muted S2 prepared level27 mission2 census at2200/2400 now contains original
+trigger357 UID63 and spawner358 UID64 alive (baseline0). Replay2700frames
+exit0/audioerrors0/outputmuted1/nonzero_samples0; isolated minigames/slot1
+saves unchanged. Screenshot2200 inspected/shown. Player subsequently falls
+and returns outside, so trigger contact, spawned Bob-omb, reusable timer,
+unload/reentry and other placements are NOT accepted yet. No F install,
+ROM-free kit reconstruction, source export or public release this milestone.
+Private evidence work/native-muted-audio-walk-enemy-tags-spawn-s2-20261206-20261021.
+Next: opt-in read-only event/trigger/spawn trace and measured route/contact
+to authored TTC trigger at(-720,-4710,587), then original event behavior,
+Bob-omb chase, rearm and course-cycle regression. Keep tests muted.
+
+FOLLOW-UP 2026-12-06 CONTROLLED PHYSICAL TRIGGER AND SPAWN VERIFIED.
+Generated-only opt-in logs observe original collider contact/spawn. QA clock
+placement whitelist now permits357 under existing automation-only flag.
+S3 at2270 places Mario240units above authored357 UID63; gravity/collision
+produce otherOwner4/event0/reusable1, followed by original358 UID64 spawning
+actor206 UID112 param4. Bob-omb is alive/moving at2280,2300,2350,2400;
+2350 screenshot shows rendered lit-fuse Bob-omb beside Mario, inspected/shown.
+Final2700 playerWait/control restored in27. Original actor source unchanged.
+Win32 build/native actor-data audit PASS;72/72CTests PASS51.55sec.
+2700-frame exit0/errors0/outputmuted1/nonzero_samples0; both save payloads
+byte-identical. Controlled placement is NOT normal course traversal or
+reusable timer/retrigger/unload/reentry/all-placement acceptance.
+Private case work/native-muted-audio-walk-enemy-tags-contact-s3-20261206-20261021.
+No F install/new kit/publication. Next test original150-frame rearm and
+second physical contact, then course-cycle cleanup with isolated saves.
+Tested EXE SHA256: 8B2C4507922AE4C23E5E1E42D6B5CE789BF2FB3A02FB58418FAF8BC0262F18D9
+
+
+FOLLOW-UP 2026-12-06 REUSABLE CONTACT/SPAWN RESET VERIFIED (CONTROLLED).
+Existing automation-only ClockContact now parses comma-separated placements;
+S4 uses357:63:2270,357:63:2600. Generated-only read-only reset log observes
+original timer branch. No recovered actor code or timer behavior changed.
+Original trigger63 contacts player4 -> original spawner64 emits Bob-omb112;
+trigger reset -> second physical contact -> Bob-omb113 -> second reset.
+Both contact logs begin timer0; same actors retained. Screenshot2680 shows
+the second lit-fuse Bob-omb; inspected/shown in chat. Controlled placement
+is NOT ordinary traversal, original course reentry or other-placement proof.
+Win32 build/native-data audit PASS;72/72CTests PASS49.16sec;3100 mutedframes
+exit0/errors0/submitted audible0, final control restored; both isolated saves
+byte-identical. Private checker check-enemy-tags-repeat-20261206.py PASS;
+proof enemy-tags-repeat-proof-20261206.json. Exact EXE SHA256
+52BA9BE256D2C3E2FD72E5DC8B76D81483704834465BA2B0720A038728CE4A28.
+No F install, source export, ROM-free kit/release. Next course lifecycle
+cleanup/recreation and ordinary course approach remain unverified.
+
+FOLLOW-UP 2026-12-06 ORIGINAL EXIT COURSE CLEANUP VERIFIED.
+Corrected S6 preserves two controlled contacts at2270/2600 and distinct
+Bob-ombs112/113, then original pause Exit Course request3200 and actual
+castle2 return3569. Census3800/4800 has no357/358 nor spawned112/113;
+normal castle control restored through5000. Screenshot3800 inspected/shown.
+5000frames exit0/errors0/outputmuted1/nonzero_samples0; both isolated save
+payloads unchanged. Existing52BA9BE2... EXE unchanged; previous72/72CTest
+and native-data audit apply. No new compiled code this milestone.
+Private checker check-enemy-tags-exit-20261206.py and proof
+enemy-tags-exit-proof-20261206.json PASS. Case:
+work/native-muted-audio-walk-enemy-tags-exit-s6-20261206-20261021.
+Earlier S5 script had whitespace after continuation backticks, causing
+later lifecycle arguments to be omitted; it exited too early and its wrapper
+failed. S5 is NOT repeat-then-exit acceptance; S6 configuration verified
+exit/min3200 before running. Original scene reentry/fresh actor activation,
+event-clear readback and normal traversal remain open. No F install/new kit
+or publication.
+
+FOLLOW-UP 2026-12-06 BATTLEFIELD MISSION1 NEGATIVE CYCLE, POSITIVE OPEN.
+S7 original title/FileA/castle/painting/mission1 -> original ExitCourse5000,
+castle5326 -> original painting reentry6616 -> final battlefield normal control.
+9000 mutedframes exit0/errors0/submitted audible0; both saves unchanged;
+frame8500 inspected/shown. Neither357 nor358 in either course census.
+Private static inventory places both Battlefield pairs in ObjTable filter4.
+Recovered src/stage/LevelObjects.cpp LoadObjects lines459..470 explicitly
+skips each table unless filter0 or equal to data_0209f220. Thus Mission1
+absence is consistent with original conditional selection, not evidence
+of broken profile initialization. Do NOT force unconditional spawning.
+Private positive checker check-enemy-tags-battlefield-cycle-20261206.py
+correctly FAILS two_pairs_initial/two_pairs_recreated; kept as failed positive
+acceptance, not relabeled green. New case folder:
+work/native-muted-audio-walk-enemy-tags-battlefield-cycle-s7-20261206-20261021.
+Next confirm original mission-selection/filter mapping and run matching
+filter4 course cycle, then check fresh actor identities. No source edits,
+F installation, kit/release/publication. Existing52BA9BE2 build/tests apply.
+
+FOLLOW-UP 2026-12-06 BATTLEFIELD MISSION4 ORIGINAL CYCLE VERIFIED.
+Original dScStarSel Behavior assigns selection+1 to0209f1f0; Stage Init
+copies it to0209f220; LoadObjects admits filter0/equal. Thus Mission4
+matches authored filter4. Isolated CRC-valid seed grants only first-three
+BattlefieldStar prerequisites, not earned campaign acceptance/user progress.
+S8 normal title/FileA/castle/painting Mission4 has triggers335/336 and
+spawners334/337 at4200/4800. Original ExitCourse5000 -> castle5326 ->
+original painting Mission4 reentry6594. New triggers610/611, spawners609/612
+alive7500/8500, old IDs absent; castle5600 has none. New actors exist during
+scene initialization6500 before ready/control reentry6594; checker correlates
+castle absence with actual state.level2, not readiness-event timestamps.
+9000frames exit0/errors0/outputmuted1/nonzero_samples0; final normal
+Battlefield control, isolated saves unchanged. Screenshot8500 inspected/shown.
+Private checker check-enemy-tags-battlefield-mission4-cycle-20261206.py PASS,
+proof enemy-tags-battlefield-mission4-cycle-proof-20261206.json. Same
+52BA9BE2 EXE and previous72/72CTests/data audit, no new compiled game code.
+This proves conditional spawn/lifecycle recreation, not contact/activation
+at these two Battlefield placements or earned access/full campaign.
+No F install, source export, new kit/release. Next measured ordinary approach
+and physical trigger interaction in the matching mission remain open.
+
+FOLLOW-UP 2026-12-06 WESTERN TRIGGER COLLISION ROUTE QUALIFICATION.
+S10 original-input Mission4 stationary spawn runs243 read-only production
+ground queries, no player/collider changes. At x-2400,z-3800 queryY800
+hits lower floor raw768 (~0.1875); queryY1200/2000 hits upper slope raw3570816
+(871.78125). Trigger center is(-2450,861,-3800), radius600,height600.
+Thus historical Koopa route targeting y0 at this horizontal point is the
+wrong vertical layer for physical trigger contact. Plan continuous upper-path
+approach; do not steer toward lower route or force contact. Sample grid spans
+x-3200..-1600/z-4600..-3000,200 increments,queryY800/1200/2000.
+Muted4700frames exit0/errors0/submitted audible0/finallevel6/control; saves
+unchanged. Private proof enemy-tags-west-ground-proof-20261206.json and case
+native-muted-audio-walk-enemy-tags-west-ground-s10-20261206-20261021.
+S9 omitted lifecycle mission-input helper and never confirmedMission4;
+runner rejected it, no valid collision evidence. S10 restores helper with
+exit/min60000, beyond run limit. No compiled code, F install or publication.
+Ordinary approach and Battlefield physical activation still unverified.
+
+FOLLOW-UP 2026-12-06 MEASURED UPPER PATH AND LIVE ORDINARY WALK TEST.
+S11 original mission4 queries231 ground points x-6400..-2400,z-4000..-2000,
+queryY2000;222 hits have upward normal>=3000 and height650..1300. A four-
+neighbor path with <=100unit height deltas connects(-6400,1000,-2800) to
+(-2400,871.78,-3800). Private planner plan-enemy-trigger-upper-path-20261206.py
+and enemy-trigger-upper-path-plan-20261206.json preserve26 points. This is
+collision-grid qualification, not walked clearance/contact proof.
+S12 now running ordinary original-menu/mission4 route: known western path
+through(-6400,1000,-2850), followed by measured points. ClockContact357:0:20000
+only enables read-only contact/spawn logs: no actor UID0, and requested tick
+is beyond14500frame run; no player placement occurs. Current live exec
+session26143; output enemy-tags-upper-walk-s12-console-20261206.log and
+case native-muted-audio-walk-enemy-tags-upper-walk-s12-20261206-20261021.
+Do not restart while session is live; poll same session then inspect route,
+contact/spawn logs, final control/audio/saves/screenshots. Not accepted yet.
+No compiled source/F install/publication.
+
+FOLLOW-UP 2026-12-06 ORDINARY WESTERN UPPER ROUTE CONTACT VERIFIED.
+S12 reached original Mission4 through title/save/castle/painting, crossed
+bridge/western route and completed measured upper path waypoint84 at11084.
+Original player191 UID146 contacts trigger335 event2 three times with reset
+between; spawner334 returns native Bob-ombs359/362/365. ClockContact set
+357:0:20000, beyond14500run limit with no UID0; no placement log occurs.
+No physics/actor changes. Sparse census6000/9000/12000/14000 misses those
+short-lived Bob-ombs, so close visual/behavior acceptance at this placement
+remains open; native Spawn results/contact are verified. Mario took real
+damage and ended normal Wait/control, not a no-damage traversal claim.
+14500frames exit0/errors0/outputmuted1/submitted audible0; isolated save
+payloads unchanged. Frame9000/12000 inspected/shown. Frame9000 damage tint
+covers only part of widescreen: presentation issue to investigate separately.
+Private proof enemy-tags-upper-walk-proof-20261206.json; exact52BA9BE2 EXE
+and previous72/72CTest/data audit apply. No F install/kit/publication.
+Next tighter encounter captures near10600..11400 for spawned Bob-omb
+initialization/render/behavior; eastern pair/other placements still open.
+
+FOLLOW-UP 2026-12-06 ORDINARY APPROACH SPAWN INITIALIZATION/MOVEMENT.
+Unchanged52BA9BE2 EXE, S13 same normal-input Mission4 western upper path,
+no QA placement. Spawned359 alive param4 at10650/10700/10750/10800/10900
+with changing positions; after reusable activation spawned362 alive param4
+at11000/11200 with changing positions. This supplies post-InitResources
+and movement evidence missing from S12 sparse census. Screenshot11000
+shows textured lit-fuse Bob-omb in encounter;10650/10700/11000 inspected/shown.
+No per-actor render-probe CSV emitted; do not claim pixel-to-UID identity
+from screenshot alone. Original player physical trigger/spawn logs retained.
+11500frames exit0/errors0/outputmuted1/submitted audible0, final normal
+control, isolated saves unchanged. No compiled changes; previous72/72CTest
+and native-data audit apply. Private proof enemy-tags-upper-close-proof-
+20261206.json. Other eastern trigger, course42 and same-placement physical
+activation after original reentry remain open. No F install/kit/publication.
+
+FOLLOW-UP 2026-12-06 EASTERN EVENT3 CONTROLLED CONTACT/REARM VERIFIED.
+Automation-only existing contact hook permits actor357 in level6; ordinary
+gameplay unchanged. S14 original menu Mission4, two QA gravity placements
+above original eastern trigger336 at4300/4650. Original player146 contact
+sets event3 -> paired spawner337 yields native Bob-ombs353 then354, with
+original reset between and after. Both alive param4 in multiple census
+samples and moving. Final control restored;5000frames exit0/errors0/
+outputmuted1/submitted audible0; both isolated saves unchanged. New native
+build/profile data audit and72/72CTests PASS50.58sec. Camera remains distant
+after controlled placement; screenshot4380 inspected/shown, not close
+render acceptance. Original route/eastern visual coverage remain open;
+this is NOT normal traversal or full encounter lifecycle acceptance.
+Private proof enemy-tags-east-contact-proof-20261206.json; case
+native-muted-audio-walk-enemy-tags-east-contact-s14-20261206-20261021.
+No F install/new kit/export/publication.
+Tested executable SHA256: 7F4701F070DC205C24C8D1F648264725B11E5F392141A4BABA1DCBA1602B5225
+
+
+LOCAL F DELIVERY 2026-12-06 VERIFIED DIAGNOSTIC ENEMY/FORTRESS.
+F:/AI Games/Mario64DS/playtests/diagnostic-enemy-fortress-20261206 (actual
+project path includes spaces: F:\AI Games\Mario 64 DS). Current source EXE
+7F4701F070DC205C24C8D1F648264725B11E5F392141A4BABA1DCBA1602B5225 copied
+hash-identically with SDL/licenses/credits, separate prior save/settings
+copies and preserved previous launcher. Reuses adjacent private ROM cache.
+Installed Play.cmd/external F EXE verified live by Win32 process path.
+S15 actual installed5000mutedframes original Mission4: eastern trigger336
+player146/event3 -> spawner337 Bob-ombs353/354, two original resets, both
+alive/moving, normal final control, exit0/audioerrors0/deviceaudible0.
+Frame4750 shows lit-fuse Bob-omb beside Mario, inspected/shown in chat.
+Isolated QA saves unchanged; manual copied saves remain hash-identical to
+previous preview. Latest Diagnostic With Sound launcher updated only after
+this check; manual launch enables sound, automated launch remains muted.
+No source code change; previous72/72CTests/data audit apply. No new ROM-free
+kit/publication, full EXE stays PRIVATE. Ordinary eastern approach/course42/
+widescreen damage tint/full campaign still open; diagnostic, not stable.
