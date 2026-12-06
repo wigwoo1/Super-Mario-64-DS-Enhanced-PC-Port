@@ -33,10 +33,12 @@ triggers in the same running process. A second elevator ride/reset remains
 unverified. Selected prepared Mario tests now finish the native Eyerok fight:
 six ordinary punches defeat both hands, followed by the original victory
 dialogue, gold Star4 spawn, physical pickup, original Save & Continue screen,
-valid disk save from31to32 Stars and restored castle control. Earlier failed
-combat routes remain documented. Fresh earned-save reload/duplicate credit,
-same-process encounter reset, other characters and full campaign coverage
-remain unverified; the initial course access is prepared.
+valid disk save from31to32 Stars and restored castle control. An earned-save
+reload and repeat collection leaves the count at32. A same-process course
+re-entry reinitializes the opt-in test route and creates fresh Eyerok actor
+instances; the follow-up test stalls at the interior cage wall before a second
+fight. Other characters, full campaign coverage and complete visual/audio
+fidelity remain open; initial course access is prepared.
 See `port/docs/native-eyerok-2026-12-06.txt` for the separate build/test scopes.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-docks-shutter-2026-12-06.txt`,

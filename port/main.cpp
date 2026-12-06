@@ -10414,10 +10414,30 @@ static bool replay_course_route(const char *route_override=nullptr) {
             // Raw DS X instead maps to camera mode in Standard controls.
             static bool trigger_seen=false;
             static uint64_t dismount_until=0;
+            static int last_event=-1,last_top=-1;
+            static int summit_area=-1;
+            static unsigned summit_waypoint=0;
+            static uint64_t bank_wait_until=0,feather_jump=0;
+            static uint64_t wing_jump_until=0,wing_jump_retry=0;
+            static bool wing_flight_seen=false;
+            static uint64_t wing_flight_at=0,wing_drop_at=0;
+            static uint64_t rim_hop_at=0,rim_pound_at=0;
+            static int north_leg=0;
+            static uint64_t north_hop=0;
+            static bool reentry_state_reset=false;
+            // The original scene is reloaded normally. Reset only these
+            // opt-in input-controller checkpoints for a second test visit.
+            if(replay_lava_bridge_reentered && !reentry_state_reset) {
+                trigger_seen=false;dismount_until=0;last_event=last_top=-1;
+                summit_area=-1;summit_waypoint=0;bank_wait_until=feather_jump=0;
+                wing_jump_until=wing_jump_retry=wing_flight_at=wing_drop_at=0;
+                wing_flight_seen=false;rim_hop_at=rim_pound_at=0;
+                north_leg=0;north_hop=0;reentry_state_reset=true;
+                std::fprintf(stderr,"[native pyramid shell route] input-only state reset after original course re-entry tick=%llu\n",
+                    static_cast<unsigned long long>(tick));
+            }
             if(trigger_seen) {
                 if(std::getenv("SM64DS_PC_TEST_PYRAMID_EVENT_TRACE")) {
-                    static int last_event=-1;
-                    static int last_top=-1;
                     const int event_set=Event::GetBit(0xe)!=0;
                     const auto *event_top=static_cast<const daObjDlPyramid_c *>(
                         dActor_c::FindWithActorID(85,nullptr));
@@ -10435,14 +10455,6 @@ static bool replay_course_route(const char *route_override=nullptr) {
                    Event::GetBit(0xe) && !dActor_c::FindWithActorID(85,nullptr) &&
                    !still_riding) {
                     constexpr double turn=6.283185307179586/65536.0;
-                    static int summit_area=-1;
-                    static unsigned summit_waypoint=0;
-                    static uint64_t bank_wait_until=0;
-                    static uint64_t feather_jump=0;
-                    static uint64_t wing_jump_until=0,wing_jump_retry=0;
-                    static bool wing_flight_seen=false;
-                    static uint64_t wing_flight_at=0,wing_drop_at=0;
-                    static uint64_t rim_hop_at=0,rim_pound_at=0;
                     // Follow the ridge between the two original moving-sand
                     // slopes with a short lookahead. A distant eastward target
                     // lets the sand carry the pilot off its approach line.
@@ -10594,8 +10606,6 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 double target_x=all_pillars && contact_count>=2 ? -5750.0 : 1750.0;
                 double target_z=(second_pillar || all_pillars) && (contact_count==1 || contact_count==2) ? -2500.0 : 750.0;
                 const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
-                static int north_leg=0;
-                static uint64_t north_hop=0;
                 uint16_t shell_buttons=0;
                 if(all_pillars && contact_count==2) {
                     // Begin the turn before the recessed cell. The measured

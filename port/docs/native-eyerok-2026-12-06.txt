@@ -2,7 +2,8 @@ NATIVE EYEROK / IWANTE176 - 2026-12-06
 Status: PARTIALLY VERIFIED overall. Selected prepared Mario tests verify native
 build/data, original introduction, six ordinary hits/both-hand defeat, victory
 dialogue, physical Star4 pickup, valid disk save31to32 and castle control.
-Fresh reload/duplicate credit, encounter reset and other characters remain open.
+E13 verifies an earned-save reload and no duplicate credit. E14 verifies fresh
+Eyerok actors after course re-entry, but not a second fight or reward.
 Chronological checkpoints below retain earlier failures and pending scopes.
 Original src/actors/Eyerok.cpp and include/Eyerok.h remain unchanged. The
 native host adapter registers original ov066 profile0211ad40/factory0211a370,
@@ -224,9 +225,10 @@ and equals the prior primary; unrelated saves and the source seed stay intact.
 Build/link, four focused CTests/native data-profile audit and23 scoped checks
 pass.18000mutedframes exit0/audioerrors0/nonzero submitted samples0. Private
 E12 EXE SHA256b07978eb7789f533bf2ed4135af458a3ea818b22fb5bcb25491e9903154c8955.
-Fresh earned-save reload/duplicate credit, same-process encounter reset, other
-characters and full campaign/visual/audio fidelity remain OPEN. No F install,
-public export/new kit/release or stable promotion in this milestone.
+Fresh earned-save reload/duplicate credit is addressed by E13 below. E14
+checks actor reinitialization after course re-entry; a second fight/reward,
+other characters and full campaign/visual/audio fidelity remain OPEN. No F
+install, public export/new kit/release or stable promotion in this milestone.
 
 E13 earned-save reload and repeat credit test VERIFIED, December6
 A fresh case loaded the saved32-Star primary (course7 mask0x10) from the E12
@@ -253,3 +255,23 @@ executable is the unchanged E12 hash b07978eb7789f533bf2ed4135af458a3ea818b22fb5
 This does not verify resetting Eyerok inside one process, other characters,
 full-campaign acceptance, complete visual/audio fidelity, fresh kit rebuild,
 F installation or a user-facing release. The overall port remains in progress.
+
+E14 course re-entry reset test, December 6
+The E14f build adds one reset for the opt-in test controller's cached route
+checkpoints when the original level-16 scene is re-entered. It resets only the
+test input pilot; it does not modify the game's actor, event, save, collision,
+or reward state. The muted 36,000-frame replay exits normally with zero audio
+errors and zero samples submitted to the output device. Slot1's isolated save
+matches the seed byte-for-byte.
+
+The replay first records the original event-0xE/top-removal sequence, exits to
+the castle after one first-hand hit, and returns to course 16 at tick 20136.
+The test pilot reports its one-time input-state reset at that re-entry. It
+repeats all four pillar contacts and event 0xE/top removal. The second scene
+creates new Eyerok actor UIDs: controller 168 becomes 453, and hands 166/167
+become 451/452 by the tick-30000 census. This confirms fresh actor instances
+were created on the re-entry route. The test then stalls at the interior cage
+wall; screenshot frame-32000 shows Mario against the barrier. No second combat,
+Star reward, collection, or second exit is claimed. The wall/approach route
+remains the next focused issue. Private proof and muted screenshots remain
+under work/native-muted-audio-walk-eyerok-reset-e14f-20261206-20261021/.
