@@ -299,3 +299,16 @@ never sets the event or forces actor removal. Private proof:
 6100 were reviewed. The summit opening is off-camera, so physical entrance,
 course transition and exit/re-entry reset remain unverified. No kit or F:
 install is claimed.
+
+P30–P32 summit probes (December 6)
+A normal-input direct route toward the summit after original Event 0xE set
+failed: Mario entered the death pit at tick 6195. A 441-point read-only floor
+survey found a southern bypass candidate; static queries do not prove it is
+walkable end-to-end. The first bypass replay reached waypoints 0–2, but its
+north/south steering drifted from the level z=2000 lane near x=-2400, entered
+the death pit and returned to castle. The attempts are diagnostic only and do
+not show an original actor or collision bug. Both replay the four real contacts
+and Event 0xE/top removal, preserve 31 Stars and all isolated saves, and run
+muted to 11,000 frames with clean exit. The next check must address actual
+lateral drift before another route attempt. Private captures, floor grids,
+saves, and executables remain local.

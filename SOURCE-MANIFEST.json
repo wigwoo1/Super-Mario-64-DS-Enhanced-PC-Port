@@ -7295,8 +7295,8 @@
     },
     {
       "path": "port/docs/native-pyramid-mechanism-2026-12-06.txt",
-      "sha256": "a27173d06a5d903eb6c3057f857ec639beeae0c51685c003d751d6a08d89abdc",
-      "bytes": 20015
+      "sha256": "229e70a30c5fec9379d3e0f82f6fe6c2afe5823493738a213cb83485b3c01a18",
+      "bytes": 20860
     },
     {
       "path": "port/docs/native-question-block-ambient-regression-2026-10-27.txt",
@@ -8435,8 +8435,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "2be886b16a7d2602ef18696acbb33e818d926cdad8bc588e443f2df326601296",
-      "bytes": 1038931
+      "sha256": "05ce87584ea8487e889a6237d53ba3089ef2583dd3aeee09bf3b91edf9327417",
+      "bytes": 1041736
     },
     {
       "path": "port/ntr/audio.cpp",

@@ -10221,6 +10221,45 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     }
                 }
                 const bool still_riding=!std::strcmp(state,"St_Shell_Main");
+                if(std::getenv("SM64DS_PC_TEST_PYRAMID_SUMMIT_ROUTE") &&
+                   Event::GetBit(0xe) && !dActor_c::FindWithActorID(85,nullptr) &&
+                   !still_riding) {
+                    constexpr double turn=6.283185307179586/65536.0;
+                    static int summit_area=-1;
+                    static unsigned summit_waypoint=0;
+                    constexpr double waypoints[][2]={{-5500,1250},{-4750,1250},
+                        {-4000,2000},{-2250,2000},{-2000,250},{-1750,0},
+                        {-1750,-500},{-2000,-1000}};
+                    constexpr unsigned waypoint_count=sizeof(waypoints)/sizeof(waypoints[0]);
+                    if(summit_area<0)summit_area=player->mAreaId;
+                    if(player->mAreaId!=summit_area) {
+                        std::fprintf(stderr,"[native pyramid summit route] area transition tick=%llu area=%d->%d waypoint=%u\n",
+                            static_cast<unsigned long long>(tick),summit_area,player->mAreaId,summit_waypoint);
+                        ntr::input_test_controls(true,0,0,0);
+                        return true;
+                    }
+                    const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                    while(summit_waypoint<waypoint_count &&
+                          std::hypot(waypoints[summit_waypoint][0]-px,waypoints[summit_waypoint][1]-pz)<140.0) {
+                        std::fprintf(stderr,"[native pyramid summit route] reached waypoint=%u tick=%llu pos=%.1f,%.1f,%.1f\n",
+                            summit_waypoint,static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                        ++summit_waypoint;
+                    }
+                    if(summit_waypoint>=waypoint_count) {
+                        ntr::input_test_controls(true,0,0,0);
+                        return true;
+                    }
+                    const double summit_x=waypoints[summit_waypoint][0],summit_z=waypoints[summit_waypoint][1];
+                    const double angle=std::atan2(summit_x-px,summit_z-pz)-GetAngleToCamera(0)*turn;
+                    const auto stick_x=static_cast<int16_t>(std::sin(angle)*32767);
+                    const auto stick_y=static_cast<int16_t>(-std::cos(angle)*32767);
+                    if(tick%60==0)
+                        std::fprintf(stderr,"[native pyramid summit route] tick=%llu pos=%.1f,%.1f,%.1f target=%.0f,%.0f waypoint=%u area=%d state=%s scene=%d stick=%d,%d\n",
+                            static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,
+                            summit_x,summit_z,summit_waypoint,summit_area,state,level,int(stick_x),int(stick_y));
+                    ntr::input_test_controls(true,0,stick_x,stick_y);
+                    return true;
+                }
                 ntr::input_test_controls(true,still_riding && tick<dismount_until ? 0x100 : 0,0,0);
                 return true;
             }
