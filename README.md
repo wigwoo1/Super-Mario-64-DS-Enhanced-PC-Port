@@ -18,17 +18,21 @@ Audio listening accuracy and complete gameplay remain unverified.
 The December 6 source checkpoint remains diagnostic. It adds native moving
 mechanisms and scenery, the Docks moving poles and Bowser-pipe shutter, a
 native swimming health-call fix, and the pyramid's top/contact actors.
-Selected Docks passage and first pyramid-pillar contact checks pass; the full
-four-pillar opening, entrance transition and reset remain unverified.
+Selected Docks passage, first pyramid-pillar contact and ordinary hut-roof
+approach checks pass; the roof pickups, full four-pillar opening, entrance
+transition and reset remain unverified.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-docks-shutter-2026-12-06.txt`,
 `port/docs/native-swim-health-receiver-2026-12-06.txt`, and
 `port/docs/native-pyramid-mechanism-2026-12-06.txt` for their exact scope.
 
-The latest native compilation and linked-data audit pass, but the latest
-focused technical run passes nine of ten tests: `smoke_scene_clock` fails,
-including an isolated rerun. Its cause is unresolved. Earlier 72-test passes
-described below belong to their recorded checkpoints, not this latest build.
+The latest native compilation and linked-data audit pass. Two earlier
+`smoke_scene_clock` failures are retained; a later instrumented run and a
+separate standard ten-test focused run pass with the original limits intact.
+The intermittent cause remains unresolved; no scheduler fix is claimed. See
+`port/docs/native-scene-clock-observations-2026-12-06.txt`.
+Earlier 72-test passes described below belong to their recorded checkpoints,
+not this latest build.
 This source update is not a new verified build-kit release or a complete-game
 release. Existing kits remain pinned to their own source revisions.
 

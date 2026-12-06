@@ -1,0 +1,32 @@
+Native scene-clock timing investigation — December 6, 2026
+Status: selected instrumented and standard checks PASS; intermittent cause OPEN.
+
+The unchanged scene-clock smoke test failed twice at the previous checkpoint.
+One run missed the required early render recovery after a simulated first-draw
+delay. An isolated run produced 431 presentations where 432 were required.
+Both original failure logs are retained privately. Neither failure establishes
+that the pyramid replay edits changed game speed: ntr/rt.cpp and the original
+test had not changed since November 19.
+
+The test now offers SM64DS_PC_TEST_CLOCK_DIAGNOSTICS. It records preparation
+duration, first-draw duration, tick timestamps and fractional presentation
+phase masks. Diagnostic mode exercises all original cases even if an earlier
+case fails, while retaining a failing final result. All original timing,
+simulation/update-count, presentation-count and delayed-draw requirements stay
+in place. Ordinary test mode still stops on a failing case. The production
+runtime, simulation clock and scheduler have not been modified.
+
+The instrumented 120-tick tests pass at 60/120/240 presentation targets and
+scene-update intervals 1/2/3. The delayed-draw fixture recovers all ten early
+draws and renders no stale extra draw after its longer stalls. In this run the
+5 ms simulated delays measured 5.000–5.001 ms. The three 240-target cases
+record 468, 476 and 474 presentations. These are short host-fixture results,
+not sustained game or monitor-output benchmarks.
+
+A separate standard CTest run, with diagnostics disabled, passes all ten
+selected clock/input/session/stage/collision checks in 21.45 seconds. This
+demonstrates intermittence; it does not establish a root cause or certify a
+scheduler fix. Do not erase the earlier failures or loosen their limits. Use
+the observations to qualify a recurrence before changing scheduling policy.
+Full-game frame pacing, long sessions, hardware/backend coverage and fresh-kit
+acceptance remain separate work. No new public build kit is certified here.

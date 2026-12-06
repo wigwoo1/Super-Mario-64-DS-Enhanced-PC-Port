@@ -80,6 +80,7 @@
 #include "daObjC0Water_c.h"
 #include "daObjHatenaBlock_c.h"
 #include "daObjHatenaSwitch_c.h"
+#include "daObjDlPyramid_c.h"
 #include "daObjC1Hikari_c.h"
 #include "dCamera_c.h"
 #include "hal/stage_graph_state.h"
@@ -9357,8 +9358,12 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // onto the middle of the raised walkway.
         const bool cage_backflip=level==21 && x==975 && y==600 && (z==-1510 || z==-1620) &&
             std::getenv("SM64DS_PC_TEST_WDW_HEAVE_HO_ASCENT");
-        // Input-only SSL roof approach; ordinary crouch/backflip and ledge pull-up.
-        const bool ssl_roof_backflip=level==16 && x==5100 && y==600 && z==4200 && jump==2;
+        // The north approach starts on the original raised sand. Full stick
+        // uses the game's existing air acceleration to clear the roof edge;
+        // the earlier west-side replay keeps its original input strength.
+        const bool ssl_roof_north_backflip=level==16 && x==5500 && y==600 && z==2200 && jump==2;
+        const bool ssl_roof_backflip=ssl_roof_north_backflip ||
+            (level==16 && x==5100 && y==600 && z==4200 && jump==2);
         const bool castle_backflip=jump==2 &&
             ((level==5 && x==210 && y==3100 && z==550) ||
              (level==2 && x==1990 && y==800 && z==1180));
@@ -9938,7 +9943,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                         static_cast<unsigned long long>(tick),int(player->mPrevAngleY));
                 }
                 const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
-                const int magnitude=horizontal>((maze_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip) ? 30 : 75)*4096.0 ? (docks_backflip ? 32767 : 14000) : 0;
+                const int magnitude=horizontal>((maze_backflip || deep_freeze_backflip || snow_silver_backflip || snow_igloo_backflip) ? 30 : 75)*4096.0 ? (docks_backflip || ssl_roof_north_backflip ? 32767 : 14000) : 0;
                 ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*magnitude),
                                          static_cast<int16_t>(-std::cos(angle)*magnitude));
                 return true;
@@ -10191,6 +10196,45 @@ static bool replay_course_route(const char *route_override=nullptr) {
             std::getenv("SM64DS_PC_TEST_WDW_PLATEAU_JUMP");
         const bool shell_block = level == 14 && block_level == 14 && block_actor == 21 && block_replay &&
             !std::strcmp(block_replay, "1");
+        const bool pyramid_shell_route = level == 16 && block_level == 16 && block_actor == 21 &&
+            block_replay && !std::strcmp(block_replay, "1") &&
+            std::getenv("SM64DS_PC_TEST_PYRAMID_SHELL_ROUTE");
+        if(pyramid_shell_route) {
+            static bool trigger_seen=false;
+            static uint64_t dismount_until=0;
+            if(trigger_seen) {
+                const bool still_riding=!std::strcmp(state,"St_Shell_Main");
+                ntr::input_test_controls(true,still_riding && tick<dismount_until ? 0x400 : 0,0,0);
+                return true;
+            }
+            const auto *pyramid=static_cast<const daObjDlPyramid_c *>(
+                dActor_c::FindWithActorID(85,nullptr));
+            const int contact_count=pyramid ? pyramid->mNumTagsTriggered : 0;
+            if(contact_count>0) {
+                trigger_seen=true;
+                dismount_until=tick+8;
+                std::fprintf(stderr,"[native pyramid shell route] first pillar count=%d tick=%llu pos=%.1f,%.1f,%.1f dismount=8\n",
+                    contact_count,static_cast<unsigned long long>(tick),
+                    player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0);
+                ntr::input_test_controls(true,0x400,0,0);
+                return true;
+            }
+            if(!std::strcmp(state,"St_Shell_Main")) {
+                constexpr double turn=6.283185307179586/65536.0;
+                constexpr double target_x=1750.0,target_z=750.0;
+                const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                const double angle=std::atan2(target_x-px,target_z-pz)-GetAngleToCamera(0)*turn;
+                const auto stick_x=static_cast<int16_t>(std::sin(angle)*32767);
+                const auto stick_y=static_cast<int16_t>(-std::cos(angle)*32767);
+                if(tick%30==0)
+                    std::fprintf(stderr,"[native pyramid shell route] steer tick=%llu pos=%.1f,%.1f,%.1f target=1750,750 count=%d riding=%d speed=%.2f stick=%d,%d\n",
+                        static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,
+                        contact_count,player->mRidingShell,player->mHorzSpeed/4096.0,
+                        int(stick_x),int(stick_y));
+                ntr::input_test_controls(true,0,stick_x,stick_y);
+                return true;
+            }
+        }
         if (shell_block && x == 850 && y == 150 && z == 5950) {
             static uint64_t launched = 0;
             const double dx = x * 4096.0 - player->mPosX;

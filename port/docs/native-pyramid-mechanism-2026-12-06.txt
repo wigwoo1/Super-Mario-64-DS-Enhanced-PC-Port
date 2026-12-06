@@ -125,3 +125,38 @@ heightmax is limitedbyundersideinfirstcase; do not alter originaljumpheight.
 Also investigate scene-clocktimingfailure separately; no thirdblindrerun.
 F641Cdiagnostic unchanged; sourceB348isnotpromoted.
 FullEXEs/ROMassets/queries/logs/screens/saves stayPRIVATE; noexport/push/kit.
+
+
+2026-12-06 NORTH HUT ROOF APPROACH VERIFIED THROUGH ORIGINAL INPUT.
+P16 uses the original raised north sand and full air stick. It reaches a
+sampled rootY640.109 but arrives at the roof edge too late during descent;
+roof target remains unreached. Muted exit0/errors0, no deaths and all four
+isolated save/backup files unchanged. This is a failed route, not proof of a
+physics/collision bug. The failed observations remain private.
+
+P17 changes ONLY waypoint10 from5500/1600 to5500/1750. The same compiled
+3704304D2EB9F25546BA65907B1E4EF3DAF00695B9239ADA4D699955E19EC04D executes
+ordinary inputs. All755 samples through3770 match P16 across14 movement,
+control/input and credit fields. P16 also preserves the earlier western
+approach through3505. First ten waypoint outcomes are identical. Original
+backflip launches3927, sampled grounded roof begins3970, roof target11
+completes4025. Mario remains neutral, grounded and in normal Wait/control
+for361 samples4200..6000 at(5494.871,600.001465,2229.951). The height offset
+is original fixed-point collision rounding; the verifier permits less than
+one world unit. No placement or mission override. No deaths,31Stars unchanged,
+all four seed save/backup payloads byte-identical, muted output/errors0 and
+normal exit0. All20 independent acceptance checks pass. Frame4500 inspected
+and shown in chat. Original player physics, scene KCL and actor behavior
+are unchanged; only the opt-in replay input driver was extended.
+
+Build/four focused technical checks and fresh compiled native-data audit PASS.
+The separate clock investigation now has an instrumented pass and10/10 standard
+focused checks, without relaxed limits or a scheduler change. Its earlier two
+failures remain an unresolved intermittent issue; see native-scene-clock-
+observations-2026-12-06.txt. No new72-test pass is claimed for this checkpoint.
+
+This accepts the hut roof route/support only. Original Shell/Feather pickups,
+flight/shell crossing, remaining pillar contacts, full pyramid opening/event,
+entrance transition and course reset remain unverified. No F install or new
+public build kit is established. Private proof pyramid-roof-north-p17-
+verification-20261206.json and failed P16 observations stay local.

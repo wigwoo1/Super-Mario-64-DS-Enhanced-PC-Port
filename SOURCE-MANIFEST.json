@@ -7295,8 +7295,8 @@
     },
     {
       "path": "port/docs/native-pyramid-mechanism-2026-12-06.txt",
-      "sha256": "fa3f956d9178e2f4f36045c7dca125f7f99fbee0a4c4059859ea609d4bf33c93",
-      "bytes": 9074
+      "sha256": "6b3adff0c81214493cbf8e477880b699fdc08b252aeff044e362f5e550da6e21",
+      "bytes": 11303
     },
     {
       "path": "port/docs/native-question-block-ambient-regression-2026-10-27.txt",
@@ -7397,6 +7397,11 @@
       "path": "port/docs/native-scene-clock-camera-2026-10-20.txt",
       "sha256": "12271008f063d06e42d5a0a76c3eece9d5c76a1ef9028caa08802e01f153e0d9",
       "bytes": 5306
+    },
+    {
+      "path": "port/docs/native-scene-clock-observations-2026-12-06.txt",
+      "sha256": "40e14046f7940f7d052517e6f8814c1874a6eca7a901927f8e4be4450b4eb64e",
+      "bytes": 2062
     },
     {
       "path": "port/docs/native-scuttlebug-2026-12-02.txt",
@@ -7800,8 +7805,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "b34fd53d00317a4523be37ee26f9e610593134b97053dfa66c23ad0c7152d155",
-      "bytes": 49812
+      "sha256": "b2002407b20b2a2db1d65186611eb5fba474f5b68adb29c9944ae94440202c66",
+      "bytes": 50009
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8430,8 +8435,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "41e6a21dda88cd42956ad6dd21541bf67ca2626b5f5073af73c35b52ee3a1be9",
-      "bytes": 1033222
+      "sha256": "cc8e2bbdc192f535ef49abc8478fbbad31886f6348764f704a988ca50bd14b2a",
+      "bytes": 1035929
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9065,8 +9070,8 @@
     },
     {
       "path": "port/tests/smoke_scene_clock.cpp",
-      "sha256": "b904d81591de734119e15190d4426ceaf4f6162d99966da6cf9bd7f7589207cd",
-      "bytes": 3863
+      "sha256": "4ef5ea050edbf27300f0f6387c908cce78271fbf3001a207777e6010fcfa96bb",
+      "bytes": 5942
     },
     {
       "path": "port/tests/smoke_screen_layout.cpp",
