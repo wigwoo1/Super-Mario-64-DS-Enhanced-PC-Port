@@ -1018,6 +1018,7 @@ def main():
             ('pc_pyramid_top_profile','daObjDlPyramid_c_classInit',24,0x02113804),
             ('pc_pyramid_trigger_profile','daObjDlPyramidDummy_c_classInit',24,0x02113820),
             ('pc_pyramid_lift_profile','daDpLift_c_classInit',25,0x021139b0),
+            ('pc_eyerok_profile','daIwante_c_classInit',66,0x0211ad40),
             ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),
             ('pc_battlefield_seesaw_profile','daObjSeesaw_c_classInit_BOMB_SEESAW',95,0x02137484),
             ('pc_dark_world_seesaw_profile','daObjSeesaw_c_classInit_KM1_SEESAW',95,0x021373f8),

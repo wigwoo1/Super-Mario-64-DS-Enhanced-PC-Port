@@ -28,7 +28,15 @@ descent now has selected native DP_LIFT actor88 acceptance: original player
 contact, shake, supported descent and settlement at Y128 pass in a muted
 prepared replay. Cage dismount, breaking the original brick barrier and the
 original interior room transition also pass selected prepared-input checks.
-Course reset, further interior traversal and the boss/reward remain unverified.
+Original course re-entry resets the opening event, closed top and four pillar
+triggers in the same running process. A second elevator ride/reset remains
+unverified. The original native Eyerok controller and both hands now initialize;
+selected prepared-input tests reach its introduction and damage/defeat one
+hand with three ordinary Mario punches. The full fight is still diagnostic:
+the earlier pilot fell into the arena pit, and a later counter test damages
+the remaining hand once without completing the fight. Final dialogue, Star
+collection, saving, duplicate credit and encounter reset remain unverified.
+See `port/docs/native-eyerok-2026-12-06.txt` for the separate build/test scopes.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-docks-shutter-2026-12-06.txt`,
 `port/docs/native-swim-health-receiver-2026-12-06.txt`, and

@@ -956,6 +956,8 @@ extern "C" void *daObjWlPolelift_c_classInit();
 static PcNativeActorProfile pc_docks_polelift_profile = {
     (void *)&daObjWlPolelift_c_classInit,89,250,0,0,0x400000,0x1000000,0x1000000
 };
+extern "C" void *daIwante_c_classInit();
+static PcNativeActorProfile pc_eyerok_profile = {(void *)&daIwante_c_classInit,176,99,0,409600,409600,16777216,13107200};
 extern "C" void *daDpLift_c_classInit();
 static PcNativeActorProfile pc_pyramid_lift_profile = {(void *)&daDpLift_c_classInit,88,247,0,0,2867200,11468800,4915200};
 extern "C" void *daObjDlPyramid_c_classInit();
@@ -1313,6 +1315,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[85] = &pc_pyramid_top_profile;
     data_020a4bb8_storage[86] = &pc_pyramid_trigger_profile;
     data_020a4bb8_storage[88] = &pc_pyramid_lift_profile;
+    data_020a4bb8_storage[176] = &pc_eyerok_profile;
     data_020a4bb8_storage[91] = &pc_docks_shutter_profile;
     data_020a4bb8_storage[28] = &pc_hs_seesaw_profile;
     data_020a4bb8_storage[29] = &pc_updown_lift_profile;

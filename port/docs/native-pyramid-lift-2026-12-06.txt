@@ -70,3 +70,48 @@ build/four technical checks/10scoped checks pass. No scene/area/position writes
 are performed by the replay. Screenshot10000 shows the new map/room corridor;
 Mario is partly occluded at the stair edge, so further descent/rendering there
 is not accepted. Original ExitCourse/re-entry reset, boss/reward remainOPEN.
+
+P49 original Exit Course VERIFIED, December6
+The unchanged P48 executable repeats the prepared summit/lift/brick/room route.
+The existing lifecycle input helper requests the original pause Exit Course
+at10600 from interior17; original castle lobby2 returns at10949. All later
+sampled rows11200..12000 show normal grounded controlled Wait at(-1000,-40,692).
+The 31-Star total and all eight isolated save files remain unchanged.12000
+mutedframes exit0/audioerrors0/outputmuted1/nonzerooutput0;8scoped checks pass.
+Screenshot11800 shows Mario back in the lobby. No native code/build change;
+this run reuses P48 and its four passing focused technical tests.
+Same-process course re-entry/reset remains unverified. A static-KCL route
+candidate is planning evidence only until actual doors/wall/selector work.
+No F install/new kit/release; private runtime evidence remains local.
+
+P50 original castle/basement approach VERIFIED, December6
+The unchanged P48 build repeats P49 through ExitCourse (2121 sampled prefix
+rows match through10600), then follows the original lobby/basement doors and
+a collision-reviewed route to Shifting Sand Land's wall. All137waypoints pass;
+last(-2850,-1400)18851, route complete18852. All101samples19000..19500 show
+normal grounded controlled Wait near(-2850.3,-1150,-1387.1), safely in front of
+the wall.31Stars/all8isolated saves unchanged;19500mutedframes exit0/errors0/
+zeroaudible,10scoped checks pass. Screenshot19500 shows the entrance alcove.
+This proves the return approach, not wall crossing/selector/re-entry/reset.
+Next use the original jump/entrance controls without changing the proven path.
+No new native code/build/kit/release/Finstall; runtime evidence stays private.
+
+P51 same-process original course re-entry/exterior reset VERIFIED, December6
+Preserve all3771sampled P50 prefix rows through18850 across10movement/input/
+state fields. Append only ordinary neutral-jump mode2 input toward the SSL
+wall. Actual original Jump is sampled18980, then original wall/selector entry
+returns level16 at19336. Original Event0xE is clear and a new top85 is present
+with count0. Census21000 records fresh topUID293 and four triggerUID294..297
+(initial top11/triggers12..15). All300later top samples retain original closed
+state0/count0; all601player samples20000..23000 are normal grounded controlled
+Wait.31Stars and all8isolated saves unchanged.23000mutedframes exit0/audioerrors0/
+outputmuted1/nonzerooutput0;13scoped checks pass. No native code change/new
+compile; unchanged P48 executable/four focused technical checks are reused.
+The first ad-hoc proof reader required13CSV columns, but the actual platform
+header/rows have12; correcting that reader verifies the original state data.
+Screenshot20500 shows Mario safely back at SSL spawn; the summit is distant,
+so this is not close-up visual acceptance. Second opening/summit ride/elevator
+reset, remaining interior actors and Eyerok/reward remain OPEN. Next major
+native actor is Eyerok176, original implementation Eyerok/daIwante_c in ov066;
+its controller placement is interior17 area1 at(0,-1500,-3200),param0x4000.
+No F install/new kit/release. Private runtime evidence/data remain local.

@@ -1,0 +1,163 @@
+NATIVE EYEROK / IWANTE176 - 2026-12-06
+Status: PARTIALLY VERIFIED. Native build/data profile, original introduction,
+three ordinary punch hits and one-hand defeat pass selected prepared tests.
+The remaining hand/full fight and Star reward are not accepted.
+Chronological checkpoints below retain earlier failures and pending scopes.
+Original src/actors/Eyerok.cpp and include/Eyerok.h remain unchanged. The
+native host adapter registers original ov066 profile0211ad40/factory0211a370,
+priorities176/99, flags0 and original clip fields. Typed factory/destructor
+retain actor0x874 and second collider0x674. The adapter defers22original file
+handles until InitResources, retains all19states, and translates the38original
+zero-adjust handler records into native receiver calls with original8-byte
+slots/16-byte state descriptors. It reads those records from the local ROM;
+generated code/data stay private. Five original ov025 CLPS blocks retain full
+16-byte header/entry extents. The original mesh callback veneer is retained.
+HugeLandingDust uses the native actor member; gated read-only observations
+report part/state/hit points/phase/timer and render-probe scope.
+
+E1 compiled but link failed on native destructor/dust/data references. E2
+resolved data, but two stale-code references remained because the new adapter
+was absent from CMake dependencies. E3 registers both configure dependencies,
+regenerates the actor, links successfully and passes four focused CTests and
+the native data/profile audit (zero unknown linked-data symbols). Earlier
+E1 wrapper incorrectly treated negative tool exit as success and ran technical
+tests after failed link; those tests are not Eyerok build acceptance. E2/E3
+wrapper now rejects every nonzero exit. E3 is the accepted build checkpoint.
+E3 executable SHA256085d5d9a2d6f76e6684bc2fc666d5f1f0157f6f06ef24f55294cea2493dcaeaa.
+
+The original scene placement is controller part0, interior17/area1 at
+(0,-1500,-3200), param0x4000. Hands are spawned by original InitResources.
+No direct actor spawn, event/phase/hit-point/reward writes are added by QA.
+Prepared summit-entry runtime E4 is in progress; do not claim initialization,
+rendering, fight, damage, dialogue, defeat, Star pickup, saving, duplicate
+credit or course reset until separately verified. No F install/new kit/release.
+Expanded closure requires reviewed symbol-only metadata and fresh-folder
+reconstruction/runtime acceptance before a ROM-free kit can be released.
+Private executable/ROM/assets/generated data/saves/logs/screens stay local.
+
+E4 original summit-entry runtime COMPLETE: controllerUID165/param0x4000 and
+original-spawned hands166/167 param1/2 alive at census10000. All1555sampled
+prefix rows through7770 match previous P48 across7movement/input/state fields.
+Original summit, elevator descent, cage dismount, brick attack and room change
+still reach normal controlled grounded Wait in area1 beyond the doorway.
+101later player rows10000..10500 preserve control;31Stars/all8isolated saves
+unchanged.10500mutedframes exit0/audioerrors0/outputmuted1/nonzerooutput0.
+11scoped build/runtime checks pass. Screenshot10000 remains in the entrance
+corridor with stair-edge occlusion; it does not show Eyerok or establish visual
+or combat acceptance. Continue ordinary walking down the stairs into the arena
+and test the original encounter/dialogue. Defeat, reward, saving/duplicate
+credit and actor reset still require separate acceptance. No F/kit/release.
+
+E5/E6 original arena approach and introduction - December6
+Opt-in QA continuation starts only at10000 after the preserved elevator/brick/
+room route. Static floor inspection suggested a descending centerline; actual
+E5 ordinary walking reaches the arena floor atY-1499.5 but stops OnWall near
+z-3068.9 at the authored raised platform. It never starts the encounter. Retain
+this failed direct-walk approach; it is not a game collision defect.2000sampled
+prefix rows before10000 match E4;12500mutedframes exit0/errors0/31Stars/all8saves
+unchanged. Screenshot10500 shows the real raised platform.
+E6 adds one ordinary Jump press when that OnWall state is reached, then keeps
+the existing forward input. Original platform jump is requested10685; original
+St_Jump_Main occurs.2137sampled prefix rows through10680 match E5 across8fields.
+The hands rise, original message0xb8 appears, normal advance presses clear it,
+and original Talk->Walk transition11078 restores player control. Native hand
+phase samples cover1/2/4, both hands move vertically (12/11 distinct sampled
+heights after10700). Screens11000/11500 show the dialogue and textured hands.
+The pilot later pushes a central platform nearz-3414; this is not a combat
+success. All later player rows11200..13000 retain ground/control,31Stars and
+all8isolated saves unchanged.13000mutedframes exit0/errors0/outputmuted1/
+nonzerooutput0. Build/four focused CTests/data-profile audit plus13scopedchecks
+pass. Current private EXE003765ec16e41d7199e58a90013c4e11cb9130f510df5648dbac2a9e9b7f0b04.
+NEXT move away from the central platform after the original dialogue, then
+observe the original attack windows and test damage/defeat/reward. No original
+boss state, health, position, physics, collision or reward rule was changed.
+Full visual/audio fidelity, combat, defeat, Star/save/duplicatecredit/reset
+remain OPEN. No F install/new kit/release; evidence remains private.
+
+E7 first reactive combat pilot FAILED, December6
+The opt-in pilot reads original phase/vulnerability flags, moves clear of the
+plinth after dialogue, approaches a live exposed eye and requests normal Attack
+only from stationary Wait. Extra read-only observations include cylinder flags,
+world position, animation frame and substate. No boss state/outcome is written.
+Retreat succeeds11209 near(2.7,-2889.5). Original phases1..8 occur, including23
+sampled vulnerable hand rows, but the central staging point is too distant for
+the short exposed window: no punch is requested and both hands retain3HP.
+Mario is crushed and returns to castle exterior1.16000mutedframes exit0/
+errors0/outputmuted1/nonzerooutput0;31Stars/all8isolated saves unchanged. This
+is a failed combat test, not verified damage or victory. Screenshot11800 shows
+textured hands, including an open eye, while Mario has lost health.
+Original pattern4 deliberately persists while the player stays beyondZ-3154;
+retreat allows different original patterns. Its earlier repetition was not a
+proven AI defect. E8 shortens the next approach using a staging point in front
+of hand1 nearZ-3000, filters distant exposed targets and brakes nearer the eye.
+E8 builds/four focused CTests/native-data audit pass; runtime currently pending.
+Do not claim damage, defeat, reward, full visual/audio fidelity or reset.
+
+E8 closer hand-side staging FAILED to produce damage, December6
+Same original summit/introduction route repeats:2216sampled player/input rows
+through11075 match E7. The shorter staging point keeps Mario alive in arena17
+through16000 and native phases1/2/3/4/5/8 occur. Private read-only window analysis
+finds21 exposed-eye windows, but no punch request or post-introduction punch
+state; both hands retain3HP. Sampled closest distances during early left-eye
+windows remain292.9..319.1units while Mario is still walking. Thus the native
+hit callback has not been exercised; do not label this a proven damage bug.
+16000mutedframes exit0/errors0/outputmuted1/nonzerooutput0;31Stars/all8isolated
+saves unchanged. Screenshot11800 shows live attack effects and a textured open
+eye on the other hand, with Mario in the arena. No visual/audio fidelity claim.
+Two focused combat approaches have failed. Next inspect the original wind-up/
+open state timing and the pilot's travel/braking/Wait requirements before
+another input change. No further speculative parameter changes in this pass.
+A possible source-level concern is that OnWall reach gating becomes false
+again in Wait when distance remains above180; this requires actual trace
+confirmation, not an assumed fix. Native damage/defeat/reward/save/reset open.
+No new source build this review: E8 uses the previous build/four focused CTests
+and data audit. No F install/new kit/release; private evidence remains local.
+
+E9 original punch damage and one-hand defeat VERIFIED, December6
+Read-only E8/source comparison showed the stationary pattern5 hand opens for
+about60render ticks before arming. The old pilot wasted that wind-up and began
+travel only once armed. Original Mario punch is active on animationframes5..7;
+its cylinder center offset80/radius60 against the eye radius100 gives a240unit
+horizontal limit. E9 approaches during original pattern5/substate2 opening,
+retains braking intent across input states and requests Attack only when the
+eye is armed, Mario is grounded/stationary Wait and inside240. Boss code,
+health, animation timing, geometry and rewards remain unchanged.
+2245sampled E8 prefix rows through11220 match7movement/input/state fields.
+Normal punch requests11287/11685/12083 occur at distances226.3/228.8/228.8,
+small facing errors-28/110/111. Actual St_PunchKick_Main is observed; hand1
+UID166 HP decreases3->2 at11310,2->1 at11700,1->0 at12100. The0HP state pointer
+matches the original defeat descriptor b07c after accounting for module rebase
+using initial rise descriptor b05c. This verifies the original native hit and
+one-hand defeat path, not a complete boss victory. Other handUID167 remains3HP.
+Full fight FAILS: the remaining hand enters original pattern9 charge. While
+the pilot crosses toward its staging point, the hand moves at original55units/
+gameframe from(403,-3374) to(-980,-2788). Mario is displaced left, loses arena
+floor support nearX-997 and enters original DeadPit around12300, then exterior1.
+Initial commentary called this crushing; actual state/position trace corrected
+that to sideways displacement/pit fall. No full boss or Star reward acceptance.
+16000mutedframes exit0/errors0/outputmuted1/nonzerooutput0;31Stars/all8isolated
+saves unchanged. Build/four focused CTests/native-data audit and14 scoped
+observations pass. Private E9 EXE d5c660df3143008a885b878f2a2cf079c70f6b4a3e1e6579355107ae06d6ebbd.
+Screenshot11800 shows the ongoing test after successful hits, not the later
+full-fight failure. NEXT preserve these three hits, then avoid/counter the
+remaining hand's original charge and test its damage/defeat/reward. Full visual/
+audio fidelity, final dialogue/Star/save/duplicatecredit/reset remain OPEN.
+No F install/new kit/release. Private evidence remains local.
+
+E10 remaining-hand counter source checkpoint, December6
+The latest source adds an opt-in input-only counter after the first hand is
+defeated, plus a read-only hit event in the native adapter. It holds the proven
+floor position and turns/punches using normal controls; it does not write boss
+health, phase, position or reward. Build/link, four focused technical CTests
+(input, replay path, collision veneer, stage layout) and original-data/profile
+audit pass. Private E10 EXE SHA256
+3cec6aedb066e2223df21ad51e52d54f16bc82111feb5c5774a075ba0e97d668.
+An already-completed16000-frame muted source test exits0 with audioerrors0 and
+nonzero submitted output0. Exact native hit events record hand1 HP2/1/0 at
+11302/11700/12098 and one hit on hand2 at12184, leaving it at2HP. Later trace
+still shows the surviving hand; no complete victory or Star acceptance.
+This limited log review does not replace screenshot/save/prefix acceptance of
+E10. Earlier E9 acceptance remains scoped to that build. Full combat, final
+dialogue, Star collection/save/duplicate credit/reset and visual/audio fidelity
+remain OPEN. No fresh-folder reconstruction, downloadable kit, F install or
+stable promotion accompanies this source-only diagnostic checkpoint.

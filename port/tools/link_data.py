@@ -215,6 +215,8 @@ def records(root: pathlib.Path):
             if module == "ov026" and row["address"] == 0x02113a9c:
                 # Complete three-word offset; the +4 interior label is not an extent.
                 row["size"] = 12
+            if module == "ov025" and row["address"] in (0x02112c08,0x02112c88,0x02112ca8,0x02112cc8,0x02112d48):
+                row["size"] = 16
             if module == "ov025" and row["address"] == 0x02112d08:
                 row["size"] = 16
             if module == "ov024" and row["address"] == 0x021129f0:
@@ -402,6 +404,7 @@ def main() -> int:
     external_names['_data_ov026_02112f74'] = 'data_ov026_02112f74'
     external_names['_data_ov024_021129f0'] = 'data_ov024_021129f0'
     external_names['_data_ov025_02112d08'] = 'data_ov025_02112d08'
+    external_names.update({'_'+name:name for name in ('data_ov066_0211ae00','data_ov066_0211ae04','data_ov066_0211ae08','data_ov066_0211ae0c','data_ov066_0211ae10','data_ov066_0211abe0','data_ov066_0211abe4','data_ov066_0211ad18','data_ov025_02112c08','data_ov025_02112c88','data_ov025_02112ca8','data_ov025_02112cc8','data_ov025_02112d48')})
     from chief_chilly_host import ICE_SURFACES
     external_names.update({'_' + name: name for name in ICE_SURFACES})
     external_names['_data_ov073_02123040'] = 'data_ov073_02123040'

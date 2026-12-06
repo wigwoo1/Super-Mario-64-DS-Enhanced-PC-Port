@@ -39,7 +39,7 @@ DEFAULT_ROOTS = ("daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_
                  "daObjSeesaw_c_classInit_KM3_YOKOSEESAW",
                  "daObjSeesaw_c_classInit_KM3_SEESAW",
                  "daObjKm3_Kurumajiku_c_classInit", "daObjKm3_Kuruma_c_classInit",
-                 "daDpLift_c_classInit", "daObjDlPyramid_c_classInit", "daObjDlPyramidDummy_c_classInit", "daObjWlPolelift_c_classInit", "daObjWlKoopaShutter_c_classInit", "daObjSeesaw_c_classInit_SEESAW", "daObjSeesaw_c_classInit_BOMB_SEESAW",
+                 "daIwante_c_classInit", "daDpLift_c_classInit", "daObjDlPyramid_c_classInit", "daObjDlPyramidDummy_c_classInit", "daObjWlPolelift_c_classInit", "daObjWlKoopaShutter_c_classInit", "daObjSeesaw_c_classInit_SEESAW", "daObjSeesaw_c_classInit_BOMB_SEESAW",
                  "daObjSeesaw_c_classInit_RC_SEESAW",
                  "daObjKm1_Dorifu_c_classInit", "daObjKm3_Dorifu_c_classInit",
                  "daLinelift2_c_classInit_KM2_SUSUMU", "daLinelift2_c_classInit_KM3_LIFT",
@@ -543,6 +543,10 @@ def main() -> int:
                 if path.name=='daObjDlPyramid_c.cpp':
                     import pyramid_host
                     transformed=pyramid_host.transform(transformed)
+                if path.name=='Eyerok.cpp':
+                    import eyerok_host
+                    transformed=eyerok_host.transform(root,transformed)
+
                 if path.name=='daDpLift_c.cpp':
                     import pyramid_host
                     transformed=pyramid_host.transform_lift(transformed)

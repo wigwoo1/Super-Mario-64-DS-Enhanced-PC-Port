@@ -7,6 +7,8 @@
 #include "ntr/input.h"
 #include "dFader_c.h"
 #include "dActor_c.h"
+#include "Eyerok.h"
+extern "C" unsigned char data_ov066_0211ae04;
 #include "Player.h"
 #include "daTrs_c.h"
 #include "dBgPi.h"
@@ -5025,7 +5027,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const auto tick=ntr::rt_frame();
         const char *state=player?pc_player_state_name(player):"none";
         if(player && player->aliveState==1 && level==17 && std::getenv("SM64DS_PC_TEST_PYRAMID_SUMMIT_ROUTE") && tick>=9000) {
-            const double target_z=player->mPosZ/4096.0<-800.0?-1200.0:-900.0;
+            const bool eyerok_approach=std::getenv("SM64DS_PC_TEST_EYEROK_APPROACH") && tick>=10000;
+            const double target_z=eyerok_approach?-3650.0:(player->mPosZ/4096.0<-800.0?-1200.0:-900.0);
             const double dx=-player->mPosX/4096.0,dz=target_z-player->mPosZ/4096.0;
             int16_t exit_sx=0,exit_sy=0;
             static uint64_t cage_jump_at=0;
@@ -5035,7 +5038,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 std::fprintf(stderr,"[native pyramid cage exit] event=jump tick=%llu pos=%.1f,%.1f,%.1f\n",
                     static_cast<unsigned long long>(tick),player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0);
             }
-            if(player->mPosZ/4096.0>-1150.0 && !player->mIsNoControl && !player->mIsControlDisabled) {
+            if(player->mPosZ/4096.0>(eyerok_approach?-3550.0:-1150.0) && !player->mIsNoControl && !player->mIsControlDisabled) {
                 const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
                 exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
                 exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
@@ -5043,6 +5046,17 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(tick%60==0)std::fprintf(stderr,"[native pyramid cage exit] tick=%llu pos=%.1f,%.1f,%.1f state=%s air=%u\n",
                 static_cast<unsigned long long>(tick),player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0,state,unsigned(player->mIsAirborne));
             uint16_t exit_buttons=cage_jump_at && tick-cage_jump_at<36?2:0;
+            if(eyerok_approach && player->mIsNoControl && tick%30<3)exit_buttons=1;
+            static uint64_t arena_jump_at=0;
+            if(eyerok_approach && !arena_jump_at && !player->mIsAirborne &&
+               player->mPosY<-1000*4096 && player->mPosZ<-2900*4096 &&
+               !std::strcmp(state,"St_OnWall_Main")) {
+                arena_jump_at=tick;
+                std::fprintf(stderr,"[native Eyerok approach] event=platform-jump tick=%llu pos=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ);
+            }
+            if(arena_jump_at && tick-arena_jump_at<36)exit_buttons=2;
+
             dActor_c *exit_brick=nullptr;
             for(auto *candidate=dActor_c::FindWithActorID(16,nullptr);candidate;
                 candidate=dActor_c::FindWithActorID(16,candidate)) {
@@ -5058,6 +5072,114 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
                 if(brick_attack_at && tick-brick_attack_at<3)exit_buttons=1;
                 if(brick_attack_at && tick>=brick_attack_retry)brick_attack_at=0;
+            }
+            // Input-only fight pilot: clear the plinth before approaching
+            // a live, vulnerable eye. Read the original state; never alter it.
+            if(eyerok_approach && data_ov066_0211ae04>=3 &&
+               !player->mIsNoControl && !player->mIsControlDisabled) {
+                static bool combat_clear=false;
+                static uint64_t punch_at=0,punch_retry=0;
+                const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                double tx=-396,tz=-3000;
+                for(auto *actor=dActor_c::FindWithActorID(176,nullptr);actor;
+                    actor=dActor_c::FindWithActorID(176,actor)) {
+                    auto *hand=static_cast<Eyerok *>(actor);
+                    if(hand->aliveState==1 && hand->mPartIdx==1 && hand->mHitPoints>0){tx=hand->mPosX/4096.0;break;}
+                    if(hand->aliveState==1 && hand->mPartIdx==2 && hand->mHitPoints>0)tx=hand->mPosX/4096.0;
+                }
+                Eyerok *target=nullptr;
+                if(!combat_clear && std::hypot(px-tx,pz-tz)<45 && !player->mIsAirborne) {
+                    combat_clear=true;
+                    std::fprintf(stderr,"[native Eyerok combat] event=clear tick=%llu pos=%.1f,%.1f\n",
+                        static_cast<unsigned long long>(tick),px,pz);
+                }
+                // Pattern 5 substate 2 is the stationary hand opening its
+                // palm. Approach during that original animation, rather than
+                // wasting the short armed window on travel from the safe band.
+                static unsigned braking_target=0;
+                static bool braking=false;
+                double nearest=1e30;
+                if(combat_clear && data_ov066_0211ae04==5)
+                  for(auto *actor=dActor_c::FindWithActorID(176,nullptr);actor;
+                    actor=dActor_c::FindWithActorID(176,actor)) {
+                    auto *hand=static_cast<Eyerok *>(actor);
+                    if(hand->aliveState!=1 || hand->mPartIdx<1 || hand->mPartIdx>2 ||
+                       hand->mHitPoints<=0 || hand->mSubState!=2 ||
+                       hand->mVertSpeed!=0 || std::abs(hand->mPosY-player->mPosY)>320*4096)continue;
+                    const double d=std::hypot(hand->mdCcAcPos_c.pos.x/4096.0-px,hand->mdCcAcPos_c.pos.z/4096.0-pz);
+                    if(d<500 && d<nearest){nearest=d;target=hand;}
+                }
+                if(target){tx=target->mdCcAcPos_c.pos.x/4096.0;tz=target->mdCcAcPos_c.pos.z/4096.0;}
+                const double delta_x=tx-px,delta_z=tz-pz,distance=std::hypot(delta_x,delta_z);
+                const bool armed=target && (target->mdCcAcPos_c.vulnFlags&0x40);
+                const double speed=std::abs(player->mHorzSpeed)/4096.0;
+                if(braking_target!=(target?target->uniqueID:0)) {
+                    braking_target=target?target->uniqueID:0;braking=false;
+                }
+                // Original Mario punch: offset80 + radius60, against this
+                // eye's radius100. Stop inside240, with margin for rounding.
+                // Retain the brake across OnWall -> Wait, which otherwise
+                // loses the old state-dependent reach predicate.
+                if(target && distance<=220.0+speed*speed/(2*.5)+speed)braking=true;
+                if(target && braking && speed==0 && !std::strcmp(state,"St_Wait_Main") && distance>235)braking=false;
+                exit_sx=exit_sy=0;exit_buttons=0;
+                if((!target && distance>45) || (target && !braking)) {
+                    const double angle=std::atan2(delta_x,delta_z)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                    exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
+                    exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
+                }
+                if(armed && braking && distance<240 && !player->mIsAirborne && !player->mHorzSpeed &&
+                   !std::strcmp(state,"St_Wait_Main") && tick>=punch_retry) {
+                    punch_at=tick;punch_retry=tick+45;
+                    const int aim_error=static_cast<int16_t>(int(std::atan2(delta_x,delta_z)*65536.0/6.283185307179586)-player->mAngleY);
+                    std::fprintf(stderr,"[native Eyerok combat] event=punch tick=%llu uid=%u hp=%d distance=%.1f aim=%d eye=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),target->uniqueID,int(target->mHitPoints),distance,aim_error,
+                        target->mdCcAcPos_c.pos.x,target->mdCcAcPos_c.pos.y,target->mdCcAcPos_c.pos.z);
+                }
+                if(punch_at && tick-punch_at<3)exit_buttons=1;
+                if(target && tick%10==0)std::fprintf(stderr,"[native Eyerok timing] tick=%llu uid=%u frame=%d armed=%d brake=%d distance=%.1f speed=%.2f state=%s\n",
+                    static_cast<unsigned long long>(tick),target->uniqueID,int(target->mBlendModelAnim.currFrame),int(armed),int(braking),distance,speed,state);
+                // With one hand gone, hold the proven floor position. The
+                // surviving hand's phase9 eye approaches at55 units/game tick;
+                // turn during wind-up, then counter before its mesh reaches us.
+                Eyerok *last_hand=nullptr;
+                unsigned live_hands=0;
+                for(auto *actor=dActor_c::FindWithActorID(176,nullptr);actor;
+                    actor=dActor_c::FindWithActorID(176,actor)) {
+                    auto *hand=static_cast<Eyerok *>(actor);
+                    if(hand->aliveState==1 && hand->mPartIdx>=1 && hand->mPartIdx<=2 && hand->mHitPoints>0) {
+                        ++live_hands;last_hand=hand;
+                    }
+                }
+                if(live_hands==1) {
+                    exit_sx=exit_sy=0;exit_buttons=0;
+                    const double ex=last_hand->mdCcAcPos_c.pos.x/4096.0-px;
+                    const double ez=last_hand->mdCcAcPos_c.pos.z/4096.0-pz;
+                    const double range=std::hypot(ex,ez);
+                    const double heading=std::atan2(ex,ez);
+                    const int aim=static_cast<int16_t>(int(heading*65536.0/6.283185307179586)-player->mAngleY);
+                    const bool charge=data_ov066_0211ae04==9 && last_hand->mSubState==1;
+                    const bool charge_armed=last_hand->mdCcAcPos_c.vulnFlags&0x40;
+                    if(charge && !charge_armed && std::abs(aim)>0x800 &&
+                       (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))) {
+                        const double angle=heading-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                        exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
+                        exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
+                    }
+                    if(charge && charge_armed && range<700 && range>350 &&
+                       std::abs(aim)<0x2000 && !player->mIsAirborne && !player->mHorzSpeed &&
+                       !std::strcmp(state,"St_Wait_Main") && tick>=punch_retry) {
+                        punch_at=tick;punch_retry=tick+45;
+                        std::fprintf(stderr,"[native Eyerok counter] event=punch tick=%llu uid=%u hp=%d range=%.1f aim=%d\n",
+                            static_cast<unsigned long long>(tick),last_hand->uniqueID,int(last_hand->mHitPoints),range,aim);
+                    }
+                    if(punch_at && tick-punch_at<3)exit_buttons=1;
+                    if(tick%10==0)std::fprintf(stderr,"[native Eyerok counter] tick=%llu uid=%u sub=%d work=%d frame=%d armed=%d range=%.1f aim=%d speed=%.2f state=%s\n",
+                        static_cast<unsigned long long>(tick),last_hand->uniqueID,int(last_hand->mSubState),int(last_hand->mStateWork1),
+                        int(last_hand->mBlendModelAnim.currFrame),int(charge_armed),range,aim,speed,state);
+                }
+                if(tick%60==0)std::fprintf(stderr,"[native Eyerok combat] tick=%llu clear=%d target=%u distance=%.1f state=%s\n",
+                    static_cast<unsigned long long>(tick),int(combat_clear),target?target->uniqueID:0,distance,state);
             }
             ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
             return true;

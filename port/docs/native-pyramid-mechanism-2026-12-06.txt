@@ -2,8 +2,9 @@ NATIVE SHIFTING SAND LAND PYRAMID â€” 2026-12-06
 Status: PARTIALLY VERIFIED. Four original contacts/opening/Event0xE and summit
 entry into level17 pass prepared-input checks. Native DP_LIFT88 now passes
 selected supported descent/settlement checks. Cage dismount, original brick
-breaking and the interior room change pass selected checks. Course reset,
-further interior traversal and boss/reward remain open. See native-pyramid-lift-2026-12-06.txt.
+breaking and the interior room change pass selected checks. Original course
+re-entry/exterior reset now passes P51; second opening/elevator reset, further
+interior traversal and boss/reward remain open. See native-pyramid-lift-2026-12-06.txt.
 The chronological checkpoints below retain earlier limitations/failures.
 Registered top85 and four required trigger86 instances using original ov024
 profiles/factories. Native adapter defers model1501/collision1502 handles until

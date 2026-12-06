@@ -6255,18 +6255,18 @@
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "46c3bcfbbaf329968d9e8c9fe400ce40c0d815e63fe16d7a80cfd4b7a5726639",
-      "bytes": 258510
+      "sha256": "c9ef345dd6182122e00d480b80adae13bf0761bf85568f16c787aa8942f141ef",
+      "bytes": 259196
     },
     {
       "path": "port/build-support/README.md",
-      "sha256": "a95e09076255f11fdc0c14c1e76ff55693a1d9777c8d613ba9d835f443da817a",
-      "bytes": 1106
+      "sha256": "21fd5107f7e22cd830dc5605be601f58e4fef8d83ec646b3144f3deb3b78fcbe",
+      "bytes": 1287
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "a3a662fb3ecb3acfa111b7278d7c73acfc1da7f6fa83dd1672e2d3ed0d39679d",
-      "bytes": 97430
+      "sha256": "b5d821192791aff0bcea21d6b62f2224665bf3daf5939e3c35ad1245d4a0bec5",
+      "bytes": 97580
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6914,6 +6914,11 @@
       "bytes": 2825
     },
     {
+      "path": "port/docs/native-eyerok-2026-12-06.txt",
+      "sha256": "fe74397268975db2a6a51b4ee2bb90e77d42552a3db0ee28ec27692f238a47a0",
+      "bytes": 11758
+    },
+    {
       "path": "port/docs/native-falling-block-and-spinning-floor-2026-10-27.txt",
       "sha256": "3f5f6c893b7b38fbccfd4332d945d36aafa4309cf40883242c359a3624fbb4e2",
       "bytes": 6703
@@ -7295,13 +7300,13 @@
     },
     {
       "path": "port/docs/native-pyramid-lift-2026-12-06.txt",
-      "sha256": "7739844f9d1b36212a8938cb0c48fe7a6d94dd396b3c28d51e83938d6370921c",
-      "bytes": 5045
+      "sha256": "40cdf92d736ebc1688ade7f19e5658814bb7dc1cbe1f9e1768eb040c5c771e08",
+      "bytes": 8226
     },
     {
       "path": "port/docs/native-pyramid-mechanism-2026-12-06.txt",
-      "sha256": "0ffb765486986f1c0b9ad1bebadaccfd2c9adfb05673a7f814254a213981b81b",
-      "bytes": 31168
+      "sha256": "7a3581cbefee280636a03a01c88dad64013734f6695347efb610013922dfba08",
+      "bytes": 31241
     },
     {
       "path": "port/docs/native-question-block-ambient-regression-2026-10-27.txt",
@@ -7810,8 +7815,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "7a815fa2649229c30b7c1e0f2aa77791c90a04c13b73939cc0e8ee01ef9d67c9",
-      "bytes": 50663
+      "sha256": "852d72975331b502216e2866b854662a588a2102ef932f83bdfdf0adea57ad00",
+      "bytes": 51276
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7965,8 +7970,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "1ea99caf8d3a94984cefd7bf53974a8f4acc23d0d2defcc06444174ce3195780",
-      "bytes": 87950
+      "sha256": "b4ecb7cc4cfd6c6efe42e9fa1d9878de3819678240ad5bc60805f08fe1035bdc",
+      "bytes": 88166
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8440,8 +8445,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "f4b72d5c8638cc184107db6b90f5657d337ad86a04ca35aac78e0121803e7435",
-      "bytes": 1053237
+      "sha256": "6b4d8477c7d441bc0e4a60b18d502b462432e1578d9e7756602ce776e94bb695",
+      "bytes": 1062241
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9475,8 +9480,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "305fb1864fa639a079730d19409259cb510089b2a61f61d8a4a5d5e431bab689",
-      "bytes": 85361
+      "sha256": "b0f47d22c4d7c3f6795aa6422ebbe27496c4e1e160e1ce4ee6749406748f8aaa",
+      "bytes": 85541
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9640,8 +9645,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "4bac6fe79d41a0622ee998eb961cc89cdadaf4735f2de858ff3a2534ca28a33d",
-      "bytes": 133628
+      "sha256": "6cbcd7ee4606b018cf5b2175dee90a32be20f720993f7edb0bd04b9804ac7aba",
+      "bytes": 133700
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9894,6 +9899,11 @@
       "bytes": 1766
     },
     {
+      "path": "port/tools/eyerok_host.py",
+      "sha256": "c37a55eddd708f5982247a78fa0922ad352c0116fb88f2047c69a405f236ae72",
+      "bytes": 3677
+    },
+    {
       "path": "port/tools/fall_block_host.py",
       "sha256": "25a1f58b829a8a40c13ab54acf785aabce9eced66318c9f4f52017b2522ffbad",
       "bytes": 10584
@@ -10050,8 +10060,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "2a7ef619079652ffcea656dce61e298ef792c355a542c35bd9e79c438543d09d",
-      "bytes": 36935
+      "sha256": "b87406289c3959d95e74967550120422422ca436719d3edc2042636a3c802380",
+      "bytes": 37424
     },
     {
       "path": "port/tools/linkage.py",
