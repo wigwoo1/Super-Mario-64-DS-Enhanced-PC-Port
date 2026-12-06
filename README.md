@@ -21,8 +21,14 @@ native swimming health-call fix, and the pyramid's top/contact actors.
 Selected Docks passage, ordinary hut-roof approach, native Shell pickup and
 four distinct pyramid-pillar contacts pass. The original pyramid top animates
 and removes itself. A fresh muted replay directly observes original Event 0xE
-changing to set before the top actor is removed. Summit entrance transition and
-course reset remain unverified. The nearby Feather pickup is still unverified.
+changing to set before the top actor is removed. The nearby original Feather
+pickup, held-Jump winged launch, flight to the opened summit and original
+transition into the pyramid interior pass prepared-input checks. Interior
+descent now has selected native DP_LIFT actor88 acceptance: original player
+contact, shake, supported descent and settlement at Y128 pass in a muted
+prepared replay. Cage dismount, breaking the original brick barrier and the
+original interior room transition also pass selected prepared-input checks.
+Course reset, further interior traversal and the boss/reward remain unverified.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-docks-shutter-2026-12-06.txt`,
 `port/docs/native-swim-health-receiver-2026-12-06.txt`, and
@@ -343,9 +349,9 @@ compatible ROM and remains an incomplete diagnostic preview.
   abilities, including course exit/re-entry. The separate One-Up, Mega
   Mushroom and Koopa shell block-item tag profiles are linked and ROM-data
   audited. A prepared mission-4 Mega block produced a rendered mushroom that
-  Mario collected; the original growth flag and 3× model scale were verified.
+  Mario collected; the original growth flag and 3Ã— model scale were verified.
   After original Exit Course and painting re-entry, a fresh tagged brick
-  paid out a second Mega Mushroom and Mario grew to 3× again in the selected
+  paid out a second Mega Mushroom and Mario grew to 3Ã— again in the selected
   prepared-save mission-4 replay. Other placements remain unverified.
   Selected One-Up and shell tags spawn beside their bricks in Whomp's Fortress
   and Jolly Roger Bay. A prepared Jolly Roger Bay replay breaks the tagged

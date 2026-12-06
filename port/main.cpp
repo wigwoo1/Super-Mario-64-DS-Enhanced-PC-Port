@@ -5019,6 +5019,51 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if(const char *reentry_route=std::getenv("SM64DS_PC_TEST_LAVA_REENTRY_ROUTE"))route=reentry_route;
     }
     if(!automation || std::strcmp(automation,"1") || !route || !*route)return false;
+    {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        const int level=data_0209f2f8;
+        const auto tick=ntr::rt_frame();
+        const char *state=player?pc_player_state_name(player):"none";
+        if(player && player->aliveState==1 && level==17 && std::getenv("SM64DS_PC_TEST_PYRAMID_SUMMIT_ROUTE") && tick>=9000) {
+            const double target_z=player->mPosZ/4096.0<-800.0?-1200.0:-900.0;
+            const double dx=-player->mPosX/4096.0,dz=target_z-player->mPosZ/4096.0;
+            int16_t exit_sx=0,exit_sy=0;
+            static uint64_t cage_jump_at=0;
+            static uint64_t brick_attack_at=0,brick_attack_retry=0;
+            if(!cage_jump_at && !player->mIsAirborne && !std::strcmp(state,"St_OnWall_Main")) {
+                cage_jump_at=tick;
+                std::fprintf(stderr,"[native pyramid cage exit] event=jump tick=%llu pos=%.1f,%.1f,%.1f\n",
+                    static_cast<unsigned long long>(tick),player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0);
+            }
+            if(player->mPosZ/4096.0>-1150.0 && !player->mIsNoControl && !player->mIsControlDisabled) {
+                const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
+                exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
+            }
+            if(tick%60==0)std::fprintf(stderr,"[native pyramid cage exit] tick=%llu pos=%.1f,%.1f,%.1f state=%s air=%u\n",
+                static_cast<unsigned long long>(tick),player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0,state,unsigned(player->mIsAirborne));
+            uint16_t exit_buttons=cage_jump_at && tick-cage_jump_at<36?2:0;
+            dActor_c *exit_brick=nullptr;
+            for(auto *candidate=dActor_c::FindWithActorID(16,nullptr);candidate;
+                candidate=dActor_c::FindWithActorID(16,candidate)) {
+                if(candidate->aliveState==1 && std::abs(candidate->mPosX)<100*4096 &&
+                   std::abs(candidate->mPosZ+650*4096)<100*4096) {exit_brick=candidate;break;}
+            }
+            if(exit_brick && player->mPosZ<-400*4096 && player->mPosY>300*4096 && !player->mIsAirborne) {
+                exit_sx=exit_sy=0;
+                if(!brick_attack_at && !std::strcmp(state,"St_Wait_Main") && tick>=brick_attack_retry) {
+                    brick_attack_at=tick;brick_attack_retry=tick+45;
+                    std::fprintf(stderr,"[native pyramid barrier] event=attack tick=%llu uid=%u character=%u\n",
+                        static_cast<unsigned long long>(tick),unsigned(exit_brick->uniqueID),unsigned(player->param1));
+                }
+                if(brick_attack_at && tick-brick_attack_at<3)exit_buttons=1;
+                if(brick_attack_at && tick>=brick_attack_retry)brick_attack_at=0;
+            }
+            ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
+            return true;
+        }
+    }
+
     // Isolated replay handoff: after the scripted course route has reached a
     // selected tick, stop overriding gameplay controls so a scheduled input
     // segment can verify that control returns to the player. This is only
@@ -10227,9 +10272,18 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     constexpr double turn=6.283185307179586/65536.0;
                     static int summit_area=-1;
                     static unsigned summit_waypoint=0;
+                    static uint64_t bank_wait_until=0;
+                    static uint64_t feather_jump=0;
+                    static uint64_t wing_jump_until=0,wing_jump_retry=0;
+                    static bool wing_flight_seen=false;
+                    static uint64_t wing_flight_at=0,wing_drop_at=0;
+                    static uint64_t rim_hop_at=0,rim_pound_at=0;
+                    // Follow the ridge between the two original moving-sand
+                    // slopes with a short lookahead. A distant eastward target
+                    // lets the sand carry the pilot off its approach line.
                     constexpr double waypoints[][2]={{-5500,1250},{-4750,1250},
-                        {-4000,2000},{-2250,2000},{-2000,250},{-1750,0},
-                        {-1750,-500},{-2000,-1000}};
+                        {-4250,2050},{-2500,2050},{-2000,2200},
+                        {-2000,2000},{-2000,850},{-2900,850},{-2900,750}};
                     constexpr unsigned waypoint_count=sizeof(waypoints)/sizeof(waypoints[0]);
                     if(summit_area<0)summit_area=player->mAreaId;
                     if(player->mAreaId!=summit_area) {
@@ -10239,20 +10293,113 @@ static bool replay_course_route(const char *route_override=nullptr) {
                         return true;
                     }
                     const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
-                    while(summit_waypoint<waypoint_count &&
-                          std::hypot(waypoints[summit_waypoint][0]-px,waypoints[summit_waypoint][1]-pz)<140.0) {
-                        std::fprintf(stderr,"[native pyramid summit route] reached waypoint=%u tick=%llu pos=%.1f,%.1f,%.1f\n",
-                            summit_waypoint,static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
-                        ++summit_waypoint;
-                    }
-                    if(summit_waypoint>=waypoint_count) {
+                    if(tick<bank_wait_until) {
                         ntr::input_test_controls(true,0,0,0);
                         return true;
                     }
-                    const double summit_x=waypoints[summit_waypoint][0],summit_z=waypoints[summit_waypoint][1];
+                    while(summit_waypoint<waypoint_count &&
+                          (summit_waypoint<6 || player->mPosY>=220*4096) &&
+                          std::hypot(waypoints[summit_waypoint][0]-px,waypoints[summit_waypoint][1]-pz)<(summit_waypoint<2?140.0:40.0)) {
+                        std::fprintf(stderr,"[native pyramid summit route] reached waypoint=%u tick=%llu pos=%.1f,%.1f,%.1f\n",
+                            summit_waypoint,static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                        ++summit_waypoint;
+                        if(summit_waypoint==5) {
+                            bank_wait_until=tick+180;
+                            ntr::input_test_controls(true,0,0,0);
+                            return true;
+                        }
+                    }
+                    if(summit_waypoint>=waypoint_count) {
+                        if(player->mHasWings && !player->mIsNoControl && !player->mIsControlDisabled) {
+                            if(!std::strcmp(state,"St_Fly_Main") && !wing_flight_seen) {
+                                wing_flight_seen=true;
+                                wing_flight_at=tick;
+                                std::fprintf(stderr,"[native pyramid takeoff] event=flight tick=%llu combo=%u pos=%.1f,%.1f,%.1f speed=%.1f,%.1f\n",
+                                    static_cast<unsigned long long>(tick),unsigned(player->mJumpComboStage),px,player->mPosY/4096.0,pz,player->mHorzSpeed/4096.0,player->mVertSpeed/4096.0);
+                            }
+                            // Collision can clear airborne one frame before
+                            // Jump changes to Land. Do not consume the press
+                            // there and miss the original eight-frame combo.
+                            const bool wing_can_jump=!std::strcmp(state,"St_Land_Main") || !std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main");
+                            if(!wing_flight_seen && wing_can_jump && !player->mIsAirborne && tick>=wing_jump_retry) {
+                                wing_jump_until=tick+12;wing_jump_retry=tick+16;
+                                std::fprintf(stderr,"[native pyramid takeoff] event=jump-request tick=%llu combo=%u combo_timer=%u state=%s\n",
+                                    static_cast<unsigned long long>(tick),unsigned(player->mJumpComboStage),unsigned(player->mJumpComboTimer),state);
+                            }
+                            const double flight_dx=-2000.0-px,flight_dz=-1000.0-pz;
+                            const double flight_heading=std::atan2(flight_dx,flight_dz)/turn;
+                            int16_t flight_sx=0,flight_sy=0;
+                            if(wing_flight_seen && !std::strcmp(state,"St_Fly_Main")) {
+                                const int error=static_cast<int16_t>(static_cast<int>(flight_heading)-player->mAngleY);
+                                const int yaw_input=-error*4+int(player->mAngleYSpeed)*20;
+                                flight_sx=static_cast<int16_t>((std::max)(-30000,(std::min)(30000,yaw_input)));
+                                const double desired_pitch=std::atan2(1550.0-player->mPosY/4096.0,(std::max)(200.0,std::hypot(flight_dx,flight_dz)))/turn;
+                                const int pitch_input=(static_cast<int>(desired_pitch)-int(player->mPrevAngleX))*-4;
+                                flight_sy=static_cast<int16_t>((std::max)(-22000,(std::min)(22000,pitch_input)));
+                                if(tick%20==0)std::fprintf(stderr,"[native pyramid flight steer] tick=%llu pos=%.1f,%.1f,%.1f yaw=%d error=%d pitch=%d stick=%d,%d\n",
+                                    static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,int(player->mAngleY),error,int(player->mPrevAngleX),int(flight_sx),int(flight_sy));
+                            }
+                            if(!wing_drop_at && wing_flight_seen && std::hypot(flight_dx,flight_dz)<140.0 && player->mPosY>=1250*4096) {
+                                wing_drop_at=tick;
+                                std::fprintf(stderr,"[native pyramid flight steer] event=drop-request tick=%llu pos=%.1f,%.1f,%.1f\n",
+                                    static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                            }
+                            uint16_t wing_buttons=!wing_flight_seen && tick<wing_jump_until?2:0;
+                            // Retail Fly's launch animation retains upward speed
+                            // longer while Jump is held. Use ordinary input only.
+                            if(wing_flight_seen && tick-wing_flight_at<120)wing_buttons=2;
+                            if(wing_drop_at) {
+                                wing_buttons=tick-wing_drop_at<8?0x100:0;
+                                flight_sx=flight_sy=0;
+                                // Walking into this hole catches its inner
+                                // ledge. Jump from rest, then pound over its
+                                // centre using the ordinary original inputs.
+                                if(!rim_hop_at && !std::strcmp(state,"St_Wait_Main") &&
+                                   !player->mIsAirborne && !player->mHorzSpeed && player->mPosY>=1200*4096) {
+                                    rim_hop_at=tick;
+                                    std::fprintf(stderr,"[native pyramid rim hop] event=jump tick=%llu pos=%.1f,%.1f,%.1f\n",
+                                        static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                                }
+                                if(rim_hop_at && !rim_pound_at) {
+                                    wing_buttons=tick-rim_hop_at<24?2:0;
+                                    if(!std::strcmp(state,"St_Jump_Main")) {
+                                        if(std::hypot(flight_dx,flight_dz)<50.0 && player->mPosY>=1250*4096) {
+                                            rim_pound_at=tick;
+                                            std::fprintf(stderr,"[native pyramid rim hop] event=pound tick=%llu pos=%.1f,%.1f,%.1f\n",
+                                                static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                                        } else {
+                                            const double relative=flight_heading*turn-GetAngleToCamera(0)*turn;
+                                            flight_sx=static_cast<int16_t>(std::sin(relative)*10000);
+                                            flight_sy=static_cast<int16_t>(-std::cos(relative)*10000);
+                                        }
+                                    }
+                                }
+                                if(rim_pound_at) {
+                                    wing_buttons=tick-rim_pound_at<8?0x100:0;
+                                    flight_sx=flight_sy=0;
+                                }
+                            }
+                            ntr::input_test_controls(true,wing_buttons,flight_sx,flight_sy);
+                            return true;
+                        }
+                        if(!feather_jump && !player->mIsAirborne && !player->mHorzSpeed &&
+                           !std::strcmp(state,"St_Wait_Main")) {
+                            feather_jump=tick;
+                            std::fprintf(stderr,"[native pyramid feather jump] tick=%llu pos=%.1f,%.1f,%.1f wings=%u\n",
+                                static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,unsigned(player->mHasWings));
+                        }
+                        if(tick%60==0)std::fprintf(stderr,"[native pyramid feather observation] tick=%llu wings=%u timer=%u state=%s pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),unsigned(player->mHasWings),unsigned(player->mPowerupTimer),state,px,player->mPosY/4096.0,pz);
+                        ntr::input_test_controls(true,feather_jump && tick-feather_jump<36?2:0,0,0);
+                        return true;
+                    }
+                    double summit_x=waypoints[summit_waypoint][0],summit_z=waypoints[summit_waypoint][1];
+                    if(summit_waypoint==3 && summit_x>px+150.0) summit_x=px+150.0;
+                    if(summit_waypoint==6 && summit_z<pz-150.0) summit_z=pz-150.0;
                     const double angle=std::atan2(summit_x-px,summit_z-pz)-GetAngleToCamera(0)*turn;
-                    const auto stick_x=static_cast<int16_t>(std::sin(angle)*32767);
-                    const auto stick_y=static_cast<int16_t>(-std::cos(angle)*32767);
+                    const double strength=summit_waypoint==8 && std::hypot(summit_x-px,summit_z-pz)<250.0?10000:32767;
+                    const auto stick_x=static_cast<int16_t>(std::sin(angle)*strength);
+                    const auto stick_y=static_cast<int16_t>(-std::cos(angle)*strength);
                     if(tick%60==0)
                         std::fprintf(stderr,"[native pyramid summit route] tick=%llu pos=%.1f,%.1f,%.1f target=%.0f,%.0f waypoint=%u area=%d state=%s scene=%d stick=%d,%d\n",
                             static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,

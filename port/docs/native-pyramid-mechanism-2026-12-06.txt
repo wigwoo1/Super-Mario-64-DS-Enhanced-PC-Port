@@ -1,5 +1,10 @@
-NATIVE SHIFTING SAND LAND PYRAMID — 2026-12-06
-Status: PARTIALLY VERIFIED. Original mechanism not yet interaction-accepted.
+NATIVE SHIFTING SAND LAND PYRAMID â€” 2026-12-06
+Status: PARTIALLY VERIFIED. Four original contacts/opening/Event0xE and summit
+entry into level17 pass prepared-input checks. Native DP_LIFT88 now passes
+selected supported descent/settlement checks. Cage dismount, original brick
+breaking and the interior room change pass selected checks. Course reset,
+further interior traversal and boss/reward remain open. See native-pyramid-lift-2026-12-06.txt.
+The chronological checkpoints below retain earlier limitations/failures.
 Registered top85 and four required trigger86 instances using original ov024
 profiles/factories. Native adapter defers model1501/collision1502 handles until
 resource startup, retains original behavior and adds read-only observations.
@@ -300,11 +305,11 @@ never sets the event or forces actor removal. Private proof:
 course transition and exit/re-entry reset remain unverified. No kit or F:
 install is claimed.
 
-P30–P32 summit probes (December 6)
+P30â€“P32 summit probes (December 6)
 A normal-input direct route toward the summit after original Event 0xE set
 failed: Mario entered the death pit at tick 6195. A 441-point read-only floor
 survey found a southern bypass candidate; static queries do not prove it is
-walkable end-to-end. The first bypass replay reached waypoints 0–2, but its
+walkable end-to-end. The first bypass replay reached waypoints 0â€“2, but its
 north/south steering drifted from the level z=2000 lane near x=-2400, entered
 the death pit and returned to castle. The attempts are diagnostic only and do
 not show an original actor or collision bug. Both replay the four real contacts
@@ -312,3 +317,140 @@ and Event 0xE/top removal, preserve 31 Stars and all isolated saves, and run
 muted to 11,000 frames with clean exit. The next check must address actual
 lateral drift before another route attempt. Private captures, floor grids,
 saves, and executables remain local.
+
+P33 southern ridge crossing verified (December 6)
+The opt-in pilot now follows a nearby point on the measured ridge and uses a
+smaller arrival radius instead of advancing early toward a distant target.
+Original stick input alone reaches all five bank waypoints, the last at6257.
+The four pillar contacts and direct Event0xE/top removal repeat. Through6065,
+1214 sampled prefix rows match P32 across11 movement/input/state fields.
+All501 samples6500..9000 show Mario grounded, normal idle, stationary and
+controllable on the southern ramp-approach bank. No death after shell mounting;
+31Stars and all8isolated save files unchanged; muted9000frames exit0/errors0/
+zero audible samples. Build/four focused CTests and12 scoped checks pass.
+Private EXE e4c1c3ed4f701440be854216a289572de081152c7100f3fd4c9b3677172a8645.
+This verifies the quicksand crossing only, not the summit climb/entrance,
+interior transition or course reset. P34 extends only the opt-in pilot toward
+the original Feather block; its pickup/flight remains unverified. No F install,
+new kit or release. Private floor grids/runtime logs/screens/saves remain local.
+
+P34/P35 ramp and original Feather pickup (December 6)
+P34 climbed the narrow ramp but advanced west at(-2000,229,1087), before
+reaching the full-width250-high ledge. It fell into the pit at6605 and
+returned to castle6725. This failed route is retained, not collision acceptance.
+P35 changes only the later inward target toZ850. Its first6480ticks match P34
+across10 sampled movement/input/state fields. It repeats the four actual pillar
+contacts and Event0xE/top removal, reaches the250-high ledge6553, and passes
+all9 walking waypoints6737. An original jump6767 hits the authored content5
+block at(-2900,500,750); its native state becomes2. Original Feather UID81
+contacts playerUID4 at6982; InitWingFeathers sets wings1 and timer1800. No
+power-up, event, character, collision or position is granted by this pilot.
+The existing prepared prerequisites and separate shell-block QA setup remain
+explicit; this is not proof of earning all prerequisites in the campaign.
+11 scoped checks, build/four focused CTests pass.9000mutedframes exit0, audio
+errors0/zero audible samples,31Stars/all8isolated saves unchanged. Private EXE
+0a3177e5b78f1d1909b7a7242cf7557136288fb686e6fa1a37ebe0e8927b21ef.
+The pilot stands idle after pickup; the original Goomba hurts Mario and knocks
+him off the ledge (deadpit7445/castlereturn7565). The screenshot7300 shows
+winged Mario and the nearby Goomba. Safe takeoff/flight, summit entry, original
+interior transition and course-reset acceptance remain OPEN. Next react to
+original control return and use original jump combo/flight controls. Preserve
+the successful earlier route. No F install/fresh kit/release is claimed.
+
+P36 wing takeoff attempt (December 6) FAILED; source flight not yet accepted.
+The pilot repeats original jumps after Feather pickup and remains in level16
+through9000, unlike P35's idle death. Its prefix through6980 matches P35;
+original Feather pickup/wings timer,31Stars and all8save hashes repeat. Build/
+four focused checks pass;9000mutedframes exit0/errors0/zeroaudible. It never
+enters St_Fly_Main: combo remains0. Request logging exposes presses while
+St_Jump_Main has just cleared airborne, before the Land state starts; retry16
+then outlasts the original8-frame combo timer (func_020e0a64). P37 limits new
+jump presses to actual Land/Wait states; runtime result is not yet accepted.
+P36 private EXE53b0f849fef71aec57a549f4473a299438c3a9e276d826d77faa22233af1e21f.
+No physics/combo/state rewrite; summit/transition/reset remain open.
+
+P37 original winged takeoff and recovery VERIFIED (December 6)
+The test now waits for actual Land/Wait before each jump press. Prefix through
+7200 is unchanged from P36. Original Land grants combo_timer8 at7203 and7249;
+combo advances0/1/2, and St_Fly_Main begins7251.62 sampled flight rows7255..7560
+reach a sampled peakY762.9. The unsteered flight heads away from the pyramid,
+lands in the desert and recovers201grounded normal idle/control samples8000..9000.
+No death or course exit after pickup. Four actual pillar contacts/Event0xE/top
+removal repeat,31Stars/all8isolated saves unchanged. Build/four focused CTests
+and11scoped checks pass;9000mutedframes exit0/errors0/zero audible output.
+Private EXE0f2e3cd87ca0856c5885bc550fc4fba4b25e38b86a158dc151e2d189b781c5c4.
+Screenshot7300 shows flying Mario; a foreground Fly Guy particle obscures7400.
+This is prepared-route input acceptance, not campaign completion. No original
+jump combo/physics/state was changed. NEXT steer original flight toward summit
+and gain enough altitude (current neutral peak below1250 ledge); do not mistake
+this desert landing for entrance acceptance. Summit transition/reset remain
+OPEN. No F install/new kit/release. Runtime evidence/data/screens/saves private.
+
+P38 summit-steering preparation FAILED before flight (December 6).
+Original flight reads processed horizontal stick for yaw rate and vertical
+stick for pitch rate. P38 adds only ordinary pilot movement/pitch/yaw input
+and read-only logging, aimed at an intermediate500-high pyramid ledge because
+P37's neutral launch peaks below the summit. Prefix through6980 matches P37;
+actual Feather pickup repeats. However stick movement changes Wait to Walk,
+and P38's Land/Wait-only jump gate never retries in Walk. Mario walks into
+hurt/slide, enters original deadpit7415, returns castle; no Fly samples.9000
+mutedframes exit0/errors0/zeroaudible/31Stars/all8saves unchanged. Build/four
+focused tests pass. P39 extends only pilot eligibility to original Walk state;
+its runtime is not yet accepted. No original movement or flight rules changed.
+Private proof pyramid-wing-ledge-p38-observations-20261206.json. FullEXE/data/
+logs/screens/saves remain local; summit/higher-ledge/transition/reset still open.
+
+P39 moving-jump pilot PARTIAL; flight steering still UNVERIFIED (December 6).
+Adding original Walk eligibility restores jump requests. Mario reaches the
+500-high south slope near(-2905,523,241), but original slope-jump eligibility
+then selects St_SlopeJump_Main repeatedly, resetting combo0. Through9000,
+there is no St_Fly_Main and no accepted higher flat landing or summit entry.
+No death/exit after pickup;31Stars/all8isolated saves unchanged;9000mutedframes
+exit0/errors0/zeroaudible; build/four technical checks pass. P38's lost walking
+jump and P39's original slope jump are two different failed approaches. Review
+flat takeoff geometry and jump-state transitions before another route change;
+pitch/yaw feedback has not actually been exercised in flight. Keep original
+rules intact and retain P37's verified neutral takeoff for comparison. Runtime
+proof/screens/data/saves/fullEXEs private; no F/kit/release/export change.
+
+P40 original flight to the opened summit rim VERIFIED (December 6)
+Preserve neutral flat-ground takeoff through7250 exactly as P37. Original
+Fly's launch keeps upward acceleration at-0x3400 while Jump is held instead
+of-0x8000 on release. Holding the ordinary Jump input120ticks after native
+flight7251 reaches sampledY1421.0; original flight stick axes steer toward
+(-2000,-1000). Ordinary R drop request7545 switches to original GroundPound
+and lands on the rim at(-2099.9,1250,-1089.4). All261samples7700..9000 show
+normal grounded controllable idle. Screenshot7800 visibly shows the actual
+open summit hole. No body/physics/power/event/state is forced by this pilot.
+Four original contacts/Event0xE/top removal repeat;31Stars/all8saves unchanged.
+Build/four focused CTests/12 scoped checks pass;9000mutedframes exit0/errors0/
+zero audible samples. Private EXE5cde82f42cd6e20a70e132ab469c007eebf034ed68e69f1ba3a1d9faa79d7782.
+This verifies ascent/rim landing only. P41 adds normal slow walking into the
+visible hole after landing control returns; entry/transition/reset acceptance
+is not yet established. No F/kit/release/source export; private evidence local.
+
+P41 walking entry FAILED; P42 original summit transition VERIFIED (December 6)
+P41 matches P40 through7630, then walks toward the visible hole. Original
+LedgeHang/Grab repeatedly catches its inner rim; Fly Guy fire8385 knocks Mario
+off (deadpit8575/castle8695). Retain this diagnostic, not entrance acceptance.
+P42 preserves the same prefix, jumps from rest7635 and steers above the hole.
+Original R groundpound7665 at(-2036.2,1462.3,-1032.7) descends without ledge
+capture. Original NoControl starts7715, then the game loads interior level17
+at7785 with its authored high entrance(0,5900,250). No scene/position/event
+writes are used by the pilot.11 scoped entry checks and build/four focused
+CTests pass;9000mutedframes exit0/errors0/zeroaudible/31Stars/all8saves unchanged.
+Private EXE14b0b4fa7ef7560cd2548b7ae1920df5304c4828e9d895ea05bff6be8aa34720.
+INTERIOR DESCENT FAILS: Mario falls unsupported and dies8020, returning castle.
+Native registry lacks DP_LIFT88 at authored(0,4850,250). Original ov025 profile
+021139b0 -> daDpLift_c_classInit021125f0; source src/actors/daDpLift_c.cpp and
+include/daDpLift_c.h prove mesh-player callback, shake, descent through ten
+markers and settle atY128. Its model/collision IDs1505/1506 and secondary marker
+handle must be connected natively before accepting playable entry. Overlay25
+shares base021111a0 with overlay24; read the correct overlay for this actor.
+Other interior moving actors87/162/163 and Eyerok176 also remain missing.
+NEXT connect original DP_LIFT resources/profile/typed mesh callbacks, audit
+compiled metadata, then repeat the original P42 approach and verify support,
+descent and control recovery. Original ExitCourse/re-entry reset remains open;
+its basement entrance points tolevel16 through the original castle wall.
+No F promotion, fresh kit/release or public export from these local updates.
+Private fullEXEs/ROMderiveddata/querygrids/screens/logs/saves stay local.

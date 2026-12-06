@@ -7294,9 +7294,14 @@
       "bytes": 6279
     },
     {
+      "path": "port/docs/native-pyramid-lift-2026-12-06.txt",
+      "sha256": "7739844f9d1b36212a8938cb0c48fe7a6d94dd396b3c28d51e83938d6370921c",
+      "bytes": 5045
+    },
+    {
       "path": "port/docs/native-pyramid-mechanism-2026-12-06.txt",
-      "sha256": "229e70a30c5fec9379d3e0f82f6fe6c2afe5823493738a213cb83485b3c01a18",
-      "bytes": 20860
+      "sha256": "0ffb765486986f1c0b9ad1bebadaccfd2c9adfb05673a7f814254a213981b81b",
+      "bytes": 31168
     },
     {
       "path": "port/docs/native-question-block-ambient-regression-2026-10-27.txt",
@@ -7805,8 +7810,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "5db69a1fbf40023c52b0cda009fd5a5f67493751d12416eeecd0cb48f18894d6",
-      "bytes": 50210
+      "sha256": "7a815fa2649229c30b7c1e0f2aa77791c90a04c13b73939cc0e8ee01ef9d67c9",
+      "bytes": 50663
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7960,8 +7965,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "5792e16b876f312ca6a4178b92b037d3d0281171b613ac9c9a1047e74174e606",
-      "bytes": 87728
+      "sha256": "1ea99caf8d3a94984cefd7bf53974a8f4acc23d0d2defcc06444174ce3195780",
+      "bytes": 87950
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8435,8 +8440,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "05ce87584ea8487e889a6237d53ba3089ef2583dd3aeee09bf3b91edf9327417",
-      "bytes": 1041736
+      "sha256": "f4b72d5c8638cc184107db6b90f5657d337ad86a04ca35aac78e0121803e7435",
+      "bytes": 1053237
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9470,8 +9475,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "43fb76dbc778fa85f53c498473cba4573ac7bca5ed0ec1f7f49adc001c0b3bea",
-      "bytes": 85176
+      "sha256": "305fb1864fa639a079730d19409259cb510089b2a61f61d8a4a5d5e431bab689",
+      "bytes": 85361
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9635,8 +9640,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "8f3a099032dadf704f56fd1a8eefd9ab166452d30ef7459621718c976716dfa0",
-      "bytes": 133550
+      "sha256": "4bac6fe79d41a0622ee998eb961cc89cdadaf4735f2de858ff3a2534ca28a33d",
+      "bytes": 133628
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10045,8 +10050,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "7cb627975b8bc5b119772002dd444283e893d01ccc3a629c74d86eedfb5181c3",
-      "bytes": 36768
+      "sha256": "2a7ef619079652ffcea656dce61e298ef792c355a542c35bd9e79c438543d09d",
+      "bytes": 36935
     },
     {
       "path": "port/tools/linkage.py",
@@ -10205,8 +10210,8 @@
     },
     {
       "path": "port/tools/pyramid_host.py",
-      "sha256": "98e39fdc293d921738b73d5a74044a9bac13d90902ddb91e5dcf9a8a762f62fd",
-      "bytes": 1561
+      "sha256": "e80ada131fcc1b5ab5bb8bd5fbe71ca18e3197b2e6f0a2975f874abb56a5953f",
+      "bytes": 3121
     },
     {
       "path": "port/tools/rabbit_host.py",

@@ -1,0 +1,72 @@
+NATIVE PYRAMID ELEVATOR DP_LIFT88 - 2026-12-06
+Status: VERIFIED for selected original summit-entry support and descent.
+Original recovered src/actors/daDpLift_c.cpp and include/daDpLift_c.h unchanged.
+Native profile matches original ov025:021139b0, factory daDpLift_c_classInit.
+Native typed construction preserves 0x3fc actor size, secondary model0x320,
+marker array0x37c. Deferred handles1505/1506 plus original shared marker9c0c
+are initialized at resource startup; original16-byte CLPS block retained.
+Original mesh callbacks, marker rendering, state timing and movement retained.
+Read-only gated contact/state observations added in the host adapter.
+
+Initial build-only attempt failed to link because the compiled closure was
+stale. Explicit CMake configuration regenerated it; current build/four focused
+CTests/native-data audit pass, with zero unknown generated-data symbols.
+P43 original prepared approach exactly matches P42 sampled prefix through7770.
+Summit entry17 occurs7785; lift UID87 contacts actual playerUID84 at7828.
+Original state samples idle7790/shake7830/sink7850/settle8800.95 grounded
+descent samples track the moving lift within10.06units;1336 collision-return
+observations name UID87 as the supporting floor. Lift settles at originalY128.
+All201samples9500..10500 are level17 normal grounded controllable Wait, feet
+atY128. No death after entry;31Stars/all8isolated saves unchanged.10500muted
+frames exit0/audioerrors0/zeroaudible output.13scoped runtime/build checks pass.
+Private EXE0cda8c98961638abc9b7a66f588030a861fdf535bfa586b3115fbed4eca6baf3.
+Screenshots show the original cage carrying Mario safely to the bottom.
+
+Prepared prerequisites and earlier shell-block QA setup are explicit; this is
+not earned-campaign completion. Original dismount was still open at P43; P46-P48 below verify the cage exit,
+brick barrier and room change. ExitCourse/re-entry reset, other characters,
+the remaining interior actors and Eyerok/reward remain OPEN.
+No F install or kit/release promotion. Expanded closure needs reviewed symbol-
+only build support and fresh-folder reconstruction/runtime before a new kit.
+Private ROM-derived outputs/fullEXE/logs/screens/saves remain local.
+
+P44-P46 dismount followup, December6
+P44 dismount input was behind exterior-route filtering and never dispatched;
+P45 relocates the opt-in input handler ahead of the filter. Normal walking
+then stops safely at the original north cage rail, not an accepted dismount.
+P46 preserves P45 through9165, requests original Jump at9169, clears the rail
+and walks onto the static375-high approach. Later collision-return names no
+moving floor owner; Mario remains grounded/control enabled, with no death.
+The pilot continues north into the authored native brick16 at(1,375,-650),
+so ends OnWall near(0.4,375,-452). No barrier breaking/route beyond is claimed.
+Build/four focused technical tests/11 scoped checks pass;10500mutedframes,
+exit0/errors0/zeroaudible,31Stars/all8isolated saves unchanged. Screenshot9600
+shows Mario beyond the cage facing the red brick. Check original brick16
+breaking eligibility before the next input test. Reset/re-entry/boss remainOPEN.
+
+P47 original red barrier interaction VERIFIED, December6
+Recovered daObjBlockL_c OnAttacked1 allows ordinary attack on actor16; only
+actor17 is excluded. P47 preserves P46 through9225, neutralizes walking at the
+barrier and presses ordinary Attack for Mario. Original brick16 UID112 Kill
+runs once9280. Mario walks past the authored brick position(1,375,-650), then
+stands controllable/grounded normal Wait in the corridor near(0.4,375,-891.2).
+All141samples9800..10500 retain that state. No death after interior entry;
+31Stars/all8isolated saves unchanged;10500mutedframes exit0/errors0/zeroaudible;
+build/four technical checks and10scoped checks pass. Screenshot9600 shows the
+cleared corridor. No brick eligibility/actor/collision rule was changed.
+Door348 at(0,350,-950) has not been crossed: the pilot currently stops early.
+NEXT extend ordinary approach through the original doorway, then original
+ExitCourse/re-entry/reset. Eyerok/reward and remaining actors still OPEN.
+
+P48 original room change VERIFIED, December6
+The pilot preserves P47 through9400, then extends its ordinary approach past
+the previous stop. Original daChRoom348 at(0,350,-950) compares the player to
+its original100..400-unit depth band, assigns mAreaId and calls ChangeArea.
+The actual player census10000 records UID84/actor191/area1 (P47 remained0).
+All101samples10000..10500 are grounded controlled normal Wait beyond the door,
+near(0.3,287.9,-1186.3). Original brick Kill9280 repeats; no death after entry;
+31Stars/all8isolated saves unchanged.10500mutedframes exit0/errors0/zeroaudible;
+build/four technical checks/10scoped checks pass. No scene/area/position writes
+are performed by the replay. Screenshot10000 shows the new map/room corridor;
+Mario is partly occluded at the stair edge, so further descent/rendering there
+is not accepted. Original ExitCourse/re-entry reset, boss/reward remainOPEN.

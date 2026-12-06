@@ -215,6 +215,8 @@ def records(root: pathlib.Path):
             if module == "ov026" and row["address"] == 0x02113a9c:
                 # Complete three-word offset; the +4 interior label is not an extent.
                 row["size"] = 12
+            if module == "ov025" and row["address"] == 0x02112d08:
+                row["size"] = 16
             if module == "ov024" and row["address"] == 0x021129f0:
                 # Pyramid CLPS: complete header and single entry.
                 row["size"] = 16
@@ -399,6 +401,7 @@ def main() -> int:
     # builds independent of whether a previous link exposed this data name.
     external_names['_data_ov026_02112f74'] = 'data_ov026_02112f74'
     external_names['_data_ov024_021129f0'] = 'data_ov024_021129f0'
+    external_names['_data_ov025_02112d08'] = 'data_ov025_02112d08'
     from chief_chilly_host import ICE_SURFACES
     external_names.update({'_' + name: name for name in ICE_SURFACES})
     external_names['_data_ov073_02123040'] = 'data_ov073_02123040'
