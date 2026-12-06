@@ -288,3 +288,16 @@ reported zero audio errors and muted output, and left all eight isolated
 save files byte-identical to their seed. Five focused replay/input/actor
 smoke tests passed for the source build. Private screenshots, logs, saves and
 the full executable remain local.
+
+Follow-up shell-steering diagnostics on the later source-built executable
+2C227CA2379505EABC9C1CD5216DC1C9F8CA62D95E7155D7AF87B863D4C43DD4
+used only a timed QA stick override. In R55, full left steering began at
+tick 15250 while Mario was still ground-pounding the refreshed brick. He
+walked away from the shell and never entered St_Shell_Main. In R56, the same
+steering began at tick 15320 after Mario mounted the shell. St_Shell_Main
+appeared from sampled ticks 15290 through 15345, then he hit the nearby ice
+wall and entered St_Hurt_Main at 15350. The frame-15300 shell ride and
+frame-15400 hurt state were visually reviewed. Both 16000-frame muted runs
+exited 0 with zero audio-engine errors and unchanged isolated save seeds.
+Neither run establishes a safe long ride. A geometry/turn-radius review is
+needed before changing steering timing again; no normal game code changed.
