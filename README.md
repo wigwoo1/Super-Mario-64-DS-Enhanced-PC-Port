@@ -18,9 +18,11 @@ Audio listening accuracy and complete gameplay remain unverified.
 The December 6 source checkpoint remains diagnostic. It adds native moving
 mechanisms and scenery, the Docks moving poles and Bowser-pipe shutter, a
 native swimming health-call fix, and the pyramid's top/contact actors.
-Selected Docks passage, first pyramid-pillar contact and ordinary hut-roof
-approach checks pass; the roof pickups, full four-pillar opening, entrance
-transition and reset remain unverified.
+Selected Docks passage, ordinary hut-roof approach, native Shell pickup and
+four distinct pyramid-pillar contacts pass. The original pyramid top animates
+and removes itself. A fresh muted replay directly observes original Event 0xE
+changing to set before the top actor is removed. Summit entrance transition and
+course reset remain unverified. The nearby Feather pickup is still unverified.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-docks-shutter-2026-12-06.txt`,
 `port/docs/native-swim-health-receiver-2026-12-06.txt`, and

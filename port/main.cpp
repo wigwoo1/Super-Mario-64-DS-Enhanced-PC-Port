@@ -10200,38 +10200,81 @@ static bool replay_course_route(const char *route_override=nullptr) {
             block_replay && !std::strcmp(block_replay, "1") &&
             std::getenv("SM64DS_PC_TEST_PYRAMID_SHELL_ROUTE");
         if(pyramid_shell_route) {
+            // Raw DS R maps to the original shell-dismount command (0x400).
+            // Raw DS X instead maps to camera mode in Standard controls.
             static bool trigger_seen=false;
             static uint64_t dismount_until=0;
             if(trigger_seen) {
+                if(std::getenv("SM64DS_PC_TEST_PYRAMID_EVENT_TRACE")) {
+                    static int last_event=-1;
+                    static int last_top=-1;
+                    const int event_set=Event::GetBit(0xe)!=0;
+                    const auto *event_top=static_cast<const daObjDlPyramid_c *>(
+                        dActor_c::FindWithActorID(85,nullptr));
+                    const int top_present=event_top!=nullptr;
+                    if(event_set!=last_event || top_present!=last_top) {
+                        std::fprintf(stderr,"[native pyramid event trace] tick=%llu event0e=%d top85=%d scene=%d state=%s count=%d pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),event_set,top_present,level,state,
+                            event_top?event_top->mNumTagsTriggered:-1,player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0);
+                        last_event=event_set;
+                        last_top=top_present;
+                    }
+                }
                 const bool still_riding=!std::strcmp(state,"St_Shell_Main");
-                ntr::input_test_controls(true,still_riding && tick<dismount_until ? 0x400 : 0,0,0);
+                ntr::input_test_controls(true,still_riding && tick<dismount_until ? 0x100 : 0,0,0);
                 return true;
             }
             const auto *pyramid=static_cast<const daObjDlPyramid_c *>(
                 dActor_c::FindWithActorID(85,nullptr));
             const int contact_count=pyramid ? pyramid->mNumTagsTriggered : 0;
-            if(contact_count>0) {
+            const bool second_pillar=std::getenv("SM64DS_PC_TEST_PYRAMID_SECOND_PILLAR")!=nullptr;
+            const bool all_pillars=std::getenv("SM64DS_PC_TEST_PYRAMID_ALL_PILLARS")!=nullptr;
+            if(contact_count>=(all_pillars?4:(second_pillar?2:1))) {
                 trigger_seen=true;
                 dismount_until=tick+8;
-                std::fprintf(stderr,"[native pyramid shell route] first pillar count=%d tick=%llu pos=%.1f,%.1f,%.1f dismount=8\n",
+                std::fprintf(stderr,"[native pyramid shell route] stop pillar count=%d tick=%llu pos=%.1f,%.1f,%.1f dismount=8 raw-R=0100\n",
                     contact_count,static_cast<unsigned long long>(tick),
                     player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0);
-                ntr::input_test_controls(true,0x400,0,0);
+                ntr::input_test_controls(true,0x100,0,0);
                 return true;
             }
             if(!std::strcmp(state,"St_Shell_Main")) {
                 constexpr double turn=6.283185307179586/65536.0;
-                constexpr double target_x=1750.0,target_z=750.0;
+                double target_x=all_pillars && contact_count>=2 ? -5750.0 : 1750.0;
+                double target_z=(second_pillar || all_pillars) && (contact_count==1 || contact_count==2) ? -2500.0 : 750.0;
                 const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                static int north_leg=0;
+                static uint64_t north_hop=0;
+                uint16_t shell_buttons=0;
+                if(all_pillars && contact_count==2) {
+                    // Begin the turn before the recessed cell. The measured
+                    // westward strip is centred at Z=-4000; shell momentum
+                    // continues north while the original turn eases west.
+                    if(north_leg==0 && pz<=-3750)north_leg=1;
+                    if(north_leg==1 && px<=-5550)north_leg=2;
+                    if(north_leg==0) {target_x=1750;target_z=-4400;}
+                    if(north_leg==1) {
+                        target_x=-5750;target_z=-4000;
+                        // Preserve the initial corner, then correct lateral
+                        // drift using a nearby point on the measured ridge.
+                        if(px<1400)target_x=(std::max)(-5750.0,px-350.0);
+                    }
+                    if(!north_hop && north_leg==0 && !player->mIsAirborne && player->mStateStep==0) {
+                        north_hop=tick;
+                        std::fprintf(stderr,"[native pyramid shell route] north hop tick=%llu pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                    }
+                    if(north_hop && tick-north_hop<48)shell_buttons=2;
+                }
                 const double angle=std::atan2(target_x-px,target_z-pz)-GetAngleToCamera(0)*turn;
                 const auto stick_x=static_cast<int16_t>(std::sin(angle)*32767);
                 const auto stick_y=static_cast<int16_t>(-std::cos(angle)*32767);
                 if(tick%30==0)
-                    std::fprintf(stderr,"[native pyramid shell route] steer tick=%llu pos=%.1f,%.1f,%.1f target=1750,750 count=%d riding=%d speed=%.2f stick=%d,%d\n",
+                    std::fprintf(stderr,"[native pyramid shell route] steer tick=%llu pos=%.1f,%.1f,%.1f target=%.0f,%.0f count=%d riding=%d speed=%.2f stick=%d,%d\n",
                         static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,
-                        contact_count,player->mRidingShell,player->mHorzSpeed/4096.0,
+                        target_x,target_z,contact_count,player->mRidingShell,player->mHorzSpeed/4096.0,
                         int(stick_x),int(stick_y));
-                ntr::input_test_controls(true,0,stick_x,stick_y);
+                ntr::input_test_controls(true,shell_buttons,stick_x,stick_y);
                 return true;
             }
         }

@@ -160,3 +160,142 @@ flight/shell crossing, remaining pillar contacts, full pyramid opening/event,
 entrance transition and course reset remain unverified. No F install or new
 public build kit is established. Private proof pyramid-roof-north-p17-
 verification-20261206.json and failed P16 observations stay local.
+
+
+2026-12-06 SHELL PICKUP AND FIRST PILLAR CONTACT; DISMOUNT INPUT REVIEW.
+P20/P21 extend the accepted hut-roof approach with ordinary block-hit and
+shell-steering inputs. The original block releases native shell actor285;
+Mario mounts it and the original pillar callback identifies Mario UID4 at
+tick4616. Original top actor85 count changes0->1 at4620. This accepts only
+the shell pickup and first trigger, not all four contacts or pyramid opening.
+
+P21 requested raw DS X=0x400 for eight frames after that contact. The
+original Standard control map converts it to game command0x8000 (camera),
+which the runtime trace confirms. Shell dismount instead checks game
+command0x400; original Standard/Touch maps produce that from raw DS R=0x100.
+The P22 opt-in replay corrects only that raw button. Original player state,
+physics, shell and pyramid behavior remain unchanged. Runtime acceptance
+of P22 is pending. P21 exits normally and muted, but remains on the shell
+and descends into quicksand; safe dismount is not established by P21.
+
+P21 actual case executable SHA256 is
+1BC16D0919F4540C3A0B61A1668ADE664C03B78FAA58A5082C54D3AFAAABC5AF;
+the earlier private publication note incorrectly quoted P20's A4176AD4 hash.
+All eight isolated save/backup/lock files stayed byte-identical to seeds.
+Private screenshots and traces are retained locally.
+
+P22 runtime acceptance now PASS (15 scoped checks): 924 sampled prefix rows
+through4615 match P21 in ten input/movement/credit fields. Original contact
+4616 and counter1 at4620 recur. Raw R reaches logical0x400 at4620; Mario
+leaves St_Shell_Main by4625, lands and eventually idles near the pillar base.
+Every sample5000..6000 is grounded St_Wait_Main with normal control flags;
+no death, castle return or Star credit change. This does not establish a
+controlled stop on the pillar top or a second contact. All eight isolated
+seed/save files match. 6000 muted frames exit0/audioerrors0/nonzero output0.
+Screenshots4700/5600 inspected and shown. Build, original native-data audit
+and four focused technical checks PASS. P22 EXE SHA256:
+D1FBC13157D6DD834DBBC605A05FCDE55D3310AF55B4DE53D57CF4132B42B1E5.
+Only opt-in test button changed; original physics/state logic is untouched.
+Remaining contacts/opening/transition/reset remain open. No new F install
+or public kit is accepted here. Private verifier and runtime data stay local.
+
+
+2026-12-06 SECOND ORIGINAL PILLAR CONTACT VERIFIED; WEST CROSSING OPEN.
+P23 preserves the shell through first contact4616. Original trigger13
+contacts Mario UID4 at4882 and top85 count advances1->2. This proves a
+second distinct trigger; each original dummy removes itself after contact.
+Dismount at this second pillar is unsafe: Mario drops into fatal quicksand
+at4975 and returns to castle. All eight isolated saves unchanged,31Stars,
+7500 mutedframes/exit0/audioerrors0/zero output. Eight scoped observations
+pass, but the separate safe-endpoint verdict is FALSE.
+
+P24 opt-in continuation retains the shell for all four contacts, with
+steering targets following the four original authored pillar locations.
+Original physics/hazards/callbacks are unchanged. First and second contacts
+repeat. Direct westward steering after pillar2 reaches a wall-side strip
+near(1279.6,-250,-2553.3) at4980, then St_Hurt_Main at4992 with shell lost,
+and subsequent quicksand death/castle return. No third/fourth contact or
+opening acceptance. Original St_Shell_Main has a frontal-wall condition
+that calls its hurt worker, so inspect the wall and a northern detour before
+further westward route corrections. Nearby4900 census shows no enemy actor
+at the inspected position; this supports a wall-route issue but does not
+independently prove the precise collision face.
+
+P23/P24 builds and four focused CTests pass. Source changes affect opt-in
+QA steering only; full campaign and fresh-kit acceptance remain separate.
+The private runner explicitly records shell/second/all-pillar flags after
+its environment reset. All runtime evidence and screenshots stay private.
+No F install/public export/kit/release is established by these cases.
+
+
+2026-12-06 NORTH MAZE ESCAPE P25 PARTIAL; P26 FLOOR PLANNING.
+P25 ordinary shell hop4887 reaches original raised metal-maze floor at4980
+(rootY0) after preserving977 approach samples through4880. Original contacts
+12/13 recur4616/4882,count2. Turn begins atZ-4125 and shell drifts into a
+recessed maze cell, hits a wall, loses shell, dies and returns to castle.
+9000 mutedframes/exit0/errors0/zerooutput/all8savesunchanged. Build/four
+focused CTests/native-data audit PASS. Screenshot5000 identifies the maze:
+previous provisional attribution to the pyramid wall is superseded. No
+third/fourth contact, safe crossing or full opening is accepted.
+
+P26 samples3003 original production floor queries with stationary player.
+Muted2400frames/exit0/errors0/savesunchanged. This identifies a candidate
+westward strip atZ-4000 with74 samples acrossX-5500..1800 at/aboveY0. The
+initial strict Z-3900 proposal was rejected because its middle section has
+height-25.078; failure retained privately. An earlier turn nearZ-3750 may
+keep shell trajectory out of the recessed cells. That turn and clearance
+are candidates only, not traversal proof. Inspect turn radius/geometry
+before another shell replay; original physics/maze/hazards remain unchanged.
+Private query data and screenshots stay local. New build/kit/F promotion
+is not established. Original full mechanism and lifecycle remain open.
+
+
+2026-12-06 FOUR ORIGINAL PILLAR CONTACTS AND TOP ANIMATION/REMOVAL VERIFIED.
+P27 turns375units earlier (thresholdZ-3750) and aims west alongZ-4000. It
+preserves996 sampled prefix rows through4975, avoids death and retains the
+shell through9000, but stalls nearX-180/Z-4056 on the northern slope. Full
+logical stick magnitude4096 remains present; no input loss is established.
+This is partial, not a completed crossing. Private failed/stalled proof stays.
+
+P28 preserves1002 sampled prefix rows through5005. After the initial corner,
+westward steering aims350units ahead on the measured ridge instead of at the
+distant pillar. This corrects lateral drift through ordinary controls. The
+original triggers12/13/14/15 each contact actual playerUID4 exactly once at
+4616/4882/5474/5664. The original top counter reaches4. Its original states
+0->1->2 run, changing yaw and height, and top85/all four triggers86 are absent
+from the6500 census while the level remains16. Last top sample5970 records
+state2/count4. No actor, reward, event, health, physics or hazard is forced.
+
+Original rawR dismount after fourth contact succeeds. All501 samples6500..9000
+are grounded normal Wait with control enabled; no deaths after mounting,
+31Stars unchanged and all8isolated seed/save/backup/lock files byte-identical.
+9000 mutedframes exit0/audioerrors0/zero audible output. All16 scoped runtime
+checks pass, as do native compile/four focused CTests/native-data audit.
+P28 EXE SHA256:
+013C96C8CC144D267A089068C351D44743303F19E1DA5C40B4B1680F6FF052E3.
+Private screenshots5200/5500/5800/6100 reviewed/shown;5200 shows successful
+ridge crossing, while the later camera is occluded by the pillar. Do not
+claim a close-up visual review of the summit opening from these images.
+
+Physical summit entrance/transition, reset after ExitCourse/reentry, other
+characters and full mission/reward remain OPEN. At this P28 checkpoint,
+Event0xE was supported by the source routine and top removal only; the fresh
+P29 runtime observation below supersedes that indirect evidence. No F install
+or ROM-free kit release is certified here. Private queries, logs, screenshots,
+saves, full executables and ROM-derived data stay local.
+
+P29 Direct Event Verification (December 6)
+The read-only QA logger now observes `Event::GetBit(0xE)` after all four original
+pillar contacts. In a fresh muted 9,000-frame repeat from the same isolated
+seed, contacts 12/13/14/15 reached the original top through actual player 4
+collisions at ticks 4616/4882/5474/5664. Event 0xE changes from 0 to 1 at
+5971 while actor 85 is still present; the actor is removed at 5973 with the
+event still set and scene 16 unchanged. The 1,002 sampled prefix rows through
+5005 match P28; 501 later rows are grounded, controllable normal idle. Star
+count stays 31 and all eight isolated save/backup/lock files match P28. The
+P29 build and four focused host tests pass. Read-only diagnostic only; it
+never sets the event or forces actor removal. Private proof:
+`pyramid-four-pillars-p29-verification-20261206.json`. Screenshots 5970 and
+6100 were reviewed. The summit opening is off-camera, so physical entrance,
+course transition and exit/re-entry reset remain unverified. No kit or F:
+install is claimed.
