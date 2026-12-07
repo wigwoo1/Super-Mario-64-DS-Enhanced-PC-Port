@@ -7300,8 +7300,8 @@
     },
     {
       "path": "port/docs/native-pokey-2026-12-07.txt",
-      "sha256": "02ebd3eaf6d60a4e80a43b0cb4f41602a51b19d26ef2d956989b1a93814e87ff",
-      "bytes": 8654
+      "sha256": "b93c025eaab082238bb79e95d1e4a7833c4b2bd442838f20565078ebd29d31dc",
+      "bytes": 10200
     },
     {
       "path": "port/docs/native-pyramid-lift-2026-12-06.txt",
@@ -7820,8 +7820,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "16c49ab716eb90139316be2e62edc7763f3a7a6872d351e8baa2d1c7d3f68077",
-      "bytes": 52699
+      "sha256": "d6d4f6564a3b7818b4ef41ba110ce9df7087929b55d501a834cad3aa8bd74bea",
+      "bytes": 53164
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8450,8 +8450,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "890cd0720a41573b256492b3e937687b2824746fae4867fb90ca5b6b856acf6d",
-      "bytes": 1110393
+      "sha256": "4362621bcf9d6cfa178851bf4aeee097143a1370fd410b2a5520ec849bab252d",
+      "bytes": 1110714
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9724,9 +9724,14 @@
       "bytes": 5855
     },
     {
+      "path": "port/tools/check_pokey_blue_cycle_replay.py",
+      "sha256": "b7694d652dde455f1b2ff4038d9e6ef542b8d3c011317f8b4192d0db710c96b0",
+      "bytes": 7358
+    },
+    {
       "path": "port/tools/check_pokey_blue_replay.py",
-      "sha256": "30bb4926fa4bb5ed05e6515d7ed397aba3a89bec6939e611450159f08b1455a3",
-      "bytes": 8500
+      "sha256": "92dcc170087b45d11a28c97b364a5c06554adba87d56b473ded46360b059027d",
+      "bytes": 9148
     },
     {
       "path": "port/tools/check_power_star_continue_replay.py",

@@ -59,6 +59,12 @@ five-coin pickup, with stable credit and cleanup of the remaining body pieces.
 The replay is muted and uses isolated saves. Its screenshots show the overhead
 approach and seven-coin result; the coin itself is occluded in those samples,
 so its identity and collection are established by actor/reward telemetry.
+A later source replay follows original Exit Course, the castle/basement route
+and mission1 re-entry, then defeats a fresh full stack for another real dropped
+blue coin. Stage coins reset and the second pickup credits0to5 once. Both
+visits pass their independent checks, with unchanged copied saves and normal
+control. The published Pokey kit remains pinned to source9ff1979; its fresh-kit
+runtime scope is the earlier single encounter, not this later source cycle.
 Alternate egg/explosion attacks, other characters and full campaign coverage
 remain open. See `port/docs/native-pokey-2026-12-07.txt` for the exact scope.
 

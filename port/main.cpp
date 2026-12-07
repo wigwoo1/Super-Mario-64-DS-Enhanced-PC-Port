@@ -5041,6 +5041,13 @@ static bool replay_pokey_yoshi(Player *p) {
         target_uid=head_uid=captured_uid=initial_count=phase=attempts=0;
         total_attacks=digested_bodies=0;coin_baseline=0;started=attack_at=0;
         braking=saw_digest_step=false;second_visit=true;
+        if(blue_test) {
+            blue_uid=blue_attempts=0;
+            blue_jump_at=blue_pound_at=0;
+            blue_backflip_braking=blue_pound_seen=false;
+            blue_head_x=blue_head_y=blue_head_z=0;
+            prior_blue_coins.clear();
+        }
         std::fprintf(stderr,"[native Pokey Yoshi] event=reset-for-reentry tick=%llu old_head=%u coins=%d\n",
             static_cast<unsigned long long>(tick),prior_head,int(data_0209f358[0]));
     }
@@ -5291,6 +5298,7 @@ static bool replay_pokey_yoshi(Player *p) {
             if(std::hypot(dx,dz)>30)steer(dx,dz,18000);
         } else if(!head && blue_pound_seen && int(data_0209f358[0])==coin_baseline+5) {
             phase=4;sx=sy=0;
+            if(cycle_test)replay_course_route_complete=true;
             std::fprintf(stderr,"[native Pokey blue] event=picked-up tick=%llu coin=%u coins=%d gain=%d\n",
                 static_cast<unsigned long long>(tick),blue_uid,int(data_0209f358[0]),int(data_0209f358[0])-coin_baseline);
         }

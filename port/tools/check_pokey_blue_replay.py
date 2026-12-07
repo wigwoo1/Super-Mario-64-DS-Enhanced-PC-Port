@@ -31,14 +31,20 @@ def distance_squared(a, b, prefix=''):
                for axis in ('x', 'y', 'z'))
 
 
-def verify(case, expected_sha):
+def verify(case, expected_sha, *, visit=None, start_tick=None, end_tick=None):
     config = json.loads((case / 'test-config.json').read_text(encoding='utf-8-sig'))
     log = (case / 'run.log').read_text(encoding='utf-8', errors='replace')
-    player = rows(case / 'pokey-yoshi.csv')
-    actors = rows(case / 'pokey.csv')
-    states = rows(case / 'state.csv')
+    def in_window(row):
+        tick = integer(row, 'tick')
+        return (start_tick is None or tick >= start_tick) and (end_tick is None or tick <= end_tick)
+
+    player = [r for r in iter_rows(case / 'pokey-yoshi.csv') if in_window(r) and
+              (visit is None or integer(r, 'visit') == visit)]
+    actors = [r for r in iter_rows(case / 'pokey.csv') if in_window(r)]
+    states = [r for r in iter_rows(case / 'state.csv') if in_window(r)]
     sha = hashlib.sha256((case / 'sm64ds_pc.exe').read_bytes()).hexdigest()
-    selected = re.search(r'event=target tick=(\d+) uid=(\d+) head=(\d+) count=(\d+)[^\n]* coins=(-?\d+)', log)
+    targets = re.finditer(r'\[native Pokey Yoshi\] event=target tick=(\d+) uid=(\d+) head=(\d+) count=(\d+)[^\n]* coins=(-?\d+) visit=(\d+)', log)
+    selected = next((m for m in targets if visit is None or int(m[6]) == visit), None)
     head = int(selected[3]) if selected else -1
     start = int(selected[1]) if selected else -1
     baseline = int(selected[5]) if selected else -1
@@ -51,6 +57,8 @@ def verify(case, expected_sha):
     direct_head = bool(re.search(rf'\[native Pokey egg callback\][^\n]* uid={head} actor=240\b', log))
     coins, timeline = {}, {}
     for row in iter_rows(case / 'rewards.csv'):
+        if not in_window(row):
+            continue
         timeline[int(row['tick'])] = int(row['course_coins'])
         if row['kind'] == '290':
             coins.setdefault(row['id'], []).append(row)
@@ -137,6 +145,7 @@ def verify(case, expected_sha):
                 scope='Selected Yoshi backflip/ground-pound Pokey head and real dropped blue-coin pickup',
                 checks=checks, failed=[k for k, passed in checks.items() if not passed],
                 exe_sha256=sha, head_uid=head, coin_baseline=baseline, pickup=pickup,
+                observation_window=dict(visit=visit, start_tick=start_tick, end_tick=end_tick),
                 limitations=['Visual screenshots require separate inspection',
                              'No physical controller, full campaign, or other-character acceptance'])
 

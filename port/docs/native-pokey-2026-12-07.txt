@@ -13,7 +13,7 @@ Current native executable builds/links. Four focused input/replay/collision/
 scene checks pass. Fresh native profile/all12callback and six canonical coin-resource-pointer
 audit passes on the exact world-coin replay executable.
 Current compiled SHA256 (selected world-coin replay accepted):
-965635c7f1d353c6c1e0a3c495f09cb8fd59b5618a7b2d88b50793877d4a35a4
+9be58ba7bdbee41a68b6bf987d83664ba89e7ec0d72e9357d13f76d2c7010455
 
 Selected runtime acceptance
 P2: four authored heads spawn; two approached heads grow four full linked
@@ -87,7 +87,9 @@ only with sufficient clearance. A head swallowed while aiming at its body is
 explicitly rejected as world-coin evidence; direct digestion tests retain their
 original valid outcome. Requested input and observed GroundPound are separate.
 
-P17 completes6500frames with the exact executable above. Original backflip is
+P17's earlier source executable has SHA256
+965635c7f1d353c6c1e0a3c495f09cb8fd59b5618a7b2d88b50793877d4a35a4.
+That run completes6500frames. Original backflip is
 observed3827-3858, then actual GroundPound begins3859. Selected head41 enters
 original hit state2 with player4 as its hit actor at3897. The original worker
 spawns blue coin actor290,param2,UID94 at exactly the head position. Its actual
@@ -113,6 +115,28 @@ pickup are established by independent actor/reward telemetry. Screenshots and
 private evidence remain local. This is one selected Yoshi encounter, not a
 whole-campaign or all-character acceptance claim.
 
+Original course cycle with two dropped-coin rewards
+P21 extends only the opt-in test pilot's reset/completion bookkeeping. After
+the first real pickup and stable-credit observation, the original Exit Course
+menu returns Yoshi to the castle. The existing castle/basement/painting route
+re-enters original mission1 with a fresh player and a full fresh Pokey stack
+at the same authored root. A second real backflip and ground pound produce a
+different blue coin. Actual pickups occur at3939 (2->7) and14618 (0->5), with
+course coins correctly reset on entry. Both rewards remain credited exactly
+once within their visit, and the remaining selected body pieces are removed.
+The other three fresh heads survive. No original actor/player/coin rules or
+positions are changed.
+
+The25000-frame muted source run exits normally. Both visits pass all19 attack/
+pickup gates, plus20 cycle checks covering original scene order, fresh actor
+identities, full linked stacks, coin reset, cleanup and preserved32Stars. All
+four copied saves remain unchanged; no death or audio error occurs, and normal
+Yoshi control returns. The first900 samples across13 movement/input fields
+match the preceding source replay before the original exit request. Screenshots
+show castle traversal and the second five-coin result. The previously published
+kit at9ff1979 has its separate single-encounter fresh reconstruction check;
+this later cycle is a source-build test, not a replacement of that kit.
+
 Resource lifetime review
 Original Pokey head initialization loads the two blue-coin model handles.
 A spawned blue coin takes its own references; head cleanup releases only the
@@ -124,7 +148,7 @@ leak or all-course resource-lifetime claim is made.
 Remaining acceptance and distribution
 Alternate egg/explosion attacks and physical controller hardware/manual play
 remain unverified. Original course reset/repeated head digestion is covered by
-P12; a repeated dropped-world-coin reward across course re-entry is separate.
+P12, and repeated dropped-world-coin reward across course re-entry by P21.
 No new public sync, kit, release, F install or stable promotion is claimed.
 The public Eyerok baseline predates native Pokey. Follow the reviewed ROM-free
 build-kit workflow before distributing this source revision. ROM, extracted
