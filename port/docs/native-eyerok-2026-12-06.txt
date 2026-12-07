@@ -292,3 +292,16 @@ prior proof; E19 confirms the current-build pilot reset event but not successful
 boss re-entry. The route to the cage/fight remains unresolved. This diagnostic
 test does not establish a fresh-folder build-kit reconstruction, F installation,
 full campaign, or stable release.
+
+E20 ledge-climb pilot check, December 6
+A new input-only test branch pulses the original Jump command when the
+pyramid route reaches St_LedgeHang_Main step 1. E20 exits normally after
+36,000 frames with audio muted. It confirms the command starts the original
+St_LedgeGrab_Main animation at the ledge. The pilot still steers forward while
+that climb animation runs: Mario returns to Walk at the ledge, hangs again, and
+repeats the cycle while being pushed sideways along the edge. The trace reaches
+St_DeadPit_Main around tick 28930 and returns to level 4; no second Eyerok
+fight or reward is reached. This narrows the next test to neutral steering
+through St_LedgeGrab_Main and an evidence-based route around the stair edge.
+No collision or original player-physics change is claimed. This remains an
+opt-in diagnostic pilot, not a gameplay fix or a release acceptance result.
