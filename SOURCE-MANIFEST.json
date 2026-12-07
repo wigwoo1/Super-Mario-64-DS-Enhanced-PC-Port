@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "23a31cd4e05024cc5f75f25105e3fec0473bc688a977366788ee2ea441a532fb",
-      "bytes": 97728
+      "sha256": "1998c391b77558977a406cf2a085d8e1cc5a077227d6afe02d7ffe2b505d7e9b",
+      "bytes": 97878
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7059,6 +7059,11 @@
       "bytes": 5945
     },
     {
+      "path": "port/docs/native-klepto-2026-12-07.txt",
+      "sha256": "80ce8105af88c3fa7a9bb153abce2d5de93641d65bfbbbde32171cbf93600156",
+      "bytes": 4019
+    },
+    {
       "path": "port/docs/native-koopa-arrow-bypass-2026-12-02.txt",
       "sha256": "6ddae0dea7d0efce44bd6503616c4da447c06ccf97c453a26ed5a403a21b999d",
       "bytes": 8038
@@ -7820,8 +7825,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "d6d4f6564a3b7818b4ef41ba110ce9df7087929b55d501a834cad3aa8bd74bea",
-      "bytes": 53164
+      "sha256": "37ac82a0d96ca7d6016b80f49ca408e98e97c5bf3c8552b374e394d127468826",
+      "bytes": 53759
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7975,8 +7980,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "a6862c29a3078d8371141cc9b0ddf4e931b0c4a06a2d5b6012cb9e400a92483a",
-      "bytes": 88664
+      "sha256": "3777d4d874d90a6ef52c5b9f723b41542061daa493e1e167196ff54eaf3fd89c",
+      "bytes": 88954
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -9485,8 +9490,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "d3c0912786c51334851633d165f0dcabe8b0b040e51aabe929923974a60f0414",
-      "bytes": 85760
+      "sha256": "532f72260cf4f16f869a8c19b177078eb370247dbba5562a79c446c04ac1c7f4",
+      "bytes": 85941
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9614,6 +9619,16 @@
       "bytes": 2845
     },
     {
+      "path": "port/tools/check_klepto_flight_cycle_replay.py",
+      "sha256": "82ff7b8d8e9d216e4d61cf64a882eeed95e73c1372302a3dc24ffc17358c7ad1",
+      "bytes": 5327
+    },
+    {
+      "path": "port/tools/check_klepto_flight_replay.py",
+      "sha256": "d41498ee9697ea56720486dcf0f6f7e2fe9e053b9be4c4df0e77a9c62ad4ab84",
+      "bytes": 6245
+    },
+    {
       "path": "port/tools/check_large_goomba_blue_replay.py",
       "sha256": "9215d5bb4043c4fc4f33889ab768b3d224c4fbf54f5f5a7c4130cd3c96576b11",
       "bytes": 4392
@@ -9650,8 +9665,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "86b2475f9a4548d4ec454aba29d0fd146c7c1b94cdaa14fd73f579485806b60a",
-      "bytes": 134797
+      "sha256": "d63bde1d02a5c2bf950173a2e4c3826af0693452d73bd938202746c16c7f6b64",
+      "bytes": 137523
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10027,6 +10042,11 @@
       "path": "port/tools/kb1_billboard_host.py",
       "sha256": "74435d073133d3cfd7b3915e0f489bfd72c2d6599b4746eb1f2021dcb815b7a0",
       "bytes": 1018
+    },
+    {
+      "path": "port/tools/klepto_host.py",
+      "sha256": "7f8940da297b3b1323a641d122ee4d7bb24558d5705cc816ffb3cd6bd95b4402",
+      "bytes": 5586
     },
     {
       "path": "port/tools/koopa_host.py",

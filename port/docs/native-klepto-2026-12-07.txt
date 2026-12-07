@@ -1,0 +1,69 @@
+NATIVE KLEPTO (JANGO) — FLIGHT VERIFIED, INTERACTIONS INCOMPLETE
+2026-12-07
+
+The PC port now includes the recovered Klepto actor through its original
+factory, profile, flight states, resources, collision cylinders and model.
+The original actor source and header remain unchanged. Native adapters defer
+resource construction, preserve the guest two-word callback records with
+typed native calls, and retain the special free-function SWOOP callback.
+
+The host build needed the scratch matrix's recovered twelve-word extent
+declared explicitly in this translation unit. With the incomplete extern,
+the local optimized MSVC build omitted both original matrix assignments.
+Bounded twelve-word storage restores all 48 bytes at both original model
+and shadow copy sites. The original assignments and matrix calculations
+remain intact. Full-translation-unit comparisons and final executable
+disassembly establish this finding for the tested toolchain; a small
+standalone example did not reproduce it.
+
+SOURCE-BUILD ACCEPTANCE
+Executable SHA256:
+afcd26157f86335bb6a2b64f3c8b0a780c11bf1e7357fa533e7e549f8581adf6
+
+The native build, four focused tests, and original actor-data audit pass.
+The audit checks the original profile/factory/allocation, ten state callback
+records, and the native SWOOP function binding against the local original
+game data. No original game data is included in this report.
+
+A fresh 6,500-frame muted prepared Yoshi test enters Shifting Sand Land's
+first mission through the original selector. The authored bird loads all
+four own resources and runs both original circling and path-flight states.
+All 534 observed model translations match its actual world position;
+459 observations submit correctly placed clipped geometry. Screenshots
+show the bird flying overhead with its carried Star.
+
+All 1,301 player samples across thirteen movement/input/progression fields
+and the complete actor-flight trace match the preceding diagnostic build.
+The matrix correction therefore preserves the observed movement sequence.
+The 32-Star total and four isolated save files remain unchanged. The native
+audio engine runs with muted output, zero audible submitted samples and
+no reported audio errors. The process exits normally.
+
+port/tools/check_klepto_flight_replay.py independently checks these runtime
+observations. It rejects the earlier zero-matrix diagnostic replay.
+port/tools/check_klepto_flight_cycle_replay.py additionally requires two
+mission-one confirmations, original castle/course transitions, native
+cleanup, fresh actor/cargo identities and independently verified flight
+on each visit.
+
+A later 19,000-frame source replay passes all eleven cycle checks and all
+nineteen flight checks for each visit. It follows the original Exit Course
+menu, castle and basement route, and first-mission re-entry. The original
+bird's resource cleanup occurs before castle control returns; its actor and
+held Star no longer exist there. Re-entry creates distinct bird and cargo
+identities at the same authored spawn/path, with all four resources loaded.
+All 486 second-visit model samples match the fresh actor's position, with
+393 correctly placed geometry observations. The course route completes,
+and normal Yoshi control remains available through the requested end.
+The 900 pre-exit player samples match the single-visit test across the same
+thirteen fields. The 32-Star total and four isolated saves remain unchanged;
+the run exits normally with muted output and no reported audio errors.
+Screenshots show the original castle return and the reloaded course; the
+bird and carried Star are visible high in the re-entry flight sample.
+
+LIMITS AND NEXT WORK
+Flight startup is not full Klepto acceptance. Actual attacks, released
+Star collection, cap theft/return, silver-star variants, save progression
+and duplicate-credit behavior still need appropriate gameplay tests.
+No new ROM-free kit, stable install or whole-campaign acceptance is claimed.
+Full executables and private ROM-derived assets/data stay local.

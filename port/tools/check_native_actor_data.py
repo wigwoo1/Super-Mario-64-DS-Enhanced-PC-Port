@@ -1019,6 +1019,7 @@ def main():
             ('pc_pyramid_trigger_profile','daObjDlPyramidDummy_c_classInit',24,0x02113820),
             ('pc_pyramid_lift_profile','daDpLift_c_classInit',25,0x021139b0),
             ('pc_eyerok_profile','daIwante_c_classInit',66,0x0211ad40),
+            ('pc_klepto_profile','daJango_c_classInit',62,0x0211dd38),
             ('pc_pokey_head_profile','daSanbo_c_classInit_SANBO',96,0x02137998),
             ('pc_pokey_body_profile','daSanbo_c_classInit_SANBO_BODY',96,0x021379b4),
             ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),
@@ -1864,6 +1865,44 @@ def main():
         if not (0x2135700<=original<0x2137700):
             raise ValueError('Pokey original callback outside reviewed code')
     print('PASS: both native Pokey profiles and all12 zero-adjust original callback wrappers verified')
+
+    klepto_base,klepto_rom=overlay(62)
+    # These five initializer blocks copy enter/update PMFs from file-backed
+    # templates into the original BSS records. Read the real PC-relative
+    # loads rather than treating uninitialized BSS bytes as callback data.
+    def klepto_literal(at,register):
+        instruction=struct.unpack_from('<I',klepto_rom,at-klepto_base)[0]
+        if instruction&0xffff0000!=0xe59f0000 or (instruction>>12)&15!=register:
+            raise ValueError('Klepto original initializer literal-load shape changed')
+        return struct.unpack_from('<I',klepto_rom,at+8+(instruction&0xfff)-klepto_base)[0]
+
+    for block,record,methods in (
+            (0x0211d774,0x0211e15c,(0x0211c594,0x0211c2f4)),
+            (0x0211d7a0,0x0211e17c,(0x0211c218,0x0211bd10)),
+            (0x0211d7cc,0x0211e18c,(0x0211bc54,0x0211ba84)),
+            (0x0211d7f8,0x0211e14c,(0x0211b930,0x0211b8d8)),
+            (0x0211d824,0x0211e16c,(0x0211b880,0x0211b800))):
+        if klepto_literal(block,2)!=record:
+            raise ValueError('Klepto original state-record destination mismatch')
+        for index,(load,register,method) in enumerate(((block+4,1,methods[0]),(block+8,0,methods[1]))):
+            template=klepto_literal(load,register)
+            original,adjust=struct.unpack_from('<II',klepto_rom,template-klepto_base)
+            call,native_adjust=struct.unpack('<II',pe_bytes(args.exe,named(f'data_ov062_{record:08x}')+index*8,8))
+            if original!=method or adjust or native_adjust or not call:
+                raise ValueError('Klepto original/native two-word callback layout mismatch')
+            matches=[line for line in pokey_map if re.search(r'\s'+f'{call:08x}'+r'\s',line)]
+            if not any(owner_is(line,'daJango_c.cpp.obj') for line in matches):
+                raise ValueError('Klepto callback does not belong to the original native actor TU')
+    free_callback=struct.unpack('<II',pe_bytes(args.exe,named('data_ov062_0211dcd0'),8))
+    if free_callback!=(named('func_ov062_0211ba84'),0):
+        raise ValueError('Klepto SWOOP free callback is not bound to native code')
+    allocation=struct.unpack_from('<I',klepto_rom,0x0211ce84-klepto_base)[0]
+    rotate=((allocation>>8)&15)*2
+    immediate=allocation&255
+    immediate=((immediate>>rotate)|(immediate<<(32-rotate)))&0xffffffff if rotate else immediate
+    if allocation&0xfffff000!=0xe3a00000 or immediate!=0x490:
+        raise ValueError('Original Klepto factory allocation differs from the guarded native layout')
+    print('PASS: original Klepto profile/factory/allocation and all10 zero-adjust native callbacks, including free SWOOP worker')
 
     scratch = named('data_020a0e68')
     next_object = min(address for address in symbols.values() if address > scratch)

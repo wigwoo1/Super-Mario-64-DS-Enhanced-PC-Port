@@ -13,7 +13,7 @@ import re
 import sys
 
 
-DEFAULT_ROOTS = ("daSanbo_c_classInit_SANBO", "daSanbo_c_classInit_SANBO_BODY", "daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_c_classInit", "func_0201a054", "func_020197b8",
+DEFAULT_ROOTS = ("daJango_c_classInit", "daSanbo_c_classInit_SANBO", "daSanbo_c_classInit_SANBO_BODY", "daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_c_classInit", "func_0201a054", "func_020197b8",
                  "daKpa_c_classInit", "daKpaTail_c_classInit", "daKpaFire_c_classInit", "daKirai_c_classInit", "daObjKey_c_classInit_OBJ_KEY",
                  "_ZN10dScStage_c14GraphCallback1Ev",
                  "func_0204c194", "func_0204c0a8", "func_0204c0e8",
@@ -543,6 +543,9 @@ def main() -> int:
                 if path.name=='daObjDlPyramid_c.cpp':
                     import pyramid_host
                     transformed=pyramid_host.transform(transformed)
+                if path.name=='daJango_c.cpp':
+                    import klepto_host
+                    transformed=klepto_host.transform(root,transformed)
                 if path.name=='daSanbo_c.cpp':
                     import pokey_host
                     transformed=pokey_host.transform(root,transformed)

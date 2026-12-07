@@ -957,6 +957,9 @@ static PcNativeActorProfile pc_docks_polelift_profile = {
     (void *)&daObjWlPolelift_c_classInit,89,250,0,0,0x400000,0x1000000,0x1000000
 };
 extern "C" void *daSanbo_c_classInit_SANBO();
+extern "C" void *daJango_c_classInit();
+// Original ov062 descriptor; only its factory address is rebased.
+static PcNativeActorProfile pc_klepto_profile = {(void *)&daJango_c_classInit,239,94,268435458,409600,2457600,32768000,32768000};
 extern "C" void *daSanbo_c_classInit_SANBO_BODY();
 static PcNativeActorProfile pc_pokey_head_profile = {(void *)&daSanbo_c_classInit_SANBO,240,95,268435458,2048000,2048000,16777216,16777216};
 static PcNativeActorProfile pc_pokey_body_profile = {(void *)&daSanbo_c_classInit_SANBO_BODY,241,96,268435458,2048000,2048000,16777216,16777216};
@@ -1321,6 +1324,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[88] = &pc_pyramid_lift_profile;
     data_020a4bb8_storage[176] = &pc_eyerok_profile;
     data_020a4bb8_storage[240] = &pc_pokey_head_profile;
+    data_020a4bb8_storage[239] = &pc_klepto_profile;
     data_020a4bb8_storage[241] = &pc_pokey_body_profile;
     data_020a4bb8_storage[91] = &pc_docks_shutter_profile;
     data_020a4bb8_storage[28] = &pc_hs_seesaw_profile;
