@@ -275,3 +275,20 @@ wall; screenshot frame-32000 shows Mario against the barrier. No second combat,
 Star reward, collection, or second exit is claimed. The wall/approach route
 remains the next focused issue. Private proof and muted screenshots remain
 under work/native-muted-audio-walk-eyerok-reset-e14f-20261206-20261021/.
+
+E19 current-build course re-entry replay, December 6
+The current source build includes an input-only reset for the pyramid route
+pilot's cached checkpoints after course re-entry. The muted 36,000-frame run
+exits normally (exit 0); audio output was muted and no audio samples were
+submitted. The test starts from an isolated 32-Star save. The original course
+exit/re-entry event is recorded at tick 20136, and the pilot reports its
+interior-state reset at tick 25484. At tick 26000, the actor census reports
+three live actor-ID-176 records in area 1 with new UIDs 449, 450 and 451; Mario
+is in the pyramid interior at level 17. The route does not reach a second
+Eyerok fight: by tick 28000 the game has transitioned to level 4, and the Star
+total remains 32 through the run end. No second fight, reward, save, or
+duplicate-credit result is claimed. The E14 fresh-actor result remains the
+prior proof; E19 confirms the current-build pilot reset event but not successful
+boss re-entry. The route to the cage/fight remains unresolved. This diagnostic
+test does not establish a fresh-folder build-kit reconstruction, F installation,
+full campaign, or stable release.
