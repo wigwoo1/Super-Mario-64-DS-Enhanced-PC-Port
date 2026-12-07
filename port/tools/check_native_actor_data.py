@@ -1019,6 +1019,8 @@ def main():
             ('pc_pyramid_trigger_profile','daObjDlPyramidDummy_c_classInit',24,0x02113820),
             ('pc_pyramid_lift_profile','daDpLift_c_classInit',25,0x021139b0),
             ('pc_eyerok_profile','daIwante_c_classInit',66,0x0211ad40),
+            ('pc_pokey_head_profile','daSanbo_c_classInit_SANBO',96,0x02137998),
+            ('pc_pokey_body_profile','daSanbo_c_classInit_SANBO_BODY',96,0x021379b4),
             ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),
             ('pc_battlefield_seesaw_profile','daObjSeesaw_c_classInit_BOMB_SEESAW',95,0x02137484),
             ('pc_dark_world_seesaw_profile','daObjSeesaw_c_classInit_KM1_SEESAW',95,0x021373f8),
@@ -1848,6 +1850,20 @@ def main():
             if pe_bytes(args.exe,named(f'data_ov002_{address:08x}'),size)!=expected:
                 raise ValueError('Native embedded water-ring animation relocation mismatch')
         print('PASS: embedded water-ring BTA header/material entry retain original bytes with native pointers')
+
+    pokey_base,pokey_rom=overlay(96)
+    pokey_map=args.map.read_text().splitlines()
+    for address in range(0x2137920,0x2137980,8):
+        original,adjust=struct.unpack_from('<II',pokey_rom,address-pokey_base)
+        call,native_adjust=struct.unpack('<II',pe_bytes(args.exe,named(f'data_ov096_{address:08x}'),8))
+        if adjust or native_adjust or not call:
+            raise ValueError('Pokey native callback record layout mismatch')
+        matches=[line for line in pokey_map if re.search(r'\s'+f'{call:08x}'+r'\s',line)]
+        if not any(owner_is(line,'daSanbo_c.cpp.obj') for line in matches):
+            raise ValueError('Pokey callback does not belong to original native actor TU')
+        if not (0x2135700<=original<0x2137700):
+            raise ValueError('Pokey original callback outside reviewed code')
+    print('PASS: both native Pokey profiles and all12 zero-adjust original callback wrappers verified')
 
     scratch = named('data_020a0e68')
     next_object = min(address for address in symbols.values() if address > scratch)

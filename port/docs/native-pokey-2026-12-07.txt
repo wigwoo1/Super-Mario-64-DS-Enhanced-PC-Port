@@ -1,0 +1,132 @@
+Native Pokey head/body integration - December 7, 2026
+
+Registers original ov096 head240/body241 profiles and both daSanbo factories.
+The host adapter defers original model handles and translates all12 original
+zero-adjust state records into typed native wrappers. It corrects an unused
+ApproachLinear result declaration for native linkage. Class size0x3b0/state
+pointer offset0x384 are compile-checked. Original actor/header, movement,
+collision, digestion, state rules, rewards and range early-out are unchanged.
+Gated read-only traces observe behavior, collisions and original egg callbacks.
+
+Build and technical acceptance
+Current native executable builds/links. Four focused input/replay/collision/
+scene checks pass. Fresh native profile/all12callback and six canonical coin-resource-pointer
+audit passes on the exact world-coin replay executable.
+Current compiled SHA256 (selected world-coin replay accepted):
+965635c7f1d353c6c1e0a3c495f09cb8fd59b5618a7b2d88b50793877d4a35a4
+
+Selected runtime acceptance
+P2: four authored heads spawn; two approached heads grow four full linked
+body pieces, with original movement/range behavior and native rendering.
+P5b/P6: Mario's ordinary punch detaches a body; original replacement grows to
+full size and valid links. Fresh repetition matches all1601samples across13
+movement/input fields plus the entire Pokey trace, with unchanged saves.
+P10: original mission1 level16 starts Yoshi from an isolated existing32-Star
+save. One ordinary tongue input captures body84 while aiming at adjacent85.
+The real mouth contains actor241, original YoshiPower step3 runs, and original
+OnTurnIntoEgg callback consumes84. The mouth clears and84 is removed. New92
+grows from900 to3900 to4096, restoring full chain[41,82,83,85,92] with correct
+reverse links. Helper observes full XYZscale; recorded snapshots independently
+verify growth. Body coins remain2 and no carried egg is made. Run completes
+6500frames with no death,zero audio errors,zero audible submission and allfour
+save/backup files unchanged. Earlier698samples across13 movement/input fields
+match the prior route. Screenshots show capture and the missing-body gap.
+
+Original digestion semantics
+Pokey OnYoshiTryEat returns4. Player::St_YoshiPower_Main routes this type into
+step3, which calls func_ov002_020d7430 and original OnTurnIntoEgg directly.
+This path consumes a body automatically without a held-mouth R press, separate
+St_Swallow_Main animation or carried egg. Only head240 awards the original
+coinKind2 reward through GivePlayerCoins; body241 gives none. The input-only
+pilot observes this existing behavior and accepts the actual captured member
+of the selected head's chain, rather than assuming the aimed piece is captured.
+
+Selected head reward acceptance
+P11 extends the input-only test to follow the shrinking live chain and reach
+the head through ordinary tongue attacks. Four body callbacks run, then the
+real mouth captures head41 and original YoshiPower step3 consumes it. Exactly
+one original head callback awards five coins,2->7; this credit remains stable
+through6500frames. The remaining linked tail92 is removed by original head
+cleanup, while other authored heads42/43/44 survive. Run exits normally with
+no death,zero audio errors,zero audible output,32Stars and unchanged copied
+saves/backups. Screenshots show head consumption followed by HUD7/Pokey gone.
+Earlier698samples across13 movement/input fields match the prior route.
+
+Original course reset acceptance
+P12 completes23000frames in one process: Yoshi defeats the original Pokey,
+uses the original Exit Course menu, walks through lobby/basement, enters the
+original course selector/entrance and defeats the freshly loaded Pokey again.
+The original head41 is replaced by head248 at the same authored root. Its four
+fresh body pieces are full size with valid links. Original digestion awards
+exactly five coins per visit,2->7 then0->5 after stage coin reset. Both rewards
+stay credited once until stage exit/end. Original cleanup removes all linked
+members including a regenerated body, while the three other heads survive.
+No death/audio errors/audible output/save change occurs;32Stars are preserved.
+The first800samples across13 movement/input fields match the preceding test.
+Screenshots show castle traversal, the restored visible stack and second reward.
+
+Contact and movement recovery acceptance
+P13 uses ordinary movement without attacking to make real body contact.
+Original collision flags lead to St_Hurt_Main and two points of damage,8->6.
+Native knockback moves45.317units, then grounded normal control returns.
+Ordinary test input moves Yoshi206.631units after recovery and resumes the
+existing safe route. Health stays6, Pokey and allfour original body segments
+survive, and the4500-frame run exits normally with no death/audio errors/
+audible output/save changes. First698samples across13 movement/input fields
+match the earlier route. Screenshot shows original hit particles and HUD6.
+Physical controller hardware/manual takeover is outside this automated check.
+
+Ground-pound and world blue-coin acceptance
+P14/P15 were failed normal-jump diagnostics: simultaneous walking suppressed
+one takeoff; neutral takeoff then reached only228.754units while the elevated
+head's cylinder top was230. No original collision or jump physics were changed.
+The separate input-only backflip route reuses the original crouch/jump pattern:
+retreat, face away, brake to zero, crouch then fresh Jump. It observes the real
+backflip descriptor, releases crouch and requests a fresh ground-pound edge
+only with sufficient clearance. A head swallowed while aiming at its body is
+explicitly rejected as world-coin evidence; direct digestion tests retain their
+original valid outcome. Requested input and observed GroundPound are separate.
+
+P17 completes6500frames with the exact executable above. Original backflip is
+observed3827-3858, then actual GroundPound begins3859. Selected head41 enters
+original hit state2 with player4 as its hit actor at3897. The original worker
+spawns blue coin actor290,param2,UID94 at exactly the head position. Its actual
+pickup3939 awards precisely five coins,2->7. Credit stays7 through6500; no
+head-swallow callback occurs. All original remaining linked pieces are removed;
+selected head and every linked body are absent from4000 through6000 censuses,
+while the other three authored heads survive. Final Yoshi is normal idle with
+no control lock and full health. Brief contact damage3937 is healed by the
+coin pickup3939; the test does not claim a damage-free route.
+
+The independent checker passes19 telemetry gates: ordered real backflip/pound/
+selected-head hit, one attributed newly observed world coin, same-coin pickup
+with five-credit transition/proximity, complete observation and continued stable
+credit, head cleanup, same-course normal Yoshi, muted audio without errors,
+clean exit/no death and four unchanged copied saves. The earlier failed jump
+runs and direct-head-swallow run correctly fail this world-coin checker.
+All736 prefix samples across13 movement/input fields before3679 match P11,
+preserving the verified approach and body-digestion sequence.
+
+Screenshots show Yoshi above the head, selected Pokey gone and coin HUD2 then7.
+The coin itself is occluded in the sampled screenshots, so its identity and
+pickup are established by independent actor/reward telemetry. Screenshots and
+private evidence remain local. This is one selected Yoshi encounter, not a
+whole-campaign or all-character acceptance claim.
+
+Resource lifetime review
+Original Pokey head initialization loads the two blue-coin model handles.
+A spawned blue coin takes its own references; head cleanup releases only the
+head's references and coin cleanup releases the coin's. Original SharedFilePtr
+frees only the final reference. Native tables bind to canonical handles and
+this encounter completes without an asset/crash/audio error. No broad memory-
+leak or all-course resource-lifetime claim is made.
+
+Remaining acceptance and distribution
+Alternate egg/explosion attacks and physical controller hardware/manual play
+remain unverified. Original course reset/repeated head digestion is covered by
+P12; a repeated dropped-world-coin reward across course re-entry is separate.
+No new public sync, kit, release, F install or stable promotion is claimed.
+The public Eyerok baseline predates native Pokey. Follow the reviewed ROM-free
+build-kit workflow before distributing this source revision. ROM, extracted
+assets, generated data/fullEXE, private inventories, saves, logs and screenshots
+remain local; only reviewed source and allowlisted kits are publishable.

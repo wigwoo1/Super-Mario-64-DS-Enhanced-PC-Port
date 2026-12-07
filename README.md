@@ -49,6 +49,19 @@ See `port/docs/native-docks-polelift-2026-12-06.txt`,
 `port/docs/native-swim-health-receiver-2026-12-06.txt`, and
 `port/docs/native-pyramid-mechanism-2026-12-06.txt` for their exact scope.
 
+Native Pokey heads and body segments now spawn, grow and render through their
+original actor code. Selected prepared tests cover Mario's body hit/regrowth,
+Yoshi's automatic body/head digestion and original five-coin head reward,
+original course exit/re-entry with a fresh stack and second reward, and contact
+damage followed by ordinary movement recovery. A separate Yoshi backflip and
+ground-pound replay verifies the original dropped blue coin and its real
+five-coin pickup, with stable credit and cleanup of the remaining body pieces.
+The replay is muted and uses isolated saves. Its screenshots show the overhead
+approach and seven-coin result; the coin itself is occluded in those samples,
+so its identity and collection are established by actor/reward telemetry.
+Alternate egg/explosion attacks, other characters and full campaign coverage
+remain open. See `port/docs/native-pokey-2026-12-07.txt` for the exact scope.
+
 The latest native compilation and linked-data audit pass. Two earlier
 `smoke_scene_clock` failures are retained; a later instrumented run and a
 separate standard ten-test focused run pass with the original limits intact.

@@ -6260,13 +6260,13 @@
     },
     {
       "path": "port/build-support/README.md",
-      "sha256": "21fd5107f7e22cd830dc5605be601f58e4fef8d83ec646b3144f3deb3b78fcbe",
-      "bytes": 1287
+      "sha256": "ba06c2b7a70ad26c2c8a434a459e234bb042cf6e814ff73544043ebbaa26023c",
+      "bytes": 1370
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "b5d821192791aff0bcea21d6b62f2224665bf3daf5939e3c35ad1245d4a0bec5",
-      "bytes": 97580
+      "sha256": "23a31cd4e05024cc5f75f25105e3fec0473bc688a977366788ee2ea441a532fb",
+      "bytes": 97728
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7299,6 +7299,11 @@
       "bytes": 6279
     },
     {
+      "path": "port/docs/native-pokey-2026-12-07.txt",
+      "sha256": "02ebd3eaf6d60a4e80a43b0cb4f41602a51b19d26ef2d956989b1a93814e87ff",
+      "bytes": 8654
+    },
+    {
       "path": "port/docs/native-pyramid-lift-2026-12-06.txt",
       "sha256": "40cdf92d736ebc1688ade7f19e5658814bb7dc1cbe1f9e1768eb040c5c771e08",
       "bytes": 8226
@@ -7815,8 +7820,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "363e091280b0b2baa60441bfc4cc080ed4543122178b610109f1c56c81dbf8e6",
-      "bytes": 51773
+      "sha256": "16c49ab716eb90139316be2e62edc7763f3a7a6872d351e8baa2d1c7d3f68077",
+      "bytes": 52699
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7970,8 +7975,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "b4ecb7cc4cfd6c6efe42e9fa1d9878de3819678240ad5bc60805f08fe1035bdc",
-      "bytes": 88166
+      "sha256": "a6862c29a3078d8371141cc9b0ddf4e931b0c4a06a2d5b6012cb9e400a92483a",
+      "bytes": 88664
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8445,8 +8450,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "9932a2c7137015f648ff6ebfc3a63b50762ab954075f951f7aaf168569db51dd",
-      "bytes": 1083362
+      "sha256": "890cd0720a41573b256492b3e937687b2824746fae4867fb90ca5b6b856acf6d",
+      "bytes": 1110393
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9480,8 +9485,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "b0f47d22c4d7c3f6795aa6422ebbe27496c4e1e160e1ce4ee6749406748f8aaa",
-      "bytes": 85541
+      "sha256": "d3c0912786c51334851633d165f0dcabe8b0b040e51aabe929923974a60f0414",
+      "bytes": 85760
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9645,8 +9650,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "6cbcd7ee4606b018cf5b2175dee90a32be20f720993f7edb0bd04b9804ac7aba",
-      "bytes": 133700
+      "sha256": "86b2475f9a4548d4ec454aba29d0fd146c7c1b94cdaa14fd73f579485806b60a",
+      "bytes": 134797
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9717,6 +9722,11 @@
       "path": "port/tools/check_player_animation_data.py",
       "sha256": "8a008d361459edfcfe0f9e8a0a1985488d4608de94c97ddb37fb693b2af8e16c",
       "bytes": 5855
+    },
+    {
+      "path": "port/tools/check_pokey_blue_replay.py",
+      "sha256": "30bb4926fa4bb5ed05e6515d7ed397aba3a89bec6939e611450159f08b1455a3",
+      "bytes": 8500
     },
     {
       "path": "port/tools/check_power_star_continue_replay.py",
@@ -9975,8 +9985,8 @@
     },
     {
       "path": "port/tools/host_headers.py",
-      "sha256": "4739387e8f3133f2910e58f5bfba48fb822bcbd6e998218bfd88fe866b704521",
-      "bytes": 5075
+      "sha256": "b7db791d9dba0cfa43407fdc5c8166d4f463cd681e3c8bdef1c4eecd3d2693f1",
+      "bytes": 5423
     },
     {
       "path": "port/tools/hostgen.py",
@@ -10110,8 +10120,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "dc4e2cba494a3e07ac5ae60973f844c2e7d1dbe5363da8d309b5fd6a146b14aa",
-      "bytes": 24325
+      "sha256": "5387fc642e2dd3be880d700648ed9c205e508ef1e05ab9170cb462c1ffb69f64",
+      "bytes": 24682
     },
     {
       "path": "port/tools/native_kit_data.py",
@@ -10197,6 +10207,11 @@
       "path": "port/tools/player_swim_host.py",
       "sha256": "71dae9f9db719fb3afe54aaedb2d22e84a5e93aebf1d9c2d3572789e1a4fc369",
       "bytes": 1267
+    },
+    {
+      "path": "port/tools/pokey_host.py",
+      "sha256": "5fdc934159c5ff57671e801612e7a539ded95f5e45938bfc72ac95f1502f9017",
+      "bytes": 3815
     },
     {
       "path": "port/tools/polelift_host.py",

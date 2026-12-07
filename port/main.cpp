@@ -9,6 +9,7 @@
 #include "dActor_c.h"
 #include "Eyerok.h"
 #include "daDpLift_c.h"
+#include "daSanbo_c.h"
 extern "C" unsigned char data_ov066_0211ae04;
 #include "Player.h"
 #include "daTrs_c.h"
@@ -5009,8 +5010,407 @@ static bool replay_ccm_ice_interaction(Player *p) {
     return true;
 }
 
+// Isolated Yoshi test: ordinary tongue input and read-only observations of
+// original type4 digestion, actor cleanup and the replacement segment.
+static bool replay_pokey_yoshi(Player *p) {
+    if(!std::getenv("SM64DS_PC_AUTOMATION_ONLY") || !std::getenv("SM64DS_PC_TEST_POKEY_YOSHI") ||
+       !p || data_0209f2f8!=16 || p->param1!=3)return false;
+    const auto tick=ntr::rt_frame();
+    const bool head_test=std::getenv("SM64DS_PC_TEST_POKEY_HEAD")!=nullptr;
+    const bool cycle_test=std::getenv("SM64DS_PC_TEST_POKEY_CYCLE")!=nullptr;
+    const bool contact_test=std::getenv("SM64DS_PC_TEST_POKEY_CONTACT")!=nullptr;
+    const bool blue_test=std::getenv("SM64DS_PC_TEST_POKEY_BLUECOIN")!=nullptr;
+    const bool blue_backflip=blue_test && std::getenv("SM64DS_PC_TEST_POKEY_BLUE_BACKFLIP");
+    static unsigned target_uid=0,head_uid=0,captured_uid=0,initial_count=0,phase=0,attempts=0;
+    static unsigned total_attacks=0,digested_bodies=0;
+    static int coin_baseline=0;
+    static uint64_t started=0,attack_at=0;
+    static bool braking=false,saw_digest_step=false;
+    static bool second_visit=false;
+    static int first_root_x=0,first_root_z=0;
+    static int contact_health=0,recovery_x=0,recovery_z=0;
+    static uint64_t contact_at=0;
+    static uint64_t blue_jump_at=0,blue_pound_at=0;
+    static unsigned blue_uid=0,blue_attempts=0;
+    static bool blue_backflip_braking=false;
+    static bool blue_pound_seen=false;
+    static int blue_head_x=0,blue_head_y=0,blue_head_z=0;
+    static std::vector<unsigned> prior_blue_coins;
+    if(cycle_test && replay_lava_bridge_reentered && !second_visit) {
+        const unsigned prior_head=head_uid;
+        target_uid=head_uid=captured_uid=initial_count=phase=attempts=0;
+        total_attacks=digested_bodies=0;coin_baseline=0;started=attack_at=0;
+        braking=saw_digest_step=false;second_visit=true;
+        std::fprintf(stderr,"[native Pokey Yoshi] event=reset-for-reentry tick=%llu old_head=%u coins=%d\n",
+            static_cast<unsigned long long>(tick),prior_head,int(data_0209f358[0]));
+    }
+    const auto live=[](unsigned uid)->daSanbo_c * {
+        auto *a=dActor_c::FindWithID(uid);
+        return a && a->aliveState==1 && (a->actorID==240 || a->actorID==241)?static_cast<daSanbo_c *>(a):nullptr;
+    };
+    const auto count=[](daSanbo_c *head) {
+        unsigned n=0;for(auto *a=head;a && a->aliveState==1 && n<8;a=a->mNextSegment)++n;return n;
+    };
+    auto *mouth=reinterpret_cast<dActor_c *>(p->mObjInMouth);
+    auto *egg=static_cast<daYegg_c *>(dActor_c::FindWithActorID(9,nullptr));
+    const char *state=pc_player_state_name(p);
+    if(const char *path=std::getenv("SM64DS_PC_POKEY_YOSHI_CAPTURE")) {
+        static FILE *file=nullptr;static uint64_t last=~uint64_t(0);
+        if(!file){file=std::fopen(path,"w");if(file)std::fputs("tick,phase,character,state,player_step,target,head,mouth,mouth_actor,egg_params,egg_id,egg_owner,egg_flags,coins,attack_hit,attack_other,surface,x,y,z,visit,health,hurt_damage,airborne,no_control,disabled,horz_speed,vert_speed,facing,backflip,head_x,head_y,head_z,player_uid,head_state,head_hit_player\n",file);}
+        if(file && tick!=last){last=tick;auto *traced_head=live(head_uid);std::fprintf(file,"%llu,%u,%u,%s,%u,%u,%u,%u,%d,%u,%u,%u,%u,%d,%u,%u,%u,%d,%d,%d,%u,%d,%u,%u,%u,%u,%d,%d,%d,%u,%d,%d,%d,%u,%d,%u\n",
+            static_cast<unsigned long long>(tick),phase,unsigned(p->param1),state,unsigned(p->mStateStep),target_uid,head_uid,
+            mouth?mouth->uniqueID:0,mouth?int(mouth->actorID):-1,unsigned(p->mEggParams),
+            egg?egg->uniqueID:0,egg && egg->mPlayer?egg->mPlayer->uniqueID:0,egg?egg->mFlags:0,
+            int(data_0209f358[0]),p->mAttackClsn.hitFlags,p->mAttackClsn.otherOwner,
+            unsigned(p->mSurfaceType),p->mPosX,p->mPosY,p->mPosZ,second_visit?2u:1u,p->GetHealth(),
+            unsigned(p->mHurtDamage),unsigned(p->mIsAirborne),unsigned(p->mIsNoControl),unsigned(p->mIsControlDisabled),
+            p->mHorzSpeed,p->mVertSpeed,int(p->mAngleY),unsigned(p->mState==&data_ov002_0211052c),
+            traced_head?traced_head->mPosX:0,traced_head?traced_head->mPosY:0,traced_head?traced_head->mPosZ:0,
+            p->uniqueID,traced_head?traced_head->mState:-1,unsigned(traced_head && traced_head->mHitActor==p));std::fflush(file);}
+    }
+    if(!target_uid) {
+        uint64_t from=second_visit?0:3510;
+        if(!second_visit)if(const char *v=std::getenv("SM64DS_PC_TEST_POKEY_ATTACK_FROM"))from=std::strtoull(v,nullptr,10);
+        if(tick<from || p->mIsAirborne || p->mIsNoControl || p->mIsControlDisabled ||
+           (p->mSurfaceType>=6 && p->mSurfaceType<=9))return false;
+        double nearest=500;
+        for(auto *a=dActor_c::FindWithActorID(241,nullptr);a;a=dActor_c::FindWithActorID(241,a)) {
+            auto *body=static_cast<daSanbo_c *>(a);
+            // A full lowest segment stays in state1; its timer can be frozen.
+            if(a->aliveState!=1 || body->mState!=1 || !body->mPrevSegment || body->mNextSegment ||
+               body->mScaleX!=4096 || body->mScaleY!=4096 || body->mScaleZ!=4096 ||
+               std::abs(a->mPosY-p->mPosY)>160*4096)continue;
+            if(second_visit) {
+                auto *root=body;
+                for(unsigned n=0;root && root->mPrevSegment && n<8;++n)root=root->mPrevSegment;
+                if(!root || root->actorID!=240 || root->mRootPosX!=first_root_x || root->mRootPosZ!=first_root_z)continue;
+            }
+            const double d=std::hypot(double(a->mPosX-p->mPosX),double(a->mPosZ-p->mPosZ))/4096;
+            if(d<nearest){nearest=d;target_uid=a->uniqueID;}
+        }
+        if(!target_uid)return false;
+        auto *head=live(target_uid);
+        for(unsigned n=0;head && head->mPrevSegment && n<8;++n)head=head->mPrevSegment;
+        if(!head || head->actorID!=240){target_uid=0;return false;}
+        head_uid=head->uniqueID;initial_count=count(head);started=tick;phase=1;
+        if(!second_visit){first_root_x=head->mRootPosX;first_root_z=head->mRootPosZ;}
+        coin_baseline=int(data_0209f358[0]);
+        contact_health=p->GetHealth();
+        if(blue_test)for(auto *a=dActor_c::FindWithActorID(290,nullptr);a;a=dActor_c::FindWithActorID(290,a))prior_blue_coins.push_back(a->uniqueID);
+        std::fprintf(stderr,"[native Pokey Yoshi] event=target tick=%llu uid=%u head=%u count=%u surface=%u coins=%d visit=%u root=%d,%d\n",
+            static_cast<unsigned long long>(tick),target_uid,head_uid,initial_count,unsigned(p->mSurfaceType),int(data_0209f358[0]),
+            second_visit?2u:1u,head->mRootPosX,head->mRootPosZ);
+    }
+    auto *target=live(target_uid);auto *head=live(head_uid);
+    uint16_t buttons=0;int16_t sx=0,sy=0;
+    const auto steer=[&](double dx,double dz,int magnitude) {
+        const double a=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536;
+        sx=static_cast<int16_t>(std::sin(a)*magnitude);sy=static_cast<int16_t>(-std::cos(a)*magnitude);
+    };
+    const bool consumed_head=head_test && captured_uid==head_uid && saw_digest_step && !mouth && !head;
+    const bool attacked_head=blue_test && blue_uid && (phase==12 || phase==4);
+    if(phase!=4 && phase!=5 && ((!head && !consumed_head && !attacked_head) || std::strstr(state,"Dead")))phase=5;
+    if(phase==2 && mouth && (mouth->actorID==241 || (head_test && mouth->actorID==240))) {
+        auto *root=static_cast<daSanbo_c *>(mouth);
+        for(unsigned n=0;root && root->mPrevSegment && n<8;++n)root=root->mPrevSegment;
+        // The tongue can capture the adjacent body instead of the aimed piece.
+        // Accept only a real mouth actor belonging to the selected live head.
+        if(root && root->uniqueID==head_uid) {
+            captured_uid=mouth->uniqueID;phase=6;saw_digest_step=false;
+            std::fprintf(stderr,"[native Pokey Yoshi] event=mouth tick=%llu uid=%u aimed=%u actor=%u\n",
+                static_cast<unsigned long long>(tick),captured_uid,target_uid,unsigned(mouth->actorID));
+        }
+    }
+    // St_YoshiPower_Main step3 calls func_ov002_020d7430 for type4 actors.
+    // That invokes OnTurnIntoEgg directly and clears the mouth without an egg.
+    if(captured_uid && !std::strcmp(state,"St_YoshiPower_Main") && p->mStateStep==3)saw_digest_step=true;
+    if(phase==6 && saw_digest_step && !mouth && !live(captured_uid)) {
+        phase=3;
+        std::fprintf(stderr,"[native Pokey Yoshi] event=digested tick=%llu uid=%u count=%u coins=%d egg=%u\n",
+            static_cast<unsigned long long>(tick),captured_uid,count(head),int(data_0209f358[0]),egg?egg->uniqueID:0);
+        if(head_test) {
+            if(captured_uid==head_uid) {
+                if(blue_test) {
+                    // A tongue aimed at a body can capture the adjacent head.
+                    // Its direct credit is valid gameplay, but fails this test.
+                    phase=5;
+                    std::fprintf(stderr,"[native Pokey blue] event=unexpected-head-digestion tick=%llu head=%u coins=%d\n",
+                        static_cast<unsigned long long>(tick),head_uid,int(data_0209f358[0]));
+                } else {
+                    phase=4;
+                    if(cycle_test)replay_course_route_complete=true;
+                    std::fprintf(stderr,"[native Pokey Yoshi] event=head-defeated tick=%llu head=%u coins=%d gain=%d bodies=%u visit=%u\n",
+                        static_cast<unsigned long long>(tick),head_uid,int(data_0209f358[0]),int(data_0209f358[0])-coin_baseline,digested_bodies,second_visit?2u:1u);
+                }
+            } else {++digested_bodies;phase=1;attempts=0;braking=false;}
+        }
+    }
+    if(head_test && head && phase==1) {
+        // Follow the live chain as it falls. Prefer the head once it is in
+        // tongue reach; otherwise aim at the lowest reachable body piece.
+        target=nullptr;
+        // The separate backflip pilot can clear an elevated head. Keep the
+        // earlier flat-head normal-jump diagnostic behind its original flag.
+        if(std::abs(head->mPosY-p->mPosY)<=160*4096 && (!blue_test || blue_backflip || !head->mNextSegment))target=head;
+        else {
+            for(auto *a=head->mNextSegment; a && a->aliveState==1; a=a->mNextSegment) {
+                if(std::abs(a->mPosY-p->mPosY)>160*4096 ||
+                   std::hypot(double(a->mPosX-p->mPosX),double(a->mPosZ-p->mPosZ))>500*4096.0)continue;
+                if(!target || a->mPosY<target->mPosY)target=a;
+            }
+        }
+        if(target)target_uid=target->uniqueID;
+        if(total_attacks>=12){phase=5;std::fprintf(stderr,"[native Pokey Yoshi] event=attack-limit tick=%llu\n",static_cast<unsigned long long>(tick));}
+    }
+    if(contact_test && phase==1 && target) {
+        if(!std::strcmp(state,"St_Hurt_Main") && p->mHurtDamage) {
+            contact_at=tick;phase=8;
+            std::fprintf(stderr,"[native Pokey contact] event=hurt tick=%llu uid=%u health=%d damage=%u\n",
+                static_cast<unsigned long long>(tick),target_uid,p->GetHealth(),unsigned(p->mHurtDamage));
+        } else if(!p->mIsNoControl && !p->mIsControlDisabled) {
+            steer((target->mPosX-p->mPosX)/4096.0,(target->mPosZ-p->mPosZ)/4096.0,18000);
+        }
+    }
+    if(contact_test && phase==8 && tick-contact_at>=30 && p->GetHealth()==contact_health-2 &&
+       !p->mIsAirborne && !p->mIsNoControl && !p->mIsControlDisabled &&
+       (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))) {
+        recovery_x=p->mPosX;recovery_z=p->mPosZ;phase=9;
+        std::fprintf(stderr,"[native Pokey contact] event=recovered tick=%llu health=%d baseline=%d\n",
+            static_cast<unsigned long long>(tick),p->GetHealth(),contact_health);
+    }
+    if(contact_test && phase==9) {
+        // Return through the prepared route's already-reviewed ground point.
+        const double dx=4800-p->mPosX/4096.0,dz=4500-p->mPosZ/4096.0;
+        steer(dx,dz,18000);
+        const double moved=std::hypot(double(p->mPosX-recovery_x),double(p->mPosZ-recovery_z))/4096;
+        if(moved>=100 && std::hypot(dx,dz)<90 && !p->mIsAirborne && !p->mIsNoControl && !p->mIsControlDisabled) {
+            phase=4;replay_course_route_waypoint=9;
+            std::fprintf(stderr,"[native Pokey contact] event=movement-restored tick=%llu health=%d moved=%.1f\n",
+                static_cast<unsigned long long>(tick),p->GetHealth(),moved);
+        }
+    }
+    if(!contact_test && phase==1 && target && !p->mIsNoControl && !p->mIsControlDisabled) {
+        const double dx=(target->mPosX-p->mPosX)/4096.0,dz=(target->mPosZ-p->mPosZ)/4096.0;
+        const double distance=std::hypot(dx,dz),speed=std::abs(p->mHorzSpeed)/4096.0;
+        const int error=std::abs(static_cast<int16_t>(int(std::atan2(dx,dz)*65536/6.283185307179586)-p->mAngleY));
+        if(distance<=165+speed*speed+speed)braking=true;
+        if(braking && !p->mHorzSpeed && distance>190)braking=false;
+        if(!braking)steer(dx,dz,22000);
+        else if(error>0x1000 && !p->mIsAirborne)steer(dx,dz,9000);
+        const bool ready=!head_test || !std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main");
+        const bool blue_head_ready=!blue_test || target_uid!=head_uid ||
+            blue_backflip || (head->mWithMeshClsn.IsOnGround() && std::abs(head->mPosY-p->mPosY)<=32*4096);
+        if(braking && distance<185 && error<=0x1000 && !p->mIsAirborne && !p->mHorzSpeed && attempts<2 && ready && blue_head_ready) {
+            if(blue_test && target_uid==head_uid) {
+                if(blue_attempts<2) {
+                    if(blue_backflip) {
+                        phase=13;blue_backflip_braking=false;
+                        std::fprintf(stderr,"[native Pokey blue] event=backflip-setup tick=%llu head=%u distance=%.1f head_y=%d player_y=%d\n",
+                            static_cast<unsigned long long>(tick),head_uid,distance,head->mPosY,p->mPosY);
+                    } else {
+                        blue_jump_at=tick;++blue_attempts;phase=10;
+                        std::fprintf(stderr,"[native Pokey blue] event=jump tick=%llu head=%u attempt=%u distance=%.1f head_y=%d player_y=%d\n",
+                            static_cast<unsigned long long>(tick),head_uid,blue_attempts,distance,head->mPosY,p->mPosY);
+                    }
+                } else phase=5;
+            } else {
+                attack_at=tick;++attempts;++total_attacks;phase=2;
+                std::fprintf(stderr,"[native Pokey Yoshi] event=tongue tick=%llu uid=%u attempt=%u distance=%.1f\n",
+                    static_cast<unsigned long long>(tick),target_uid,attempts,distance);
+            }
+        }
+    }
+    if(phase==2){if(tick-attack_at<8)buttons=1;if(tick-attack_at>90 && attempts<2){phase=1;braking=false;}}
+    if(blue_test && head){blue_head_x=head->mPosX;blue_head_y=head->mPosY;blue_head_z=head->mPosZ;}
+    if(blue_backflip && phase==13 && head) {
+        const double dx=(p->mPosX-head->mPosX)/4096.0,dz=(p->mPosZ-head->mPosZ)/4096.0;
+        const double distance=std::hypot(dx,dz);
+        const int error=std::abs(static_cast<int16_t>(int(std::atan2(dx,dz)*65536/6.283185307179586)-p->mAngleY));
+        // A stationary crouch plus a fresh Jump enters the original backflip.
+        // Face away first: BackFlip_Init launches opposite the facing angle.
+        // Leave room to rise above the head's 120-unit cylinder before closing.
+        if(!p->mIsAirborne && !p->mIsNoControl && !p->mIsControlDisabled) {
+            if(distance<240)blue_backflip_braking=false;
+            if(distance>=260)blue_backflip_braking=true;
+            if(!blue_backflip_braking || error>800)steer(dx,dz,9000);
+            else if(!p->mHorzSpeed && blue_attempts<2 &&
+                    (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Crouch_Main")))
+                buttons=!std::strcmp(state,"St_Crouch_Main")?0x102:0x100;
+        }
+        if(p->mState==&data_ov002_0211052c && p->mIsAirborne) {
+            phase=10;blue_jump_at=tick;++blue_attempts;buttons=2;sx=sy=0;
+            std::fprintf(stderr,"[native Pokey blue] event=backflip-airborne tick=%llu head=%u attempt=%u distance=%.1f head_y=%d player_y=%d vertical=%d facing=%d\n",
+                static_cast<unsigned long long>(tick),head_uid,blue_attempts,distance,head->mPosY,p->mPosY,p->mVertSpeed,int(p->mAngleY));
+        } else if(distance>430) {
+            phase=5;std::fprintf(stderr,"[native Pokey blue] event=stand-off-range tick=%llu distance=%.1f\n",static_cast<unsigned long long>(tick),distance);
+        }
+    }
+    if(blue_test && phase==10 && head) {
+        const double dx=(head->mPosX-p->mPosX)/4096.0,dz=(head->mPosZ-p->mPosZ)/4096.0;
+        const double distance=std::hypot(dx,dz);
+        // Match the existing neutral-takeoff replay pattern: original Wait
+        // handles walking before a simultaneous jump edge. Steer once airborne.
+        if(p->mIsAirborne && distance>35)steer(dx,dz,16000);
+        if(tick-blue_jump_at<48)buttons=2;
+        // Release the launch crouch for multiple input updates before the
+        // fresh R edge, and clear the original head collider before pounding.
+        const bool pound_ready=blue_backflip?
+            (tick-blue_jump_at>=6 && p->mPosY>head->mPosY+160*4096 && distance<60):
+            (p->mPosY>head->mPosY+110*4096 && distance<85);
+        if(p->mIsAirborne && pound_ready) {
+            phase=11;blue_pound_at=tick;blue_pound_seen=false;buttons=0x100;sx=sy=0;
+            std::fprintf(stderr,"[native Pokey blue] event=pound-request tick=%llu head=%u distance=%.1f head_y=%d player_y=%d\n",
+                static_cast<unsigned long long>(tick),head_uid,distance,head->mPosY,p->mPosY);
+        } else if(tick-blue_jump_at>90 && !p->mIsAirborne){phase=1;braking=false;}
+    }
+    if(blue_test && phase==11) {
+        if(!blue_pound_seen && !std::strcmp(state,"St_GroundPound_Main")) {
+            blue_pound_seen=true;
+            std::fprintf(stderr,"[native Pokey blue] event=pound-observed tick=%llu head=%u\n",static_cast<unsigned long long>(tick),head_uid);
+        }
+        if(tick-blue_pound_at<6)buttons=0x100;
+        if(head && !p->mIsAirborne && tick-blue_pound_at>60 &&
+           (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))) {phase=1;braking=false;}
+    }
+    if(blue_test && !blue_uid && (phase==10 || phase==11 || phase==1)) {
+        for(auto *a=dActor_c::FindWithActorID(290,nullptr);a;a=dActor_c::FindWithActorID(290,a)) {
+            if(!head || head->mState!=2 || head->mHitActor!=p || a->aliveState!=1 || a->param1!=2 ||
+               std::find(prior_blue_coins.begin(),prior_blue_coins.end(),a->uniqueID)!=prior_blue_coins.end() ||
+               std::hypot(double(a->mPosX-blue_head_x),double(a->mPosZ-blue_head_z))>400*4096.0 ||
+               std::abs(a->mPosY-blue_head_y)>600*4096)continue;
+            blue_uid=a->uniqueID;phase=12;buttons=0;
+            std::fprintf(stderr,"[native Pokey blue] event=world-coin tick=%llu head=%u head_state=%d coin=%u actor=%u param=%u coins=%d\n",
+                static_cast<unsigned long long>(tick),head_uid,head?head->mState:-1,blue_uid,unsigned(a->actorID),a->param1,int(data_0209f358[0]));
+            break;
+        }
+    }
+    if(blue_test && phase==12) {
+        auto *coin=dActor_c::FindWithID(blue_uid);
+        if(coin && coin->aliveState==1) {
+            const double dx=(coin->mPosX-p->mPosX)/4096.0,dz=(coin->mPosZ-p->mPosZ)/4096.0;
+            if(std::hypot(dx,dz)>30)steer(dx,dz,18000);
+        } else if(!head && blue_pound_seen && int(data_0209f358[0])==coin_baseline+5) {
+            phase=4;sx=sy=0;
+            std::fprintf(stderr,"[native Pokey blue] event=picked-up tick=%llu coin=%u coins=%d gain=%d\n",
+                static_cast<unsigned long long>(tick),blue_uid,int(data_0209f358[0]),int(data_0209f358[0])-coin_baseline);
+        }
+    }
+    if(phase==3 && head) {
+        const double dx=(p->mPosX-head->mPosX)/4096.0,dz=(p->mPosZ-head->mPosZ)/4096.0;
+        if(std::hypot(dx,dz)<500)steer(dx,dz,16000);
+        bool full=count(head)==initial_count;
+        for(auto *a=head;a && a->aliveState==1 && full;a=a->mNextSegment)
+            full=a->mScaleX==4096 && a->mScaleY==4096 && a->mScaleZ==4096;
+        if(full && captured_uid && !live(captured_uid)){phase=4;sx=sy=0;std::fprintf(stderr,"[native Pokey Yoshi] event=regrown tick=%llu head=%u count=%u\n",
+            static_cast<unsigned long long>(tick),head_uid,count(head));}
+    }
+    if(tick-started>1800 && phase!=4 && phase!=5){phase=5;std::fprintf(stderr,"[native Pokey Yoshi] event=timeout tick=%llu\n",static_cast<unsigned long long>(tick));}
+    if(contact_test && phase==4)return false;
+    if(phase==4 || phase==5){sx=sy=0;buttons=0;}
+    if(tick%20==0)std::fprintf(stderr,"[native Pokey Yoshi] tick=%llu phase=%u state=%s mouth=%u count=%u\n",
+        static_cast<unsigned long long>(tick),phase,state,mouth?mouth->uniqueID:0,count(head));
+    ntr::input_test_controls(true,buttons,sx,sy);return true;
+}
+
+// Isolated input-only Pokey interaction; never writes actor state or rewards.
+static bool replay_pokey_attack(Player *p) {
+    if(!std::getenv("SM64DS_PC_AUTOMATION_ONLY") || !std::getenv("SM64DS_PC_TEST_POKEY_ATTACK") ||
+       !p || data_0209f2f8!=16 || p->param1!=0)return false;
+    const auto tick=ntr::rt_frame();
+    static unsigned target_uid=0,head_uid=0,initial_count=0,phase=0,attempts=0;
+    static uint64_t started=0,attack_at=0;
+    static bool braking=false,unlinked=false;
+    const auto live=[](unsigned uid)->daSanbo_c * {
+        auto *a=dActor_c::FindWithID(uid);
+        return a && a->aliveState==1 && (a->actorID==240 || a->actorID==241)?static_cast<daSanbo_c *>(a):nullptr;
+    };
+    const auto count=[](daSanbo_c *head) {
+        unsigned n=0;
+        for(auto *a=head;a && a->aliveState==1 && n<8;a=a->mNextSegment)++n;
+        return n;
+    };
+    if(!target_uid) {
+        uint64_t from=3000;
+        if(const char *value=std::getenv("SM64DS_PC_TEST_POKEY_ATTACK_FROM"))from=std::strtoull(value,nullptr,10);
+        if(tick<from || p->mIsAirborne || p->mIsNoControl || p->mIsControlDisabled ||
+           (p->mSurfaceType>=6 && p->mSurfaceType<=9))return false;
+        double nearest=500;
+        for(auto *a=dActor_c::FindWithActorID(241,nullptr);a;a=dActor_c::FindWithActorID(241,a)) {
+            auto *body=static_cast<daSanbo_c *>(a);
+            // The original growth handler leaves the fourth (lowest) body in
+            // state 1 after it reaches full scale; it does not enter state 0.
+            if(a->aliveState!=1 || body->mState!=1 || body->mTimer!=0 ||
+               !body->mPrevSegment || body->mNextSegment || body->mScaleX!=4096 ||
+               body->mScaleY!=4096 || body->mScaleZ!=4096 ||
+               std::abs(a->mPosY-p->mPosY)>160*4096)continue;
+            const double d=std::hypot(double(a->mPosX-p->mPosX),double(a->mPosZ-p->mPosZ))/4096;
+            if(d<nearest){nearest=d;target_uid=a->uniqueID;}
+        }
+        if(!target_uid)return false;
+        auto *target=live(target_uid);auto *head=target;
+        for(unsigned n=0;head && head->mPrevSegment && n<8;++n)head=head->mPrevSegment;
+        if(!head || head->actorID!=240){target_uid=0;return false;}
+        head_uid=head->uniqueID;initial_count=count(head);started=tick;phase=1;
+        std::fprintf(stderr,"[native Pokey pilot] event=target tick=%llu uid=%u head=%u count=%u surface=%u state=%d timer=%u scale=%d,%d,%d\n",
+            static_cast<unsigned long long>(tick),target_uid,head_uid,initial_count,
+            unsigned(p->mSurfaceType),target->mState,unsigned(target->mTimer),
+            target->mScaleX,target->mScaleY,target->mScaleZ);
+    }
+    auto *target=live(target_uid);auto *head=live(head_uid);
+    uint16_t buttons=0;int16_t sx=0,sy=0;
+    const auto steer=[&](double dx,double dz,int magnitude) {
+        const double a=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536;
+        sx=static_cast<int16_t>(std::sin(a)*magnitude);sy=static_cast<int16_t>(-std::cos(a)*magnitude);
+    };
+    const unsigned pieces=count(head);
+    if(phase<4 && (!head || std::strstr(pc_player_state_name(p),"Dead"))) {
+        phase=5;
+        std::fprintf(stderr,"[native Pokey pilot] event=invalidated tick=%llu head_alive=%d player_state=%s\n",
+            static_cast<unsigned long long>(tick),int(head!=nullptr),pc_player_state_name(p));
+    }
+    if(phase<=2 && attempts>0 && head && (pieces<initial_count || (target && target->mState==2))) {
+        unlinked=true;phase=3;
+        std::fprintf(stderr,"[native Pokey pilot] event=body-hit tick=%llu uid=%u head=%u count=%u state=%d\n",
+            static_cast<unsigned long long>(tick),target_uid,head_uid,pieces,target?target->mState:-1);
+    }
+    if(phase==1 && target && !p->mIsNoControl && !p->mIsControlDisabled) {
+        const double dx=(target->mPosX-p->mPosX)/4096.0,dz=(target->mPosZ-p->mPosZ)/4096.0;
+        const double distance=std::hypot(dx,dz),speed=std::abs(p->mHorzSpeed)/4096.0;
+        const int error=std::abs(static_cast<int16_t>(int(std::atan2(dx,dz)*65536/6.283185307179586)-p->mAngleY));
+        if(distance<=165+speed*speed+speed)braking=true;
+        if(braking && !p->mHorzSpeed && distance>190)braking=false;
+        if(!braking)steer(dx,dz,22000);
+        else if(error>0x1000 && !p->mIsAirborne)steer(dx,dz,9000);
+        if(braking && distance<185 && error<=0x1000 && !p->mIsAirborne && !p->mHorzSpeed && attempts<2) {
+            attack_at=tick;++attempts;phase=2;
+            std::fprintf(stderr,"[native Pokey pilot] event=attack tick=%llu uid=%u attempt=%u distance=%.1f error=%d\n",
+                static_cast<unsigned long long>(tick),target_uid,attempts,distance,error);
+        }
+    }
+    if(phase==2) {
+        if(tick-attack_at<8)buttons=1;
+        if(tick-attack_at>90 && attempts<2){phase=1;braking=false;}
+    }
+    if(phase==3 && head) {
+        const double dx=(p->mPosX-head->mPosX)/4096.0,dz=(p->mPosZ-head->mPosZ)/4096.0;
+        if(std::hypot(dx,dz)<500)steer(dx,dz,16000);
+        if(unlinked && pieces>=initial_count && target_uid!=head->uniqueID && !live(target_uid)) {
+            phase=4;sx=sy=0;
+            std::fprintf(stderr,"[native Pokey pilot] event=regrown tick=%llu head=%u count=%u\n",
+                static_cast<unsigned long long>(tick),head_uid,pieces);
+        }
+    }
+    if(tick-started>1800 && phase<4){phase=5;std::fprintf(stderr,"[native Pokey pilot] event=timeout tick=%llu\n",static_cast<unsigned long long>(tick));}
+    if(phase>=4){sx=sy=0;buttons=0;}
+    if(tick%20==0)std::fprintf(stderr,"[native Pokey pilot] tick=%llu phase=%u target=%u head=%u pieces=%u state=%s speed=%.1f\n",
+        static_cast<unsigned long long>(tick),phase,target_uid,head_uid,pieces,pc_player_state_name(p),p->mHorzSpeed/4096.0);
+    ntr::input_test_controls(true,buttons,sx,sy);return true;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     if(replay_ccm_ice_interaction(static_cast<Player *>(data_0209f394[0])))return true;
+    if(replay_pokey_yoshi(static_cast<Player *>(data_0209f394[0])))return true;
+    if(replay_pokey_attack(static_cast<Player *>(data_0209f394[0])))return true;
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
     const char *route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
     if(!route_override && replay_book_puzzle_complete && data_0209f2f8==12) {

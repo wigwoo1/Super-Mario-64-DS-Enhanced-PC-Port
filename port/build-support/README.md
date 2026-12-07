@@ -12,11 +12,12 @@ The actual data is regenerated privately from the user's own cartridge dump.
 When the closure grows, update these metadata lists from a successfully linked
 development build, review them, and verify a fresh local generation/relink.
 
-December 6 diagnostic update: the symbolic lists include the new clock,
-seesaw/lift, Docks, pyramid and Eyerok dependencies from a linked development
-build. The Eyerok update adds fourteen symbol aliases; unresolved-symbol
-declarations are unchanged. Only names/declarations are included here.
+December 7 update: the symbolic lists include the clock, seesaw/lift, Docks,
+pyramid and Eyerok dependencies used by the verified Eyerok reconstruction.
+The subsequent native Pokey integration adds one code object and no new
+indirect data dependencies: all 5,424 aliases and 3,321 unresolved-symbol
+declarations remain unchanged. Only names/declarations are included here.
 Earlier intermittent `smoke_scene_clock` failures remain unresolved despite
-later focused passes. A fresh-folder reconstruction and runtime acceptance of
-this expanded closure are pending; this metadata update does not certify a new
-downloadable build kit.
+later focused passes. Each downloadable kit still requires its own fresh-folder
+reconstruction and runtime acceptance; unchanged symbol metadata alone does
+not certify a new build kit.

@@ -298,6 +298,10 @@ def main():
         ' Selected prepared Mario source tests verify original pyramid course exit/'
         're-entry, settled lift ride, regenerated brick attack, six-hit Eyerok defeat, '
         'repeated Star and original Save and Continue without duplicate credit. '
+        'Selected native Pokey tests verify original growth, body hits and regrowth, '
+        'Yoshi body/head digestion, original course re-entry/repeated head reward, '
+        'contact damage/recovery and a backflip/ground-pound dropped blue-coin pickup '
+        'for exactly five coins. Alternate attacks and broader character coverage remain open. '
         'Full campaign, other character routes and audiovisual fidelity remain open. '
         'Exact-kit reconstruction and runtime scope are recorded in BUILD-VERIFICATION.txt.'
     )
