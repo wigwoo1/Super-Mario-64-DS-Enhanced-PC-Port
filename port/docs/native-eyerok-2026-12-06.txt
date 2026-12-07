@@ -305,3 +305,8 @@ fight or reward is reached. This narrows the next test to neutral steering
 through St_LedgeGrab_Main and an evidence-based route around the stair edge.
 No collision or original player-physics change is claimed. This remains an
 opt-in diagnostic pilot, not a gameplay fix or a release acceptance result.
+
+E21 neutral ledge settle replay, December 6
+The current x86 build (SHA256 eb60d870618a761b66551f985efd7a8be45c5e58dceb82d460153b68f954161e) was tested in a 36,000-frame muted replay using the isolated 32-Star save seed. The opt-in test pilot holds neutral controls while Mario is in the original ledge-hang/climb states, then for 80 route ticks after issuing Jump. The runtime exits normally; audio output is muted, zero samples are submitted, and audio reports zero errors.
+
+The route now produces a brief standing state at the same ledge (tick 27000, y=875, z=-2499; screenshot shows Mario standing on the lip), but it resumes steering into the edge and cycles through hang/climb states. At tick 36000 Mario is hanging on that same edge; he does not reach the next route section, Eyerok combat, or the Star reward. The save remains the isolated 32-Star seed. E21 is diagnostic evidence only: no original collision, movement, actor, reward, or save behavior changed. Do not claim a route fix or gameplay acceptance. E20 and E21 have now both failed to complete this re-entry route. Next work requires a geometry-backed review of the pyramid stairs/ledge and the route direction before any further pilot edit.

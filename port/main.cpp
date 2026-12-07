@@ -5261,24 +5261,26 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     if(reward_jump_at && tick-reward_jump_at<36)exit_buttons=2;
                 }
             }
-            // The original ledge state drops Mario if the route keeps pushing
-            // forward. When the hang reaches its climb step, use a fresh
-            // ordinary Jump input and stop steering until he leaves the lip.
+            // Give the original ledge animation time to finish, then let
+            // Mario settle before the scripted route steers toward the stairs.
+            const bool eyerok_hanging=!std::strcmp(state,"St_LedgeHang_Main");
+            const bool eyerok_grabbing=!std::strcmp(state,"St_LedgeGrab_Main");
             if(eyerok_approach && data_ov066_0211ae04<3 &&
-               !std::strcmp(state,"St_LedgeHang_Main")) {
+               (eyerok_hanging || eyerok_grabbing)) {
                 exit_sx=exit_sy=0;
-                if(player->mStateStep==1) {
-                    if(!eyerok_ledge_climb_at) {
-                        eyerok_ledge_climb_at=tick;
-                        std::fprintf(stderr,"[native Eyerok approach] event=ledge-climb tick=%llu pos=%.1f,%.1f,%.1f\n",
-                            static_cast<unsigned long long>(tick),player->mPosX/4096.0,
-                            player->mPosY/4096.0,player->mPosZ/4096.0);
-                    }
+                exit_buttons=0;
+                if(eyerok_hanging && player->mStateStep==1 &&
+                   (!eyerok_ledge_climb_at || tick-eyerok_ledge_climb_at>60)) {
+                    eyerok_ledge_climb_at=tick;
                     exit_buttons=2;
-                } else {
-                    eyerok_ledge_climb_at=0;
-                    exit_buttons=0;
+                    std::fprintf(stderr,"[native Eyerok approach] event=ledge-climb tick=%llu pos=%.1f,%.1f,%.1f\n",
+                        static_cast<unsigned long long>(tick),player->mPosX/4096.0,
+                        player->mPosY/4096.0,player->mPosZ/4096.0);
                 }
+            } else if(eyerok_approach && eyerok_ledge_climb_at &&
+                      tick-eyerok_ledge_climb_at<=80) {
+                exit_sx=exit_sy=0;
+                exit_buttons=0;
             } else eyerok_ledge_climb_at=0;
             ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
             return true;
