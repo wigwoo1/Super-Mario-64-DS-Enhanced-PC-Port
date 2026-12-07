@@ -387,3 +387,15 @@ runtime configuration rather than checked-in source. Do not repeat the same
 walk. Review the original quicksand/jump behavior and collision clearance
 before another route test. Collision assets, exact route values, screenshots,
 logs, saves, and binaries stay local.
+
+E29 static quicksand/jump review, December 6, 2026
+
+Review of the original Player movement code explains the E28 failure mode.
+The quicksand handler accumulates sink depth only while Mario is grounded;
+airborne frames do not add to the sink depth, and riding a shell resets it.
+The original quicksand-jump state marks Mario airborne and reduces sink depth
+for several frames before returning to the normal movement state. This makes
+an input-driven jump or shell route a grounded next hypothesis for crossing
+the sand. It has not been runtime-tested in this route. Do not repeat the
+walking probe or infer that a specific path is safe until the jump and landing
+states are captured. No game movement/collision code changed in this review.
