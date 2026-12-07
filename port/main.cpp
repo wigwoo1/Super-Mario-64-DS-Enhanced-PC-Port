@@ -5037,13 +5037,13 @@ static bool replay_course_route(const char *route_override=nullptr) {
             static unsigned braking_target=0,reward_seen=0;
             static uint64_t reward_jump_at=0,reward_jump_retry=0;
             static bool level17_reentry_state_reset=false;
-            static uint64_t eyerok_ledge_climb_at=0;
+            static uint64_t eyerok_ledge_drop_at=0;
             if(replay_lava_bridge_reentered && !level17_reentry_state_reset) {
                 cage_jump_at=0;brick_jump_at=brick_retry_at=brick_pound_at=0;
                 brick_seen=false;arena_jump_at=0;
                 combat_clear=false;braking=false;punch_at=punch_retry=0;
                 braking_target=reward_seen=0;reward_jump_at=reward_jump_retry=0;
-                eyerok_ledge_climb_at=0;
+                eyerok_ledge_drop_at=0;
                 level17_reentry_state_reset=true;
                 std::fprintf(stderr,"[native pyramid interior route] input-only state reset after course re-entry tick=%llu\n",
                     static_cast<unsigned long long>(tick));
@@ -5261,8 +5261,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     if(reward_jump_at && tick-reward_jump_at<36)exit_buttons=2;
                 }
             }
-            // Give the original ledge animation time to finish, then let
-            // Mario settle before the scripted route steers toward the stairs.
+            // Drop from the raised outer lip to the lower arena floor. The
+            // original ledge-hang state handles X as its ordinary drop input.
             const bool eyerok_hanging=!std::strcmp(state,"St_LedgeHang_Main");
             const bool eyerok_grabbing=!std::strcmp(state,"St_LedgeGrab_Main");
             if(eyerok_approach && data_ov066_0211ae04<3 &&
@@ -5270,18 +5270,23 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 exit_sx=exit_sy=0;
                 exit_buttons=0;
                 if(eyerok_hanging && player->mStateStep==1 &&
-                   (!eyerok_ledge_climb_at || tick-eyerok_ledge_climb_at>60)) {
-                    eyerok_ledge_climb_at=tick;
-                    exit_buttons=2;
-                    std::fprintf(stderr,"[native Eyerok approach] event=ledge-climb tick=%llu pos=%.1f,%.1f,%.1f\n",
+                   (!eyerok_ledge_drop_at || tick-eyerok_ledge_drop_at>80)) {
+                    eyerok_ledge_drop_at=tick;
+                    std::fprintf(stderr,"[native Eyerok approach] event=ledge-drop tick=%llu pos=%.1f,%.1f,%.1f\n",
                         static_cast<unsigned long long>(tick),player->mPosX/4096.0,
                         player->mPosY/4096.0,player->mPosZ/4096.0);
                 }
-            } else if(eyerok_approach && eyerok_ledge_climb_at &&
-                      tick-eyerok_ledge_climb_at<=80) {
+                // The runtime polls input before this replay callback. Keep
+                // X asserted across subsequent callbacks so it survives into
+                // the next poll and reaches the original held-button check.
+                if(eyerok_hanging && player->mStateStep==1 &&
+                   eyerok_ledge_drop_at && tick-eyerok_ledge_drop_at<12)
+                    exit_buttons=0x400;
+            } else if(eyerok_approach && eyerok_ledge_drop_at &&
+                      tick-eyerok_ledge_drop_at<=80) {
                 exit_sx=exit_sy=0;
                 exit_buttons=0;
-            } else eyerok_ledge_climb_at=0;
+            } else eyerok_ledge_drop_at=0;
             ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
             return true;
         }

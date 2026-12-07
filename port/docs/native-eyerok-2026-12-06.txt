@@ -310,3 +310,20 @@ E21 neutral ledge settle replay, December 6
 The current x86 build (SHA256 eb60d870618a761b66551f985efd7a8be45c5e58dceb82d460153b68f954161e) was tested in a 36,000-frame muted replay using the isolated 32-Star save seed. The opt-in test pilot holds neutral controls while Mario is in the original ledge-hang/climb states, then for 80 route ticks after issuing Jump. The runtime exits normally; audio output is muted, zero samples are submitted, and audio reports zero errors.
 
 The route now produces a brief standing state at the same ledge (tick 27000, y=875, z=-2499; screenshot shows Mario standing on the lip), but it resumes steering into the edge and cycles through hang/climb states. At tick 36000 Mario is hanging on that same edge; he does not reach the next route section, Eyerok combat, or the Star reward. The save remains the isolated 32-Star seed. E21 is diagnostic evidence only: no original collision, movement, actor, reward, or save behavior changed. Do not claim a route fix or gameplay acceptance. E20 and E21 have now both failed to complete this re-entry route. Next work requires a geometry-backed review of the pyramid stairs/ledge and the route direction before any further pilot edit.
+
+E22/E23 raised-lip drop probes (December 6, 2026)
+
+Both muted re-entry routes reach the raised pyramid lip but do not reach the
+lower arena, fight, or reward. E22 sent a one-callback X/drop request; E23
+held the same test-only request for 12 callbacks while Mario remained in the
+original ledge-hang state. Both 36,000-frame runs finish normally but end at
+the same hang. This is a diagnostic route result, not a collision or original
+gameplay fix. The isolated save remained unchanged; output audio was muted and
+reported zero submitted samples/errors.
+
+E23's periodic state samples show the original input hold record changed while
+the sampled new-press record stayed zero. Because these samples skip frames,
+they cannot resolve whether the edge was delivered or why the original ledge
+handler ignored it. No further button-mask or route guesses should be made.
+Next work requires a per-frame trace of the game input table and the original
+ledge handler's gating conditions, then a single evidence-based replay.
