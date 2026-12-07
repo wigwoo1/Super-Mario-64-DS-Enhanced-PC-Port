@@ -5262,9 +5262,29 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
             }
             // Drop from the raised outer lip to the lower arena floor. The
-            // original ledge-hang state handles X as its ordinary drop input.
+            // original ledge-hang state handles R as its ordinary drop input.
             const bool eyerok_hanging=!std::strcmp(state,"St_LedgeHang_Main");
             const bool eyerok_grabbing=!std::strcmp(state,"St_LedgeGrab_Main");
+            const char *eyerok_input_trace=std::getenv("SM64DS_PC_TEST_EYEROK_INPUT_TRACE");
+            const char *eyerok_button_scan=std::getenv("SM64DS_PC_TEST_EYEROK_BUTTON_SCAN");
+            static constexpr uint16_t eyerok_scan_masks[]={0x100,0x200,0x800,0x400,
+                0x010,0x020,0x040,0x080,0x004,0x008,0x002,0x001};
+            const uint64_t eyerok_drop_age=eyerok_ledge_drop_at ? tick-eyerok_ledge_drop_at : 0;
+            const bool eyerok_scan=eyerok_button_scan && eyerok_button_scan[0]=='1';
+            if(eyerok_approach && eyerok_input_trace && eyerok_input_trace[0]=='1' &&
+               eyerok_hanging && eyerok_ledge_drop_at && eyerok_drop_age<(eyerok_scan?56:20)) {
+                uint16_t held=0,pressed=0;
+                std::memcpy(&held,data_0209f49c,sizeof(held));
+                std::memcpy(&pressed,data_0209f49e,sizeof(pressed));
+                const auto scan_index=eyerok_scan && eyerok_drop_age>0
+                    ? static_cast<unsigned>((eyerok_drop_age-1)/4) : 0u;
+                const auto scan_mask=scan_index<12 ? eyerok_scan_masks[scan_index] : 0u;
+                std::fprintf(stderr,"[native Eyerok input trace] tick=%llu step=%u timer=%u wait=%u held=%04x pressed=%04x keyinput=%04x scan=%u mask=%03x\n",
+                    static_cast<unsigned long long>(tick),unsigned(player->mStateStep),
+                    unsigned(player->mStateTimer),unsigned(player->mStateWaitTimer),
+                    unsigned(held),unsigned(pressed),
+                    unsigned(ntr::input_keyinput()),scan_index,unsigned(scan_mask));
+            }
             if(eyerok_approach && data_ov066_0211ae04<3 &&
                (eyerok_hanging || eyerok_grabbing)) {
                 exit_sx=exit_sy=0;
@@ -5277,11 +5297,14 @@ static bool replay_course_route(const char *route_override=nullptr) {
                         player->mPosY/4096.0,player->mPosZ/4096.0);
                 }
                 // The runtime polls input before this replay callback. Keep
-                // X asserted across subsequent callbacks so it survives into
+                // R asserted across subsequent callbacks so it survives into
                 // the next poll and reaches the original held-button check.
-                if(eyerok_hanging && player->mStateStep==1 &&
-                   eyerok_ledge_drop_at && tick-eyerok_ledge_drop_at<12)
-                    exit_buttons=0x400;
+                if(eyerok_hanging && player->mStateStep==1 && eyerok_ledge_drop_at) {
+                    if(eyerok_scan && eyerok_drop_age>0 && eyerok_drop_age<=48) {
+                        const auto scan_index=static_cast<unsigned>((eyerok_drop_age-1)/4);
+                        if(scan_index<12)exit_buttons=eyerok_scan_masks[scan_index];
+                    } else if(!eyerok_scan && eyerok_drop_age<12)exit_buttons=0x100;
+                }
             } else if(eyerok_approach && eyerok_ledge_drop_at &&
                       tick-eyerok_ledge_drop_at<=80) {
                 exit_sx=exit_sy=0;

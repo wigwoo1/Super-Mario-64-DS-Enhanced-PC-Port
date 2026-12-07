@@ -327,3 +327,30 @@ they cannot resolve whether the edge was delivered or why the original ledge
 handler ignored it. No further button-mask or route guesses should be made.
 Next work requires a per-frame trace of the game input table and the original
 ledge handler's gating conditions, then a single evidence-based replay.
+
+E24-E26 ledge input and landing probes, December 6, 2026
+
+E24 traced the native keypad value and game input table during the 12-callback
+X hold. The host keypad showed the DS X key, but the game table produced
+0x8000 rather than the 0x0400 flag checked by the stock ledge-hang handler.
+This explains why the prior X pulse/hold did not leave the ledge.
+
+E25 used a private, one-button-at-a-time QA scan. DS R (0x0100) made Mario
+leave the hang and enter the original fall state. The 36,000-frame replay
+landed him on the lower arena floor; the screenshot at tick 26400 shows the
+landing and the tick 26500 frame shows him walking. No original collision or
+player-state behavior was changed.
+
+E26 changed only the opt-in replay's ledge-drop input to DS R and rebuilt the
+native executable (SHA256 25318b8cbfa1fbbc76ace7f253f0dcf21b95d23ca156829e838c9eee6306c3a8).
+The 36,000-frame run again confirmed the release and landing, but Mario
+continued over quicksand and returned to the castle by tick 28000. He did not
+reach the Eyerok fight or Star. Audio output was muted, zero samples were
+submitted, audio reported zero errors, and the isolated save was unchanged.
+
+E26 therefore fixes the QA pilot's button mismatch only. It does not complete
+the Eyerok re-entry route or change retail gameplay. The next route must use a
+verified solid path from the landing to the pyramid stairs; do not guess more
+steering targets. Private route geometry, extracted collision data, logs,
+screenshots, saves, and binaries remain local. No build kit or release is
+verified from this run.
