@@ -5038,17 +5038,20 @@ static bool replay_course_route(const char *route_override=nullptr) {
             static uint64_t reward_jump_at=0,reward_jump_retry=0;
             static bool level17_reentry_state_reset=false;
             static uint64_t eyerok_ledge_drop_at=0;
+            static bool eyerok_lower_path=false;
             if(replay_lava_bridge_reentered && !level17_reentry_state_reset) {
                 cage_jump_at=0;brick_jump_at=brick_retry_at=brick_pound_at=0;
                 brick_seen=false;arena_jump_at=0;
                 combat_clear=false;braking=false;punch_at=punch_retry=0;
                 braking_target=reward_seen=0;reward_jump_at=reward_jump_retry=0;
                 eyerok_ledge_drop_at=0;
+                eyerok_lower_path=false;
                 level17_reentry_state_reset=true;
                 std::fprintf(stderr,"[native pyramid interior route] input-only state reset after course re-entry tick=%llu\n",
                     static_cast<unsigned long long>(tick));
             }
-            const double target_z=eyerok_approach?-3650.0:(player->mPosZ/4096.0<-800.0?-1200.0:-900.0);
+            const double target_z=eyerok_approach && !eyerok_lower_path?-3650.0:
+                (player->mPosZ/4096.0<-800.0?-1200.0:-900.0);
             const double dx=-player->mPosX/4096.0,dz=target_z-player->mPosZ/4096.0;
             int16_t exit_sx=0,exit_sy=0;
             if(!cage_jump_at && !player->mIsAirborne && !std::strcmp(state,"St_OnWall_Main")) {
@@ -5292,6 +5295,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if(eyerok_hanging && player->mStateStep==1 &&
                    (!eyerok_ledge_drop_at || tick-eyerok_ledge_drop_at>80)) {
                     eyerok_ledge_drop_at=tick;
+                    eyerok_lower_path=true;
                     std::fprintf(stderr,"[native Eyerok approach] event=ledge-drop tick=%llu pos=%.1f,%.1f,%.1f\n",
                         static_cast<unsigned long long>(tick),player->mPosX/4096.0,
                         player->mPosY/4096.0,player->mPosZ/4096.0);
@@ -5307,9 +5311,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
             } else if(eyerok_approach && eyerok_ledge_drop_at &&
                       tick-eyerok_ledge_drop_at<=80) {
-                exit_sx=exit_sy=0;
+                // Release R after the state transition, but keep steering
+                // toward the collision-mesh stairs while Mario falls/lands.
                 exit_buttons=0;
-            } else eyerok_ledge_drop_at=0;
+            } else if(eyerok_ledge_drop_at && tick-eyerok_ledge_drop_at>80)
+                eyerok_ledge_drop_at=0;
             ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
             return true;
         }

@@ -354,3 +354,20 @@ verified solid path from the landing to the pyramid stairs; do not guess more
 steering targets. Private route geometry, extracted collision data, logs,
 screenshots, saves, and binaries remain local. No build kit or release is
 verified from this run.
+
+E27 stairward-route probe, December 6, 2026
+
+E27 rebuilt the test pilot with the collision-mesh-based stairward target and
+removed the post-drop steering freeze. The muted 36,000-frame re-entry run
+still does not reach the stairs: Mario contacts the pyramid wall and remains
+in the original wall-contact state, then returns to the castle. He does not
+reach Eyerok or collect the Star. The isolated save remains unchanged; audio
+output is muted, with zero submitted samples and zero audio errors.
+
+Local KCL review confirms the raised shelf has a front face and two long side
+faces. The straight stairward path therefore cannot be used from the landing.
+No solid route around the shelf has been validated. E27 is a failed route
+probe, not a collision/gameplay fix or release acceptance result. Stop changing
+steering targets until the side route is traced from the collision mesh and a
+single bounded path is justified. Private collision data, route coordinates,
+logs, screenshots, saves, and binaries remain local.
