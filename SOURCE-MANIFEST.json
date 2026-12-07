@@ -7060,8 +7060,8 @@
     },
     {
       "path": "port/docs/native-klepto-2026-12-07.txt",
-      "sha256": "80ce8105af88c3fa7a9bb153abce2d5de93641d65bfbbbde32171cbf93600156",
-      "bytes": 4019
+      "sha256": "22872f89238ff76243a5e738d1cf9dbcf3b4ce7114c83326b7e58a51aec9032c",
+      "bytes": 6180
     },
     {
       "path": "port/docs/native-koopa-arrow-bypass-2026-12-02.txt",
@@ -7825,8 +7825,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "37ac82a0d96ca7d6016b80f49ca408e98e97c5bf3c8552b374e394d127468826",
-      "bytes": 53759
+      "sha256": "30f63e0873f42c8ada260cde0bd34fb054776db6979520bfc2fb7745ce8c0297",
+      "bytes": 53979
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -9619,6 +9619,11 @@
       "bytes": 2845
     },
     {
+      "path": "port/tools/check_klepto_bump_drop_replay.py",
+      "sha256": "cf563982f30cf46b08ba64dc026d8c90b4c13e86470edc164927e64294c90b22",
+      "bytes": 6692
+    },
+    {
       "path": "port/tools/check_klepto_flight_cycle_replay.py",
       "sha256": "82ff7b8d8e9d216e4d61cf64a882eeed95e73c1372302a3dc24ffc17358c7ad1",
       "bytes": 5327
@@ -9627,6 +9632,11 @@
       "path": "port/tools/check_klepto_flight_replay.py",
       "sha256": "d41498ee9697ea56720486dcf0f6f7e2fe9e053b9be4c4df0e77a9c62ad4ab84",
       "bytes": 6245
+    },
+    {
+      "path": "port/tools/check_klepto_star_replay.py",
+      "sha256": "3079fce04246bd71d08cf0c38c6c6ad2249fd8ba8f49d6a50478e6b125c41aab",
+      "bytes": 6522
     },
     {
       "path": "port/tools/check_large_goomba_blue_replay.py",
@@ -10045,8 +10055,8 @@
     },
     {
       "path": "port/tools/klepto_host.py",
-      "sha256": "7f8940da297b3b1323a641d122ee4d7bb24558d5705cc816ffb3cd6bd95b4402",
-      "bytes": 5586
+      "sha256": "c94f09d016fba53d44c5f66c9ff69215c8a2679c5efd70e24ec4c368299fb0ac",
+      "bytes": 7043
     },
     {
       "path": "port/tools/koopa_host.py",

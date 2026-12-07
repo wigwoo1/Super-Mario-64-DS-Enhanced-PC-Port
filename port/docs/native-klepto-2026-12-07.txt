@@ -1,4 +1,4 @@
-NATIVE KLEPTO (JANGO) — FLIGHT VERIFIED, INTERACTIONS INCOMPLETE
+NATIVE KLEPTO (JANGO) — FLIGHT AND STAR RELEASE VERIFIED
 2026-12-07
 
 The PC port now includes the recovered Klepto actor through its original
@@ -61,9 +61,45 @@ the run exits normally with muted output and no reported audio errors.
 Screenshots show the original castle return and the reloaded course; the
 bird and carried Star are visible high in the re-entry flight sample.
 
+RISING HIT AND ORIGINAL STAR RELEASE
+The later source executable has SHA256:
+e0156add26f3b2d41c5ab0a479364b0a579cee8c8f5000e30de57e3a4e1b2fc8
+Its native build, four focused tests and original actor-data audit pass.
+The additional adapter instrumentation records the original HURT entry
+before cargo is released. Its player lookup only observes the actor list;
+it does not update the game's cached closest-player selection.
+
+A separate muted Yoshi run climbs the original tall pillar through normal
+controls and remains grounded and idle there. A subsequent run preserves
+the same ascent and performs one ordinary rising jump. The original body
+collision is attributed to that player while rising, with actual cylinder
+overlap and without the attack flags. Klepto enters its original HURT
+state, removes the carried Star, and creates a distinct released Power
+Star at the hit position. That Star completes its original reveal, and
+Klepto resumes its original flight with no carried item.
+
+The 8,000-frame release run exits normally. Its 855 pre-jump player samples
+match the grounded control run across thirteen fields. The 32-Star total
+and all four isolated save files remain unchanged. Audio remains muted,
+with no reported engine errors. Screenshots of the hit and reveal were
+inspected locally and are not included in the public source snapshot.
+
+port/tools/check_klepto_bump_drop_replay.py independently requires the real
+player collision, original HURT/cargo transition, distinct released Star,
+reveal sequence and normal player recovery. The no-hit control is rejected.
+port/tools/check_klepto_star_replay.py additionally requires actual Star
+contact, collection states, the earned course bit, original course-clear
+and save flow, a valid native save and restored castle control. No complete
+positive collection/save run has passed that checker at this checkpoint.
+
+Later collection-route diagnostics exposed authored sand currents and a
+missed turn during repeated jumping. Those failed tests remain diagnostic:
+they do not establish Star collection, saved progress or duplicate-credit
+behavior. Input-route changes do not modify the original actor or physics.
+
 LIMITS AND NEXT WORK
-Flight startup is not full Klepto acceptance. Actual attacks, released
-Star collection, cap theft/return, silver-star variants, save progression
-and duplicate-credit behavior still need appropriate gameplay tests.
+The tested rising body hit is not full Klepto acceptance. Released Star
+collection, other attacks, cap theft/return, silver-star variants, save
+progression and duplicate-credit behavior still need gameplay tests.
 No new ROM-free kit, stable install or whole-campaign acceptance is claimed.
 Full executables and private ROM-derived assets/data stay local.

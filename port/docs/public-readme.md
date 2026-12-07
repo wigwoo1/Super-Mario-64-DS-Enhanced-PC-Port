@@ -72,10 +72,13 @@ Native Klepto now loads and flies through its original actor code, with the
 bird and its carried Star visible overhead. A prepared muted Yoshi replay
 verifies its model placement, original course exit, resource cleanup, and
 fresh first-mission re-entry with a new bird and Star. The copied saves and
-32-Star total remain unchanged. Actual attacks, released Star collection,
-cap theft and other variants still need gameplay acceptance. This is current
-source-build verification; the published Pokey kit remains at its existing
-revision. See `port/docs/native-klepto-2026-12-07.txt` for details.
+32-Star total remain unchanged. A later muted run also verifies Yoshi's
+ordinary rising body hit, Klepto's original HURT response, removal of its
+carried Star and a distinct released Star completing its original reveal.
+Released Star collection and saving remain unverified; failed collection
+routes are diagnostic. Other attacks, cap theft and variants remain open.
+This is current source-build verification; the published Pokey kit remains
+at its existing revision. See `port/docs/native-klepto-2026-12-07.txt`.
 
 The latest native compilation and linked-data audit pass. Two earlier
 `smoke_scene_clock` failures are retained; a later instrumented run and a
