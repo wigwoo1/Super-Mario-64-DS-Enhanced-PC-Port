@@ -371,3 +371,19 @@ probe, not a collision/gameplay fix or release acceptance result. Stop changing
 steering targets until the side route is traced from the collision mesh and a
 single bounded path is justified. Private collision data, route coordinates,
 logs, screenshots, saves, and binaries remain local.
+
+E28 side-corridor probe, December 6, 2026
+
+The muted 36,000-frame test cleared the pyramid's front corner, but Mario then
+sank in the sand and entered the original death state before reaching the rear
+waypoint. The run exited normally; audio output was muted with zero submitted
+samples and zero audio errors. The isolated save and backup remained unchanged.
+The screenshot shows Mario partly submerged beside the wall. No Eyerok fight or
+Star was reached. This is diagnostic evidence, not a gameplay fix.
+
+The geometry-based route still needs an approach that clears the wall before
+walking along the sand. The test's route coordinates now come from private
+runtime configuration rather than checked-in source. Do not repeat the same
+walk. Review the original quicksand/jump behavior and collision clearance
+before another route test. Collision assets, exact route values, screenshots,
+logs, saves, and binaries stay local.

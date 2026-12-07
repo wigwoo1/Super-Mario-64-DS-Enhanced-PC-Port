@@ -5039,6 +5039,26 @@ static bool replay_course_route(const char *route_override=nullptr) {
             static bool level17_reentry_state_reset=false;
             static uint64_t eyerok_ledge_drop_at=0;
             static bool eyerok_lower_path=false;
+            static unsigned eyerok_route_phase=0;
+            static bool eyerok_side_route_reached=false;
+            const auto read_eyerok_route_value=[](const char *name,double &value) {
+                const char *text=std::getenv(name);
+                if(!text || !*text)return false;
+                char *end=nullptr;
+                const double parsed=std::strtod(text,&end);
+                if(end==text || *end || !std::isfinite(parsed))return false;
+                value=parsed;
+                return true;
+            };
+            double eyerok_side_x=0.0,eyerok_corner_z=0.0,eyerok_front_z=0.0;
+            double eyerok_entry_x=0.0,eyerok_rear_z=0.0,eyerok_rear_entry_z=0.0;
+            const bool eyerok_side_route_configured=
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_SIDE_X",eyerok_side_x) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_CORNER_Z",eyerok_corner_z) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_FRONT_Z",eyerok_front_z) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_ENTRY_X",eyerok_entry_x) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_REAR_Z",eyerok_rear_z) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_REAR_ENTRY_Z",eyerok_rear_entry_z);
             if(replay_lava_bridge_reentered && !level17_reentry_state_reset) {
                 cage_jump_at=0;brick_jump_at=brick_retry_at=brick_pound_at=0;
                 brick_seen=false;arena_jump_at=0;
@@ -5046,13 +5066,40 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 braking_target=reward_seen=0;reward_jump_at=reward_jump_retry=0;
                 eyerok_ledge_drop_at=0;
                 eyerok_lower_path=false;
+                eyerok_route_phase=0;
+                eyerok_side_route_reached=false;
                 level17_reentry_state_reset=true;
                 std::fprintf(stderr,"[native pyramid interior route] input-only state reset after course re-entry tick=%llu\n",
                     static_cast<unsigned long long>(tick));
             }
-            const double target_z=eyerok_approach && !eyerok_lower_path?-3650.0:
+            double target_x=-player->mPosX/4096.0;
+            double target_z=eyerok_approach && !eyerok_lower_path?-3650.0:
                 (player->mPosZ/4096.0<-800.0?-1200.0:-900.0);
-            const double dx=-player->mPosX/4096.0,dz=target_z-player->mPosZ/4096.0;
+            if(eyerok_approach && eyerok_lower_path && eyerok_side_route_configured) {
+                const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                if(eyerok_route_phase==0) {
+                    target_x=eyerok_side_x;target_z=eyerok_corner_z;
+                    if(px>=eyerok_entry_x && pz<eyerok_front_z) {
+                        eyerok_route_phase=1;
+                        std::fprintf(stderr,"[native Eyerok approach] event=side-corner-cleared tick=%llu pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                    }
+                } else {
+                    target_x=eyerok_side_x;target_z=eyerok_rear_z;
+                    if(eyerok_route_phase==1 && pz>eyerok_rear_entry_z) {
+                        eyerok_route_phase=2;
+                        std::fprintf(stderr,"[native Eyerok approach] event=side-rear-reached tick=%llu pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                    }
+                    if(eyerok_route_phase==2 && !eyerok_side_route_reached &&
+                       std::abs(px-eyerok_side_x)<40.0 && std::abs(pz-eyerok_rear_z)<40.0) {
+                        eyerok_side_route_reached=true;
+                        std::fprintf(stderr,"[native Eyerok approach] event=side-route-waypoint-reached tick=%llu pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                    }
+                }
+            }
+            const double dx=target_x-player->mPosX/4096.0,dz=target_z-player->mPosZ/4096.0;
             int16_t exit_sx=0,exit_sy=0;
             if(!cage_jump_at && !player->mIsAirborne && !std::strcmp(state,"St_OnWall_Main")) {
                 cage_jump_at=tick;
@@ -5068,6 +5115,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 static_cast<unsigned long long>(tick),player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0,state,unsigned(player->mIsAirborne));
             uint16_t exit_buttons=cage_jump_at && tick-cage_jump_at<36?2:0;
             if(eyerok_approach && player->mIsNoControl && tick%30<3)exit_buttons=1;
+            if(eyerok_side_route_reached)exit_sx=exit_sy=0;
             if(eyerok_approach && !arena_jump_at && !player->mIsAirborne &&
                player->mPosY<-1000*4096 && player->mPosZ<-2900*4096 &&
                !std::strcmp(state,"St_OnWall_Main")) {
