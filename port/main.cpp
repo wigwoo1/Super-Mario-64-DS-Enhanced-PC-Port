@@ -5028,11 +5028,27 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const char *state=player?pc_player_state_name(player):"none";
         if(player && player->aliveState==1 && level==17 && std::getenv("SM64DS_PC_TEST_PYRAMID_SUMMIT_ROUTE") && tick>=9000) {
             const bool eyerok_approach=std::getenv("SM64DS_PC_TEST_EYEROK_APPROACH") && tick>=10000;
+            static uint64_t cage_jump_at=0;
+            static uint64_t brick_jump_at=0,brick_retry_at=0,brick_pound_at=0;
+            static bool brick_seen=false;
+            static uint64_t arena_jump_at=0;
+            static bool combat_clear=false,braking=false;
+            static uint64_t punch_at=0,punch_retry=0;
+            static unsigned braking_target=0,reward_seen=0;
+            static uint64_t reward_jump_at=0,reward_jump_retry=0;
+            static bool level17_reentry_state_reset=false;
+            if(replay_lava_bridge_reentered && !level17_reentry_state_reset) {
+                cage_jump_at=0;brick_jump_at=brick_retry_at=brick_pound_at=0;
+                brick_seen=false;arena_jump_at=0;
+                combat_clear=false;braking=false;punch_at=punch_retry=0;
+                braking_target=reward_seen=0;reward_jump_at=reward_jump_retry=0;
+                level17_reentry_state_reset=true;
+                std::fprintf(stderr,"[native pyramid interior route] input-only state reset after course re-entry tick=%llu\n",
+                    static_cast<unsigned long long>(tick));
+            }
             const double target_z=eyerok_approach?-3650.0:(player->mPosZ/4096.0<-800.0?-1200.0:-900.0);
             const double dx=-player->mPosX/4096.0,dz=target_z-player->mPosZ/4096.0;
             int16_t exit_sx=0,exit_sy=0;
-            static uint64_t cage_jump_at=0;
-            static uint64_t brick_attack_at=0,brick_attack_retry=0;
             if(!cage_jump_at && !player->mIsAirborne && !std::strcmp(state,"St_OnWall_Main")) {
                 cage_jump_at=tick;
                 std::fprintf(stderr,"[native pyramid cage exit] event=jump tick=%llu pos=%.1f,%.1f,%.1f\n",
@@ -5047,7 +5063,6 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 static_cast<unsigned long long>(tick),player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0,state,unsigned(player->mIsAirborne));
             uint16_t exit_buttons=cage_jump_at && tick-cage_jump_at<36?2:0;
             if(eyerok_approach && player->mIsNoControl && tick%30<3)exit_buttons=1;
-            static uint64_t arena_jump_at=0;
             if(eyerok_approach && !arena_jump_at && !player->mIsAirborne &&
                player->mPosY<-1000*4096 && player->mPosZ<-2900*4096 &&
                !std::strcmp(state,"St_OnWall_Main")) {
@@ -5063,22 +5078,46 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if(candidate->aliveState==1 && std::abs(candidate->mPosX)<100*4096 &&
                    std::abs(candidate->mPosZ+650*4096)<100*4096) {exit_brick=candidate;break;}
             }
-            if(exit_brick && player->mPosZ<-400*4096 && player->mPosY>300*4096 && !player->mIsAirborne) {
-                exit_sx=exit_sy=0;
-                if(!brick_attack_at && !std::strcmp(state,"St_Wait_Main") && tick>=brick_attack_retry) {
-                    brick_attack_at=tick;brick_attack_retry=tick+45;
-                    std::fprintf(stderr,"[native pyramid barrier] event=attack tick=%llu uid=%u character=%u\n",
+            if(exit_brick && player->mPosZ<-400*4096 && player->mPosY>300*4096) {
+                brick_seen=true;
+                if(!brick_jump_at && !player->mIsAirborne &&
+                   (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_OnWall_Main")) &&
+                   tick>=brick_retry_at) {
+                    brick_jump_at=tick;brick_retry_at=tick+90;
+                    std::fprintf(stderr,"[native pyramid barrier] event=jump tick=%llu uid=%u character=%u\n",
                         static_cast<unsigned long long>(tick),unsigned(exit_brick->uniqueID),unsigned(player->param1));
                 }
-                if(brick_attack_at && tick-brick_attack_at<3)exit_buttons=1;
-                if(brick_attack_at && tick>=brick_attack_retry)brick_attack_at=0;
+                if(brick_jump_at) {
+                    const uint64_t elapsed=tick-brick_jump_at;
+                    const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                    const double bx=exit_brick->mPosX/4096.0;
+                    const double bz=exit_brick->mPosZ/4096.0-120.0;
+                    if(elapsed<22) {
+                        const double angle=std::atan2(bx-px,bz-pz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                        exit_sx=static_cast<int16_t>(std::sin(angle)*16000);
+                        exit_sy=static_cast<int16_t>(-std::cos(angle)*16000);
+                    }
+                    if(elapsed<3)exit_buttons=2;
+                    if(elapsed>=22 && elapsed<25) {
+                        exit_sx=exit_sy=0;
+                    exit_buttons=0x100;
+                    if(!brick_pound_at) {
+                        brick_pound_at=tick;
+                        std::fprintf(stderr,"[native pyramid barrier] event=ground-pound tick=%llu uid=%u\n",
+                            static_cast<unsigned long long>(tick),unsigned(exit_brick->uniqueID));
+                    }
+                }
+                    if(elapsed>=30)brick_jump_at=0;
+                }
+            } else if(brick_seen && brick_pound_at) {
+                std::fprintf(stderr,"[native pyramid barrier] event=removed-after-ground-pound tick=%llu\n",
+                    static_cast<unsigned long long>(tick));
+                brick_seen=false;brick_pound_at=0;
             }
             // Input-only fight pilot: clear the plinth before approaching
             // a live, vulnerable eye. Read the original state; never alter it.
             if(eyerok_approach && data_ov066_0211ae04>=3 &&
                !player->mIsNoControl && !player->mIsControlDisabled) {
-                static bool combat_clear=false;
-                static uint64_t punch_at=0,punch_retry=0;
                 const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
                 double tx=-396,tz=-3000;
                 for(auto *actor=dActor_c::FindWithActorID(176,nullptr);actor;
@@ -5096,8 +5135,6 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 // Pattern 5 substate 2 is the stationary hand opening its
                 // palm. Approach during that original animation, rather than
                 // wasting the short armed window on travel from the safe band.
-                static unsigned braking_target=0;
-                static bool braking=false;
                 double nearest=1e30;
                 if(combat_clear && data_ov066_0211ae04==5)
                   for(auto *actor=dActor_c::FindWithActorID(176,nullptr);actor;
@@ -5198,8 +5235,6 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     star=dActor_c::FindWithActorID(178,star))
                     if(star->aliveState==1 && star->param1==0x44 && star->mAreaId==1){reward=star;break;}
                 if(reward) {
-                    static unsigned reward_seen=0;
-                    static uint64_t reward_jump_at=0,reward_jump_retry=0;
                     const double rx=(reward->mPosX-player->mPosX)/4096.0;
                     const double rz=(reward->mPosZ-player->mPosZ)/4096.0;
                     const double distance=std::hypot(rx,rz);
