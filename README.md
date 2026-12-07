@@ -15,7 +15,7 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
-The December 6 source checkpoint remains diagnostic. It adds native moving
+The December 7 source checkpoint remains experimental and incomplete. It adds native moving
 mechanisms and scenery, the Docks moving poles and Bowser-pipe shutter, a
 native swimming health-call fix, and the pyramid's top/contact actors.
 Selected Docks passage, ordinary hut-roof approach, native Shell pickup and
@@ -29,15 +29,19 @@ contact, shake, supported descent and settlement at Y128 pass in a muted
 prepared replay. Cage dismount, breaking the original brick barrier and the
 original interior room transition also pass selected prepared-input checks.
 Original course re-entry resets the opening event, closed top and four pillar
-triggers in the same running process. A second elevator ride/reset remains
-unverified. Selected prepared Mario tests now finish the native Eyerok fight:
+triggers in the same running process. A second elevator ride now waits for
+settlement, clears the cage rail and reaches the regenerated barrier.
+Selected prepared Mario tests finish the native Eyerok fight:
 six ordinary punches defeat both hands, followed by the original victory
 dialogue, gold Star4 spawn, physical pickup, original Save & Continue screen,
 valid disk save from31to32 Stars and restored castle control. An earned-save
 reload and repeat collection leaves the count at32. A same-process course
 re-entry reinitializes the opt-in test route and creates fresh Eyerok actor
-instances; the follow-up test stalls at the interior cage wall before a second
-fight. Other characters, full campaign coverage and complete visual/audio
+instances. The current prepared Mario replay completes that second lift ride,
+breaks the regenerated brick with one ordinary attack, defeats both hands,
+collects the Star again and completes original Save & Continue. The total
+stays at32; the primary save is unchanged and the backup refreshes correctly.
+Other characters, full campaign coverage and complete visual/audio
 fidelity remain open; initial course access is prepared.
 See `port/docs/native-eyerok-2026-12-06.txt` for the separate build/test scopes.
 See `port/docs/native-docks-polelift-2026-12-06.txt`,

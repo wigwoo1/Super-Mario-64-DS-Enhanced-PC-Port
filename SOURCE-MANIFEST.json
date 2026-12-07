@@ -6915,8 +6915,8 @@
     },
     {
       "path": "port/docs/native-eyerok-2026-12-06.txt",
-      "sha256": "8c618e873aa4c7cf22a7624cf74aa1808e43386bf1820483eeb971f74799eea9",
-      "bytes": 28359
+      "sha256": "fcee01f0a981f41280fdea33c552b6ec95666333c094c288cdd77b5c125e17ad",
+      "bytes": 34534
     },
     {
       "path": "port/docs/native-falling-block-and-spinning-floor-2026-10-27.txt",
@@ -7815,8 +7815,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "fc782d64163aa5ff77036a194892dd98a7fdd342a8f4318af4204c8be8e0b094",
-      "bytes": 51483
+      "sha256": "363e091280b0b2baa60441bfc4cc080ed4543122178b610109f1c56c81dbf8e6",
+      "bytes": 51773
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8445,8 +8445,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "9022120efa7315f68c4f31ba792fb91509adffdb22bebb55bad6d42522834bb2",
-      "bytes": 1074914
+      "sha256": "9932a2c7137015f648ff6ebfc3a63b50762ab954075f951f7aaf168569db51dd",
+      "bytes": 1083362
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -10110,8 +10110,8 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "1ffdf4175355042fb8ecb52f97ea20c205616304ccd8507101553c3a6193a4bc",
-      "bytes": 23855
+      "sha256": "dc4e2cba494a3e07ac5ae60973f844c2e7d1dbe5363da8d309b5fd6a146b14aa",
+      "bytes": 24325
     },
     {
       "path": "port/tools/native_kit_data.py",

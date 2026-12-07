@@ -3,7 +3,9 @@ Status: PARTIALLY VERIFIED overall. Selected prepared Mario tests verify native
 build/data, original introduction, six ordinary hits/both-hand defeat, victory
 dialogue, physical Star4 pickup, valid disk save31to32 and castle control.
 E13 verifies an earned-save reload and no duplicate credit. E14 verifies fresh
-Eyerok actors after course re-entry, but not a second fight or reward.
+Eyerok actors after course re-entry. E37 now verifies same-process re-entry,
+regenerated barrier, another six-hit fight, repeated Star, original save and
+restored control with no duplicate credit for the selected prepared Mario run.
 Chronological checkpoints below retain earlier failures and pending scopes.
 Original src/actors/Eyerok.cpp and include/Eyerok.h remain unchanged. The
 native host adapter registers original ov066 profile0211ad40/factory0211a370,
@@ -399,3 +401,99 @@ an input-driven jump or shell route a grounded next hypothesis for crossing
 the sand. It has not been runtime-tested in this route. Do not repeat the
 walking probe or infer that a specific path is safe until the jump and landing
 states are captured. No game movement/collision code changed in this review.
+
+E31 configured side-route probe, December 6, 2026
+
+The private runner cleared the runtime route settings before launching E29 and
+E30. Those tests did not exercise the configured side route. The runner now
+accepts an explicit validated parameter, applies it after environment cleanup,
+and records it in the private test configuration. Jump pulses now span the
+normal input poll and can request a jump through the original wall state.
+
+The muted E31 replay captures actual jumping, clearing the front corner, and
+reaching the side-rear waypoint. All 5,270 pre-drop samples match the previous
+route on nine movement/input/progression fields. Audio output is silent with
+zero errors; isolated saves and backups are unchanged. After the waypoint
+Mario still enters the death pit. This verifies progress around the obstruction
+only; full re-entry, another fight, Star/save and duplicate credit remain
+unverified. Trace the continuation and safe floor before another combat test.
+No collision or game physics changes, release or install. Private route values,
+collision assets, logs, screenshots and saves stay local.
+
+E32/E33 entrance continuation, December 7, 2026
+
+Recorded zero-input, zero-speed movement confirms the rear waypoint is on a
+sloped floor, so a passive stop does not hold Mario there. The first continuation
+failed before jumping because its turn input was below the configured deadzone.
+The second uses a recognized turn and the original quicksand recovery. Mario
+then performs his original backflip, but a recorded head hit against the native
+pyramid lift cuts it short. He lands below the raised passage and later dies.
+
+Both muted tests exit normally at 30,000 frames. The second preserves the entire
+previous route before the rear waypoint, with unchanged isolated saves and
+backups and silent audio submission with zero errors. Four focused input/replay
+checks pass. Full course re-entry and another Eyerok fight/Star are unverified.
+Inspect the original lift collision and intended passage before another trial.
+No game physics or collision changes, release or install. Exact geometry,
+routes, images, saves and diagnostic traces remain private.
+
+E34 lift and jump-height review, December 7, 2026
+
+Static source review corrects the earlier nominal backflip-height estimate.
+The original sand helper reduces vertical speed to 56.25 percent and halves
+horizontal speed when sink depth exceeds its shallow threshold. Recovering
+below the deeper threshold prevents the weak-jump substitution but does not
+restore full backflip height. E33 also directly records a head hit against the
+native lift. Do not repeat the same low approach based on nominal jump height.
+
+The original lift only descends and settles; earlier scoped tests verified
+standing on its floor, jumping its front rail, and entering the original
+passage. The current re-entry route reaches a raised shelf before diverting
+into sand. The preferred candidate is to approach the cage from that shelf
+and descend onto it from above, then reuse the verified cage exit. This is
+static planning, not runtime proof of a route. No collision or physics change,
+new build, test run, install, or release accompanies this review. Geometry,
+routes, extracted assets and diagnostic evidence remain private.
+
+E35 original lift ride on course re-entry, December 7, 2026
+
+The pilot had started walking during the descent and left the cage too early.
+An opt-in re-entry handoff now waits with neutral inputs until the original
+lift has settled and the grounded player's height matches it. It then releases
+the existing exit controls. No original actor, collision or physics rules change.
+
+The muted 36,000-frame replay preserves all 5,097 pre-handoff route samples,
+tracks grounded lift support during descent, releases at the settled bottom,
+and clears the cage rail onto the passage floor. No later death occurs. Four
+focused input/replay checks pass; isolated saves and backups remain unchanged,
+with zero audio errors and zero audible submission. Screenshot evidence and
+routes remain private. The current pilot stalls at the regenerated red barrier
+by attempting ground pounds under the low ceiling. The previously verified
+ordinary Mario attack should be tested there next. Another Eyerok fight, Star,
+full reset acceptance, install and fresh build kit remain open. The sand and
+shelf-drop candidates are superseded by this original lift ride.
+
+E37 same-process re-entry, barrier and repeated reward, December 7, 2026
+
+The opt-in Mario pilot now stops at the regenerated barrier and uses his
+ordinary attack instead of attempting ground pounds beneath the low ceiling.
+A brake latch keeps neutral input asserted until he stops. The first request
+breaks the original block, and the established approach reaches the arena.
+
+The muted 36,000-frame replay preserves 5,356 prior-route samples on thirteen
+movement/input/progression fields. It repeats the settled lift ride, destroys
+the regenerated barrier, defeats both hands with six original hits, collects
+the original Star and follows Save and Continue back to the castle with control
+restored. The total remains 32. The primary save is byte-identical to the
+already-earned seed; its backup is refreshed to that primary; unrelated saves
+are unchanged. Audio output stays silent with zero errors, and there are no
+post-re-entry deaths. Four focused input/replay checks and sixteen scoped
+acceptance gates pass. An earlier draft run was stopped before the barrier for
+a braking-latch correction and is not counted as an acceptance run.
+
+This closes the selected prepared Mario same-process reset/fight/repeated-Star
+save test. It does not establish other characters, earned campaign progression,
+all audiovisual/performance acceptance, a fresh build-kit reconstruction, release
+or F installation. Original gameplay sources, physics and collision are unchanged.
+ROM-derived data/assets, runtime executables, screenshots, saves and routes stay
+private. The overall native port goal remains active.

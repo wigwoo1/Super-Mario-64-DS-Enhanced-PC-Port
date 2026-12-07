@@ -8,6 +8,7 @@
 #include "dFader_c.h"
 #include "dActor_c.h"
 #include "Eyerok.h"
+#include "daDpLift_c.h"
 extern "C" unsigned char data_ov066_0211ae04;
 #include "Player.h"
 #include "daTrs_c.h"
@@ -5031,16 +5032,23 @@ static bool replay_course_route(const char *route_override=nullptr) {
             static uint64_t cage_jump_at=0;
             static uint64_t brick_jump_at=0,brick_retry_at=0,brick_pound_at=0;
             static bool brick_seen=false;
+            static uint64_t brick_attack_at=0,brick_attack_retry=0;
+            static unsigned brick_attack_count=0;
+            static bool brick_attack_braking=false;
             static uint64_t arena_jump_at=0;
             static bool combat_clear=false,braking=false;
             static uint64_t punch_at=0,punch_retry=0;
             static unsigned braking_target=0,reward_seen=0;
             static uint64_t reward_jump_at=0,reward_jump_retry=0;
             static bool level17_reentry_state_reset=false;
+            static bool eyerok_bottom_wait_complete=false;
             static uint64_t eyerok_ledge_drop_at=0;
+            static uint64_t eyerok_quicksand_jump_at=0;
             static bool eyerok_lower_path=false;
             static unsigned eyerok_route_phase=0;
             static bool eyerok_side_route_reached=false;
+            static unsigned eyerok_entry_phase=0;
+            static uint64_t eyerok_entry_launch=0;
             const auto read_eyerok_route_value=[](const char *name,double &value) {
                 const char *text=std::getenv(name);
                 if(!text || !*text)return false;
@@ -5062,15 +5070,39 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(replay_lava_bridge_reentered && !level17_reentry_state_reset) {
                 cage_jump_at=0;brick_jump_at=brick_retry_at=brick_pound_at=0;
                 brick_seen=false;arena_jump_at=0;
+                brick_attack_at=brick_attack_retry=0;brick_attack_count=0;brick_attack_braking=false;
                 combat_clear=false;braking=false;punch_at=punch_retry=0;
                 braking_target=reward_seen=0;reward_jump_at=reward_jump_retry=0;
                 eyerok_ledge_drop_at=0;
+                eyerok_quicksand_jump_at=0;
                 eyerok_lower_path=false;
                 eyerok_route_phase=0;
                 eyerok_side_route_reached=false;
+                eyerok_entry_phase=0;eyerok_entry_launch=0;
+                eyerok_bottom_wait_complete=false;
                 level17_reentry_state_reset=true;
                 std::fprintf(stderr,"[native pyramid interior route] input-only state reset after course re-entry tick=%llu\n",
                     static_cast<unsigned long long>(tick));
+            }
+            // Preserve the original lift ride on re-entry. Walking during
+            // descent leaves the cage early and puts Mario on the high shelf.
+            if(replay_lava_bridge_reentered && std::getenv("SM64DS_PC_TEST_EYEROK_RIDE_BOTTOM") &&
+               !eyerok_bottom_wait_complete) {
+                auto *lift=static_cast<daDpLift_c *>(dActor_c::FindWithActorID(88,nullptr));
+                const bool settled=lift && lift->aliveState==1 && lift->mState==3 &&
+                    lift->mShakeTimer>=8 && lift->mPosY==0x80000;
+                const bool supported=settled && !player->mIsAirborne &&
+                    std::abs(player->mPosY-lift->mPosY)<12*4096 &&
+                    std::abs(player->mGroundY-lift->mPosY)<12*4096;
+                if(tick%60==0 || supported)std::fprintf(stderr,
+                    "[native Eyerok lift handoff] tick=%llu settled=%d supported=%d lift=%u state=%u y=%d player_y=%d ground=%d air=%u\n",
+                    static_cast<unsigned long long>(tick),int(settled),int(supported),lift?lift->uniqueID:0,
+                    lift?unsigned(lift->mState):0,lift?lift->mPosY:0,player->mPosY,player->mGroundY,unsigned(player->mIsAirborne));
+                if(!supported) {
+                    ntr::input_test_controls(true,0,0,0);
+                    return true;
+                }
+                eyerok_bottom_wait_complete=true;
             }
             double target_x=-player->mPosX/4096.0;
             double target_z=eyerok_approach && !eyerok_lower_path?-3650.0:
@@ -5133,7 +5165,22 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
             if(exit_brick && player->mPosZ<-400*4096 && player->mPosY>300*4096) {
                 brick_seen=true;
-                if(!brick_jump_at && !player->mIsAirborne &&
+                const bool normal_attack=replay_lava_bridge_reentered && player->param1==0 &&
+                    std::getenv("SM64DS_PC_TEST_EYEROK_RIDE_BOTTOM");
+                if(normal_attack) {
+                    exit_buttons=0;
+                    if(!std::strcmp(state,"St_OnWall_Main"))brick_attack_braking=true;
+                    if(brick_attack_braking)exit_sx=exit_sy=0;
+                    if(!player->mIsAirborne && !player->mHorzSpeed &&
+                       (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_OnWall_Main")) &&
+                       brick_attack_count<2 && tick>=brick_attack_retry) {
+                        brick_attack_at=tick;brick_attack_retry=tick+90;++brick_attack_count;
+                        std::fprintf(stderr,"[native pyramid barrier] event=attack tick=%llu uid=%u attempt=%u\n",
+                            static_cast<unsigned long long>(tick),exit_brick->uniqueID,brick_attack_count);
+                    }
+                    if(brick_attack_at && tick-brick_attack_at<6)exit_buttons=1;
+                }
+                if(!normal_attack && !brick_jump_at && !player->mIsAirborne &&
                    (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_OnWall_Main")) &&
                    tick>=brick_retry_at) {
                     brick_jump_at=tick;brick_retry_at=tick+90;
@@ -5162,6 +5209,10 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
                     if(elapsed>=30)brick_jump_at=0;
                 }
+            } else if(brick_seen && brick_attack_at) {
+                std::fprintf(stderr,"[native pyramid barrier] event=removed-after-attack tick=%llu\n",
+                    static_cast<unsigned long long>(tick));
+                brick_seen=false;brick_attack_at=0;
             } else if(brick_seen && brick_pound_at) {
                 std::fprintf(stderr,"[native pyramid barrier] event=removed-after-ground-pound tick=%llu\n",
                     static_cast<unsigned long long>(tick));
@@ -5364,6 +5415,74 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 exit_buttons=0;
             } else if(eyerok_ledge_drop_at && tick-eyerok_ledge_drop_at>80)
                 eyerok_ledge_drop_at=0;
+            if(eyerok_approach && eyerok_lower_path && eyerok_side_route_configured &&
+               eyerok_route_phase<=1 && !player->mIsAirborne &&
+               !player->mIsNoControl && !player->mIsControlDisabled &&
+               (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main") ||
+                !std::strcmp(state,"St_OnWall_Main")) &&
+               (!eyerok_quicksand_jump_at || tick-eyerok_quicksand_jump_at>=45)) {
+                eyerok_quicksand_jump_at=tick;
+                exit_buttons=2;
+                std::fprintf(stderr,"[native Eyerok approach] event=quicksand-jump tick=%llu phase=%u pos=%.1f,%.1f,%.1f\n",
+                    static_cast<unsigned long long>(tick),eyerok_route_phase,
+                    player->mPosX/4096.0,player->mPosY/4096.0,player->mPosZ/4096.0);
+            }
+            // Keep the original jump held across the 30 Hz gameplay poll.
+            // OnWall accepts the same jump edge as Walk through d36d8.
+            if(eyerok_approach && eyerok_lower_path && eyerok_quicksand_jump_at &&
+               tick-eyerok_quicksand_jump_at<6 && !eyerok_hanging && !eyerok_grabbing &&
+               !player->mIsNoControl && !player->mIsControlDisabled)exit_buttons=2;
+            // Optional input-only continuation from the measured rear waypoint.
+            // Route geometry remains private runtime configuration.
+            double entry_lx=0,entry_lz=0,entry_x=0,entry_z=0;
+            const bool entry_configured=
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_LAUNCH_X",entry_lx) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_LAUNCH_Z",entry_lz) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_OPENING_X",entry_x) &&
+                read_eyerok_route_value("SM64DS_PC_TEST_EYEROK_OPENING_Z",entry_z);
+            if(eyerok_approach && eyerok_side_route_reached && entry_configured &&
+               !player->mIsNoControl && !player->mIsControlDisabled) {
+                const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                const auto steer=[&](double tx,double tz,int magnitude) {
+                    const double a=std::atan2(tx-px,tz-pz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                    exit_sx=static_cast<int16_t>(std::sin(a)*magnitude);
+                    exit_sy=static_cast<int16_t>(-std::cos(a)*magnitude);
+                };
+                exit_sx=exit_sy=0;exit_buttons=0;
+                if(eyerok_entry_phase==0) {
+                    const double distance=std::hypot(entry_lx-px,entry_lz-pz);
+                    steer(entry_lx,entry_lz,16000);
+                    if(distance>100 && !player->mIsAirborne && tick-eyerok_quicksand_jump_at>=45)
+                        eyerok_quicksand_jump_at=tick;
+                    if(tick-eyerok_quicksand_jump_at<6)exit_buttons=2;
+                    if(distance<40 && !player->mIsAirborne)eyerok_entry_phase=1;
+                } else if(eyerok_entry_phase==1) {
+                    const double heading=std::atan2(entry_lx-entry_x,entry_lz-entry_z);
+                    const int error=static_cast<int16_t>(int(heading*65536.0/6.283185307179586)-player->mAngleY);
+                    if(std::abs(error)>700)steer(px+std::sin(heading)*100,pz+std::cos(heading)*100,9000);
+                    else if(!player->mHorzSpeed)eyerok_entry_phase=2;
+                } else if(eyerok_entry_phase==2) {
+                    exit_buttons=!std::strcmp(state,"St_Crouch_Main")?0x102:0x100;
+                    if(player->mState==&data_ov002_0211052c) {
+                        eyerok_entry_phase=3;eyerok_entry_launch=tick;
+                        std::fprintf(stderr,"[native Eyerok entry] event=backflip tick=%llu sink=%d pos=%.1f,%.1f,%.1f\n",
+                            static_cast<unsigned long long>(tick),player->mSinkDepth,px,player->mPosY/4096.0,pz);
+                    }
+                } else if(eyerok_entry_phase==3) {
+                    exit_buttons=2;steer(entry_x,entry_z,16000);
+                    if(tick-eyerok_entry_launch>20 && !player->mIsAirborne)eyerok_entry_phase=4;
+                }
+                // Deep sand redirects the stock backflip initializer to
+                // JumpQuicksand. Use that original recovery before crouching.
+                if(eyerok_entry_phase>=1 && eyerok_entry_phase<=2) {
+                    if(!player->mIsAirborne && player->mSinkDepth>=0xa000 &&
+                       tick-eyerok_quicksand_jump_at>=12)eyerok_quicksand_jump_at=tick;
+                    if(tick-eyerok_quicksand_jump_at<6)exit_buttons=2;
+                }
+                if(tick%10==0)std::fprintf(stderr,"[native Eyerok entry] tick=%llu phase=%u pos=%.1f,%.1f,%.1f ground=%.1f sink=%.1f state=%s speed=%.1f air=%u\n",
+                    static_cast<unsigned long long>(tick),eyerok_entry_phase,px,player->mPosY/4096.0,pz,
+                    player->mGroundY/4096.0,player->mSinkDepth/4096.0,state,player->mHorzSpeed/4096.0,unsigned(player->mIsAirborne));
+            }
             ntr::input_test_controls(true,exit_buttons,exit_sx,exit_sy);
             return true;
         }

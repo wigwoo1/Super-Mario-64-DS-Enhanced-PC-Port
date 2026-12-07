@@ -294,6 +294,13 @@ def main():
         'Other character paths and full campaign remain unverified. '
         'High-refresh presentation repeats original-rate game frames; interpolation, '
         'HD texture packs, online/browser VS and other roadmap features remain unfinished.')
+    metadata['status'] += (
+        ' Selected prepared Mario source tests verify original pyramid course exit/'
+        're-entry, settled lift ride, regenerated brick attack, six-hit Eyerok defeat, '
+        'repeated Star and original Save and Continue without duplicate credit. '
+        'Full campaign, other character routes and audiovisual fidelity remain open. '
+        'Exact-kit reconstruction and runtime scope are recorded in BUILD-VERIFICATION.txt.'
+    )
     validate_manifest(metadata)
     (kit / 'manifest.json').write_text(json.dumps(metadata, indent=2) + '\n')
     (output / 'ASSEMBLE-PC.cmd').write_text('''@echo off
