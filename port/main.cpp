@@ -17345,25 +17345,39 @@ static void replay_boss_controls() {
     if(data_0209f2f8!=6){ntr::input_test_controls(false,0,0,0);return;}
     auto *boss=static_cast<daBombking_c *>(dActor_c::FindWithActorID(189,nullptr));
     auto *mouth=reinterpret_cast<dActor_c *>(player->mObjInMouth);
-    double tx=0,tz=0;bool target=false,face_only=false;
+    double tx=0,tz=0;bool target=false,face_only=false,dodging=false;
     if(mouth && boss) {tx=boss->mPosX;tz=boss->mPosZ;target=true;face_only=true;}
-    else if(boss) {
+    else if(boss && !boss->mIntroTalked) {
+        // Use ordinary movement to enter the original conversation radius
+        // before trying to keep space from the boss during combat.
+        tx=boss->mPosX;tz=boss->mPosZ;target=true;
+    } else if(boss) {
         // Catch a released Bob-omb, never a bomb still in the boss's hand.
-        dActor_c *nearest=nullptr;double best=1e30;
+        dActor_c *nearest=nullptr,*danger=nullptr;
+        double best=1e30,danger_distance=230*4096.0;
         for(auto *a=dActor_c::FindWithActorID(206,nullptr);a;a=dActor_c::FindWithActorID(206,a)) {
             auto *b=static_cast<daBmb_c *>(a);void *held=nullptr;std::memcpy(&held,reinterpret_cast<char *>(a)+0xc8,4);
+            if(a->aliveState!=1 || b->mState==5 || held ||
+               std::abs(a->mPosY-player->mPosY)>=400*4096)continue;
             const double d=std::hypot(double(a->mPosX-player->mPosX),double(a->mPosZ-player->mPosZ));
-            if(a->aliveState==1 && b->mVariant==2 && b->mState!=5 && !held && b->mFuse>30 &&
-               std::abs(a->mPosY-player->mPosY)<400*4096 && d<best &&
+            // A thrown boss bomb switches from variant 2 to 3 when it lands.
+            if((b->mVariant==2 || b->mVariant==3) && b->mFuse && b->mFuse<=30 && d<danger_distance) {
+                danger=a;danger_distance=d;
+            }
+            if(b->mVariant==2 && b->mFuse>30 && d<best &&
                std::hypot(double(a->mPosX-boss->mArenaPosX),double(a->mPosZ-boss->mArenaPosZ))<1100*4096 &&
                std::hypot(double(a->mPosX-boss->mPosX),double(a->mPosZ-boss->mPosZ))>200*4096) {best=d;nearest=a;}
         }
-        if(nearest) {tx=nearest->mPosX;tz=nearest->mPosZ;target=true;face_only=best<190*4096;}
+        if(danger) {
+            tx=2.0*player->mPosX-danger->mPosX;
+            tz=2.0*player->mPosZ-danger->mPosZ;
+            target=dodging=true;
+        } else if(nearest) {tx=nearest->mPosX;tz=nearest->mPosZ;target=true;face_only=best<190*4096;}
         else {
             const double dx=player->mPosX-boss->mPosX,dz=player->mPosZ-boss->mPosZ,d=std::hypot(dx,dz);
             if(d<500*4096 && d>0) {tx=boss->mPosX+dx/d*650*4096;tz=boss->mPosZ+dz/d*650*4096;target=true;}
         }
-        if(!mouth && std::hypot(double(player->mPosX-boss->mArenaPosX),double(player->mPosZ-boss->mArenaPosZ))>950*4096) {
+        if(!dodging && std::hypot(double(player->mPosX-boss->mArenaPosX),double(player->mPosZ-boss->mArenaPosZ))>950*4096) {
             tx=boss->mArenaPosX;tz=boss->mArenaPosZ;target=true;face_only=false;
         }
     } else {
@@ -17388,7 +17402,7 @@ static void replay_boss_controls() {
         const auto error=static_cast<int16_t>(desired-player->mAngleY);
         const double relative=angle-GetAngleToCamera(0)*6.283185307179586/65536.0;
         if(!face_only || std::abs(int(error))>1800) {
-            const double magnitude=face_only?11500:22000;
+            const double magnitude=dodging?32767:(face_only?11500:22000);
             sx=static_cast<int16_t>(std::sin(relative)*magnitude);
             sy=static_cast<int16_t>(-std::cos(relative)*magnitude);
         } else {

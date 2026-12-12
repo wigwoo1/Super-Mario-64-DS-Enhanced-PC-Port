@@ -67,6 +67,7 @@ bool g_cutscene_letter = false;
 bool g_dialogue_card_active = false;
 bool g_dialogue_card_dark_text = false;
 bool g_dialogue_card_choosing = false;
+DialogueCardBounds g_dialogue_card_bounds;
 bool g_course_clear_active = false;
 bool g_pause_screen = false;
 bool g_hide_pause_objects = false;
@@ -95,32 +96,8 @@ uint32_t dialogue_card_color(uint32_t destination, uint32_t source) {
     return 0xff000000u|(r<<16)|(g<<8)|b;
 }
 
-struct DialogueCardBounds {int left=54,top=50,right=182,bottom=146;};
-
-DialogueCardBounds dialogue_card_bounds(const Framebuffer &foreground,bool course_clear) {
-    // Dialogue glyphs are in the PPU foreground. Their anchor differs between
-    // cutscene/Lakitu messages and ordinary NPC boxes, so center the same-size
-    // card on the actual visible text rather than assuming one fixed anchor.
-    int min_x=SCREEN_W,min_y=SCREEN_H,max_x=-1,max_y=-1;
-    // Course-clear titles can span nearly the full screen in some languages.
-    // Scan their text band before the save buttons and HUD are composited.
-    for(int y=course_clear?24:40;y<(course_clear?124:168);++y)
-        for(int x=course_clear?0:20;x<(course_clear?SCREEN_W:196);++x) {
-        if(foreground.px[y][x]>>24) {
-            min_x=std::min(min_x,x); min_y=std::min(min_y,y);
-            max_x=std::max(max_x,x); max_y=std::max(max_y,y);
-        }
-    }
-    if(max_x<min_x || max_y<min_y) return {};
-    constexpr int min_width=128,min_height=96,padding_x=10,padding_y=10;
-    const int margin=course_clear?std::min(12,std::min(min_x,SCREEN_W-max_x-1)):12;
-    const int width=std::min(SCREEN_W-margin*2,std::max(min_width,max_x-min_x+1+padding_x*2));
-    const int height=std::min(SCREEN_H-24,std::max(min_height,max_y-min_y+1+padding_y*2));
-    const int center_x=(min_x+max_x+1)/2,center_y=(min_y+max_y+1)/2;
-    const int left=std::clamp(center_x-width/2,margin,SCREEN_W-margin-width);
-    const int top=std::clamp(center_y-height/2,12,SCREEN_H-12-height);
-    return {left,top,left+width,top+height};
-}
+// Course-clear headings have a wide fixed text band and no dialogue window.
+constexpr DialogueCardBounds kCourseClearCard{0,20,SCREEN_W,154};
 
 void dialogue_card_on_scene(Framebuffer &frame,const DialogueCardBounds &bounds,bool dark_text) {
     const int left=bounds.left,top=bounds.top,right=bounds.right,bottom=bounds.bottom;
@@ -910,10 +887,17 @@ void video_set_cutscene_letter(bool active) {
     g_cutscene_letter = active;
     gpu_set_letter_overlay(active);
 }
-void video_set_dialogue_card_active(bool active, bool dark_text, bool choosing) {
+void video_set_dialogue_card_active(bool active, bool dark_text, bool choosing,
+                                    DialogueCardBounds bounds) {
     g_dialogue_card_active = active;
     g_dialogue_card_dark_text = dark_text;
     g_dialogue_card_choosing = active && choosing;
+    bounds.left=std::clamp(bounds.left,0,SCREEN_W);
+    bounds.right=std::clamp(bounds.right,0,SCREEN_W);
+    bounds.top=std::clamp(bounds.top,0,SCREEN_H);
+    bounds.bottom=std::clamp(bounds.bottom,0,SCREEN_H);
+    g_dialogue_card_bounds=bounds.left<bounds.right && bounds.top<bounds.bottom
+        ? bounds : DialogueCardBounds{};
 }
 
 void video_set_course_clear_active(bool active) {
@@ -1065,7 +1049,7 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     uint8_t foreground_mask=ppu_backgrounds_above_3d();
     ppu_scanout(ENGINE_A,g_foreground,true,foreground_mask);
     const bool dark_text=!g_course_clear_active && g_dialogue_card_dark_text;
-    const auto dialogue_bounds=dialogue_card?dialogue_card_bounds(g_foreground,g_course_clear_active):DialogueCardBounds{};
+    const auto &dialogue_bounds=g_course_clear_active?kCourseClearCard:g_dialogue_card_bounds;
     if(dialogue_card && g_gpu) dialogue_card_on_foreground(g_foreground,dialogue_bounds,dark_text);
     if(dialogue_cursor) {
         // The gameplay composite uses a separate 2D foreground over 3D. Keep
