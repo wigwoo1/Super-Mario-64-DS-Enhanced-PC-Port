@@ -5,9 +5,42 @@ add_executable(smoke_approach_byte tests/smoke_approach_byte.cpp "${CMAKE_CURREN
 add_test(NAME smoke_approach_byte COMMAND smoke_approach_byte)
 add_executable(smoke_replay_path tests/smoke_replay_path.cpp)
 add_test(NAME smoke_replay_path COMMAND smoke_replay_path)
+add_executable(smoke_course_replay_clock tests/smoke_course_replay_clock.cpp)
+target_include_directories(smoke_course_replay_clock PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME smoke_course_replay_clock COMMAND smoke_course_replay_clock)
+add_executable(smoke_klepto_pillar_gate tests/smoke_klepto_pillar_gate.cpp)
+target_compile_features(smoke_klepto_pillar_gate PRIVATE cxx_std_17)
+target_include_directories(smoke_klepto_pillar_gate PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME smoke_klepto_pillar_gate COMMAND smoke_klepto_pillar_gate)
 add_executable(smoke_ironball_encounter tests/smoke_ironball_encounter.cpp)
 add_test(NAME smoke_ironball_encounter COMMAND smoke_ironball_encounter)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_test(NAME smoke_onimasu_adapter
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_onimasu_host.py" -v)
+set(ONIMASU_ABI "${CMAKE_BINARY_DIR}/onimasu-abi-test/onimasu_abi.inc")
+add_custom_command(OUTPUT "${ONIMASU_ABI}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py"
+        --abi-out "${ONIMASU_ABI}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../extracted/overlays/overlay_0092.bin"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../extracted/arm9_dec.bin"
+    VERBATIM)
+add_executable(smoke_onimasu_abi tests/smoke_onimasu_abi.cpp "${ONIMASU_ABI}")
+target_compile_features(smoke_onimasu_abi PRIVATE cxx_std_17)
+target_include_directories(smoke_onimasu_abi PRIVATE "${CMAKE_BINARY_DIR}/onimasu-abi-test")
+add_test(NAME smoke_onimasu_abi COMMAND smoke_onimasu_abi)
+add_test(NAME smoke_tornado_adapter
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_tornado_host.py" -v)
+set(TORNADO_VENEER "${CMAKE_BINARY_DIR}/tornado-veneer-test/tornado_veneer.inc")
+add_custom_command(OUTPUT "${TORNADO_VENEER}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/tornado_host.py"
+        --veneer-out "${TORNADO_VENEER}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/tornado_host.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/unnamed/arm9/0201/func_02016aac.c"
+    VERBATIM)
+add_executable(smoke_tornado_veneer tests/smoke_tornado_veneer.cpp "${TORNADO_VENEER}")
+target_include_directories(smoke_tornado_veneer PRIVATE "${CMAKE_BINARY_DIR}/tornado-veneer-test")
+add_test(NAME smoke_tornado_veneer COMMAND smoke_tornado_veneer)
 if(WIN32)
     add_executable(smoke_game_clock tests/smoke_game_clock.cpp hal/os_time.cpp)
     target_compile_definitions(smoke_game_clock PRIVATE SM64DS_GAME_TARGET)
@@ -204,6 +237,9 @@ add_test(NAME smoke_rebinding COMMAND smoke_rebinding)
 add_executable(smoke_camera_controls tests/smoke_camera_controls.cpp)
 target_include_directories(smoke_camera_controls PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ntr/include")
 add_test(NAME smoke_camera_controls COMMAND smoke_camera_controls)
+add_executable(smoke_camera_idle_radius tests/smoke_camera_idle_radius.cpp)
+target_include_directories(smoke_camera_idle_radius PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ntr/include")
+add_test(NAME smoke_camera_idle_radius COMMAND smoke_camera_idle_radius)
 add_executable(smoke_minimap_hud tests/smoke_minimap_hud.cpp)
 target_link_libraries(smoke_minimap_hud PRIVATE ntr)
 add_test(NAME smoke_minimap_hud COMMAND smoke_minimap_hud)
@@ -1114,6 +1150,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/eyerok_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/pokey_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/klepto_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/tornado_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/pyramid_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py"
@@ -1239,6 +1277,8 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/eyerok_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/pokey_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/klepto_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/tornado_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/particle_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"

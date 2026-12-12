@@ -49,7 +49,8 @@ int main(int argc,char **argv) {
         std::printf("PASS raster=%ux%u dual=%u maximized=%u unchanged_window=%ld,%ld,%ld,%ld\n",w,h,dual,maximized,before.left,before.top,before.right,before.bottom);
         return true;
     };
-    for(auto size:std::vector<std::pair<unsigned,unsigned>>{{256,192},{1280,720},{1920,1080},{3840,2160}})
+    for(auto size:std::vector<std::pair<unsigned,unsigned>>{
+            {256,192},{640,360},{854,480},{1280,720},{1920,1080},{3840,2160}})
         if(!check(size.first,size.second,false))return 7;
     if(test_flip) {
         auto s=ntr::video_get_settings();s.fsr=ntr::FsrMode::Off;ntr::video_set_settings(s);
@@ -90,6 +91,6 @@ int main(int argc,char **argv) {
     ntr::video_close();DeleteFileA(path);
     if(saved.find("window_width=5120\n")==std::string::npos ||
        saved.find("window_height=2304\n")==std::string::npos)return 21;
-    std::puts("PASS separate window preferences, resized/maximized bounds, Native DS/720p/1080p/4K GPU targets, all dual layouts and restart");
+    std::puts("PASS separate window preferences, resized/maximized bounds, Native DS/360p/480p/720p/1080p/4K GPU targets, all dual layouts and restart");
     return 0;
 }

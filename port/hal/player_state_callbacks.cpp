@@ -70,6 +70,15 @@ extern "C" const char *pc_player_state_name(const Player *player)
     return native_state_name(player?player->mState:nullptr);
 }
 
+// The native link data owns the original squish state descriptor.
+extern "C" char data_ov002_021102ec;
+
+extern "C" bool pc_player_is_squished(const void *object)
+{
+    const auto *player=static_cast<const Player *>(object);
+    return player && static_cast<const void *>(player->mState)==&data_ov002_021102ec;
+}
+
 extern "C" void pc_trace_jump_input(const void *object,const char *where)
 {
     const char *range=std::getenv("SM64DS_PC_JUMP_INPUT_TRACE");

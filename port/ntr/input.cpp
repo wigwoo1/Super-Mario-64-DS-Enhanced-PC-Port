@@ -3,6 +3,7 @@
 #include "ntr/controller_bindings.h"
 #include "ntr/sdl_gamepad.h"
 #include "ntr/mmio.h"
+#include "../hal/course_replay_clock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -28,6 +29,7 @@ bool g_touch = false;
 uint16_t g_touch_x = 0, g_touch_y = 0;
 unsigned long long g_input_poll_count = 0;
 uint64_t g_test_button_schedule_shift = 0;
+pc_replay::CourseReplayClock g_test_course_clock;
 bool g_auto_confirm_logged = false;
 bool g_menu_navigation = true;
 bool g_camera_zoom_pending = false;
@@ -36,23 +38,12 @@ bool g_test_controls=false;uint16_t g_test_buttons=0;int16_t g_test_x=0,g_test_y
 bool g_test_pointer_pending=false,g_test_pointer_down=false;
 uint16_t g_test_pointer_x=0,g_test_pointer_y=0;
 
-uint16_t scripted_buttons(unsigned long long poll, const char *schedule, unsigned limit=0x0fff) {
-    uint16_t result = 0;
-    // Opt-in replay pulses: decimal poll : hexadecimal DS key mask, comma
-    // separated. Each lasts five polls, matching the existing startup pulses.
-    while (schedule && *schedule) {
-        char *time_end = nullptr, *mask_end = nullptr;
-        const auto start = std::strtoull(schedule, &time_end, 10);
-        if (time_end != schedule && *time_end == ':') {
-            const auto mask = std::strtoul(time_end + 1, &mask_end, 16);
-            if (mask_end != time_end + 1 && (*mask_end == ',' || !*mask_end) &&
-                start != 0 && mask <= limit && poll >= start && poll - start < 5)
-                result |= static_cast<uint16_t>(mask);
-        }
-        const char *next = std::strchr(schedule, ',');
-        schedule = next ? next + 1 : nullptr;
-    }
-    return result;
+using pc_replay::scripted_buttons;
+bool original_klepto_entry_enabled() {
+    return pc_replay::original_klepto_entry_enabled(std::getenv("SM64DS_PC_AUTOMATION_ONLY"),
+        std::getenv("SM64DS_PC_ORIGINAL_MENU"),std::getenv("SM64DS_PC_TEST_KLEPTO_ORIGINAL_ENTRY"),
+        std::getenv("SM64DS_PC_TEST_LAVA_BRIDGE_LIFECYCLE"),std::getenv("SM64DS_PC_TEST_LAVA_COURSE_LEVEL"),
+        std::getenv("SM64DS_PC_TEST_LIFECYCLE_MISSION"));
 }
 
 #if defined(_WIN32)
@@ -265,6 +256,9 @@ void input_poll() {
                                     std::getenv("SM64DS_PC_TEST_BUTTONS"));
     }
     const char *bot_controls=std::getenv("SM64DS_PC_TEST_BOSS_BOT");
+    uint64_t course_poll=0;
+    if(original_klepto_entry_enabled() && g_test_course_clock.sample(g_input_poll_count,course_poll))
+        pressed|=scripted_buttons(course_poll,std::getenv("SM64DS_PC_TEST_KLEPTO_COURSE_BUTTONS"));
     const char *route_controls=std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
     const char *star_controls=std::getenv("SM64DS_PC_TEST_POWER_STAR");
     if(g_test_controls && automation_only && std::strcmp(automation_only,"1")==0 &&
@@ -369,6 +363,15 @@ void input_poll() {
 
 void input_test_button_schedule_shift(uint64_t polls) {
     g_test_button_schedule_shift=polls;
+}
+
+bool input_test_course_clock_start(uint64_t reference_poll,uint64_t &actual_poll) {
+    if(!original_klepto_entry_enabled() || !g_test_course_clock.bind(g_input_poll_count,reference_poll))return false;
+    actual_poll=g_input_poll_count;return true;
+}
+void input_test_course_clock_stop() {g_test_course_clock.stop();}
+bool input_test_course_clock_tick(uint64_t &reference_poll) {
+    return original_klepto_entry_enabled() && g_test_course_clock.sample(g_input_poll_count,reference_poll);
 }
 
 void input_test_controls(bool enabled,uint16_t buttons,int16_t x,int16_t y) {

@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "1998c391b77558977a406cf2a085d8e1cc5a077227d6afe02d7ffe2b505d7e9b",
-      "bytes": 97878
+      "sha256": "d151e69fcfdbbe23cfd72b5df8bbe199744f372d70a9ae6c8adbdaf1bb900b73",
+      "bytes": 100669
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7980,8 +7980,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "3777d4d874d90a6ef52c5b9f723b41542061daa493e1e167196ff54eaf3fd89c",
-      "bytes": 88954
+      "sha256": "0c33c856a74cc6390669948495aa0def5d46cba6edc1462ce940d4e6e112b8be",
+      "bytes": 89554
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8032,6 +8032,11 @@
       "path": "port/hal/course_clear_input.h",
       "sha256": "e3ba9afa0ed0eb7fcf7e9bcd9f0729ef1f777f535d76d4a936ba5167e0bd0224",
       "bytes": 1533
+    },
+    {
+      "path": "port/hal/course_replay_clock.h",
+      "sha256": "f2cfddf55d4c8e3f48da9bc82e216bfddb88d468a3cef90ec7e6505aa181f50c",
+      "bytes": 2728
     },
     {
       "path": "port/hal/crate_probe.h",
@@ -8182,6 +8187,11 @@
       "path": "port/hal/itcm_math.cpp",
       "sha256": "6657a61ca43fad74b576be1b04ec37e107b104054cdfcbe299b4ce743973f535",
       "bytes": 11117
+    },
+    {
+      "path": "port/hal/klepto_pillar_gate.h",
+      "sha256": "815b353751362a9f4b1191bde561fac8f97521cbf3c03256d1319950fa99dd39",
+      "bytes": 21144
     },
     {
       "path": "port/hal/koopa_replay.h",
@@ -8335,8 +8345,8 @@
     },
     {
       "path": "port/hal/player_state_callbacks.cpp",
-      "sha256": "f3d6f20a7915dc0b1c7eab8fe9d26f5fe1c0573f586d2db4040cbbd0b5d75ffd",
-      "bytes": 6742
+      "sha256": "9d5a8a1400bba962dc98d468606accbb0feba3df01084517d7035b96e1790500",
+      "bytes": 7056
     },
     {
       "path": "port/hal/player_state_methods.inc",
@@ -8455,8 +8465,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "4362621bcf9d6cfa178851bf4aeee097143a1370fd410b2a5520ec849bab252d",
-      "bytes": 1110714
+      "sha256": "ccb3222ad64a9d64bf77e749ad6c40925c89ad8b914d637a474aa59f4866d993",
+      "bytes": 1149710
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8495,8 +8505,8 @@
     },
     {
       "path": "port/ntr/gpu.cpp",
-      "sha256": "5219f76570c49f2a66c4aeed15e680de27edc06097ed0f2daaa07e94ff293e87",
-      "bytes": 99445
+      "sha256": "65a928cc080781495bc452fc65d7aae9087d6d51db41595d3312e64f1319f975",
+      "bytes": 105307
     },
     {
       "path": "port/ntr/gx.cpp",
@@ -8534,6 +8544,11 @@
       "bytes": 2571
     },
     {
+      "path": "port/ntr/include/ntr/camera_idle_radius.h",
+      "sha256": "dfa08d48a548d25661110da1d77b90f939b56ce52f2330614ac4b0e0f31508e6",
+      "bytes": 3319
+    },
+    {
       "path": "port/ntr/include/ntr/controller_bindings.h",
       "sha256": "31ff3e41848874641738dd7549238d0ee1fcce2593f21d5ff4fcc4f69481936c",
       "bytes": 570
@@ -8560,8 +8575,8 @@
     },
     {
       "path": "port/ntr/include/ntr/input.h",
-      "sha256": "7fb6d3e7f3d9e95db5b2cb008b7ca1c01a0b95e0cc0dadbda17893f570458164",
-      "bytes": 3817
+      "sha256": "abd7be194547e8721034ca1474bcc1572e3a3916e2d59794ca1c1fb327181524",
+      "bytes": 4152
     },
     {
       "path": "port/ntr/include/ntr/input_bindings.h",
@@ -8665,8 +8680,8 @@
     },
     {
       "path": "port/ntr/input.cpp",
-      "sha256": "6d86e0a92e841c3dc60cf1053b88cedbb928e50c68eeb515e73707c4561cb9e0",
-      "bytes": 24244
+      "sha256": "a3902d0c7c6ab411537ec6cf4e55b92f778ab89d799b3c73c064a8b27048ae49",
+      "bytes": 24574
     },
     {
       "path": "port/ntr/io.cpp",
@@ -8844,6 +8859,11 @@
       "bytes": 3357
     },
     {
+      "path": "port/tests/smoke_camera_idle_radius.cpp",
+      "sha256": "b7a0cec6b427523ae679f2b0e399ba76c0cdce644561e6a933d68e5db282f94a",
+      "bytes": 6060
+    },
+    {
       "path": "port/tests/smoke_camera_matrix.cpp",
       "sha256": "c76c2b1c415d985af4fdd0c0040f0d0d0fbe215616f5245e7ea65156b28aba30",
       "bytes": 2361
@@ -8862,6 +8882,11 @@
       "path": "port/tests/smoke_controller_state.cpp",
       "sha256": "12a64312f513b9b288b9e6d9c8e91880dd9e86d24386d3985f47b4ed3e88f78f",
       "bytes": 7865
+    },
+    {
+      "path": "port/tests/smoke_course_replay_clock.cpp",
+      "sha256": "2708ba599e65d94666b9ed0e4db480c13cddc8addc39785c04510692bbbdec32",
+      "bytes": 3553
     },
     {
       "path": "port/tests/smoke_dialogue_overrides.cpp",
@@ -8960,8 +8985,8 @@
     },
     {
       "path": "port/tests/smoke_input.cpp",
-      "sha256": "7748b7b1678edace0b3292347a94b7dc413e6765aa14130d61dc8eecf90936a5",
-      "bytes": 10267
+      "sha256": "60af596622883a2aeb613e2704393b56e1d315d3f999392878a2996d20e3e909",
+      "bytes": 14108
     },
     {
       "path": "port/tests/smoke_input_history.cpp",
@@ -8977,6 +9002,11 @@
       "path": "port/tests/smoke_ironball_encounter.cpp",
       "sha256": "5ff38d0ee5696e85e59452f05e0a17c8ae0896db9323687f1d69d7aa3b6fd7c4",
       "bytes": 919
+    },
+    {
+      "path": "port/tests/smoke_klepto_pillar_gate.cpp",
+      "sha256": "8dfa253548d8a11c8e5caf1cd44bff01804f5523eff893a49c57bccdf42dcb00",
+      "bytes": 24107
     },
     {
       "path": "port/tests/smoke_level_overlay.cpp",
@@ -9017,6 +9047,11 @@
       "path": "port/tests/smoke_oam.cpp",
       "sha256": "f55dd98d85868172defd42e80f95cfdd014dd5dcf55609303b7d69b599f10b53",
       "bytes": 7903
+    },
+    {
+      "path": "port/tests/smoke_onimasu_abi.cpp",
+      "sha256": "6709231835c1fa9ffe20cccf2d8df62891a1e219db2f97f3f7b9e1f9db4f2447",
+      "bytes": 2513
     },
     {
       "path": "port/tests/smoke_overlay.cpp",
@@ -9154,6 +9189,11 @@
       "bytes": 5767
     },
     {
+      "path": "port/tests/smoke_tornado_veneer.cpp",
+      "sha256": "a0b21bafda3a915221153c9e6a086c0ce2f8cd497958b361fe149788ace2e5b5",
+      "bytes": 1009
+    },
+    {
       "path": "port/tests/smoke_touch_state.cpp",
       "sha256": "077b93aaed0b6107148b76d024198b256b99c22ede2182dacf2763f3bea7488d",
       "bytes": 2249
@@ -9165,8 +9205,8 @@
     },
     {
       "path": "port/tests/smoke_video_window.cpp",
-      "sha256": "4f8c44602b36b0f3566b664cb51316f3549cb0d9dabe251563865c265de3c0d9",
-      "bytes": 5150
+      "sha256": "59f87ad322bf4e8cb9d61fc17437301915313405c62e3e9e1daeba9ff171356f",
+      "bytes": 5193
     },
     {
       "path": "port/tests/smoke_wanted_settings_surface.cpp",
@@ -9270,8 +9310,8 @@
     },
     {
       "path": "port/tests/test_native_kit_data_guard.py",
-      "sha256": "1725ec94d177e7bac84850ce0d87c01da2bb7eda9e3f6317f40ecd56eb27a9e6",
-      "bytes": 3647
+      "sha256": "50bdfbb22bb4b733fdf347792c5f0f4d12a2684a5eb541cadde3f3ba0ad15f0f",
+      "bytes": 3743
     },
     {
       "path": "port/tests/test_picture_gate_transform.py",
@@ -9490,8 +9530,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "532f72260cf4f16f869a8c19b177078eb370247dbba5562a79c446c04ac1c7f4",
-      "bytes": 85941
+      "sha256": "77e32ce3bec6ec2959d97657fd0a137513b02cbecc9d212353b38d7bd1f27ff2",
+      "bytes": 86548
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9510,8 +9550,8 @@
     },
     {
       "path": "port/tools/camera_host.py",
-      "sha256": "0f73574e0f29b21daa3a9b8ae6348e910c6afb4923992f1cef29d94d35825d6c",
-      "bytes": 32184
+      "sha256": "9fecefdcd8132d1c3d0e1dcc1b9cac89755303e79b924a2b6e77b8d1c7d24ac3",
+      "bytes": 40297
     },
     {
       "path": "port/tools/cannon_host.py",
@@ -9634,9 +9674,14 @@
       "bytes": 6245
     },
     {
+      "path": "port/tools/check_klepto_star_repeat_replay.py",
+      "sha256": "1d3f42a1c41ab18428fdfb28c7adea0695797a28a160bf016368d74ff3028b66",
+      "bytes": 13447
+    },
+    {
       "path": "port/tools/check_klepto_star_replay.py",
-      "sha256": "3079fce04246bd71d08cf0c38c6c6ad2249fd8ba8f49d6a50478e6b125c41aab",
-      "bytes": 6522
+      "sha256": "749edfaf4132add618041755936e2868c4f8b976e6feada66bd9c4e53f66df7f",
+      "bytes": 10646
     },
     {
       "path": "port/tools/check_large_goomba_blue_replay.py",
@@ -9675,8 +9720,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "d63bde1d02a5c2bf950173a2e4c3826af0693452d73bd938202746c16c7f6b64",
-      "bytes": 137523
+      "sha256": "83965b000733a965531d36ec217c3f69bf859514bfd178d42396b4da8234eefd",
+      "bytes": 139484
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10160,8 +10205,8 @@
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "ac2ddf633996b69b8fcf6a77f7fa3b81eca5b3303abfeabe9caa6e20fa555195",
-      "bytes": 5661
+      "sha256": "167d7188043419478bae8e23fa6c0de665ac688dbf822e7ee103a04a2ffa56b9",
+      "bytes": 5723
     },
     {
       "path": "port/tools/native_save_hooks.py",
@@ -10177,6 +10222,11 @@
       "path": "port/tools/oneup_host.py",
       "sha256": "be534a260e877e8650be32b77525381dd0463e251f7234a882ebf71097f6fae3",
       "bytes": 5218
+    },
+    {
+      "path": "port/tools/onimasu_host.py",
+      "sha256": "4fe961f0f826c88a250212f58abcf2ed27614389cab6be67d5329455d199df69",
+      "bytes": 15081
     },
     {
       "path": "port/tools/overlay1_image.py",
@@ -10409,6 +10459,16 @@
       "bytes": 2559
     },
     {
+      "path": "port/tools/test_klepto_star_repeat_replay.py",
+      "sha256": "43f1f6f9986c6acd106304c63162ff6a8a1b8d512c473777ed0bfc0bca1344f4",
+      "bytes": 9153
+    },
+    {
+      "path": "port/tools/test_onimasu_host.py",
+      "sha256": "fec6552a861763fe547d0e8501d9524c1fbc55422c22690610a9539017e08589",
+      "bytes": 7825
+    },
+    {
       "path": "port/tools/test_particle_host.py",
       "sha256": "4cfe391d61bd6efbf68d9cb3d772b0e3f8c3a522b90b0d48770c76d747f32c43",
       "bytes": 2900
@@ -10417,6 +10477,11 @@
       "path": "port/tools/test_rabbit_host.py",
       "sha256": "f1a1a6937b5e000624b09c5ec1c5cfecff3caad0fd7e221fc4f8204aebafd725",
       "bytes": 1617
+    },
+    {
+      "path": "port/tools/test_tornado_host.py",
+      "sha256": "ba59026cb00c219d9c31658ff9c583a3960ff6667fd954b3f0e85cbc538f6649",
+      "bytes": 4962
     },
     {
       "path": "port/tools/test_warp_host.py",
@@ -10452,6 +10517,11 @@
       "path": "port/tools/toad_reward_test_source.py",
       "sha256": "3c750b879ca37327c9d0a1ecdfe8d5f8b5c21ac1612a62e2d9ac5ca13479df64",
       "bytes": 1038
+    },
+    {
+      "path": "port/tools/tornado_host.py",
+      "sha256": "df7237b4d408f0538b637492ba8e03fb2d6033e66931da1683c173be5cd14344",
+      "bytes": 8853
     },
     {
       "path": "port/tools/treasure_chest_host.py",

@@ -1072,8 +1072,93 @@ FrameMaterial *material(const GxTriangle &t,std::map<FrameKey,FrameMaterial> &fr
     return &frame_cache.emplace(pointer,m).first->second;
 }
 bool menu_scene=false,letter_overlay=false;
+// Opt-in companion to the existing polygon CSV. Observe the actual render
+// loop's clipping/culling results; never run a second geometry submission.
+struct PolygonAudit {
+    FILE *file=nullptr;
+    size_t triangles=0,fans=0,nonfinite=0;
+    ~PolygonAudit() {
+        if(!file)return;
+        std::fprintf(file,"{\"kind\":\"end\",\"triangles\":%zu,\"fans\":%zu,\"nonfinite_numbers\":%zu}\n",triangles,fans,nonfinite);
+        const bool write_error=std::ferror(file)!=0;
+        const bool close_error=std::fclose(file)!=0;
+        std::fprintf(stderr,"[polygon audit] triangles=%zu fans=%zu write_error=%d\n",triangles,fans,int(write_error || close_error));
+    }
+    void number(float value) {
+        if(std::isfinite(value))std::fprintf(file,"%.9g",double(value));
+        else {std::fputs("null",file);++nonfinite;}
+    }
+    void numbers(const float *values,size_t count) {
+        std::fputc('[',file);
+        for(size_t i=0;i<count;++i) {if(i)std::fputc(',',file);number(values[i]);}
+        std::fputc(']',file);
+    }
+    void vertices(const GxVertex *values,unsigned count,bool screen) {
+        std::fputc('[',file);
+        for(unsigned i=0;i<count;++i) {
+            if(i)std::fputc(',',file);
+            const auto &v=values[i];
+            const float clip[]={v.clip_x,v.clip_y,v.clip_z,v.w},uv[]={v.u,v.v};
+            std::fputs("{\"clip\":",file);numbers(clip,4);
+            std::fputs(",\"uv\":",file);numbers(uv,2);
+            std::fprintf(file,",\"color\":\"%08x\"",v.color);
+            if(screen) {
+                const float projected[]={v.x,v.y,v.z};
+                std::fputs(",\"screen\":",file);numbers(projected,3);
+            }
+            std::fputc('}',file);
+        }
+        std::fputc(']',file);
+    }
+    void begin(const char *dump_path,bool dual_screen,const GxCameraPrediction &prediction,SceneSampleOffset offset) {
+        const char *enabled=std::getenv("SM64DS_PC_POLYGON_AUDIT");
+        if(!enabled || std::strcmp(enabled,"1")!=0)return;
+        char path[4096];
+        const int length=std::snprintf(path,sizeof(path),"%s.audit.jsonl",dump_path);
+        if(length<0 || size_t(length)>=sizeof(path) || !(file=std::fopen(path,"wb"))) {
+            std::fputs("[polygon audit] could not open sidecar\n",stderr);return;
+        }
+        const auto camera=gx_display_camera();
+        std::fprintf(file,"{\"kind\":\"frame\",\"schema\":1,\"render_tick\":%llu,\"camera_tick\":%llu,\"camera_serial\":%llu,\"camera_owner\":\"%zx\",\"camera_scene\":%u,\"matrix_convention\":\"row_vector\",\"camera_world_to_native_scale\":8,\"view_projection\":",
+            static_cast<unsigned long long>(rt_frame()),static_cast<unsigned long long>(camera.tick),
+            static_cast<unsigned long long>(camera.serial),size_t(camera.owner),camera.scene);
+        numbers(camera.view_projection.data(),camera.view_projection.size());
+        std::fputs(",\"eye\":",file);numbers(camera.eye.data(),camera.eye.size());
+        std::fputs(",\"forward\":",file);numbers(camera.forward.data(),camera.forward.size());
+        std::fputs(",\"near\":",file);number(camera.near_plane);
+        std::fputs(",\"far\":",file);number(camera.far_plane);
+        std::fputs(",\"vertical_fov\":",file);number(camera.vertical_fov);
+        std::fputs(",\"prediction_fraction\":",file);number(prediction.fraction);
+        std::fputs(",\"prediction_transform\":",file);numbers(prediction.clip_transform.data(),prediction.clip_transform.size());
+        const float jitter[]={offset.x,offset.y};
+        std::fputs(",\"sample_offset\":",file);numbers(jitter,2);
+        std::fprintf(file,",\"output_raster\":[%u,%u],\"raster\":[%u,%u],\"menu\":%s,\"dual_screen\":%s}\n",
+            output_raster.width,output_raster.height,raster->width,raster->height,menu_scene?"true":"false",dual_screen?"true":"false");
+    }
+    void triangle(size_t index,const GxTriangle &source,const GxTriangle &input,const GxVertex *clipped,unsigned count,bool predicted,float aspect) {
+        ++triangles;
+        std::fprintf(file,"{\"kind\":\"triangle\",\"index\":%zu,\"attributes\":\"%08x\",\"texture_content_key\":\"%016llx\",\"texture_pixels_key\":\"%016llx\",\"has_texture\":%s,\"texture_size\":[%d,%d],\"texture_address\":%u,\"viewport\":[%d,%d,%d,%d],\"perspective\":%s,\"camera_space\":%s,\"predicted\":%s,\"aspect_scale\":",
+            index,input.attributes,static_cast<unsigned long long>(source.replacement.key),static_cast<unsigned long long>(source.pixels_info.key),
+            source.tex?"true":"false",source.tw,source.th,unsigned(source.texture_address),input.viewport_x,input.viewport_y,input.viewport_w,input.viewport_h,
+            input.perspective?"true":"false",input.camera_space?"true":"false",predicted?"true":"false");
+        number(aspect);
+        std::fputs(",\"source\":",file);vertices(source.v,3,true);
+        std::fputs(",\"clip_input\":",file);vertices(input.v,3,false);
+        std::fprintf(file,",\"clip_count\":%u,\"clipped\":",count);vertices(clipped,count,true);
+        std::fputs("}\n",file);
+    }
+    void fan(size_t triangle,unsigned j,float area,uint32_t attributes,bool culled) {
+        ++fans;
+        std::fprintf(file,"{\"kind\":\"fan\",\"triangle\":%zu,\"fan\":%u,\"indices\":[0,%u,%u],\"area\":",triangle,j-1,j,j+1);
+        number(area);
+        const unsigned winding_bit=area<0?7:6;
+        std::fprintf(file,",\"winding_bit\":%u,\"winding_allowed\":%s,\"degenerate\":%s,\"culled\":%s}\n",
+            winding_bit,(attributes&(1u<<winding_bit))?"true":"false",std::fabs(area)<1e-6f?"true":"false",culled?"true":"false");
+    }
+};
 bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture_motion,
               SceneSampleOffset offset,ID3D11Texture2D *opaque_snapshot) {
+    PolygonAudit audit;
     if(const char *path=std::getenv("SM64DS_PC_POLYGON_DUMP")) {
         static bool dumped=false;
         const char *when=std::getenv("SM64DS_PC_POLYGON_DUMP_TICK");
@@ -1116,6 +1201,7 @@ bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture
                     std::fputc('\n',file);
                 }
                 std::fclose(file);dumped=true;
+                audit.begin(path,dual_screen,prediction,offset);
             }
         }
     }
@@ -1193,10 +1279,13 @@ bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture
         }
         std::array<float,3> weights[12];
         const unsigned n=gx_clip_polygon(t,clipped,previous?weights:nullptr);
+        if(audit.file)audit.triangle(i,source[i],t,clipped,n,predicted,aspect);
         for(unsigned j=1;j+1<n;++j) {
             const GxVertex v[3]={clipped[0],clipped[j],clipped[j+1]};
             const float area=(v[1].x-v[0].x)*(v[2].y-v[0].y)-(v[1].y-v[0].y)*(v[2].x-v[0].x);
-            if(std::fabs(area)<1e-6f || !(t.attributes&(area<0?(1u<<7):(1u<<6)))) continue;
+            const bool culled=std::fabs(area)<1e-6f || !(t.attributes&(area<0?(1u<<7):(1u<<6)));
+            if(audit.file)audit.fan(i,j,area,t.attributes,culled);
+            if(culled)continue;
             auto *m=material(t,frame_cache);
             if(groups.empty() || groups.back().material!=m || groups.back().attributes!=t.attributes || groups.back().texture_address!=t.texture_address)
                 groups.push_back({m,static_cast<unsigned>(vertices.size()),0,t.attributes,false,t.texture_address});

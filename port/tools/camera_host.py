@@ -145,11 +145,17 @@ def transform(text):
     } else ntr::gx_motion_camera(nullptr,nullptr,0,0);
 ''' + presentation,1)
     text = ('#include "ntr/video.h"\n#include "ntr/input.h"\n#include "ntr/rt.h"\n#include "ntr/gx.h"\n#include "ntr/camera_controls.h"\n'
+            '#include "ntr/camera_idle_radius.h"\n#include "dBgPi.h"\n'
             '#include <algorithm>\n#include <cmath>\n#include <climits>\n' + text)
     text += r'''
 extern "C" int pc_chomp_release_target(int *);
 extern "C" bool pc_camera_on_vertical_lift(const void *);
+extern "C" bool pc_player_is_squished(const void *);
 extern "C" void pc_camera_set_movement_yaw_offset(short, int);
+// Existing host C-ABI veneers in hal/cxxname_bridge.cpp. Keep the full native
+// Actr/Lin declarations out of this camera shard's opaque collision records.
+extern "C" int _ZNK10dBgCh_Actr10IsOnGroundEv(const void *);
+extern "C" void *_ZNK10dBgCh_Actr14GetFloorResultEv(const void *);
 extern "C" u16 data_0209f49c[], data_0209f49e[];
 extern "C" u8 gActivePlayerSlot;
 
@@ -189,9 +195,13 @@ static void pc_camera_preset_step(dCamera_c *camera)
 // Native distance zoom, using the camera's own background collision filter.
 static void pc_camera_zoom(dCamera_c *camera, s32 *view)
 {
+    // Preserve the incoming render pose for the opt-in polygon audit only.
+    const s32 audit_input_view[]={view[0],view[1],view[2],view[3],view[4],view[5]};
     static double orbit_yaw = 0.0, orbit_pitch = 0.0;
     static bool orbit_active = false, orbit_initialized = false;
     static ntr::FreeCameraResponse response;
+    static ntr::PresetIdleRadius idle_radius_policy;
+    static bool tightActive=false;
     static unsigned long long control_tick=~0ull;
     // Player.h pins actorID at 0xc and control-disabled/no-control bytes at
     // 0x6f6/0x709. Avoid importing its collision classes into this C shard.
@@ -311,9 +321,17 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
     }
     int mouse_dx=0,mouse_dy=0;
     ntr::video_take_camera_mouse_motion(settings.camera_mode==1 && pc_camera_gameplay(camera),mouse_dx,mouse_dy);
+    if(!allowed || settings.camera_mode!=0 || settings.camera_zoom>3)idle_radius_policy.reset();
     if (!allowed) { pc_camera_set_movement_yaw_offset(0,0); orbit_active=false; orbit_initialized=false; response.reset(); control_tick=~0ull; return; }
     const auto input = ntr::input_state();
     if(settings.camera_mode!=1) { pc_camera_set_movement_yaw_offset(0,0); orbit_active=false; orbit_initialized=false; response.reset(); control_tick=~0ull; }
+    if(settings.camera_mode==0 && pc_player_is_squished(player)) {
+        // The tracked point can be inside the crushing object. A ray from
+        // there can shorten a clear incoming view into the moving mesh.
+        tightActive=false;
+        idle_radius_policy.reset();
+        return;
+    }
     // Free camera uses the camera object's stable tracked pose as its anchor.
     // Never derive distance from the previous render-only view: that view was
     // already orbited/zoomed and would compound every render pass.
@@ -417,28 +435,24 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
     // The idle-distance floor is a minimum. Preserve authored wider views
     // (such as Rainbow Ride's entrance) instead of pulling them inward.
     const double distance=std::max(distance_floor,current_distance)*4.0/denominator[settings.camera_zoom];
+    if(current_distance<1 || distance<1)idle_radius_policy.reset();
     if(current_distance<1 || distance<1) return;
     end={view[0]+static_cast<int>(dx*distance/current_distance),
          view[1]+static_cast<int>(dy*distance/current_distance),
          view[2]+static_cast<int>(dz*distance/current_distance)};
     bool blocked=false;
     if(distance>current_distance) {
-        // Extend the engine's collision-adjusted eye ray and retain a small
-        // clearance from any wall or camera-solid surface.
+        // Extend the engine's collision-adjusted eye only when its
+        // camera-filtered ray is clear.
         dBgCh_Lin line;
         _ZN9dBgCh_LinC1Ev(&line);
         func_0200897c(camera,&line);
         _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&line,&start,&end,nullptr);
         blocked=_ZN9dBgCh_Lin10DetectClsnEv(&line)!=0;
         if (blocked) {
-            Vec3 hit;
-            _ZN9dBgCh_Lin10GetClsnPosEv(&hit,&line);
-            const double hx=double(hit.x)-start.x,hy=double(hit.y)-start.y,hz=double(hit.z)-start.z;
-            const double length=std::sqrt(hx*hx+hy*hy+hz*hz);
-            const double fraction=length>32*4096 ? (length-32*4096)/length : 0;
-            end={start.x+static_cast<int>(hx*fraction),
-                 start.y+static_cast<int>(hy*fraction),
-                 start.z+static_cast<int>(hz*fraction)};
+            // Rendered detail can extend beyond simplified collision ramps.
+            // A blocked extension must retain the authored temporary eye.
+            end=start;
         }
         _ZN9dBgCh_LinD1Ev(&line);
     }
@@ -471,7 +485,7 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
             _ZN9dBgCh_LinD1Ev(&ray);return b;
         };
         static const dCamera_c *tightCamera=nullptr;
-        static bool tightActive=false;static double tightYaw=0,tightGoal=0;
+        static double tightYaw=0,tightGoal=0;
         static unsigned long long tightTick=0;static Vec3 lastAnchor={0,0,0};
         const double nativeYaw=std::atan2(dz,dx);
         auto difference=[](double a,double b){return std::atan2(std::sin(a-b),std::cos(a-b));};
@@ -510,7 +524,104 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
             }
         }
     }
+    // Recover only a radius already accepted in this genuine idle session.
+    // Keep the current direction and all prior camera/control decisions.
+    {
+        const Vec3 idle_anchor={view[0],view[1],view[2]};
+        const double ix=double(end.x)-idle_anchor.x,iy=double(end.y)-idle_anchor.y,iz=double(end.z)-idle_anchor.z;
+        const double accepted_radius=std::sqrt(ix*ix+iy*iy+iz*iz)/4096.0;
+        float movement_x=0,movement_y=0;
+        ntr::input_left_stick(&movement_x,&movement_y);
+        // Use the production per-axis camera response for intent detection;
+        // radial movement deadzones would misclassify diagonal right-stick noise.
+        ntr::FreeCameraResponse idle_camera_input;
+        const auto camera_intent=idle_camera_input.update(input.right_x,input.right_y,settings,1.0/60.0,input.camera_turn);
+        // Player.h pins mMeshClsn at0x380. Use its existing native ABI accessors;
+        // dBgPi.h identifies actor-owned supports through owner/colliderIdx.
+        const void *mesh=player+0x380;
+        const auto *floor=static_cast<const dBgPi *>(_ZNK10dBgCh_Actr14GetFloorResultEv(mesh));
+        const auto *position=reinterpret_cast<const s32 *>(player+0x5c);
+        ntr::PresetIdleObservation sample;
+        sample.identity={reinterpret_cast<uintptr_t>(camera),reinterpret_cast<uintptr_t>(player),
+            reinterpret_cast<uintptr_t>(camera->mState),floor?reinterpret_cast<uintptr_t>(floor->collider):0,
+            (static_cast<unsigned>(data_0209f2f8)<<8)|player[0xcc],unsigned(player[0x6d9]),unsigned(player[0x6db]),
+            unsigned(settings.camera_zoom),unsigned(settings.camera_mode)};
+        sample.player_x=position[0];sample.player_z=position[2];
+        // dActor_c.h: mHorzSpeed0x98. Player.h: mIsAirborne0x6de,
+        // mRidingShell0x354, mGrabbedByActor0x35c, mAttachedActor0x364.
+        // Grounded gravity can keep mVertSpeed negative; it is not an idle test.
+        sample.horz_speed=*reinterpret_cast<const s32 *>(player+0x98);
+        sample.gameplay=pc_camera_gameplay(camera);
+        sample.controls.left_x=movement_x;sample.controls.left_y=movement_y;
+        sample.controls.right_x=static_cast<float>(camera_intent.yaw);sample.controls.right_y=static_cast<float>(camera_intent.pitch);
+        sample.controls.held=static_cast<uint16_t>((~ntr::input_keyinput())&0x0fffu);
+        sample.controls.preset_turn=input.camera_preset_turn;sample.controls.camera_turn=input.camera_turn;
+        sample.controls.mouse_dx=mouse_dx;sample.controls.mouse_dy=mouse_dy;
+        sample.controls.zoom_pressed=input.camera_zoom_pressed;sample.controls.mode_pressed=input.camera_mode_pressed;
+        sample.grounded=_ZNK10dBgCh_Actr10IsOnGroundEv(mesh)!=0;sample.airborne=player[0x6de]!=0;
+        sample.attached=*reinterpret_cast<const s32 *>(player+0x354)!=0 ||
+            *reinterpret_cast<const s32 *>(player+0x35c)!=0 || *reinterpret_cast<const s32 *>(player+0x364)!=0;
+        sample.static_support=floor && floor->colliderIdx<24 && floor->collider && !floor->owner;
+        sample.accepted_radius=accepted_radius;
+        const bool was_active=idle_radius_policy.active();
+        const auto hold=idle_radius_policy.request(sample);
+        bool short_blocked=false,solid_checked=false,solid_blocked=false,adopted=false;
+        if(hold.active && hold.radius>accepted_radius) {
+            const double scale=hold.radius/accepted_radius;
+            Vec3 candidate={idle_anchor.x+static_cast<int>(ix*scale),
+                idle_anchor.y+static_cast<int>(iy*scale),idle_anchor.z+static_cast<int>(iz*scale)};
+            dBgCh_Lin short_ray;
+            _ZN9dBgCh_LinC1Ev(&short_ray);func_0200897c(camera,&short_ray);
+            _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&short_ray,&end,&candidate,nullptr);
+            short_blocked=_ZN9dBgCh_Lin10DetectClsnEv(&short_ray)!=0;
+            _ZN9dBgCh_LinD1Ev(&short_ray);
+            if(!short_blocked) {
+                dBgCh_Lin solid_ray;solid_checked=true;
+                _ZN9dBgCh_LinC1Ev(&solid_ray);
+                _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&solid_ray,&idle_anchor,&candidate,nullptr);
+                solid_blocked=_ZN9dBgCh_Lin10DetectClsnEv(&solid_ray)!=0;
+                _ZN9dBgCh_LinD1Ev(&solid_ray);
+            }
+            if(!short_blocked && !solid_blocked) {end=candidate;adopted=true;}
+            else idle_radius_policy.reject(accepted_radius);
+        }
+        static unsigned long long last_idle_trace=0;
+        const auto idle_tick=ntr::rt_frame();
+        if(std::getenv("SM64DS_PC_CAMERA_ZOOM_TRACE") &&
+           (hold.latched || (was_active && !hold.active) || short_blocked || solid_blocked ||
+            (hold.active && idle_tick>=last_idle_trace+30))) {
+            last_idle_trace=idle_tick;
+            const double fx=double(end.x)-idle_anchor.x,fy=double(end.y)-idle_anchor.y,fz=double(end.z)-idle_anchor.z;
+            std::fprintf(stderr,"[camera idle radius] tick=%llu active=%d latched=%d accepted=%.9g held=%.9g short_blocked=%d solid_checked=%d solid_blocked=%d adopted=%d final=%.9g\n",
+                static_cast<unsigned long long>(idle_tick),int(hold.active),int(hold.latched),accepted_radius,hold.radius,
+                int(short_blocked),int(solid_checked),int(solid_blocked),int(adopted),std::sqrt(fx*fx+fy*fy+fz*fz)/4096.0);
+        }
+    }
     view[3]=end.x;view[4]=end.y;view[5]=end.z;
+    const char *audit_flag=std::getenv("SM64DS_PC_POLYGON_AUDIT");
+    if(audit_flag && audit_flag[0]=='1' && !audit_flag[1]) {
+        const char *audit_path=std::getenv("SM64DS_PC_POLYGON_DUMP");
+        const char *audit_when=std::getenv("SM64DS_PC_POLYGON_DUMP_TICK");
+        if(audit_path && audit_path[0] && audit_when && audit_when[0]>='0' && audit_when[0]<='9') {
+            char *parsed_end=nullptr;
+            const auto dump_tick=std::strtoull(audit_when,&parsed_end,10);
+            const auto audit_tick=ntr::rt_frame();
+            // Presentation follows simulation; completed geometry can carry
+            // an earlier camera tick. Match this bounded trace by owner/tick
+            // to the exact camera metadata in the polygon sidecar.
+            const auto first_tick=dump_tick>8?dump_tick-8:0;
+            if(!*parsed_end && audit_tick>=first_tick && audit_tick<=dump_tick) {
+                const unsigned tag=(static_cast<unsigned>(data_0209f2f8)<<8)|player[0xcc];
+                std::fprintf(stderr,"[camera audit pose] tick=%llu owner=%llx tag=%u mode=%u option=%u blocked=%d vectors=fx12_native inputTarget=%d,%d,%d inputEye=%d,%d,%d nativeTarget=%d,%d,%d nativeEye=%d,%d,%d base=%d,%d,%d eye=%d,%d,%d target=%d,%d,%d distanceFloorNative=%.9g nativeDistanceNative=%.9g requestedDistanceNative=%.9g\n",
+                    static_cast<unsigned long long>(audit_tick),static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(camera)),
+                    tag,unsigned(settings.camera_mode),unsigned(settings.camera_zoom),int(blocked),
+                    audit_input_view[0],audit_input_view[1],audit_input_view[2],audit_input_view[3],audit_input_view[4],audit_input_view[5],
+                    target.x,target.y,target.z,native_eye.x,native_eye.y,native_eye.z,
+                    start.x,start.y,start.z,end.x,end.y,end.z,view[0],view[1],view[2],
+                    distance_floor/4096.0,native_distance/4096.0,distance/4096.0);
+            }
+        }
+    }
     static unsigned long long last_view_trace=0;
     if (std::getenv("SM64DS_PC_CAMERA_ZOOM_TRACE") && ntr::rt_frame()>=last_view_trace+30) {
         last_view_trace=ntr::rt_frame();

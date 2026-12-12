@@ -960,6 +960,12 @@ extern "C" void *daSanbo_c_classInit_SANBO();
 extern "C" void *daJango_c_classInit();
 // Original ov062 descriptor; only its factory address is rebased.
 static PcNativeActorProfile pc_klepto_profile = {(void *)&daJango_c_classInit,239,94,268435458,409600,2457600,32768000,32768000};
+extern "C" void *daOnms_c_classInit();
+// Original ov092/021322ac descriptor; only the factory pointer is rebased.
+static PcNativeActorProfile pc_onimasu_profile = {(void *)&daOnms_c_classInit,309,306,0x02000002,0xfa000,0x2ee000,0x1fa0000,0x1fa0000};
+extern "C" void *daTor_c_classInit();
+// Original ov096/02137a6c descriptor; compiler-owned native actor lifecycle.
+static PcNativeActorProfile pc_tornado_profile = {(void *)&daTor_c_classInit,308,305,0,0x64000,0x64000,0x1000000,0x1000000};
 extern "C" void *daSanbo_c_classInit_SANBO_BODY();
 static PcNativeActorProfile pc_pokey_head_profile = {(void *)&daSanbo_c_classInit_SANBO,240,95,268435458,2048000,2048000,16777216,16777216};
 static PcNativeActorProfile pc_pokey_body_profile = {(void *)&daSanbo_c_classInit_SANBO_BODY,241,96,268435458,2048000,2048000,16777216,16777216};
@@ -1325,6 +1331,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[176] = &pc_eyerok_profile;
     data_020a4bb8_storage[240] = &pc_pokey_head_profile;
     data_020a4bb8_storage[239] = &pc_klepto_profile;
+    data_020a4bb8_storage[308] = &pc_tornado_profile;
+    data_020a4bb8_storage[309] = &pc_onimasu_profile;
     data_020a4bb8_storage[241] = &pc_pokey_body_profile;
     data_020a4bb8_storage[91] = &pc_docks_shutter_profile;
     data_020a4bb8_storage[28] = &pc_hs_seesaw_profile;

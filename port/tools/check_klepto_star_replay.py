@@ -13,12 +13,59 @@ from check_klepto_flight_replay import rows
 from check_power_star_replay import save_payload
 
 
-def verify(case, expected_sha):
+def entry_context(config, log, states, entry_mode='original-campaign'):
+    """Return the declared return level and evidence for its entry path."""
+    if entry_mode not in ('original-campaign', 'development-picker'):
+        raise ValueError(f'unsupported entry mode: {entry_mode}')
+    mission_context = bool(re.search(
+        r'\[native mission context\] menu_level=16 save_course=7\b[^\r\n]*', log))
+    mission_selection = bool(re.search(
+        r'\[native mission selection\] confirmed mission=1 level=16\b', log))
+    common_mission = (config.get('expected_level') == 16 and
+                      config.get('expected_mission') == 1 and
+                      config.get('menu_mission') == 1 and
+                      config.get('mission_select_override') is True and
+                      mission_context and mission_selection)
+    if entry_mode == 'development-picker':
+        provenance = (config.get('development_menu') is True and
+                      common_mission and
+                      config.get('save_after_star') is True and
+                      config.get('stay_after_star') is False)
+        return dict(expected_return_level=1, provenance=provenance,
+                    entry_provenance=(
+                        'development picker selected level16 mission1; original fallback return level1; '
+                        'raw return byte not observed' if provenance else
+                        'development-picker provenance not established'),
+                    return_scope='development-picker return only; campaign basement return not verified',
+                    campaign_entry_exit_verified=False)
+
+    first_course_tick = min((int(r['tick']) for r in states if r.get('level') == '16'),
+                            default=None)
+    prior_basement = [r for r in states if int(r.get('tick', -1)) < first_course_tick
+                      and r.get('level') == '4'
+                      and r.get('player_state') in ('St_Wait_Main', 'St_Walk_Main')
+                      and r.get('player_no_control') == '0'
+                      and r.get('player_disabled') == '0'
+                      and r.get('player_airborne') == '0'] if first_course_tick is not None else []
+    provenance = (config.get('development_menu') is False and common_mission and
+                  bool(prior_basement))
+    return dict(expected_return_level=4, provenance=provenance,
+                entry_provenance=(
+                    'campaign entry evidenced by controlled level4 before level16 and confirmed mission1'
+                    if provenance else 'original campaign entry provenance not established'),
+                return_scope='original campaign basement return',
+                campaign_entry_exit_verified=False)
+
+
+def verify(case, expected_sha, entry_mode='original-campaign'):
+    if entry_mode not in ('original-campaign', 'development-picker'):
+        raise ValueError(f'unsupported entry mode: {entry_mode}')
     drop = verify_drop(case, expected_sha)
     config = json.loads((case / 'test-config.json').read_text(encoding='utf-8-sig'))
     log = (case / 'run.log').read_text(encoding='utf-8', errors='replace')
     star = [r for r in rows(case / 'rewards.csv') if r['id'] == drop['released_star_uid']]
     states = list(rows(case / 'state.csv'))
+    context = entry_context(config, log, states, entry_mode)
     taken = [r for r in star if r['state'] == '5']
     pickup = int(taken[0]['tick']) if taken else -1
     contacts = [r for r in star if pickup - 12 <= int(r['tick']) <= pickup and
@@ -72,7 +119,12 @@ def verify(case, expected_sha):
         'unrelated_minigame_saves_unchanged': all(
             (case / 'saves' / name).read_bytes() == (seed / name).read_bytes()
             for name in ('minigames.sav', 'minigames.sav.bak')),
-        'original_basement_return_and_normal_control': final.get('level') == '4' and
+        'entry_provenance_matches_declared_mode': context['provenance'],
+        'original_save_events_in_expected_return_level': len(events) == 4 and
+            all(event['level'] == context['expected_return_level'] for event in events.values()),
+        ('original_basement_return_and_normal_control' if entry_mode == 'original-campaign' else
+         'original_development_picker_return_and_normal_control'):
+            final.get('level') == str(context['expected_return_level']) and
             final.get('player_character') == '3' and final.get('player_state') == 'St_Wait_Main' and
             final.get('player_airborne') == '0' and final.get('player_no_control') == '0' and
             final.get('player_disabled') == '0',
@@ -82,24 +134,34 @@ def verify(case, expected_sha):
             events.get('original-save-complete-control-restored', {}).get('tick', 10**12) <
             int(final.get('tick', -1)) - 200,
     }
+    campaign_verified=(entry_mode == 'original-campaign' and context['provenance'] and
+                       checks['original_basement_return_and_normal_control'])
+    limitations=['Screenshots require separate inspection',
+                 'Fresh process reload and repeated collection without duplicate credit remain separate tests',
+                 'Cap theft, silver-star variant, other attacks and characters are not covered']
+    if entry_mode == 'development-picker':
+        limitations.append('Development-picker return does not verify original campaign basement entry or return')
     return dict(status='PASS_TELEMETRY' if all(checks.values()) else 'UNVERIFIED',
                 scope='Original Klepto rising hit, released Star pickup, course clear and saved credit',
+                entry_mode=entry_mode, expected_return_level=context['expected_return_level'],
+                entry_provenance=context['entry_provenance'], return_scope=context['return_scope'],
+                campaign_entry_exit_verified=campaign_verified,
                 checks=checks, failed=[k for k, passed in checks.items() if not passed],
                 drop=drop, pickup_tick=pickup, player_contact_ticks=[int(r['tick']) for r in contacts],
                 original_save_events=events, saved_course=course, saved_mask_byte=offset,
                 saved_mask_before=before[offset], saved_mask_after=after[offset],
-                limitations=['Screenshots require separate inspection',
-                             'Fresh process reload and repeated collection without duplicate credit remain separate tests',
-                             'Cap theft, silver-star variant, other attacks and characters are not covered'])
+                limitations=limitations)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('case', type=Path)
     parser.add_argument('--expected-sha', required=True)
+    parser.add_argument('--entry-mode', choices=('original-campaign', 'development-picker'),
+                        default='original-campaign')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    report = verify(args.case.resolve(), args.expected_sha)
+    report = verify(args.case.resolve(), args.expected_sha, args.entry_mode)
     text = json.dumps(report, indent=2) + '\n'
     if args.output:
         args.output.write_text(text, encoding='utf-8')

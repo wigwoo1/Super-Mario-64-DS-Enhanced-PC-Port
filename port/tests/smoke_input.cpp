@@ -11,6 +11,65 @@ static bool near(float actual, float expected, float epsilon = 0.002f) {
     return std::fabs(actual - expected) <= epsilon;
 }
 
+#if defined(_WIN32)
+static bool course_clock_input_smoke() {
+#define CLOCK_CHECK(value) do {if(!(value)) {std::fprintf(stderr,"course input clock FAIL %d: %s\n",__LINE__,#value);return false;}} while(0)
+    ntr::input_test_controls(false,0,0,0);ntr::input_test_button_schedule_shift(0);
+    _putenv_s("SM64DS_PC_TEST_BUTTONS","");
+    _putenv_s("SM64DS_PC_TEST_CAMERA_ZOOM","");_putenv_s("SM64DS_PC_TEST_CAMERA_MODE","");
+    _putenv_s("SM64DS_PC_AUTOMATION_ONLY","1");_putenv_s("SM64DS_PC_ORIGINAL_MENU","1");
+    _putenv_s("SM64DS_PC_TEST_KLEPTO_ORIGINAL_ENTRY","1");
+    _putenv_s("SM64DS_PC_TEST_LAVA_BRIDGE_LIFECYCLE","1");
+    _putenv_s("SM64DS_PC_TEST_LAVA_COURSE_LEVEL","16");_putenv_s("SM64DS_PC_TEST_LIFECYCLE_MISSION","1");
+    const char *gates[]={"SM64DS_PC_AUTOMATION_ONLY","SM64DS_PC_ORIGINAL_MENU",
+        "SM64DS_PC_TEST_KLEPTO_ORIGINAL_ENTRY","SM64DS_PC_TEST_LAVA_BRIDGE_LIFECYCLE",
+        "SM64DS_PC_TEST_LAVA_COURSE_LEVEL","SM64DS_PC_TEST_LIFECYCLE_MISSION"};
+    uint64_t actual=999,phase=999;
+    _putenv_s("SM64DS_PC_TEST_KLEPTO_COURSE_BUTTONS","2504:2");
+    CLOCK_CHECK(!ntr::input_test_course_clock_tick(phase));
+    for(unsigned gate=0;gate<6;++gate) {
+        _putenv_s(gates[gate],"0");
+        CLOCK_CHECK(!ntr::input_test_course_clock_start(2503,actual) && actual==999);
+        CLOCK_CHECK(!ntr::input_test_course_clock_tick(phase));
+        // Do not poll physical hardware while testing revoked automation.
+        if(gate) {ntr::input_poll();CLOCK_CHECK(ntr::input_keyinput()==0x0fff);}
+        _putenv_s(gates[gate],gate==4?"16":"1");
+    }
+    // Before an actual anchor, even the complete opt-in emits no course pulse.
+    ntr::input_poll();CLOCK_CHECK(ntr::input_keyinput()==0x0fff);
+    CLOCK_CHECK(ntr::input_test_course_clock_start(2503,actual));
+    CLOCK_CHECK(ntr::input_test_course_clock_tick(phase) && phase==2503);
+    CLOCK_CHECK(actual>0 && actual<2503);
+    const char *opening="4274:2,4278:2,4282:2,4286:2,4290:2,4294:2,4298:2,4302:2,4306:2,4310:2";
+    _putenv_s("SM64DS_PC_TEST_KLEPTO_COURSE_BUTTONS",opening);
+    char boot[80];std::snprintf(boot,sizeof(boot),"%llu:8",static_cast<unsigned long long>(actual+1));
+    _putenv_s("SM64DS_PC_TEST_BUTTONS",boot);
+    // The production input_poll/parser emits the separate course hold even
+    // while the route pilot's adaptive controls are disabled (waypoint11).
+    for(uint64_t elapsed=1;elapsed<=4315-2503;++elapsed) {
+        ntr::input_test_controls(false,0,0,0);ntr::input_poll();
+        CLOCK_CHECK(ntr::input_test_course_clock_tick(phase) && phase==2503+elapsed);
+        const unsigned expected=(elapsed<=5?8u:0u) | (phase>=4274 && phase<=4314?2u:0u);
+        CLOCK_CHECK(ntr::input_keyinput()==(0x0fffu^expected));
+        CLOCK_CHECK(ntr::input_state().left_x==0 && ntr::input_state().left_y==0);
+    }
+    // Stopping the visit disables a pending course pulse, while an ordinary
+    // absolute bootstrap pulse still works; re-entry cannot rebind the clock.
+    _putenv_s("SM64DS_PC_TEST_KLEPTO_COURSE_BUTTONS","4316:2");
+    std::snprintf(boot,sizeof(boot),"%llu:8",static_cast<unsigned long long>(actual+(4316-2503)));
+    _putenv_s("SM64DS_PC_TEST_BUTTONS",boot);ntr::input_test_course_clock_stop();
+    CLOCK_CHECK(!ntr::input_test_course_clock_tick(phase));
+    ntr::input_poll();CLOCK_CHECK(ntr::input_keyinput()==0x0ff7);
+    CLOCK_CHECK(!ntr::input_test_course_clock_start(2503,actual));
+    for(const char *gate:gates)_putenv_s(gate,"");
+    _putenv_s("SM64DS_PC_AUTOMATION_ONLY","1");
+    _putenv_s("SM64DS_PC_TEST_BUTTONS","");_putenv_s("SM64DS_PC_TEST_KLEPTO_COURSE_BUTTONS","");
+    std::puts("PASS production course-clock input API, exact poll phase, environment gates, route-hold pulses and independent bootstrap");
+    return true;
+#undef CLOCK_CHECK
+}
+#endif
+
 int main() {
     if(ntr::controller_face_buttons(0x1000,false)!=2 || ntr::controller_face_buttons(0x2000,false)!=1 ||
        ntr::controller_face_buttons(0x1000,true)!=1 || ntr::controller_face_buttons(0x2000,true)!=2 ||
@@ -174,6 +233,7 @@ int main() {
     _putenv_s("SM64DS_PC_AUTOMATION_ONLY", "1");ntr::input_poll();
     if(ntr::input_keyinput()!=0xfff || ntr::input_state().left_x)return 25;
     _putenv_s("SM64DS_PC_TEST_POWER_STAR", "");
+    if(!course_clock_input_smoke())return 94;
 #endif
     auto settings=ntr::video_get_settings();settings.always_run=false;ntr::video_set_settings(settings);
     if(ntr_input_run_buttons(0x10,0)!=0x10 || ntr_input_run_buttons(0x810,0)!=0x810)return 83;

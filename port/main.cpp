@@ -5,6 +5,10 @@
 #include "ntr/fs.h"
 #include "ntr/audio.h"
 #include "ntr/input.h"
+#include "hal/course_replay_clock.h"
+#include "hal/klepto_pillar_gate.h"
+#include "daTor_c.h"
+#include "daJango_c.h"
 #include "dFader_c.h"
 #include "dActor_c.h"
 #include "Eyerok.h"
@@ -101,11 +105,14 @@ extern "C" unsigned char data_ov066_0211ae04;
 #include <cstddef>
 #include <cmath>
 #include <algorithm>
+#include <string>
 
 static_assert(offsetof(dActor_c,mPosX)==0x5c,"Position telemetry must read the native actor position");
 static_assert(offsetof(Player,mState)==0x370,"Player state telemetry offset");
 static_assert(offsetof(Player,mIsControlDisabled)==0x6f6,"Player control telemetry offset");
 
+struct JangoPMF; // Compiler-owned native callback records; identity only.
+extern JangoPMF data_ov062_0211e17c[2],data_ov062_0211e14c[2];
 extern "C" Player::State data_ov002_0211052c; // Original crouch-jump/backflip descriptor; shares SideFlip main.
 extern "C" Player::State data_ov002_02110034; // Native Yoshi power/fire state, used only by the opt-in CCM interaction fixture below.
 extern "C" void func_0201a054(void);
@@ -160,6 +167,7 @@ extern "C" int data_0209b490, data_0209b49c;
 extern "C" int _ZN5Sound7PlaySubEjjj5Fix12IiEb(unsigned,unsigned,unsigned,int,int);
 extern "C" unsigned short data_ov100_02148708[];
 extern "C" unsigned char data_0209f2bc,data_0209f2fc,data_0209f20c,data_0209f2d4;
+extern "C" unsigned char data_0209f294,data_0209f204;
 extern "C" unsigned char data_ov002_02111178;
 extern "C" signed char data_02092124;
 
@@ -284,6 +292,14 @@ static uint64_t replay_rainbow_course_tick() {
 }
 static bool replay_furniture_complete;
 static unsigned replay_course_route_waypoint=0;
+static bool replay_klepto_initial_castle=false;
+static pc_replay::OriginalKleptoEntry replay_klepto_original_entry;
+static bool replay_original_klepto_enabled() {
+    return pc_replay::original_klepto_entry_enabled(std::getenv("SM64DS_PC_AUTOMATION_ONLY"),
+        std::getenv("SM64DS_PC_ORIGINAL_MENU"),std::getenv("SM64DS_PC_TEST_KLEPTO_ORIGINAL_ENTRY"),
+        std::getenv("SM64DS_PC_TEST_LAVA_BRIDGE_LIFECYCLE"),std::getenv("SM64DS_PC_TEST_LAVA_COURSE_LEVEL"),
+        std::getenv("SM64DS_PC_TEST_LIFECYCLE_MISSION"));
+}
 // Observes original contact/state and supplies normal input only. Never
 // changes actor state, position, save flags or dialogue results.
 extern "C" bool pc_toad_contact_recent(unsigned id,unsigned player);
@@ -597,6 +613,7 @@ static bool replay_pillar_controls() {
 }
 static bool replay_big_snowman_following=false;
 static uint16_t replay_route_window_buttons(unsigned waypoint,bool settling=false) {
+    if(replay_klepto_initial_castle || (replay_original_klepto_enabled() && data_0209f2f8!=16))return 0;
     if(replay_big_snowman_following && data_0209f2f8==10)return 0;
     // A castle return route can reuse the course's waypoint numbers. Keep
     // explicitly scoped QA button windows in their intended level only.
@@ -5415,12 +5432,307 @@ static bool replay_pokey_attack(Player *p) {
     ntr::input_test_controls(true,buttons,sx,sy);return true;
 }
 
+static bool replay_parse_route_target(const char *segment,int &level,int &x,int &y,int &z,
+                                      int &radius,int &jump,bool &has_y) {
+    if(!segment || !*segment)return false;
+    int consumed=0,jump_consumed=0;
+    level=x=y=z=radius=jump=0;has_y=false;
+    // Height-aware route points are level:x:y:z:radius:jump. Keep the old
+    // level:x:z:radius[:jump] form for every existing route. Checking the
+    // six-field form first avoids treating its coordinates as an old route.
+    if(std::sscanf(segment,"%d:%d:%d:%d:%d:%d%n",
+                   &level,&x,&y,&z,&radius,&jump,&consumed)==6) {
+        has_y=true;
+        if(consumed<=0 || (segment[consumed] && segment[consumed]!=',') ||
+           (jump<0 || jump>3))return false;
+    } else {
+        consumed=0;jump=0;
+        if(std::sscanf(segment,"%d:%d:%d:%d%n",&level,&x,&z,&radius,&consumed)!=4 ||
+           consumed<=0 || (segment[consumed] && segment[consumed]!=',' && segment[consumed]!=':'))return false;
+        if(segment[consumed]==':') {
+            if(std::sscanf(segment+consumed,":%d%n",&jump,&jump_consumed)!=1 ||
+               (jump<1 || jump>3) || (segment[consumed+jump_consumed] && segment[consumed+jump_consumed]!=','))return false;
+        }
+    }
+    if(level<0 || level>=52 || radius<1 || radius>1000 ||
+       x< -32768 || x>32767 || z< -32768 || z>32767 ||
+       (has_y && (y< -32768 || y>32767)))return false;
+    return true;
+}
+
+// Opt-in original-campaign QA only. This observer owns no native objects and
+// writes only normal controller input and the already accepted route cursor.
+namespace pillar_qa=pc_replay::klepto_pillar;
+static pillar_qa::Gate replay_klepto_pillar_gate;
+static bool replay_klepto_pillar_scope() {
+    if(!pillar_qa::exact_one(std::getenv("SM64DS_PC_TEST_KLEPTO_PILLAR_JUMP")))return false;
+    const char *route=std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
+    static std::string cached;
+    static bool valid=false;
+    if(cached!=(route?route:"")) {
+        cached=route?route:"";valid=true;unsigned count=0;
+        for(const char *point=route;point && *point;) {
+            int l=0,x=0,y=0,z=0,r=0,j=0;bool h=false;
+            if(!replay_parse_route_target(point,l,x,y,z,r,j,h) || l!=16 ||
+               (count==10 && (!h || x!=1750 || y!=1000 || z!=750 || r!=35 || j!=0)))valid=false;
+            ++count;const char *next=std::strchr(point,',');point=next?next+1:nullptr;
+        }
+        valid=valid && count==100;
+    }
+    // The private runner additionally pins the complete reviewed route SHA.
+    return pillar_qa::enabled(std::getenv("SM64DS_PC_TEST_KLEPTO_PILLAR_JUMP"),
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY"),replay_original_klepto_enabled() &&
+        replay_klepto_original_entry.in_course() && !replay_klepto_initial_castle,
+        int(data_0209f2f8),pc_test_mission(),valid);
+}
+static pillar_qa::Observation replay_klepto_pillar_observation() {
+    pillar_qa::Observation o{};o.tick=ntr::rt_frame();o.scope=replay_klepto_pillar_scope();
+    o.waypoint=replay_course_route_waypoint;
+    auto *p=static_cast<Player *>(data_0209f394[0]);
+    if(p && p->aliveState==1 && p->actorID==191) {
+        auto &v=o.player;v.uid=p->uniqueID;v.live=true;
+        // Player.h: carry slots354/358/360 and independent power flags6f4..703.
+        // mAttachedActor364 is intentionally NOT a carry guard: the original
+        // Tornado spin can retain that pointer after an otherwise normal ride.
+        v.normal=p->mCharacter==3 && p->param1==3 && !p->mIsMega && !p->mIsMetal &&
+            !p->mIsVanish && !p->mIsBalloon && !p->mHasWings && !p->unk_6f4 &&
+            !p->mHeldObj && !p->mObjInMouth && !p->mRidingShell;
+        v.control=!p->mIsNoControl && !p->mIsControlDisabled && !data_0209d660;
+        v.grounded=!p->mIsAirborne && (p->mClsnFlags&1) && p->mMeshClsn.IsOnGround();
+        if(v.grounded) {
+            const auto *floor=static_cast<const dBgPi *>(p->mMeshClsn.GetFloorResult());
+            v.static_floor=floor && floor->colliderIdx<24 && !floor->owner;
+        }
+        const char *state=pc_player_state_name(p);
+        v.wait=state && !std::strcmp(state,"St_Wait_Main");
+        v.captured=state && !std::strcmp(state,"St_TornadoSpin_Main");
+        v.spin=state && !std::strcmp(state,"St_Spin_Main");
+        // dCcAcPos_c owns its position; owner identity must match this live
+        // Player before its actual body snapshot is trusted for recovery.
+        v.body_valid=p->mdCcAcPos_c.owner==p && p->mdCcAcPos_c.radius>=0;
+        v.body_y=p->mdCcAcPos_c.pos.y;v.body_height=p->mdCcAcPos_c.height;
+        v.body_flags=p->mdCcAcPos_c.flags;v.vy=p->mVertSpeed;
+        v.dead=state && std::strstr(state,"Dead");
+        v.x=p->mPosX;v.y=p->mPosY;v.z=p->mPosZ;v.ground_y=p->mGroundY;
+        v.normal_y=p->mFloorNormalY;v.floor_class=p->mFloorClass;v.surface=p->mSurfaceType;
+        v.sink=p->mSinkDepth;v.speed=p->mHorzSpeed;v.state_timer=p->mStateTimer;
+        const auto input=ntr::input_state();v.neutral_stick=!input.left_x && !input.left_y;
+        // Native Player.cpp598..602 indexes these processed words by playerNo.
+        if(p->mPlayerNo<4) {
+            uint16_t held=0,pressed=0;const unsigned offset=p->mPlayerNo*24;
+            std::memcpy(&held,data_0209f49c+offset,2);std::memcpy(&pressed,data_0209f49e+offset,2);
+            v.held=held;v.pressed=pressed;
+        } else v.normal=false;
+    }
+    unsigned birds=0;
+    for(auto *a=dActor_c::FindWithActorID(239,nullptr);a;a=dActor_c::FindWithActorID(239,a)) {
+        if(a->aliveState!=1)continue;
+        ++birds;auto *b=static_cast<daJango_c *>(a);auto &v=o.bird;
+        v.uid=b->uniqueID;v.held=unsigned(b->mHeldActorID);
+        v.original=b->param1==0x1100 && !b->mSilverStarFlag;
+        v.carries_star=b->mCarriedItem==1;
+        v.circle=b->mState==static_cast<void *>(data_ov062_0211e17c);
+        v.hurt=b->mState==static_cast<void *>(data_ov062_0211e14c);
+        v.x=b->mPosX;v.y=b->mPosY;v.z=b->mPosZ;
+        v.vx=b->unk_0a4;v.vy=b->mVertSpeed;v.vz=b->unk_0ac;
+        v.timer=b->mTimer;v.state_timer=static_cast<unsigned short>(b->mStateTimer);
+        // Both native dCcAc_c GetPos implementations read owner->mPos.
+        // Validate the exact live owner/type first; no virtual/cache queries.
+        const auto *owner1=b->mdCcAc_c1.owner;const auto *owner2=b->mdCcAc_c2.owner;
+        v.cylinders_valid=owner1==b && owner2==b && b->mdCcAc_c1.radius>=0 &&
+            b->mdCcAc_c2.radius>=0 && b->mdCcAc_c1.height>0 && b->mdCcAc_c2.height>0;
+        if(v.cylinders_valid) {v.c1_lower_y=owner1->mPosY;v.c2_lower_y=owner2->mPosY;}
+    }
+    const unsigned cargo=replay_klepto_pillar_gate.reserved()?replay_klepto_pillar_gate.cargo_uid():o.bird.held;
+    auto *held=cargo?dActor_c::FindWithID(cargo):nullptr;
+    o.cargo_live=held && held->aliveState==1 && held->actorID==178 && held->param1==0x51;
+    for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+        if(a->aliveState!=1 || a->param1!=0x41)continue;
+        const auto *star=static_cast<const daStar_c *>(a);
+        if(star->mStarID!=1 || star->mKind!=4)continue;
+        ++o.released_count;o.released_uid=a->uniqueID;o.released_ready=star->mState==4;
+    }
+    constexpr int homes[3][3]={{1000,-200,3732},{3000,-200,366},{-3500,-200,2866}};
+    unsigned tornados=0;bool valid=true;
+    for(auto *a=dActor_c::FindWithActorID(308,nullptr);a;a=dActor_c::FindWithActorID(308,a)) {
+        if(a->aliveState!=1)continue;
+        ++tornados;const auto *t=static_cast<const daTor_c *>(a);int slot=-1;
+        for(int i=0;i<3;++i)if(t->mHomePosX==homes[i][0]*4096 &&
+            t->mHomePosY==homes[i][1]*4096 && t->mHomePosZ==homes[i][2]*4096)slot=i;
+        if(t->param1!=0xff14 || slot<0 || o.tornado[slot].uid) {valid=false;continue;}
+        auto &v=o.tornado[slot];v.uid=t->uniqueID;v.flags=t->mdCcAc_c.flags;
+        v.state=t->mState;v.timer=t->mStateTimer;v.trigger=t->mTriggerCount;v.chase=t->mChaseTimer;
+        v.x=t->mPosX;v.y=t->mPosY;v.z=t->mPosZ;
+        v.home_x=t->mHomePosX;v.home_y=t->mHomePosY;v.home_z=t->mHomePosZ;
+        v.sx=t->mScaleX;v.sy=t->mScaleY;v.sz=t->mScaleZ;
+        v.radius=t->mdCcAc_c.radius;v.height=t->mdCcAc_c.height;
+        v.geometry_valid=t->mdCcAc_c.owner==t && v.radius>=0 && v.height>=0;
+    }
+    o.identities=birds==1 && o.bird.original && valid && tornados==3 &&
+        o.tornado[0].uid && o.tornado[1].uid && o.tornado[2].uid;
+    o.tor_identities=valid && tornados==3 && o.tornado[0].uid && o.tornado[1].uid && o.tornado[2].uid;
+    return o;
+}
+static void replay_klepto_pillar_log(const pillar_qa::Observation &o,pillar_qa::Action action,bool nominal=false) {
+    const auto &g=replay_klepto_pillar_gate;
+    static auto phase=pillar_qa::Phase::Idle;
+    static uint64_t top=0,ready=0;static unsigned release=0;
+    static auto previous_action=pillar_qa::Action::Bypass;
+    if(!nominal && phase==g.phase() && top==g.actual_top_tick() && ready==g.ready_tick() && release==g.released_uid() && previous_action==action)return;
+    phase=g.phase();top=g.actual_top_tick();ready=g.ready_tick();release=g.released_uid();previous_action=action;
+    static const char *names[]={"idle","recover","settle","ready","jump","reveal","complete","failed"};
+    static const char *failures[]={"none","scope","identity","death","cargo","unexpected_hurt","recovery_timeout","cue_timeout","hurt_timeout","reveal_timeout","capture_after_jump","envelope","release"};
+    const auto predicted=pillar_qa::prediction(o.bird);
+    std::fprintf(stderr,"[native Klepto pillar gate] tick=%llu nominal=%u reserved=%llu actual_top=%llu ready_since=%llu ready_pair=%d:%d current_pair=%d:%d phase=%s failure=%s action=%u waypoint=%u player=%u bird=%u cargo=%u held=%u release=%u ready4=%u top=%u wait=%u speed=%d inputB=%u/%u control=%u predicted=%lld,%lld\n",
+        static_cast<unsigned long long>(o.tick),unsigned(nominal),static_cast<unsigned long long>(g.reserved_tick()),
+        static_cast<unsigned long long>(top),static_cast<unsigned long long>(ready),g.ready_tor_state(),g.ready_tor_timer(),
+        o.tornado[1].state,o.tornado[1].timer,names[unsigned(phase)],failures[unsigned(g.failure())],unsigned(action),o.waypoint,
+        o.player.uid,o.bird.uid,g.cargo_uid(),o.bird.held,o.released_uid,unsigned(o.released_ready),
+        unsigned(pillar_qa::top(o.player)),unsigned(o.player.wait),o.player.speed,o.player.held&2,o.player.pressed&2,
+        unsigned(o.player.control),static_cast<long long>(predicted.x),static_cast<long long>(predicted.z));
+    const auto body_top=std::int64_t((std::max)(o.player.y,o.player.body_y))+o.player.body_height;
+    const auto bird_lower=std::int64_t((std::min)(o.bird.c1_lower_y,o.bird.c2_lower_y));
+    std::fprintf(stderr,"[native Klepto pillar recovery] tick=%llu action=%u captured=%u spin=%u body_valid=%u body_flags=%x feet_y=%d body_y=%d body_height=%d vy=%d cylinders_valid=%u c1_lower_y=%d c2_lower_y=%d gap_fix12=%lld safe_recovery=%u\n",
+        static_cast<unsigned long long>(o.tick),unsigned(action),unsigned(o.player.captured),unsigned(o.player.spin),
+        unsigned(o.player.body_valid),o.player.body_flags,o.player.y,o.player.body_y,o.player.body_height,o.player.vy,
+        unsigned(o.bird.cylinders_valid),o.bird.c1_lower_y,o.bird.c2_lower_y,
+        static_cast<long long>(bird_lower-body_top),unsigned(pillar_qa::prelaunch_recovery(o)==pillar_qa::Action::Recover));
+    for(unsigned i=0;i<3;++i) {
+        const auto &t=o.tornado[i];
+        std::fprintf(stderr,"[native Klepto pillar Tor] tick=%llu slot=%u uid=%u state=%d timer=%d flags=%x trigger=%d chase=%d pos=%d,%d,%d scale=%d,%d,%d radius=%d height=%d disabled=%u dormant_far=%u\n",
+            static_cast<unsigned long long>(o.tick),i,t.uid,t.state,t.timer,t.flags,t.trigger,t.chase,t.x,t.y,t.z,
+            t.sx,t.sy,t.sz,t.radius,t.height,unsigned(pillar_qa::own_disabled(t)),unsigned(pillar_qa::dormant_far(t,o.player)));
+    }
+}
+static bool replay_klepto_pillar_output(pillar_qa::Action action) {
+    if(action==pillar_qa::Action::Recover || action==pillar_qa::Action::Bypass)return false;
+    if(action==pillar_qa::Action::Advance) {
+        // The reserved nominal marker is consumed exactly once, only after
+        // original HURT/drop/ready4 and normal top recovery. No actor writes.
+        if(replay_course_route_waypoint==10) {
+            std::fprintf(stderr,"[native course route] reached waypoint=10 level=16 target=1750,1000,750 tick=%llu\n",
+                static_cast<unsigned long long>(ntr::rt_frame()));
+            ++replay_course_route_waypoint;
+        }
+    }
+    ntr::input_test_controls(true,action==pillar_qa::Action::HoldB?2:0,0,0);return true;
+}
+static bool replay_klepto_pillar_frame() {
+    if(!replay_klepto_pillar_gate.active())return false;
+    // Before all parent QA control/script early returns: HURT may already
+    // have released its cargo by this observation. Never call actor methods
+    // which select states or update closest-player caches for observation.
+    const auto o=replay_klepto_pillar_observation();
+    const auto action=replay_klepto_pillar_gate.observe(o);
+    replay_klepto_pillar_log(o,action);return replay_klepto_pillar_output(action);
+}
+
+// Separate opt-in post-drop staging; the completed bird may cull naturally.
+static pillar_qa::EastExit replay_klepto_east_exit;
+static bool replay_klepto_east_scope(pillar_qa::ReturnPath &path) {
+    if(!pillar_qa::exact_one(std::getenv("SM64DS_PC_TEST_KLEPTO_EAST_EXIT")))return false;
+    if(!replay_klepto_pillar_scope() || replay_klepto_pillar_gate.phase()!=pillar_qa::Phase::Complete)return false;
+    // Root additionally pins the full private candidate SHA. These are only
+    // QA marker/signature values; no native actor or world position is written.
+    constexpr int tail[13][3]={{3700,1500,45},{3700,3000,45},{3441,2864,35},
+        {3182,2727,35},{2923,2591,20},{2664,2455,20},{2405,2318,20},
+        {2145,2182,20},{1886,2045,20},{1627,1909,20},{1368,1773,20},{1109,1636,20},{850,1500,20}};
+    const char *route=std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
+    static std::string cached;static bool valid=false;static pillar_qa::ReturnPath parsed{};
+    if(cached!=(route?route:"")) {
+        cached=route?route:"";valid=true;unsigned count=0;
+        for(const char *point=route;point && *point;) {
+            int l=0,x=0,y=0,z=0,r=0,j=0;bool h=false;
+            if(!replay_parse_route_target(point,l,x,y,z,r,j,h) || l!=16)valid=false;
+            if(count>=11 && count<=23) {
+                const auto &wanted=tail[count-11];
+                if(h || j || x!=wanted[0] || z!=wanted[1] || r!=wanted[2])valid=false;
+                if(count>=12)parsed[count-12]={std::int64_t(x)*4096,std::int64_t(z)*4096};
+            }
+            ++count;const char *next=std::strchr(point,',');point=next?next+1:nullptr;
+        }
+        valid=valid && count==100 && pillar_qa::valid_path(parsed);
+    }
+    path=parsed;
+    return pillar_qa::east_enabled(std::getenv("SM64DS_PC_TEST_KLEPTO_EAST_EXIT"),true,true,valid);
+}
+static pillar_qa::EastInput replay_klepto_east_observation() {
+    pillar_qa::EastInput i{};i.scene=replay_klepto_pillar_observation();
+    i.scope=replay_klepto_east_scope(i.path);i.original_player=replay_klepto_pillar_gate.player_uid();
+    for(unsigned n=0;n<3;++n)i.original_tornado[n]=replay_klepto_pillar_gate.tornado_uid(n);
+    return i;
+}
+static void replay_klepto_east_log(const pillar_qa::EastInput &i,pillar_qa::Action action,bool nominal=false) {
+    const auto &g=replay_klepto_east_exit;const auto &o=i.scene;
+    static auto phase=pillar_qa::EastPhase::Idle;static auto previous=pillar_qa::Action::Bypass;
+    static unsigned waypoint=0;static uint64_t ready=0;
+    if(!nominal && phase==g.phase() && previous==action && waypoint==o.waypoint &&
+       ready==g.ready_tick() && o.tick%30!=0)return;
+    phase=g.phase();previous=action;waypoint=o.waypoint;ready=g.ready_tick();
+    const char *names[]={"idle","holding","returning","complete","failed"};
+    const char *failures[]={"none","scope","identity","death","timeout","geometry","clearance","cursor","surface","cross_track"};
+    const double arrival=static_cast<double>(std::sqrt(pillar_qa::segment_distance2(
+        {o.player.x,o.player.z},i.path[0],i.path[0]))/4096);
+    const double clearance=g.clearance2()<0?-1:static_cast<double>(std::sqrt(g.clearance2())/4096);
+    std::fprintf(stderr,"[native Klepto east exit] tick=%llu nominal=%u phase=%s failure=%s action=%u waypoint=%u scope=%u player=%u tor_identity=%u reserved=%llu deadline=%llu arrival=%.6f ready_since=%llu anchor_timer=%u timer=%u wait=%u speed=%d grounded=%u static_floor=%u surface=%d class=%d ny=%d sink=%d control=%u body_flags=%x body_valid=%u segment=%u cross_track=%.6f max_cross_track=%.6f clearance=%.6f pos=%d,%d,%d\n",
+        static_cast<unsigned long long>(o.tick),unsigned(nominal),names[unsigned(phase)],failures[unsigned(g.failure())],
+        unsigned(action),o.waypoint,unsigned(i.scope),o.player.uid,unsigned(o.tor_identities),
+        static_cast<unsigned long long>(g.reserved_tick()),static_cast<unsigned long long>(g.reserved_tick()+2000),arrival,
+        static_cast<unsigned long long>(ready),g.anchor_timer(),o.player.state_timer,unsigned(o.player.wait),o.player.speed,
+        unsigned(o.player.grounded),unsigned(o.player.static_floor),o.player.surface,o.player.floor_class,o.player.normal_y,
+        o.player.sink,unsigned(o.player.control),o.player.body_flags,unsigned(o.player.body_valid),
+        o.waypoint>=13 && o.waypoint<=24?(o.waypoint==24?22:o.waypoint-1):12,
+        static_cast<double>(std::sqrt(g.error2())/4096),static_cast<double>(std::sqrt(g.max_error2())/4096),clearance,
+        o.player.x,o.player.y,o.player.z);
+    for(unsigned n=0;n<3;++n) {
+        const auto &t=o.tornado[n];
+        const double current=static_cast<double>(std::sqrt(pillar_qa::actor_path_distance2(i.path,{t.x,t.z}))/4096);
+        const double home=static_cast<double>(std::sqrt(pillar_qa::actor_path_distance2(i.path,{t.home_x,t.home_z}))/4096);
+        std::fprintf(stderr,"[native Klepto east Tor] tick=%llu slot=%u uid=%u geometry=%u state=%d timer=%d flags=%x trigger=%d chase=%d pos=%d,%d,%d home=%d,%d,%d scale=%d,%d,%d radius=%d height=%d safe=%u current_clearance=%.6f home_clearance=%.6f\n",
+            static_cast<unsigned long long>(o.tick),n,t.uid,unsigned(t.geometry_valid),t.state,t.timer,t.flags,t.trigger,t.chase,
+            t.x,t.y,t.z,t.home_x,t.home_y,t.home_z,t.sx,t.sy,t.sz,t.radius,t.height,
+            unsigned(pillar_qa::east_tornado_safe(t)),current,home);
+    }
+}
+static bool replay_klepto_east_output(pillar_qa::Action action) {
+    if(action==pillar_qa::Action::Bypass || action==pillar_qa::Action::Recover)return false;
+    if(action==pillar_qa::Action::Advance && replay_course_route_waypoint==12) {
+        std::fprintf(stderr,"[native course route] reached waypoint=12 level=16 target=3700,3000 tick=%llu\n",
+            static_cast<unsigned long long>(ntr::rt_frame()));
+        ++replay_course_route_waypoint; // One genuine reserved staging arrival.
+    }
+    ntr::input_test_controls(true,0,0,0);return true;
+}
+static bool replay_klepto_east_frame() {
+    if(!replay_klepto_east_exit.active())return false;
+    const auto i=replay_klepto_east_observation();const auto action=replay_klepto_east_exit.observe(i);
+    replay_klepto_east_log(i,action);return replay_klepto_east_output(action);
+}
+
+// Pure QA marker geometry in world units; physical collision/reward gates are untouched.
+static bool replay_corridor_passage(double target_x,double target_z,double player_x,double player_z,
+                                    double radius,double &along,double &lateral) {
+    along=target_x-player_x;
+    lateral=std::abs(player_z-target_z);
+    return along>=0 && along<=radius && lateral<=2*radius;
+}
+
+// Pure input aim selection: preserve targets and all marker/reward acceptance.
+static bool replay_corridor_lookahead(bool enabled,unsigned index,double player_x,
+                                      double &aim_x,double &aim_z) {
+    if(!enabled || index<57 || index>=77)return false;
+    aim_x=(std::max)(-4450.0,player_x-400.0);
+    aim_z=-4000.0;
+    return true;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     if(replay_ccm_ice_interaction(static_cast<Player *>(data_0209f394[0])))return true;
     if(replay_pokey_yoshi(static_cast<Player *>(data_0209f394[0])))return true;
     if(replay_pokey_attack(static_cast<Player *>(data_0209f394[0])))return true;
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
-    const char *route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
+    const char *supplied_route=route_override?route_override:std::getenv("SM64DS_PC_TEST_COURSE_ROUTE");
+    const char *route=supplied_route;
     if(!route_override && replay_book_puzzle_complete && data_0209f2f8==12) {
         if(const char *reward=std::getenv("SM64DS_PC_TEST_BOOK_REWARD_ROUTE");reward && *reward)route=reward;
     }
@@ -6189,7 +6501,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
     // The first entry also bounds the opening chute predictor.
     unsigned resume_waypoint = 0;
     unsigned long long resume_tick = 0;
-    const char *resume = std::getenv("SM64DS_PC_TEST_ROUTE_RESUME");
+    const char *resume = replay_klepto_initial_castle?nullptr:std::getenv("SM64DS_PC_TEST_ROUTE_RESUME");
+    const bool klepto_course_clock=!route_override && replay_original_klepto_enabled() &&
+        replay_klepto_original_entry.in_course() && data_0209f2f8==16;
+    uint64_t resume_now=ntr::rt_frame();
+    const bool resume_clock_ready=!klepto_course_clock || ntr::input_test_course_clock_tick(resume_now);
     while (resume && *resume) {
         unsigned hold_waypoint = 0;
         unsigned long long hold_until = 0;
@@ -6199,8 +6515,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
             resume_waypoint = hold_waypoint;
             resume_tick = hold_until;
         }
-        if (waypoint == hold_waypoint &&
-            ntr::rt_frame() < hold_until + replay_blizzard_route_clock_shift) {
+        if (waypoint == hold_waypoint && (!resume_clock_ready ||
+            resume_now < hold_until + (klepto_course_clock?0:replay_blizzard_route_clock_shift))) {
             ntr::input_test_controls(false, 0, 0, 0);
             return false;
         }
@@ -6623,28 +6939,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if(replay_fortress_buddy_lane())return true;
         return !route_override && replay_fortress_sliding_crossing();
     }
-    int level=0,x=0,y=0,z=0,radius=0,consumed=0,jump=0,jump_consumed=0;
+    int level=0,x=0,y=0,z=0,radius=0,jump=0;
     bool has_y=false;
-    // Height-aware route points are level:x:y:z:radius:jump. Keep the old
-    // level:x:z:radius[:jump] form for every existing route. Checking the
-    // six-field form first avoids treating its coordinates as an old route.
-    if(std::sscanf(segment,"%d:%d:%d:%d:%d:%d%n",
-                   &level,&x,&y,&z,&radius,&jump,&consumed)==6) {
-        has_y=true;
-        if(consumed<=0 || (segment[consumed] && segment[consumed]!=',') ||
-           (jump<0 || jump>3))return false;
-    } else {
-        consumed=0;jump=0;
-        if(std::sscanf(segment,"%d:%d:%d:%d%n",&level,&x,&z,&radius,&consumed)!=4 ||
-           consumed<=0 || (segment[consumed] && segment[consumed]!=',' && segment[consumed]!=':'))return false;
-        if(segment[consumed]==':') {
-            if(std::sscanf(segment+consumed,":%d%n",&jump,&jump_consumed)!=1 ||
-               (jump<1 || jump>3) || (segment[consumed+jump_consumed] && segment[consumed+jump_consumed]!=','))return false;
-        }
-    }
-    if(level<0 || level>=52 || radius<1 || radius>1000 ||
-       x< -32768 || x>32767 || z< -32768 || z>32767 ||
-       (has_y && (y< -32768 || y>32767)))return false;
+    if(!replay_parse_route_target(segment,level,x,y,z,radius,jump,has_y))return false;
     auto *player=static_cast<Player *>(data_0209f394[0]);
     if(!player || player->aliveState!=1)return false;
     // Explicit QA input handoff after the verified ramp-braking epoch.
@@ -6865,6 +7162,142 @@ static bool replay_course_route(const char *route_override=nullptr) {
     if(pc_replay_ironball_approach(player,route,waypoint,has_y,y))return true;
     static uint64_t jump_until=0,next_jump=0;
     static uint64_t settle_until=0;
+    // Private input-only level-16 experiment: require a fully valid explicit
+    // route and a digit-only first:last interval, with last exclusive.
+    unsigned continuous_first=0,continuous_last=0;
+    bool continuous_valid=false;
+    const char *continuous_window=std::getenv("SM64DS_PC_TEST_ROUTE_CONTINUOUS_WINDOW");
+    if(supplied_route && *supplied_route && route==supplied_route && level==16 && continuous_window) {
+        const char *cursor=continuous_window;
+        const auto bound=[&cursor](unsigned &value) {
+            if(*cursor<'0' || *cursor>'9')return false;
+            do {
+                value=value*10+unsigned(*cursor++-'0');
+                if(value>4096)return false;
+            } while(*cursor>='0' && *cursor<='9');
+            return true;
+        };
+        if(bound(continuous_first) && *cursor++==':' && bound(continuous_last) &&
+           !*cursor && continuous_first<continuous_last) {
+            // Cache only validation; target interpretation remains shared with
+            // the legacy pilot. Invalid/trailing-empty routes cannot opt in.
+            static std::string checked_route;
+            static unsigned checked_count=0;
+            static bool checked_valid=false;
+            if(checked_route!=route) {
+                checked_route=route;checked_count=0;checked_valid=true;
+                const char *point=route;
+                for(;;) {
+                    int pl=0,px=0,py=0,pz=0,pr=0,pj=0;bool ph=false;
+                    if(checked_count==4096 ||
+                       !replay_parse_route_target(point,pl,px,py,pz,pr,pj,ph) || pl!=16) {
+                        checked_valid=false;break;
+                    }
+                    ++checked_count;
+                    const char *next=std::strchr(point,',');
+                    if(!next)break;
+                    point=next+1;
+                }
+            }
+            continuous_valid=checked_valid && continuous_last<=checked_count;
+        }
+    }
+    if(continuous_valid) {
+        // Confirm the actual selected QA route, once per validated configuration.
+        static std::string logged_route,logged_window;
+        static bool logged=false,logged_argument=false;
+        const bool argument=route_override!=nullptr;
+        if(!logged || logged_route!=route || logged_window!=continuous_window || logged_argument!=argument) {
+            logged=true;logged_route=route;logged_window=continuous_window;logged_argument=argument;
+            std::fprintf(stderr,"[native QA continuous route] enabled origin=%s first=%u last=%u\n",
+                argument?"argument":"environment",continuous_first,continuous_last);
+            std::fflush(stderr);
+        }
+    }
+    const auto continuous_at=[&](unsigned index) {
+        return continuous_valid && index>=continuous_first && index<continuous_last;
+    };
+    const bool continuous_steering=continuous_at(waypoint);
+    // A separate QA opt-in recognizes bounded westward passage only on the
+    // reviewed straight corridor. Cache its 23 target checks by the full route.
+    bool corridor_passage_valid=false;
+    const char *passage_flag=std::getenv("SM64DS_PC_TEST_KLEPTO_CORRIDOR_PASSAGE");
+    if(continuous_valid && continuous_first==56 && continuous_last==77 &&
+       passage_flag && !std::strcmp(passage_flag,"1")) {
+        static std::string checked_passage_route;
+        static bool checked_passage_valid=false;
+        if(checked_passage_route!=route) {
+            checked_passage_route=route;checked_passage_valid=true;
+            const char *point=route;
+            for(unsigned i=0;i<=77;++i) {
+                if(!point) {checked_passage_valid=false;break;}
+                if(i>=55) {
+                    int pl=0,px=0,py=0,pz=0,pr=0,pj=0;bool ph=false;
+                    if(!replay_parse_route_target(point,pl,px,py,pz,pr,pj,ph) ||
+                       pl!=16 || ph || px!=-50-(int(i)-55)*200 || pz!=-4000 ||
+                       pr!=(i==77?20:40) || pj!=0) {
+                        checked_passage_valid=false;break;
+                    }
+                }
+                const char *next=std::strchr(point,',');
+                point=next?next+1:nullptr;
+            }
+        }
+        corridor_passage_valid=checked_passage_valid;
+        if(corridor_passage_valid) {
+            static std::string logged_passage_route;
+            if(logged_passage_route!=route) {
+                logged_passage_route=route;
+                std::fprintf(stderr,"[native QA corridor passage] enabled first=56 last=77 along=40 lateral=80\n");
+                std::fflush(stderr);
+            }
+        }
+    }
+
+    const char *lookahead_flag=std::getenv("SM64DS_PC_TEST_KLEPTO_CORRIDOR_LOOKAHEAD");
+    const bool corridor_lookahead_valid=corridor_passage_valid &&
+        continuous_first==56 && continuous_last==77 &&
+        lookahead_flag && !std::strcmp(lookahead_flag,"1");
+    if(corridor_lookahead_valid) {
+        static std::string logged_lookahead_route;
+        static bool logged=false,logged_argument=false;
+        const bool argument=route_override!=nullptr;
+        if(!logged || logged_lookahead_route!=route || logged_argument!=argument) {
+            logged=true;logged_lookahead_route=route;logged_argument=argument;
+            std::fprintf(stderr,"[native QA corridor lookahead] enabled origin=%s first=57 last=77 distance=400 endpoint_x=-4450\n",
+                argument?"argument":"environment");
+            std::fflush(stderr);
+        }
+    }
+    const char *corridor_resync_flag=std::getenv("SM64DS_PC_TEST_KLEPTO_CORRIDOR_RESYNC");
+    const char *resync_automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    const bool corridor_resync_valid=corridor_lookahead_valid && continuous_valid &&
+        continuous_first==56 && continuous_last==77 &&
+        resync_automation && !std::strcmp(resync_automation,"1") &&
+        corridor_resync_flag && !std::strcmp(corridor_resync_flag,"1");
+    if(corridor_resync_valid) {
+        static std::string logged_resync_route;
+        static bool logged_resync=false,logged_resync_argument=false;
+        const bool argument=route_override!=nullptr;
+        if(!logged_resync || logged_resync_route!=route || logged_resync_argument!=argument) {
+            logged_resync=true;logged_resync_route=route;logged_resync_argument=argument;
+            std::fprintf(stderr,"[native QA corridor resync] enabled origin=%s first=57 last=74 future=75..76 radius=40\n",
+                argument?"argument":"environment");
+            std::fflush(stderr);
+        }
+    }
+    const auto trace_lookahead=[&](const char *site,double aim_x,double aim_z,double world_bearing,
+                                  int16_t stick_x,int16_t stick_y) {
+        static bool logged=false;
+        if(!logged) {
+            logged=true;
+            std::fprintf(stderr,"[native QA corridor lookahead] first-steer site=%s waypoint=%u tick=%llu player_x=%.6f player_z=%.6f aim_x=%.6f aim_z=%.6f world_bearing_deg=%.6f stick_x=%d stick_y=%d\n",
+                site,waypoint,static_cast<unsigned long long>(ntr::rt_frame()),player->mPosX/4096.0,
+                player->mPosZ/4096.0,aim_x,aim_z,world_bearing*180.0/3.141592653589793,
+                int(stick_x),int(stick_y));
+            std::fflush(stderr);
+        }
+    };
     const char *settle=std::getenv("SM64DS_PC_TEST_ROUTE_SETTLE");
     const char *slide_route=std::getenv("SM64DS_PC_TEST_SLIDE_ROUTE");
     // Let opt-in slide replays track waypoints while the player is moving.
@@ -7548,7 +7981,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                                  static_cast<int16_t>(-std::cos(angle)*strength));
         return true;
     }
-    if(precise && ntr::rt_frame()<settle_until && !maintain_uphill && !fortress_lower_gap) {
+    if(precise && ntr::rt_frame()<settle_until && !maintain_uphill && !fortress_lower_gap && !continuous_steering) {
         ntr::input_test_controls(true,replay_route_window_buttons(waypoint,true),0,0);return true;
     }
     // Isolated Docks contact replay. Approach on the original platform, jump
@@ -12248,8 +12681,36 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const bool ccm_lower_hold=(ccm_lower_test &&
             ((waypoint==38 && player->unk_6f4==0) ||
              (waypoint==43 && !ccm_lower_block_melted)));
+        double passage_along=0,passage_lateral=0;
+        const bool corridor_passed=corridor_passage_valid && continuous_steering &&
+            replay_corridor_passage(x,z,player->mPosX/4096.0,player->mPosZ/4096.0,
+                                   radius,passage_along,passage_lateral);
+        // Reserve the old loose acceptance boundary, not an assumed flat top.
+        // If recovery is needed, retain target10 and use the unchanged bearing
+        // steering below rather than consuming it or freezing horizontal input.
+        const bool nominal_reached=((horizontal_reached || corridor_passed) && height_reached && !trapdoor_mode && !ccm_lower_hold) || ccm_fire_captured || ccm_lower_block_melted;
+        if(nominal_reached && !route_override && waypoint==10 && !replay_klepto_pillar_gate.reserved() && replay_klepto_pillar_scope()) {
+            const auto observation=replay_klepto_pillar_observation();
+            const auto action=replay_klepto_pillar_gate.reserve(observation);
+            replay_klepto_pillar_log(observation,action,true);
+            if(replay_klepto_pillar_output(action))return true;
+        }
+        if(nominal_reached && !route_override && waypoint==12 && !replay_klepto_east_exit.reserved()) {
+            pillar_qa::ReturnPath checked_path{};
+            if(replay_klepto_east_scope(checked_path)) {
+                const auto observation=replay_klepto_east_observation();
+                const auto action=replay_klepto_east_exit.reserve(observation);
+                replay_klepto_east_log(observation,action,true);
+                if(replay_klepto_east_output(action))return true;
+            }
+        }
+        const bool east_holding=!route_override && waypoint==12 && replay_klepto_east_exit.holding();
+        const bool pillar_recovery=!route_override && waypoint==10 && replay_klepto_pillar_gate.active();
         // The observed melt is the interaction gate; fire recoil can move Yoshi outside the marker radius.
-        if((horizontal_reached && height_reached && !trapdoor_mode && !ccm_lower_hold) || ccm_fire_captured || ccm_lower_block_melted) {
+        if(nominal_reached && !pillar_recovery && !east_holding) {
+            if(corridor_passed && !horizontal_reached)
+                std::fprintf(stderr,"[native QA corridor passage] waypoint=%u tick=%llu along=%.6f lateral=%.6f distance=%.6f\n",
+                    waypoint,static_cast<unsigned long long>(tick),passage_along,passage_lateral,horizontal/4096.0);
             // Opt-in Scuttlebug QA: replay the proven ordinary inputs from
             // the same entrance marker on both visits, not from wall time.
             const char *scuttle_cycle=std::getenv("SM64DS_PC_TEST_SCUTTLEBUG_YOSHI_CYCLE");
@@ -12306,16 +12767,46 @@ static bool replay_course_route(const char *route_override=nullptr) {
             else
                 std::fprintf(stderr,"[native course route] reached waypoint=%u level=%d target=%d,%d tick=%llu\n",
                     waypoint,level,x,z,static_cast<unsigned long long>(ntr::rt_frame()));
+            if(!route_override && level==16 && waypoint==0 && replay_original_klepto_enabled() &&
+               replay_klepto_original_entry.in_course()) {
+                uint64_t actual_poll=0;
+                const bool anchored=ntr::input_test_course_clock_start(2503,actual_poll);
+                std::fprintf(stderr,"[native Klepto course clock] %s tick=%llu poll=%llu reference=2503 waypoint=0\n",
+                    anchored?"anchor":"rejected",static_cast<unsigned long long>(tick),
+                    static_cast<unsigned long long>(actual_poll));
+            }
             ++waypoint;
-            if(precise && !maintain_uphill)settle_until=tick+20;
-        } else if(horizontal_reached && !(level==10 && waypoint>=32 && waypoint<=42 &&
+            if(continuous_at(waypoint)) {
+                // Accept at most one marker per call. Emit the next bearing
+                // immediately, without replaying any milestone side effects.
+                const char *next=std::strchr(segment,',');
+                int nl=0,nx=0,ny=0,nz=0,nr=0,nj=0;bool nh=false;
+                if(next && replay_parse_route_target(next+1,nl,nx,ny,nz,nr,nj,nh)) {
+                    double aim_x=nx,aim_z=nz;
+                    const bool line_steer=replay_corridor_lookahead(corridor_lookahead_valid,waypoint,
+                        player->mPosX/4096.0,aim_x,aim_z);
+                    const double world_bearing=std::atan2(aim_x*4096.0-player->mPosX,aim_z*4096.0-player->mPosZ);
+                    const double angle=world_bearing-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                    sx=static_cast<int16_t>(std::sin(angle)*32767);
+                    sy=static_cast<int16_t>(-std::cos(angle)*32767);
+                    if(line_steer)trace_lookahead("retarget",aim_x,aim_z,world_bearing,sx,sy);
+                }
+            } else if(precise && !maintain_uphill)settle_until=tick+20;
+        } else if(horizontal_reached && !pillar_recovery && !east_holding && !(level==10 && waypoint>=32 && waypoint<=42 &&
                                            player->mCharacter==3 && player->mIsAirborne &&
                                            std::getenv("SM64DS_PC_TEST_CCM_SECOND_RED_ROUTE"))) {
             // Stay under the height target while the normal jump input retries.
             // Horizontal-only routes and their original controls are unchanged.
             sx=0;sy=0;
         } else {
-            const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+            double aim_x=x,aim_z=z,aim_dx=dx,aim_dz=dz;
+            const bool line_steer=replay_corridor_lookahead(corridor_lookahead_valid,waypoint,
+                player->mPosX/4096.0,aim_x,aim_z);
+            if(line_steer) {
+                aim_dx=aim_x*4096.0-player->mPosX;aim_dz=aim_z*4096.0-player->mPosZ;
+            }
+            const double world_bearing=std::atan2(aim_dx,aim_dz);
+            const double angle=world_bearing-GetAngleToCamera(0)*6.283185307179586/65536.0;
             double magnitude=precise?horizontal/(180*4096.0)*22000:22000.0;
             // Optional input-only QA approach for narrow overhead targets.
             // Slow down before the final marker so ordinary inertia cannot
@@ -12328,7 +12819,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(magnitude>22000)magnitude=22000;
             // Input-only QA: allow a selected run-up to use the controller's
             // full travel. Normal play and existing replays keep their inputs.
-            if(const char *window=std::getenv("SM64DS_PC_TEST_ROUTE_FULL_STICK_WINDOW")) {
+            if(const char *window=replay_klepto_initial_castle?nullptr:std::getenv("SM64DS_PC_TEST_ROUTE_FULL_STICK_WINDOW")) {
                 unsigned first=0,last=0;char trailing=0;
                 if(std::sscanf(window,"%u:%u%c",&first,&last,&trailing)==2 &&
                    first<last && last<=4096 && waypoint>=first && waypoint<last)
@@ -12346,10 +12837,12 @@ static bool replay_course_route(const char *route_override=nullptr) {
             // travel even when the surface-class filter above does not match.
             if(route_override && level==35 && dy>0 && full_uphill && !std::strcmp(full_uphill,"1") &&
                std::getenv("SM64DS_PC_TEST_DIAMOND_CONTINUE_ROUTE"))magnitude=32767;
+            if(continuous_steering)magnitude=32767;
             if(jump==3 || passing_chomp || fortress_lower_gap)magnitude=32767;
             if(igloo_mound)magnitude=32767;
             sx=static_cast<int16_t>(std::sin(angle)*magnitude);
             sy=static_cast<int16_t>(-std::cos(angle)*magnitude);
+            if(line_steer)trace_lookahead("normal",aim_x,aim_z,world_bearing,sx,sy);
         }
         // A long jump over the narrow crossbars needs a coast on the far
         // half, before the stick would reverse direction over the gap.
@@ -12606,6 +13099,43 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
     }
     ntr::input_test_controls(true,buttons,sx,sy);
+    // Repair only the QA breadcrumb cursor after this call has emitted its
+    // ordinary input. The next invocation reparses the physically reached
+    // future marker and uses the existing acceptance gate normally.
+    const char *resync_state=(corridor_resync_valid && level==16 && player && player->aliveState==1)?
+        pc_player_state_name(player):"none";
+    if(corridor_resync_valid && level==16 && player && player->aliveState==1 &&
+       player->mAreaId==0 && waypoint>=57 && waypoint<=74 &&
+       !player->mIsNoControl && !player->mIsControlDisabled && !player->mIsAirborne &&
+       player->mStateFlags==0 &&
+       (player->mClsnFlags&1) && player->mSurfaceType==0 &&
+       player->mClpsWord1Lo==255 && player->mSinkDepth==0 &&
+       data_02092110<0 && data_0209f5bc && data_0209f5bc->IsAtStart() &&
+       !data_0209f2c4 && !data_0209f20c && !data_0209f294 && !data_0209f204 &&
+       !data_0209d660 && !ntr::video_pause_screen() &&
+       (!std::strcmp(resync_state,"St_Wait_Main") || !std::strcmp(resync_state,"St_Walk_Main") ||
+        !std::strcmp(resync_state,"St_Land_Main") || !std::strcmp(resync_state,"St_JumpQuicksand_Main"))) {
+        const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+        const double old_x=-50.0-(double(waypoint)-55.0)*200.0;
+        const bool old_marker_passed_west=old_x-px>40.0;
+        if(old_marker_passed_west) {
+            unsigned future=0;
+            double future_distance=0;
+            for(unsigned candidate : {75u,76u}) {
+                const double tx=-50.0-(double(candidate)-55.0)*200.0;
+                const double distance=std::hypot(px-tx,pz+4000.0);
+                if(distance<=40.0) {future=candidate;future_distance=distance;break;}
+            }
+            if(future) {
+                std::fprintf(stderr,"[native QA corridor resync] from=%u to=%u skipped=%u..%u tick=%llu x=%.6f y=%.6f z=%.6f distance=%.6f surface=%d path=%d sink=%d grounded=%u state=%s\n",
+                    waypoint,future,waypoint,future-1,static_cast<unsigned long long>(ntr::rt_frame()),
+                    px,player->mPosY/4096.0,pz,future_distance,player->mSurfaceType,
+                    player->mClpsWord1Lo,player->mSinkDepth,unsigned((player->mClsnFlags&1)!=0),resync_state);
+                std::fflush(stderr);
+                waypoint=future;
+            }
+        }
+    }
     return true;
 }
 
@@ -12704,14 +13234,30 @@ static bool replay_lava_bridge_lifecycle() {
     const unsigned mission_target=lifecycle_mission ? lifecycle_mission-1 : unsigned(pc_test_mission()-1);
     static int phase=0;static uint64_t began=0,jumpUntil=0,nextJump=0;
     static uint64_t ccm_shell_first_entry=0;
+    const char *tornado_cycle_flag=std::getenv("SM64DS_PC_TEST_TORNADO_CYCLE");
+    const bool tornado_cycle=course_level==16 && tornado_cycle_flag && !std::strcmp(tornado_cycle_flag,"1");
+    static uint64_t tornado_cycle_first_entry=0;
+    static bool tornado_cycle_first_ready=false,tornado_cycle_clock_failed=false;
     const auto tick=ntr::rt_frame();
     auto event=[&](const char *name){std::fprintf(stderr,"[native lava bridge lifecycle] %s tick=%llu level=%d phase=%d\n",name,static_cast<unsigned long long>(tick),int(data_0209f2f8),phase);};
+    if(tornado_cycle && tornado_cycle_clock_failed) {
+        ntr::input_test_controls(true,0,0,0);return true;
+    }
     if(phase>=4){
         if(course_level==35 && replay_lava_bridge_reentered){ntr::input_test_controls(true,0,0,0);return true;}
         if(course_level==28 && std::getenv("SM64DS_PC_TEST_RAINBOW_REENTRY_READY") && !std::getenv("SM64DS_PC_TEST_RAINBOW_REPEAT_RIDE")){ntr::input_test_controls(true,0,0,0);return true;}
         return false;
     }
     if(!phase) {
+        // The Tornado cycle shifts only route holds, not raw button schedules.
+        if(tornado_cycle && !tornado_cycle_first_ready && data_0209f2f8==16) {
+            const auto *first=static_cast<const Player *>(data_0209f394[0]);
+            if(first && first->aliveState==1 && !first->mIsNoControl && !first->mIsControlDisabled) {
+                tornado_cycle_first_entry=tick;tornado_cycle_first_ready=true;
+                std::fprintf(stderr,"[native Tornado cycle] first-ready tick=%llu level=16\n",
+                    static_cast<unsigned long long>(tick));
+            }
+        }
         // The selected CCM shell cycle replays timed inputs after the
         // original painting re-entry. Record the first playable course tick
         // so its route holds and button pulses keep their relative timing.
@@ -12745,6 +13291,42 @@ static bool replay_lava_bridge_lifecycle() {
                 ntr::input_test_controls(true,menuButtons,0,0);
                 return true;
             }
+        }
+        // The original campaign first entry uses the existing pilot with a
+        // separate castle route; its environment course route stays unchanged.
+        // This owns QA bookkeeping only and never requests Pause Exit Course.
+        if(replay_original_klepto_enabled()) {
+            auto *entry_player=static_cast<Player *>(data_0209f394[0]);
+            const bool entry_ready=entry_player && entry_player->aliveState==1 &&
+                !entry_player->mIsNoControl && !entry_player->mIsControlDisabled;
+            if(replay_klepto_original_entry.in_castle()) {
+                if(data_0209f2f8==4)replay_klepto_original_entry.observe_basement(entry_ready);
+                if(data_0209f2f8==16 && replay_klepto_original_entry.handoff(entry_ready)) {
+                    replay_course_route_waypoint=0;replay_course_route_complete=false;
+                    std::fprintf(stderr,"[native Klepto original entry] course-ready tick=%llu level=16\n",
+                        static_cast<unsigned long long>(tick));
+                    return false;
+                }
+                if(data_0209f2f8==1 || data_0209f2f8==2 || data_0209f2f8==4) {
+                    if(data_0209f2c4) {
+                        ntr::input_test_controls(true,tick%45<3?8:0,0,0);return true;
+                    }
+                    const char *castle_route=std::getenv("SM64DS_PC_TEST_LAVA_CASTLE_ROUTE");
+                    if(entry_ready && castle_route && *castle_route && !replay_course_route_complete) {
+                        replay_klepto_initial_castle=true;
+                        const bool handled=replay_course_route(castle_route);
+                        replay_klepto_initial_castle=false;
+                        if(handled)return true;
+                    }
+                }
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            if(replay_klepto_original_entry.in_course() && data_0209f2f8!=16) {
+                replay_klepto_original_entry.leave_course();ntr::input_test_course_clock_stop();
+                std::fprintf(stderr,"[native Klepto original entry] course-left tick=%llu level=%d\n",
+                    static_cast<unsigned long long>(tick),int(data_0209f2f8));
+            }
+            return false;
         }
         // Optional input-replay checkpoint: a wall-contact target cannot be
         // reached through its collider. Let the caller leave after the planned
@@ -12825,6 +13407,19 @@ static bool replay_lava_bridge_lifecycle() {
             return controls();
         }
         if(data_0209f2f8==course_level && ready) {
+            if(tornado_cycle) {
+                if(!tornado_cycle_first_ready || tick<tornado_cycle_first_entry) {
+                    tornado_cycle_clock_failed=true;
+                    std::fprintf(stderr,"[native Tornado cycle] clock-rejected anchored=%d first=%llu now=%llu\n",
+                        int(tornado_cycle_first_ready),static_cast<unsigned long long>(tornado_cycle_first_entry),
+                        static_cast<unsigned long long>(tick));
+                    return controls();
+                }
+                replay_blizzard_route_clock_shift=tick-tornado_cycle_first_entry;
+                std::fprintf(stderr,"[native Tornado cycle] re-entry input shift=%llu first=%llu now=%llu\n",
+                    static_cast<unsigned long long>(replay_blizzard_route_clock_shift),
+                    static_cast<unsigned long long>(tornado_cycle_first_entry),static_cast<unsigned long long>(tick));
+            }
             phase=3;began=tick;event("original-course-reentry");
             if(course_level==10 && ccm_shell_first_entry &&
                std::getenv("SM64DS_PC_TEST_BLOCK_TARGET")) {
@@ -17617,7 +18212,7 @@ static bool trace_script_progress(uint64_t)
         const auto tick=ntr::rt_frame();
         auto *p=static_cast<Player *>(data_0209f394[0]);
         static const unsigned interval=[](){const char *v=std::getenv("SM64DS_PC_MOVING_CONTACT_INTERVAL");return v?(std::max)(1u,unsigned(std::strtoul(v,nullptr,10))):5u;}();
-        if(!file) {file=std::fopen(path,"w");if(file)std::fputs("tick,level,grounded,airborne,owner_kind,owner_uid,x,y,z,ground_y,normal_x,normal_y,normal_z,floor_class,surface_type,floor_angle,player_yaw,horz_speed,clsn_flags,wall_x,wall_y,wall_z,wall_owner_kind,wall_owner_uid,wall_triangle\n",file);}
+        if(!file) {file=std::fopen(path,"w");if(file)std::fputs("tick,level,grounded,airborne,owner_kind,owner_uid,x,y,z,ground_y,normal_x,normal_y,normal_z,floor_class,surface_type,floor_angle,player_yaw,horz_speed,clsn_flags,wall_x,wall_y,wall_z,wall_owner_kind,wall_owner_uid,wall_triangle,motion_heading,sink_depth,current_path\n",file);}
         if(file && p && p->aliveState==1 && tick%interval==0 && tick!=last) {
             last=tick;
             const bool grounded=p->mMeshClsn.IsOnGround()!=0;
@@ -17625,20 +18220,22 @@ static bool trace_script_progress(uint64_t)
             const auto *owner=hit && hit->colliderIdx<24 ? hit->owner:nullptr;
             const auto *wall=p->mMeshClsn.IsOnWall()?static_cast<dBgPi *>(p->mMeshClsn.GetWallResult()):nullptr;
             const auto *wallOwner=wall && wall->colliderIdx<24?wall->owner:nullptr;
-            std::fprintf(file,"%llu,%d,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%d,%d,%d,%u,%u,%u\n",
+            std::fprintf(file,"%llu,%d,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%d,%d,%d,%u,%u,%u,%d,%d,%d\n",
                 static_cast<unsigned long long>(tick),int(data_0209f2f8),unsigned(grounded),unsigned(p->mIsAirborne),
                 owner?unsigned(owner->actorID):0,owner?unsigned(owner->uniqueID):0,
                 p->mPosX,p->mPosY,p->mPosZ,p->mGroundY,p->mFloorNormalX,p->mFloorNormalY,p->mFloorNormalZ,
                 p->mFloorClass,p->mSurfaceType,p->mFloorAngle,p->mAngleY,p->mHorzSpeed,
                 unsigned(p->mClsnFlags),p->mWallNormalX,p->mWallNormalY,p->mWallNormalZ,
                 wallOwner?unsigned(wallOwner->actorID):0,wallOwner?unsigned(wallOwner->uniqueID):0,
-                wall?unsigned(wall->triangleID):0);std::fflush(file);
+                wall?unsigned(wall->triangleID):0,int(p->mPrevAngleY),p->mSinkDepth,p->mClpsWord1Lo);std::fflush(file);
         }
     }
     static uint64_t last_controls_tick=~uint64_t(0);
     if(last_controls_tick!=ntr::rt_frame()) {
         last_controls_tick=ntr::rt_frame();
         replay_igloo_reward_collected();
+        if(!replay_klepto_pillar_frame())
+        if(!replay_klepto_east_frame())
         if(!dispatch_probe("replay_ccm_wall_kick",replay_ccm_wall_kick()))
         if(!dispatch_probe("replay_goomboss_second_hit",replay_goomboss_second_hit()))
         if(!dispatch_probe("replay_big_mri_approach",replay_big_mri_approach()))

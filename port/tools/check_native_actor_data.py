@@ -1020,6 +1020,8 @@ def main():
             ('pc_pyramid_lift_profile','daDpLift_c_classInit',25,0x021139b0),
             ('pc_eyerok_profile','daIwante_c_classInit',66,0x0211ad40),
             ('pc_klepto_profile','daJango_c_classInit',62,0x0211dd38),
+            ('pc_tornado_profile','daTor_c_classInit',96,0x02137a6c),
+            ('pc_onimasu_profile','daOnms_c_classInit',92,0x021322ac),
             ('pc_pokey_head_profile','daSanbo_c_classInit_SANBO',96,0x02137998),
             ('pc_pokey_body_profile','daSanbo_c_classInit_SANBO_BODY',96,0x021379b4),
             ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),
@@ -1865,6 +1867,34 @@ def main():
         if not (0x2135700<=original<0x2137700):
             raise ValueError('Pokey original callback outside reviewed code')
     print('PASS: both native Pokey profiles and all12 zero-adjust original callback wrappers verified')
+
+    from onimasu_host import audit_native as audit_onimasu_native
+    audit_onimasu_native(ROOT,args.exe,symbols,named,pe_bytes)
+
+    # Tornado owns a compiler-constructed class and native lifecycle table;
+    # its inline BTA lives in the existing relocated SSL course image.
+    from tornado_host import audit_original as audit_tornado_original
+    audit_tornado_original(ROOT)
+    tornado_vtable = symbols.get('??_7daTor_c@@6B@')
+    if not tornado_vtable:
+        raise ValueError('Tornado compiler-owned native vtable missing')
+    for slot, method in ((0,'InitResources'),(3,'CleanupResources'),(6,'Behavior'),(9,'Render')):
+        address = symbols.get(f'?{method}@daTor_c@@UAEHXZ')
+        actual = struct.unpack('<I',pe_bytes(args.exe,tornado_vtable+4*slot,4))[0]
+        if not address or actual != address:
+            raise ValueError('Tornado native lifecycle slot mismatch: '+method)
+    for method in ('daTor_c_classInit','func_ov002_020de328','func_ov002_020de33c',
+                   'func_02016aac','func_0204605c'):
+        named(method)
+    # On the 32-bit host each course descriptor is five words, a relocation
+    # pointer, and a size_t. Require all BTA header/name fixups in level16.
+    descriptor = pe_bytes(args.exe,named('pc_level_overlay_specs')+16*28,28)
+    overlay_id,base,_,_,_,offsets,count = struct.unpack('<7I',descriptor)
+    relocated = set(struct.unpack('<'+'I'*count,pe_bytes(args.exe,offsets,count*4)))
+    if overlay_id != 24 or not all(address-base in relocated for address in
+            (0x0211296c,0x02112970,0x02112974,0x0211297c,0x021118c0,0x021118dc)):
+        raise ValueError('Tornado inline texture animation lacks native course relocations')
+    print('PASS: native Tornado profile/lifecycle, original capture helpers and complete inline BTA relocation metadata')
 
     klepto_base,klepto_rom=overlay(62)
     # These five initializer blocks copy enter/update PMFs from file-backed

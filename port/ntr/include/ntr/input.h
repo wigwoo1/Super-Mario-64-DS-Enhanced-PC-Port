@@ -31,6 +31,11 @@ bool input_binding_cancel();
 // Accepted only with both AUTOMATION_ONLY=1 and TEST_BOSS_BOT=1.
 void input_test_controls(bool enabled, uint16_t buttons, int16_t x, int16_t y);
 void input_test_button_schedule_shift(uint64_t polls);
+// Isolated original-campaign Klepto clock, bound to the current input poll.
+// It never repeats the absolute startup schedule or changes the game clock.
+bool input_test_course_clock_start(uint64_t reference_poll,uint64_t &actual_poll);
+void input_test_course_clock_stop();
+bool input_test_course_clock_tick(uint64_t &reference_poll);
 InputState input_state();
 // Retain a host click across the scene's intervening VBlank(s), consume once.
 bool input_take_camera_zoom();
