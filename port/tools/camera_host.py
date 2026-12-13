@@ -112,6 +112,7 @@ def transform(text):
     if text.count(anchor) != 1:
         raise ValueError('Camera render coordinate conversion changed')
     text = text.replace(anchor, '    pc_camera_zoom(this, sp);\n'
+                        '    pc_fortress_wall_star_view(this, sp);\n'
                         '    if (data_0209f2f8 == 38 && pc_camera_gameplay(this))\n'
                         '        pc_camera_clear_firesea_floor(sp);\n\n' + anchor)
     behavior = '// @symbol _ZN9dCamera_c8BehaviorEv'
@@ -123,6 +124,7 @@ def transform(text):
     text = text.replace('// @symbol _ZN9dCamera_c6RenderEv',
                         'static bool pc_camera_gameplay(const dCamera_c *);\n'
                         'static void pc_camera_zoom(dCamera_c *, s32 *);\n'
+                        'static void pc_fortress_wall_star_view(const dCamera_c *, s32 *);\n'
                         'extern "C" void pc_camera_clear_firesea_floor(s32 *);\n\n'
                         '// @symbol _ZN9dCamera_c6RenderEv')
     # The original lens eases from its authored angle to a narrower idle lens.
@@ -150,8 +152,10 @@ def transform(text):
     text += r'''
 extern "C" int pc_chomp_release_target(int *);
 extern "C" bool pc_camera_on_vertical_lift(const void *);
+extern "C" unsigned pc_fortress_wall_star_focus(const void *, s32 *);
 extern "C" bool pc_player_is_squished(const void *);
 extern "C" void pc_camera_set_movement_yaw_offset(short, int);
+extern "C" void func_02035428(char *);
 // Existing host C-ABI veneers in hal/cxxname_bridge.cpp. Keep the full native
 // Actr/Lin declarations out of this camera shard's opaque collision records.
 extern "C" int _ZNK10dBgCh_Actr10IsOnGroundEv(const void *);
@@ -166,6 +170,61 @@ static bool pc_camera_gameplay(const dCamera_c *camera)
         !player[0x6f6] && !player[0x709] &&
         !data_0209fc48 && !data_0209f294 && !data_0209f20c && !data_0209f2c4 &&
         camera->mState!=reinterpret_cast<const dCamera_c::State *>(&data_0209b098);
+}
+
+static void pc_fortress_wall_star_view(const dCamera_c *camera,s32 *view)
+{
+    static unsigned previous_star=0;
+    static double clear_yaw=0;
+    static bool using_alternate_eye=false;
+    s32 focus[3];
+    const auto star=pc_fortress_wall_star_focus(
+        reinterpret_cast<const void *>(camera->mTargetPlayer),focus);
+    const bool new_star=star!=previous_star;
+    if(new_star) {
+        previous_star=star;
+        using_alternate_eye=false;
+    }
+    if(!star || ntr::video_pause_screen())return;
+
+    const Vec3 target={focus[0],focus[1],focus[2]};
+    const Vec3 original={view[3],view[4],view[5]};
+    const auto blocked=[](const Vec3 &a,const Vec3 &b) {
+        dBgCh_Lin ray;
+        _ZN9dBgCh_LinC1Ev(&ray);
+        _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&ray,&a,&b,nullptr);
+        const bool hit=_ZN9dBgCh_Lin10DetectClsnEv(&ray)!=0;
+        _ZN9dBgCh_LinD1Ev(&ray);
+        return hit;
+    };
+    const double original_yaw=std::atan2(double(original.z)-target.z,double(original.x)-target.x);
+    if(new_star)clear_yaw=original_yaw;
+    if(!using_alternate_eye && !blocked(target,original) && !blocked(original,target)) {
+        clear_yaw=original_yaw;
+        return;
+    }
+
+    // The scripted orbit can move to the other side of the ramp after the
+    // airborne pickup. Hold a clear angle around the player for the remaining
+    // pose to avoid switching sides whenever the original eye clears an edge.
+    const double reference_yaw=clear_yaw;
+    constexpr double eighth_turn=0.7853981633974483;
+    constexpr int offsets[]={0,-1,1,-2,2,-3,3,4};
+    for(int offset:offsets) {
+        const double yaw=reference_yaw+offset*eighth_turn;
+        const Vec3 eye={target.x+int(600*4096*std::cos(yaw)),target.y+120*4096,
+                        target.z+int(600*4096*std::sin(yaw))};
+        if(blocked(target,eye) || blocked(eye,target))continue;
+        clear_yaw=yaw;
+        using_alternate_eye=true;
+        view[0]=target.x;view[1]=target.y;view[2]=target.z;
+        view[3]=eye.x;view[4]=eye.y;view[5]=eye.z;
+        if(std::getenv("SM64DS_PC_CAMERA_ZOOM_TRACE"))
+            std::fprintf(stderr,"[fortress star camera] tick=%llu star=%u look=%d,%d,%d eye=%d,%d,%d\n",
+                         static_cast<unsigned long long>(ntr::rt_frame()),star,
+                         target.x,target.y,target.z,eye.x,eye.y,eye.z);
+        return;
+    }
 }
 
 static void pc_camera_preset_step(dCamera_c *camera)
@@ -440,6 +499,11 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
     end={view[0]+static_cast<int>(dx*distance/current_distance),
          view[1]+static_cast<int>(dy*distance/current_distance),
          view[2]+static_cast<int>(dz*distance/current_distance)};
+    // Use the same vanish flag as the original camera's func_0200897c.
+    // Keep all other solid-surface checks for these extra PC camera rays.
+    auto applyVanishFilter=[&](dBgCh_Lin &ray) {
+        if(player[0x6fb])func_02035428(reinterpret_cast<char *>(&ray));
+    };
     bool blocked=false;
     if(distance>current_distance) {
         // Extend the engine's collision-adjusted eye only when its
@@ -463,6 +527,7 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
         Vec3 anchor={view[0],view[1],view[2]};
         dBgCh_Lin solid;
         _ZN9dBgCh_LinC1Ev(&solid);
+        applyVanishFilter(solid);
         _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&solid,&anchor,&end,nullptr);
         if(_ZN9dBgCh_Lin10DetectClsnEv(&solid)) {
             Vec3 hit;
@@ -476,6 +541,7 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
         auto lengthFrom=[](const Vec3 &a,const Vec3 &b){return std::sqrt(double(a.x-b.x)*(a.x-b.x)+double(a.y-b.y)*(a.y-b.y)+double(a.z-b.z)*(a.z-b.z));};
         auto solidEye=[&](const Vec3 &a,Vec3 b){
             dBgCh_Lin ray;_ZN9dBgCh_LinC1Ev(&ray);
+            applyVanishFilter(ray);
             _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&ray,&a,&b,nullptr);
             if(_ZN9dBgCh_Lin10DetectClsnEv(&ray)){
                 Vec3 hit;_ZN9dBgCh_Lin10GetClsnPosEv(&hit,&ray);
@@ -578,6 +644,7 @@ static void pc_camera_zoom(dCamera_c *camera, s32 *view)
             if(!short_blocked) {
                 dBgCh_Lin solid_ray;solid_checked=true;
                 _ZN9dBgCh_LinC1Ev(&solid_ray);
+                applyVanishFilter(solid_ray);
                 _ZN9dBgCh_Lin13SetObjAndLineERK7Vector3S2_P8dActor_c(&solid_ray,&idle_anchor,&candidate,nullptr);
                 solid_blocked=_ZN9dBgCh_Lin10DetectClsnEv(&solid_ray)!=0;
                 _ZN9dBgCh_LinD1Ev(&solid_ray);

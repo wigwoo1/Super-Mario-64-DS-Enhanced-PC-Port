@@ -27,6 +27,8 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daPkn_c_classInit", "daSpd_c_classInit", "_ZN10ScuttlebugD1Ev",
                  "daPgBby_c_classInit", "daPgMthr_c_classInit", "daPgRcer_c_classInit", "_ZN6Player8IsDivingEv",
                  "daObjKsWater_c_classInit",
+                 "daObjKi_Fune_c_classInit_KI_FUNE", "daObjKi_Fune_c_classInit_KI_FUNE_UP",
+                 "daMoray_c_classInit",
                  "daWarpkun_c_classInit", "_ZN11daWarpkun_cD1Ev",
                  "daObjMc_Metalnet_c_classInit",
                  "daRedBombhei_c_classInit", "daObjCannonShutter_c_classInit",
@@ -74,6 +76,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daObjSimpleLift_c_classInit_KM3_DERU01", "daObjSimpleLift_c_classInit_KM3_DERU02",
                  "daObjBk_Lift_c_classInit", "daObjSm_Lift_c_classInit",
                  "daObjBk_Rotebar_c_classInit", "daObjBk_Ukisima_c_classInit",
+                 "daObjBk_Kabe_c_classInit_BK_KABE00", "daObjBk_Kabe_c_classInit_BK_KABE01",
                  "daDossy_c_classInit", "daDossyCap_c_classInit", "daGrock_c_classInit",
                  "daBrq_c_classInit", "daPopoi_c_classInit", "daMenbo_c_classInit", "daBtn_c_classInit_BATAN", "daHolhei_c_classInit", "daKrpa_c_classInit", "daKpFr_c_classInit", "_ZN6Player12GetHurtStateEv",
                  "_ZN6Player5ShockEj",
@@ -923,6 +926,10 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                     import whomp_host
                     transformed=whomp_host.transform(root,transformed)
                     rewrites+=1
+                if path.name == 'daObjBk_Kabe_c.cpp':
+                    import whomp_host
+                    transformed=whomp_host.transform_cannon_walls(root, transformed)
+                    rewrites+=1
                 if path.name == 'daGmch_c.cpp':
                     import moneybags_host
                     transformed=moneybags_host.transform(transformed)
@@ -1079,6 +1086,14 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name == 'd_a_obj_ks_water.cpp':
                     import ship_water_host
                     transformed=ship_water_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name == 'd_a_obj_ki_fune.cpp':
+                    import ship_water_host
+                    transformed=ship_water_host.transform_hull(root,transformed)
+                    rewrites+=1
+                if path.name == 'daMoray_c.cpp':
+                    import ship_water_host
+                    transformed=ship_water_host.transform_moray(root,transformed)
                     rewrites+=1
                 if path.name == 'daObjSimpleBg_c.cpp':
                     import warp_pipe_host

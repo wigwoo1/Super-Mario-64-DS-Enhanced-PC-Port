@@ -16,5 +16,10 @@ int main() {
     const Point repeated[]={{0,0,1},{0,0,1},{100,0,1}};
     a=follow(repeated,3,1,0,0,30,20);
     if(a.waypoint!=2 || a.x!=30 || !std::isfinite(a.z))return 6;
-    std::puts("PASS: missed marker, corridor, corner lookahead, final arrival, duplicate point");
+    if (!full_stick_at("65:67",65) || full_stick_at("65:67",67)) return 7;
+    if (!full_stick_at("65:67,175:179",66) || !full_stick_at("65:67,175:179",178) ||
+        full_stick_at("65:67,175:179",100)) return 8;
+    if (full_stick_at(nullptr,65) || full_stick_at("65:67,",65) ||
+        full_stick_at("65:67,175:4097",65) || full_stick_at("65:67,175:179x",65)) return 9;
+    std::puts("PASS: missed marker, corridor, corner lookahead, final arrival, duplicate point, full-stick windows");
 }

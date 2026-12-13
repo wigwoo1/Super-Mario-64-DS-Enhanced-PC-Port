@@ -1,9 +1,26 @@
 #pragma once
 #include <cmath>
 #include <cstddef>
+#include <cstdio>
 
 // Input-only QA path follower. No game state, collision or reward mutations.
 namespace replay_path {
+// Select full controller travel only in explicit waypoint ranges.
+inline bool full_stick_at(const char *windows, unsigned waypoint) {
+    bool matched = false;
+    while (windows && *windows) {
+        unsigned first = 0, last = 0;
+        int consumed = 0;
+        if (std::sscanf(windows, "%u:%u%n", &first, &last, &consumed) != 2 ||
+            first >= last || last > 4096) return false;
+        matched |= first <= waypoint && waypoint < last;
+        windows += consumed;
+        if (!*windows) return matched;
+        if (*windows++ != ',') return false;
+    }
+    return false;
+}
+
 struct Point { double x, z, radius; };
 struct Aim { std::size_t waypoint; double x, z; bool complete; };
 inline Aim follow(const Point *p, std::size_t count, std::size_t at,

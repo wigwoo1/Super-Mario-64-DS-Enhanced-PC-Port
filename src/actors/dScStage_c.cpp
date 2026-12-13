@@ -759,6 +759,10 @@ void dScStage_c::RenderNumber(unsigned char num, int x, int y, bool b, int p5)
         num = num % data_020755b8[i];
     }
 }
+#ifdef SM64DS_PLATFORM_PC
+extern "C" void *port_overlay1_address(u32 address);
+#endif
+
 // @symbol _ZN10dScStage_c9PS_RenderEv
 void dScStage_c::PS_Render()
 {
@@ -865,6 +869,23 @@ void dScStage_c::PS_Render()
         } else {
             _ZN3OAM6RenderEbP7OamAttriiiiP9Matrix2x2(1, (OamAttr *)&_ZN3OAM9TINY_STARE, 0x26, ((data_0209f2e0 * 5) + 6) * 8, -1, -1, 0);
         }
+#ifdef SM64DS_PLATFORM_PC
+        // These overlay tables contain three native sprite-list pointers after
+        // relocation. The original linker symbols still name DS addresses.
+        static constexpr u32 controllerModeTables[] = {
+            0x020ad04c, 0x020ad04c, 0x020acb68, 0x020ac64c, 0x020ac218, 0x020abd98
+        };
+        const unsigned language = GetOwnerLanguage();
+        const unsigned mode = data_0209f2dc;
+        if (mode < 3) {
+            const auto table = static_cast<void *const *>(port_overlay1_address(
+                controllerModeTables[language < 6 ? language : 1]));
+            if (table && table[mode]) {
+                _ZN3OAM6RenderEbP7OamAttriiii5Fix12IiES3_ii(0, table[mode], 0x80, 0x60,
+                    -1, -1, 0x1000, 0x1000, 0, -1);
+            }
+        }
+#else
         if (GetOwnerLanguage() == 5) {
             _ZN3OAM6RenderEbP7OamAttriiii5Fix12IiES3_ii(0, data_ov001_020abd98[data_0209f2dc], 0x80, 0x60, -1, -1, 0x1000, 0x1000, 0, -1);
             return;
@@ -882,6 +903,7 @@ void dScStage_c::PS_Render()
             return;
         }
         _ZN3OAM6RenderEbP7OamAttriiii5Fix12IiES3_ii(0, _ZN3OAM21CONTROLLER_MODE_TEXTSE[data_0209f2dc], 0x80, 0x60, -1, -1, 0x1000, 0x1000, 0, -1);
+#endif
         return;
     }
 

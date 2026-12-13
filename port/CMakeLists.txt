@@ -555,16 +555,16 @@ add_custom_command(OUTPUT "${OV002_DATA_CPP}"
             "${PC_GAME_LINK_HISTORY}"
     COMMENT "ov002 data from the local ROM extraction")
 
-# Block collision material row three points into object overlay 15. Keep its
-# exact source bytes local and reconstruct them from the user's ROM as needed.
+# Fortress block and cannon-wall materials come from its stage overlay.
 set(OV015_DATA_CPP "${CMAKE_BINARY_DIR}/host-src/ov015_data.cpp")
 add_custom_command(OUTPUT "${OV015_DATA_CPP}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
-            --out "${OV015_DATA_CPP}" --overlay 15 data_ov015_021135f4
+            --out "${OV015_DATA_CPP}" --overlay 15
+            data_ov015_021135f4 data_ov015_02113534 data_ov015_021136d4
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/overlay_data.py"
             "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov015/symbols.txt"
             "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_0015.bin"
-    COMMENT "ov015 block collision material from the local ROM extraction")
+    COMMENT "ov015 collision materials from the local ROM extraction")
 
 # Basement BTA pointers and CLPS bytes are rebuilt only from the local ROM.
 set(OV012_DATA_CPP "${CMAKE_BINARY_DIR}/host-src/ov012_data.cpp")

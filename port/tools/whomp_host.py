@@ -4,6 +4,58 @@ import re
 import struct
 
 
+def transform_cannon_walls(root, text):
+    overlay = (root / 'extracted/overlays/overlay_0079.bin').read_bytes()
+    base = 0x02123740
+    assert struct.unpack_from('<6I', overlay, 0x02128058 - base) == (
+        0x02128350, 0x02128348, 0x021136d4, 0x02128340, 0x02128358, 0x02113534)
+    assert struct.unpack_from('<IHHIiiii', overlay, 0x02128070 - base) == (
+        0x021275ac, 48, 201, 0, 0, 0x1000, 0, 0)
+    assert struct.unpack_from('<IHHIiiii', overlay, 0x0212808c - base) == (
+        0x0212757c, 47, 200, 0, 0, 0x1000, 0, 0)
+
+    # These two actors are placed in Whomp's Fortress, whose stage overlay
+    # supplies the collision materials referenced by both cartridge rows.
+    start = text.index('struct BkKabeModelFile')
+    end = text.index('/* Writes the mesh active range', start)
+    text = text[:start] + '''struct BkKabeHandle : SharedFilePtr {
+    unsigned int idAndRefs;
+    void *file;
+};
+static_assert(sizeof(BkKabeHandle) == 8);
+
+extern "C" unsigned char data_ov015_021136d4[], data_ov015_02113534[];
+static BkKabeHandle breakableModel, breakableCollision, solidModel, solidCollision;
+static KabeFiles data_ov079_02128058[] = {
+    {&breakableModel, &breakableCollision, reinterpret_cast<CLPS_Block *>(data_ov015_021136d4)},
+    {&solidModel, &solidCollision, reinterpret_cast<CLPS_Block *>(data_ov015_02113534)},
+};
+
+extern "C" {
+''' + text[end:]
+    text = text[:text.index('/* Static-init globals')]
+
+    init = 'int daObjBk_Kabe_c::InitResources()\n{'
+    assert text.count(init) == 1
+    text = text.replace(init, init + '''
+    static const bool resourcesInitialized = [] {
+        breakableModel.Construct(0x593);
+        breakableCollision.Construct(0x594);
+        solidModel.Construct(0x595);
+        solidCollision.Construct(0x596);
+        return true;
+    }();
+    (void)resourcesInitialized;
+    mBroken = 0;
+    mBreakSoundState = 0;''', 1)
+
+    hit = 'int daObjBk_Kabe_c::OnHitByCannonBlastedChar(dActor_c &other)\n{\n    Kill();'
+    assert text.count(hit) == 1
+    text = text.replace(hit, hit + '\n    return 1;', 1)
+    # The native scalar veneer has no return value.
+    return text.replace('void *_ZN8Particle6System9NewSimple', 'void _ZN8Particle6System9NewSimple', 1)
+
+
 def transform(root, text):
     rom = (root / 'extracted/overlays/overlay_0079.bin').read_bytes()
     base = 0x02123740

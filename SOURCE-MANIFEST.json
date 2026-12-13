@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "d151e69fcfdbbe23cfd72b5df8bbe199744f372d70a9ae6c8adbdaf1bb900b73",
-      "bytes": 100669
+      "sha256": "b7043cb121f796a9044001ebbdeeb60f3be293fa5d7bd88bc1e3c60144b20846",
+      "bytes": 100632
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7980,8 +7980,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "0c33c856a74cc6390669948495aa0def5d46cba6edc1462ce940d4e6e112b8be",
-      "bytes": 89554
+      "sha256": "ae2047850efe6dfa058335e0c8f99d158a236e2d034375753221628ba3656322",
+      "bytes": 90811
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8365,8 +8365,8 @@
     },
     {
       "path": "port/hal/replay_path.h",
-      "sha256": "dcb328b93b25115a4d2efac642e7858516dfd501e36049719d85b485046a1995",
-      "bytes": 1778
+      "sha256": "c41d3e4712a6f98eb8e25eb881e9e9c1143918bc3063fa8eb020a4b00499a3ea",
+      "bytes": 2386
     },
     {
       "path": "port/hal/shims.cpp",
@@ -8465,8 +8465,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "64b176084f8f3bf4b2ad5407f1ffa650195a2498f49fbea047b1409fc89e259f",
-      "bytes": 1150450
+      "sha256": "f8a248189741825077a9dca7f73c3055b417017be36bfcb1017c9c4c9f25502a",
+      "bytes": 1170321
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9115,8 +9115,8 @@
     },
     {
       "path": "port/tests/smoke_replay_path.cpp",
-      "sha256": "c9f3b6a6b119034879d553361d83065a3119fecc23fac9f4e11d0d1f3494403f",
-      "bytes": 924
+      "sha256": "c3c3ef32182ecdae68bdf3378f8cbe370f65be636c577b990598a3090ebda8c1",
+      "bytes": 1317
     },
     {
       "path": "port/tests/smoke_roots.cpp",
@@ -9530,8 +9530,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "77e32ce3bec6ec2959d97657fd0a137513b02cbecc9d212353b38d7bd1f27ff2",
-      "bytes": 86548
+      "sha256": "9e8aec643eead7b4432479a0e2402e1318675516e1320f8fb3abae644aebfda2",
+      "bytes": 87399
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9550,8 +9550,8 @@
     },
     {
       "path": "port/tools/camera_host.py",
-      "sha256": "9fecefdcd8132d1c3d0e1dcc1b9cac89755303e79b924a2b6e77b8d1c7d24ac3",
-      "bytes": 40297
+      "sha256": "f7740de2196c85ab1509e5512a48be37100b491a4243273abcbe011cfa51590c",
+      "bytes": 43350
     },
     {
       "path": "port/tools/cannon_host.py",
@@ -9720,8 +9720,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "83965b000733a965531d36ec217c3f69bf859514bfd178d42396b4da8234eefd",
-      "bytes": 139484
+      "sha256": "74c49acab54aed02fc4cfccd721e5cdb1fa4b81f4b3dac9502a98aeb35ed49d5",
+      "bytes": 139743
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10390,8 +10390,8 @@
     },
     {
       "path": "port/tools/ship_water_host.py",
-      "sha256": "5e706bae5925ca771b5c867cdb514dd057d034267588f3e7177a9576ff032a20",
-      "bytes": 2515
+      "sha256": "e2c0bf0a9a0091f47f362bdad83ec4a83b91cebde9d7fc485a6f775d9c8b9f96",
+      "bytes": 9822
     },
     {
       "path": "port/tools/signpost_host.py",
@@ -10565,8 +10565,8 @@
     },
     {
       "path": "port/tools/whomp_host.py",
-      "sha256": "7ff9c2c693a04628a4c3d6adec03b04ee0db410d595e6e98207beaa9d5496336",
-      "bytes": 4525
+      "sha256": "4df81fae5b62aab291a60e9ca4b83f04de58b4ec55e6bddd3fa3b7d7203017ca",
+      "bytes": 6744
     },
     {
       "path": "port/unmatched/camera_jitter.cpp",
@@ -14115,8 +14115,8 @@
     },
     {
       "path": "src/actors/dScStage_c.cpp",
-      "sha256": "9346675a04b4f644e5377ce4f8056b38d8ec8f9da7552dbcef84dce2370e6961",
-      "bytes": 89599
+      "sha256": "a02d1d4acca055f4e19c5b0ade169d0191026766c4faef51fbb0c62156162324",
+      "bytes": 90508
     },
     {
       "path": "src/actors/dScStarSel_c.cpp",

@@ -484,9 +484,21 @@ static PcNativeActorProfile pc_clam_profile = {
     (void *)&daObjShell_c_classInit,315,313,3,0x60000,0x100000,0x2000000,0
 };
 extern "C" void *daObjKsWater_c_classInit();
+extern "C" void *daObjKi_Fune_c_classInit_KI_FUNE();
+extern "C" void *daObjKi_Fune_c_classInit_KI_FUNE_UP();
+extern "C" void *daMoray_c_classInit();
 // Original ov017 KS_MIZU descriptor: water waits for all room chests.
 static PcNativeActorProfile pc_ship_water_profile = {
     (void *)&daObjKsWater_c_classInit,62,186,0,0,0xa000,0,0
+};
+static PcNativeActorProfile pc_bay_sunken_ship_profile = {
+    (void *)&daObjKi_Fune_c_classInit_KI_FUNE,56,180,2,0x600000,0x1500000,0x3000000,0
+};
+static PcNativeActorProfile pc_bay_raised_ship_profile = {
+    (void *)&daObjKi_Fune_c_classInit_KI_FUNE_UP,57,181,2,0x600000,0x1500000,0x3000000,0
+};
+static PcNativeActorProfile pc_moray_profile = {
+    (void *)&daMoray_c_classInit,242,98,0,0,0x3e8000,0x1f40000,0x1f40000
 };
 static PcNativeActorProfile pc_treasure_chest_profile = {
     (void *)&daObjTbox_c_classInit,13,160,3,0x64000,0xc8000,0x1000000,0
@@ -1035,6 +1047,13 @@ static PcNativeActorProfile pc_fortress_wall_profile = {
     (void *)&daObjBlockL_c_classInit_BK_FUTA,46,199,0x2u,
     0x64000,0xc8000,0x1800000,0x1800000
 };
+extern "C" void *daObjBk_Kabe_c_classInit_BK_KABE00(), *daObjBk_Kabe_c_classInit_BK_KABE01();
+static PcNativeActorProfile pc_fortress_cannon_wall_profile = {
+    (void *)&daObjBk_Kabe_c_classInit_BK_KABE00,48,201,0,0,0x1000,0,0
+};
+static PcNativeActorProfile pc_fortress_cannon_left_wall_profile = {
+    (void *)&daObjBk_Kabe_c_classInit_BK_KABE01,47,200,0,0,0x1000,0,0
+};
 // WARPKUN, original ov002 descriptor at 0210ac98; invisible warp cylinder.
 static PcNativeActorProfile pc_warp_profile = {
     (void *)&daWarpkun_c_classInit,347,347,3,0,0xa000,0x960000,0
@@ -1412,6 +1431,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[188] = &pc_koopa_race_profile;
     data_020a4bb8_storage[205] = &pc_koopa_flag_profile;
     data_020a4bb8_storage[46] = &pc_fortress_wall_profile;
+    data_020a4bb8_storage[47] = &pc_fortress_cannon_left_wall_profile;
+    data_020a4bb8_storage[48] = &pc_fortress_cannon_wall_profile;
     pc_fl_seesaw_init_resources();
     data_020a4bb8_storage[77] = &pc_fl_seesaw_profile;
     data_020a4bb8_storage[219] = g_profile_WANWAN;
@@ -1463,6 +1484,9 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[226] = &pc_manta_profile;
     data_020a4bb8_storage[244] = &pc_water_ring_profile;
     data_020a4bb8_storage[62] = &pc_ship_water_profile;
+    data_020a4bb8_storage[56] = &pc_bay_sunken_ship_profile;
+    data_020a4bb8_storage[57] = &pc_bay_raised_ship_profile;
+    data_020a4bb8_storage[242] = &pc_moray_profile;
     data_020a4bb8_storage[291] = &pc_air_bubble_profile;
     data_020a4bb8_storage[269] = &pc_cap_reward_profile;
     pc_goomba_init_resources();
