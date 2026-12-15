@@ -133,7 +133,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "_ZN13daObjSwitch_c13InitResourcesEv",
                  "daObjC0_Switch_c_classInit", "daObjC0Water_c_classInit",
                  "daMip_c_classInit", "daObj_Mip_Key_c_classInit",
-                 "daChScene_c_classInit", "daSCre_c_classInit", "daSldMng_c_classInit", "daChRoom_c_classInit", "daDoor_c_classInit", "daStarGate_c_classInit", "dMap_c_classInit",
+                 "daChScene_c_classInit", "daSCre_c_classInit", "daSldMng_c_classInit", "daChRoom_c_classInit", "daDoor_c_classInit", "daStarGate_c_classInit", "dMap_c_classInit", "dMeter_c_classInit",
                  "daPicGate_c_classInit", "_ZN11daPicGate_cD1Ev", "_ZN11daPicGate_c19func_ov080_021261f4Ev",
                  "daDemo_c_classInit", "daC_Jugem_c_classInit", "__sinit_02073e6c",
                  "func_ov002_020e1e70", "func_ov002_020e200c",
@@ -156,7 +156,8 @@ QUALIFIED_DEFINITION = re.compile(
     r"\([^;{}]*\)[ \t\r\n]*(?:const[ \t\r\n]*)?\{")
 
 
-DEFAULT_ROOTS = ("daObjKanban_c_classInit", "func_ov002_020bec9c",
+DEFAULT_ROOTS = ("daChoropu_c_classInit", "daChoro_Rock_c_classInit",
+                 "daObjKanban_c_classInit", "func_ov002_020bec9c",
                  "_ZN10dCcAcPos_c4InitEP8dActor_cRK7Vector35Fix12IiES6_jj") + DEFAULT_ROOTS
 
 
@@ -556,6 +557,10 @@ def main() -> int:
                 if path.name=='daOnms_c.cpp':
                     import onimasu_host
                     transformed=onimasu_host.transform(root,transformed)
+                if path.name=='daChoropu_c.cpp':
+                    import monty_mole_host
+                    transformed=monty_mole_host.transform(root,transformed)
+                    rewrites+=1
                 if path.name=='daObjKanban_c.cpp':
                     import kanban_host
                     transformed=kanban_host.transform(root,transformed)
@@ -1290,6 +1295,10 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name == 'dCamera_c.cpp':
                     transformed = camera_host.transform(transformed)
                     rewrites += 1
+                if path.name == 'dMeter_c.cpp':
+                    import meter_host
+                    transformed=meter_host.transform(root,transformed)
+                    rewrites+=1
                 if path.name == 'dMap_c.cpp':
                     # Display orientation applies to the BG and every icon.
                     # Keep the original internal intro-angle state advancing

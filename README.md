@@ -15,6 +15,19 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The later December 15 source checkpoint connects native Monty Moles and their
+thrown rocks, and restores the original METER health/life controller. Selected
+muted prepared-input source tests cover the solo Hazy Maze Cave mole's eight-hit
+1-Up reward, one life credit and normal course exit. Separate pit-death and
+enemy-damage tests confirm one life deduction and recovery of health and controls.
+These are limited source-build checks, not a fresh downloadable-kit verification.
+Post-combat healing and the Hazy Maze Cave maze reset remain diagnostic: two
+return-route tests died before reaching the recovery heart. Full campaign,
+game-over behavior and reward persistence across a later save reload remain open.
+Monty's ROM-derived collision curves regenerate locally and their compiled data
+object is excluded from downloadable kits. Existing releases retain their own
+earlier verification scope; this source checkpoint does not replace their assets.
+
 The December 15 source checkpoint adds native upstairs wall signs and the
 eight original bobbing-log placements in Goomboss's course. Selected Yoshi
 source tests cover boarding all eight logs and crossing the western group

@@ -6250,13 +6250,13 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "0ea1ebb0d482e26ce1ef954779145b657aa21c5fa6d858670b84a6a5df7bb7f0",
-      "bytes": 470088
+      "sha256": "39847dc99e20a07865164e447bd8a0b239dc67e7d995004df9a2c55e636c02f7",
+      "bytes": 472272
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "c9ef345dd6182122e00d480b80adae13bf0761bf85568f16c787aa8942f141ef",
-      "bytes": 259196
+      "sha256": "65702f0647fd666a4cd08518893e50a6461171be638d86e3c295978deac028e6",
+      "bytes": 260000
     },
     {
       "path": "port/build-support/README.md",
@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "0439f4c72c7fc09c7d84c70aaab3a628ce46871df9a40768a51bfae82d440ce5",
-      "bytes": 100934
+      "sha256": "91edb25059a89d1bfae1a7b7267590e4902a235550249bea992966dd6dcf5cad",
+      "bytes": 101508
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7825,8 +7825,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "c98b6762c4937157bbe23bd540dd71140ab74797e8d6afef9fb8dac9a2ad82c2",
-      "bytes": 55112
+      "sha256": "2f96624d339c2379cbff199dc0a37e6f6d783932142f1f251b214907b6f6fcf2",
+      "bytes": 56066
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7980,8 +7980,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "524faf7dd25689187d0cd0d648c91b4dbc864148a08ff02bc768a0a88343f046",
-      "bytes": 91303
+      "sha256": "a4bc7be12e33a5f7753c55e3ec1d5e624b7b3fe78d9d26d4ab7996811197d79a",
+      "bytes": 91930
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8232,6 +8232,11 @@
       "path": "port/hal/model_host.cpp",
       "sha256": "ec0423117ddbd7e742a4b3664b446c6d952007cb6760374d722918e71c85b4ac",
       "bytes": 9924
+    },
+    {
+      "path": "port/hal/monty_mole_trace.h",
+      "sha256": "f13693ffd5592f5b5dcd2ceb085aa6d190ca3d41c83d49d178e6db65233ffb34",
+      "bytes": 2613
     },
     {
       "path": "port/hal/native_save.cpp",
@@ -9310,8 +9315,8 @@
     },
     {
       "path": "port/tests/test_native_kit_data_guard.py",
-      "sha256": "571fe424993dc2cf4fb47591864843258bc02eae368b0b4257cd18df66ff5155",
-      "bytes": 3925
+      "sha256": "fc1ba2e10f688a79fe838ee7abe93be96600fe65868f900d106c052d1dfd30c0",
+      "bytes": 3983
     },
     {
       "path": "port/tests/test_picture_gate_transform.py",
@@ -9530,8 +9535,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "52c8985ab807ac6029ec0aa4817cbb3028d39ff3eb55c55896d34232a70c0bb0",
-      "bytes": 87981
+      "sha256": "5aae6d274ef9d90bc05057ed126e18dfdf0ad972aea3ab88061ed3b9fe9e84b2",
+      "bytes": 88462
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9720,8 +9725,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "1c25c6d13689a0657a9f7b6cd571f0d8fad391d44aef969d26c9513210f4da17",
-      "bytes": 139894
+      "sha256": "d6d72699b364e6cf529d8bfd62083facc767e9434689401b204b5edb7b56ce29",
+      "bytes": 140051
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -10184,6 +10189,11 @@
       "bytes": 6030
     },
     {
+      "path": "port/tools/meter_host.py",
+      "sha256": "5afe2388fd77976bd4c8a6ee650c847c06849a4cad87ef5b600a5eefa71fbdfc",
+      "bytes": 4599
+    },
+    {
       "path": "port/tools/minigame_data.py",
       "sha256": "2556ef87323ae71e4055255a7656d8fb1308506d3895a86980cb8b1979731fc3",
       "bytes": 4574
@@ -10204,6 +10214,11 @@
       "bytes": 4555
     },
     {
+      "path": "port/tools/monty_mole_host.py",
+      "sha256": "1e12381711f2bd047f096d05f0627833273731c4489a10a54c86d1ecedfc1842",
+      "bytes": 3571
+    },
+    {
       "path": "port/tools/mri_host.py",
       "sha256": "b9c5bff2fd93af6758476f83d01d8356c104a97fbf5a4381c3b1cd80af34a04a",
       "bytes": 4481
@@ -10215,8 +10230,8 @@
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "20b433ebda6b4aad585bc88d58852b2bf51aa18d0f1d11ab6ed398bc67607481",
-      "bytes": 5863
+      "sha256": "2ca71bd5429486d5dde38859ba58840a0602693bf9321a9ca078c9512aeaea7a",
+      "bytes": 5931
     },
     {
       "path": "port/tools/native_save_hooks.py",
@@ -10472,6 +10487,16 @@
       "path": "port/tools/test_klepto_star_repeat_replay.py",
       "sha256": "43f1f6f9986c6acd106304c63162ff6a8a1b8d512c473777ed0bfc0bca1344f4",
       "bytes": 9153
+    },
+    {
+      "path": "port/tools/test_meter_host.py",
+      "sha256": "5470c5bee802e414fe3ca717cfdd5fc700568860289f3c4379781e7a235a6a18",
+      "bytes": 1541
+    },
+    {
+      "path": "port/tools/test_monty_mole_host.py",
+      "sha256": "aa6fb6bd736507e43199f7b4979a50c7868b7d232d86f76564db430f774c8a51",
+      "bytes": 2579
     },
     {
       "path": "port/tools/test_onimasu_host.py",

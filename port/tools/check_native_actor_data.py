@@ -1024,6 +1024,8 @@ def main():
             ('pc_onimasu_profile','daOnms_c_classInit',92,0x021322ac),
             ('pc_kanban_profile','daObjKanban_c_classInit',85,0x021303dc),
             ('pc_emm_log_profile','daObjEmmLog_c_classInit',52,0x021124fc),
+            ('pc_monty_mole_profile','daChoropu_c_classInit',80,0x02127fec),
+            ('pc_monty_rock_profile','daChoro_Rock_c_classInit',80,0x02128008),
             ('pc_pokey_head_profile','daSanbo_c_classInit_SANBO',96,0x02137998),
             ('pc_pokey_body_profile','daSanbo_c_classInit_SANBO_BODY',96,0x021379b4),
             ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),

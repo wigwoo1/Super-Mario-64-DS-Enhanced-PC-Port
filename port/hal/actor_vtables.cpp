@@ -265,6 +265,8 @@ extern "C" unsigned char g_profile_CH_ROOM[];
 extern "C" void *daDoor_c_classInit(void);
 extern "C" unsigned char g_profile_STAR_GATE[];
 extern "C" void *dMap_c_classInit(void);
+extern "C" void *dMeter_c_classInit(void);
+static PcActorProfile pc_meter_profile = {(void *)&dMeter_c_classInit,334,334};
 extern "C" void *daDemo_c_classInit(void);
 extern "C" void *daC_Jugem_c_classInit(void);
 extern "C" void *dScDSMT_c_classInit(void);
@@ -974,6 +976,10 @@ extern "C" void *daJango_c_classInit();
 static PcNativeActorProfile pc_klepto_profile = {(void *)&daJango_c_classInit,239,94,268435458,409600,2457600,32768000,32768000};
 extern "C" void *daOnms_c_classInit();
 extern "C" void *daObjKanban_c_classInit();
+extern "C" void *daChoropu_c_classInit();
+extern "C" void *daChoro_Rock_c_classInit();
+static PcNativeActorProfile pc_monty_mole_profile = {(void *)&daChoropu_c_classInit,310,307,2,0x50000,0x50000,0x1000000,0};
+static PcNativeActorProfile pc_monty_rock_profile = {(void *)&daChoro_Rock_c_classInit,311,308,2,0x1e000,0x1e000,0x1000000,0};
 // Original ov085/021303dc wall-sign descriptor.
 extern "C" void *daObjEmmLog_c_classInit();
 static PcNativeActorProfile pc_emm_log_profile = {(void *)&daObjEmmLog_c_classInit,174,16,2,-0x500000,0x600000,0x4000000,0};
@@ -1345,6 +1351,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[184] = &pc_signpost_profile;
     data_020a4bb8_storage[183] = &pc_kanban_profile;
     data_020a4bb8_storage[174] = &pc_emm_log_profile;
+    data_020a4bb8_storage[310] = &pc_monty_mole_profile;
+    data_020a4bb8_storage[311] = &pc_monty_rock_profile;
     data_020a4bb8_storage[194] = &pc_crate_profile;
     data_020a4bb8_storage[331] = &pc_oneup_logo_profile;
     data_020a4bb8_storage[10] = &pc_blue_coin_switch_profile;
@@ -1510,6 +1518,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[356] = &pc_slide_manager_profile;
     data_020a4bb8_storage[259] = &pc_racing_penguin_profile;
     data_020a4bb8_storage[348] = g_profile_CH_ROOM;
+    data_020a4bb8_storage[334] = &pc_meter_profile;
     data_020a4bb8_storage[335] = &pc_map_profile;
     data_020a4bb8_storage[352] = &pc_demo_profile;
     data_020a4bb8_storage[353] = &pc_door_profile;

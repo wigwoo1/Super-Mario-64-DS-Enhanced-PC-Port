@@ -17,6 +17,10 @@ add_test(NAME smoke_ironball_encounter COMMAND smoke_ironball_encounter)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 add_test(NAME smoke_onimasu_adapter
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_onimasu_host.py" -v)
+add_test(NAME smoke_monty_mole_adapter
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_monty_mole_host.py" -v)
+add_test(NAME smoke_meter_adapter
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_meter_host.py" -v)
 set(ONIMASU_ABI "${CMAKE_BINARY_DIR}/onimasu-abi-test/onimasu_abi.inc")
 add_custom_command(OUTPUT "${ONIMASU_ABI}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py"
@@ -1154,6 +1158,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/kanban_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/emm_log_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/monty_mole_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/meter_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/pyramid_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py"
@@ -1283,6 +1289,8 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/kanban_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/emm_log_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/monty_mole_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/meter_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/particle_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
