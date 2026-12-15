@@ -15,6 +15,22 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The December 15 source checkpoint adds native upstairs wall signs and the
+eight original bobbing-log placements in Goomboss's course. Selected Yoshi
+source tests cover boarding all eight logs and crossing the western group
+in both directions, including original course exit and re-entry. Some routes
+take damage. A fresh local kit reconstruction additionally passes the four
+eastern logs, the upstairs sign's original dialogue and dismissal, and
+Snowman's Land Moneybags resetting after original course re-entry. Yoshi
+swallows the fresh Moneybags, spits its reward egg and collects five distinct
+world coins for exactly five credits. These muted checks use prepared saves
+and preserve their contents. They do not establish full campaign completion,
+other-character coverage or listening accuracy. The kit exporter now reads
+data-generation recipes from the current build graph, preventing stale recipes
+from omitting collision tables. Both new actors' ROM-derived data objects
+remain excluded from downloadable kits and regenerate locally from your ROM.
+Each release must still have its own reconstruction and verification record.
+
 The December 7 source checkpoint remains experimental and incomplete. It adds native moving
 mechanisms and scenery, the Docks moving poles and Bowser-pipe shutter, a
 native swimming health-call fix, and the pyramid's top/contact actors.

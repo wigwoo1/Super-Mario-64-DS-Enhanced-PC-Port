@@ -53,7 +53,11 @@ def main():
         library = library.replace(prefix, b'.' + bytes(len(prefix) - 1))
     (kit / 'ntr.lib').write_bytes(library)
     prebuilt.append({'path': '.native-kit/ntr.lib', 'sha256': hashlib.sha256(library).hexdigest(), 'origin_object': 'ntr.lib'})
-    commands = (ROOT / 'build/native-kit-commands.txt').read_text(encoding='utf-8-sig').splitlines()
+    # Read the same build graph used for the objects above. A saved command
+    # listing can predate new data symbols while still having the right number
+    # of generators, yielding a kit that cannot reproduce the tested data.
+    commands = [line.split(' = ', 1)[1] for line in ninja.splitlines()
+                if line.lstrip().startswith('COMMAND = ')]
     generators = []
     for command in commands:
         if ' && ' not in command or '.py ' not in command:

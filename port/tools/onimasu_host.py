@@ -158,6 +158,21 @@ def transform(root, text):
         '    mdCcAcPos_c.Update();\n    pc_onms_trace(this,"behavior");\n    return 1;')
     text = replace_once(text,'        mMeshCollider.Disable();\n    return 1;',
         '        mMeshCollider.Disable();\n    pc_onms_trace(this,"cleanup");\n    return 1;')
+    # Capture the incoming collision before Behavior clears or replaces it.
+    # The existing end-of-frame trace cannot establish attack flags at entry.
+    text = replace_once(text, '    CheckPlayerHit();',
+        '    if(mdCcAcPos_c.otherOwner) pc_onms_trace(this,"before_hit");\n    CheckPlayerHit();')
+    text = replace_once(text, 'void daOnms_c::Launch(dActor_c *player, u32 how)\n{',
+        '''void daOnms_c::Launch(dActor_c *player, u32 how)
+{
+    if(std::getenv("SM64DS_PC_ONIMASU_TRACE")) {
+        const unsigned f=mOrientBits;
+        const int distance=Vec3_HorzDist(ActorPos(this),ActorPos(player));
+        std::fprintf(stderr,"[native Onimasu launch guard] tick=%llu uid=%u how=%u orient=%u player_param=%u distance_q12=%d\\n",
+            static_cast<unsigned long long>(ntr::rt_frame()),unsigned(uniqueID),unsigned(how),
+            f,unsigned(player->param1),distance);
+        pc_onms_trace(this,"launch_attempt");
+    }''')
     prefix = '''#include "daOnms_c.h"
 #include <cstdio>
 #include <cstdlib>

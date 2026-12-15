@@ -973,6 +973,11 @@ extern "C" void *daJango_c_classInit();
 // Original ov062 descriptor; only its factory address is rebased.
 static PcNativeActorProfile pc_klepto_profile = {(void *)&daJango_c_classInit,239,94,268435458,409600,2457600,32768000,32768000};
 extern "C" void *daOnms_c_classInit();
+extern "C" void *daObjKanban_c_classInit();
+// Original ov085/021303dc wall-sign descriptor.
+extern "C" void *daObjEmmLog_c_classInit();
+static PcNativeActorProfile pc_emm_log_profile = {(void *)&daObjEmmLog_c_classInit,174,16,2,-0x500000,0x600000,0x4000000,0};
+static PcNativeActorProfile pc_kanban_profile = {(void *)&daObjKanban_c_classInit,183,166,2,0x60000,0x300000,0x1000000,0};
 // Original ov092/021322ac descriptor; only the factory pointer is rebased.
 static PcNativeActorProfile pc_onimasu_profile = {(void *)&daOnms_c_classInit,309,306,0x02000002,0xfa000,0x2ee000,0x1fa0000,0x1fa0000};
 extern "C" void *daTor_c_classInit();
@@ -1338,6 +1343,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[276] = &pc_oneup_profile;
     data_020a4bb8_storage[277] = &pc_mega_mushroom_profile;
     data_020a4bb8_storage[184] = &pc_signpost_profile;
+    data_020a4bb8_storage[183] = &pc_kanban_profile;
+    data_020a4bb8_storage[174] = &pc_emm_log_profile;
     data_020a4bb8_storage[194] = &pc_crate_profile;
     data_020a4bb8_storage[331] = &pc_oneup_logo_profile;
     data_020a4bb8_storage[10] = &pc_blue_coin_switch_profile;

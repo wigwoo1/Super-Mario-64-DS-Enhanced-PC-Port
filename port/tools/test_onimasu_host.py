@@ -30,9 +30,8 @@ class OnimasuAdapterTest(unittest.TestCase):
     def test_factory_constructor_and_unadapted_sdk_functions_unchanged(self):
         signatures=('daOnms_c::~daOnms_c()', 'void daOnms_c::StateSink()',
                     'extern "C" void func_ov092_021313b0(void *t)',
-                    'void daOnms_c::NextMove()', 'void daOnms_c::func_ov092_02131578()',
+                    'void daOnms_c::NextMove()',
                     'void daOnms_c::Roll(s32 stepZ, s32 stepX, s32 pitch, s16 bank)',
-                    'void daOnms_c::Launch(dActor_c *player, u32 how)',
                     'void daOnms_c::CheckPlayerHit()',
                     'extern "C" void func_ov092_02131a88(char *c)',
                     'void daOnms_c::UpdateModelMtx()',
@@ -42,6 +41,22 @@ class OnimasuAdapterTest(unittest.TestCase):
         for name in ('StateRollPosX','StateRollNegX','StateRollNegZ','StateRollPosZ'):
             signature='void daOnms_c::'+name+'()'
             self.assertEqual(function(self.before,signature),function(self.after,signature))
+
+    def test_wait_probe_preserves_original_decision(self):
+        signature='void daOnms_c::func_ov092_02131578()'
+        probe='    if(mdCcAcPos_c.otherOwner) pc_onms_trace(this,"before_hit");\n'
+        self.assertEqual(function(self.after,signature).replace(probe,''),
+                         function(self.before,signature))
+
+    def test_launch_guard_probe_preserves_original_decision(self):
+        signature='void daOnms_c::Launch(dActor_c *player, u32 how)'
+        original=function(self.before,signature)
+        instrumented=function(self.after,signature)
+        anchor='    u8 f = mOrientBits;'
+        self.assertIn('std::getenv("SM64DS_PC_ONIMASU_TRACE")',instrumented)
+        self.assertIn('pc_onms_trace(this,"launch_attempt")',instrumented)
+        self.assertEqual(instrumented[:instrumented.index('{')+1] + '\n' +
+                         instrumented[instrumented.index(anchor):],original)
 
     def test_four_earthquake_sites_change_only_the_called_forwarder(self):
         old='((void (*)(void *, const Vector3 *, int))_ZN8dActor_c10EarthquakeERK7Vector35Fix12IiE)'

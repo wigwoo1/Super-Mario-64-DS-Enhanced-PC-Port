@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "b7043cb121f796a9044001ebbdeeb60f3be293fa5d7bd88bc1e3c60144b20846",
-      "bytes": 100632
+      "sha256": "0439f4c72c7fc09c7d84c70aaab3a628ce46871df9a40768a51bfae82d440ce5",
+      "bytes": 100934
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7825,8 +7825,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "30f63e0873f42c8ada260cde0bd34fb054776db6979520bfc2fb7745ce8c0297",
-      "bytes": 53979
+      "sha256": "c98b6762c4937157bbe23bd540dd71140ab74797e8d6afef9fb8dac9a2ad82c2",
+      "bytes": 55112
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7980,8 +7980,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "ae2047850efe6dfa058335e0c8f99d158a236e2d034375753221628ba3656322",
-      "bytes": 90811
+      "sha256": "524faf7dd25689187d0cd0d648c91b4dbc864148a08ff02bc768a0a88343f046",
+      "bytes": 91303
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8465,8 +8465,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "f8a248189741825077a9dca7f73c3055b417017be36bfcb1017c9c4c9f25502a",
-      "bytes": 1170321
+      "sha256": "177c535f12ada857cce62e6202197e8c057729f2b7399bfcc60682c8062ca52c",
+      "bytes": 1178608
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9310,8 +9310,8 @@
     },
     {
       "path": "port/tests/test_native_kit_data_guard.py",
-      "sha256": "50bdfbb22bb4b733fdf347792c5f0f4d12a2684a5eb541cadde3f3ba0ad15f0f",
-      "bytes": 3743
+      "sha256": "571fe424993dc2cf4fb47591864843258bc02eae368b0b4257cd18df66ff5155",
+      "bytes": 3925
     },
     {
       "path": "port/tests/test_picture_gate_transform.py",
@@ -9530,8 +9530,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "9e8aec643eead7b4432479a0e2402e1318675516e1320f8fb3abae644aebfda2",
-      "bytes": 87399
+      "sha256": "52c8985ab807ac6029ec0aa4817cbb3028d39ff3eb55c55896d34232a70c0bb0",
+      "bytes": 87981
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9720,8 +9720,8 @@
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "74c49acab54aed02fc4cfccd721e5cdb1fa4b81f4b3dac9502a98aeb35ed49d5",
-      "bytes": 139743
+      "sha256": "1c25c6d13689a0657a9f7b6cd571f0d8fad391d44aef969d26c9513210f4da17",
+      "bytes": 139894
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9979,6 +9979,11 @@
       "bytes": 11348
     },
     {
+      "path": "port/tools/emm_log_host.py",
+      "sha256": "66a995ff9c7a97ac781428871b16c21af8a6f2b08d995406f3ae88bcb089354a",
+      "bytes": 1999
+    },
+    {
       "path": "port/tools/extract_nitrofs.py",
       "sha256": "4760eb34b25f58bd91f1fbdb575b6247770f25d18c610e9fbdde74b75ce332db",
       "bytes": 1766
@@ -10094,6 +10099,11 @@
       "bytes": 676
     },
     {
+      "path": "port/tools/kanban_host.py",
+      "sha256": "4c0e7ab559713c3a33acca6edb7a0901f7f3c0aa34581a39502e9d1f0810735c",
+      "bytes": 3017
+    },
+    {
       "path": "port/tools/kb1_billboard_host.py",
       "sha256": "74435d073133d3cfd7b3915e0f489bfd72c2d6599b4746eb1f2021dcb815b7a0",
       "bytes": 1018
@@ -10200,13 +10210,13 @@
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "5387fc642e2dd3be880d700648ed9c205e508ef1e05ab9170cb462c1ffb69f64",
-      "bytes": 24682
+      "sha256": "6664d0b4f09768eab253d71cfff691129de5cbe95d63b9426b208587dd02f985",
+      "bytes": 24941
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "167d7188043419478bae8e23fa6c0de665ac688dbf822e7ee103a04a2ffa56b9",
-      "bytes": 5723
+      "sha256": "20b433ebda6b4aad585bc88d58852b2bf51aa18d0f1d11ab6ed398bc67607481",
+      "bytes": 5863
     },
     {
       "path": "port/tools/native_save_hooks.py",
@@ -10225,8 +10235,8 @@
     },
     {
       "path": "port/tools/onimasu_host.py",
-      "sha256": "4fe961f0f826c88a250212f58abcf2ed27614389cab6be67d5329455d199df69",
-      "bytes": 15081
+      "sha256": "e5d9edf32d738b864c890b7821af48332ca4c4b1f89477ea37428d79feeb6c13",
+      "bytes": 16029
     },
     {
       "path": "port/tools/overlay1_image.py",
@@ -10465,8 +10475,8 @@
     },
     {
       "path": "port/tools/test_onimasu_host.py",
-      "sha256": "fec6552a861763fe547d0e8501d9524c1fbc55422c22690610a9539017e08589",
-      "bytes": 7825
+      "sha256": "b2cc56cf9f89f4a052df1aabc92159a6ebb603cfa9f0de07f59c2c8f709cb19c",
+      "bytes": 8629
     },
     {
       "path": "port/tools/test_particle_host.py",

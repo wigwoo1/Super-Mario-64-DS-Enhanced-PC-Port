@@ -1022,6 +1022,8 @@ def main():
             ('pc_klepto_profile','daJango_c_classInit',62,0x0211dd38),
             ('pc_tornado_profile','daTor_c_classInit',96,0x02137a6c),
             ('pc_onimasu_profile','daOnms_c_classInit',92,0x021322ac),
+            ('pc_kanban_profile','daObjKanban_c_classInit',85,0x021303dc),
+            ('pc_emm_log_profile','daObjEmmLog_c_classInit',52,0x021124fc),
             ('pc_pokey_head_profile','daSanbo_c_classInit_SANBO',96,0x02137998),
             ('pc_pokey_body_profile','daSanbo_c_classInit_SANBO_BODY',96,0x021379b4),
             ('pc_hs_seesaw_profile','daObjSeesaw_c_classInit_SEESAW',95,0x021373dc),

@@ -120,7 +120,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daBook_c_classInit_SHOOT_BOOK",
                  "daBook_c_classInit_KILLER_BOOK", "daBookGen_c_classInit",
                  "daChair_c_classInit", "daPiano_c_classInit",
-                 "daObjEmmYuka_c_classInit",
+                 "daObjEmmYuka_c_classInit", "daObjEmmLog_c_classInit",
                  "daKuriKing_c_classInit_KURIKING", "daKuriKing_c_classInit_KURIKING_VANISH",
                  "daUdlift_c_classInit_UDLIFT_TERESA", "daUdlift_c_classInit_UDLIFT",
                  "daUdlift_c_classInit_RC_RIFT02", "daObjPathLift_c_classInit", "daObjRcCarpet_c_classInit", "daObjRc_Kaitendai_c_classInit", "daObjWc_Obj07_c_classInit", "daObjKm3_Kaitendai_c_classInit", "daIbl_c_classInit", "daObjCasket_c_classInit",
@@ -154,6 +154,10 @@ QUALIFIED_DEFINITION = re.compile(
     r"(?m)^[ \t]*[^\n;{}]*?"
     r"((?:[A-Za-z_]\w*::)+~?[A-Za-z_]\w*)[ \t]*"
     r"\([^;{}]*\)[ \t\r\n]*(?:const[ \t\r\n]*)?\{")
+
+
+DEFAULT_ROOTS = ("daObjKanban_c_classInit", "func_ov002_020bec9c",
+                 "_ZN10dCcAcPos_c4InitEP8dActor_cRK7Vector35Fix12IiES6_jj") + DEFAULT_ROOTS
 
 
 def source_text(path: pathlib.Path) -> str:
@@ -552,6 +556,10 @@ def main() -> int:
                 if path.name=='daOnms_c.cpp':
                     import onimasu_host
                     transformed=onimasu_host.transform(root,transformed)
+                if path.name=='daObjKanban_c.cpp':
+                    import kanban_host
+                    transformed=kanban_host.transform(root,transformed)
+                    rewrites+=1
                 if path.name=='daTor_c.cpp':
                     import tornado_host
                     transformed=tornado_host.transform(root,transformed)
@@ -814,6 +822,10 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                     import goomboss_host
                     transformed = goomboss_host.transform_actor(transformed)
                     rewrites += 1
+                if path.name == 'd_a_obj_emm_log.cpp':
+                    import emm_log_host
+                    transformed=emm_log_host.transform(root,transformed)
+                    rewrites+=1
                 if path.name == 'daObjEmmYuka_c.cpp':
                     import simple_lift_host
                     transformed=simple_lift_host.transform_emm_yuka(transformed)

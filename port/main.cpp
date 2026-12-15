@@ -8,6 +8,7 @@
 #include "hal/course_replay_clock.h"
 #include "hal/klepto_pillar_gate.h"
 #include "daTor_c.h"
+#include "daOnms_c.h"
 #include "daJango_c.h"
 #include "dFader_c.h"
 #include "dActor_c.h"
@@ -5907,6 +5908,162 @@ static bool replay_corridor_lookahead(bool enabled,unsigned index,double player_
     return true;
 }
 
+// QA-only input pilot. Start on the surveyed east bank and use the live box
+// position to time a jump. No player or actor state is written by this probe.
+static bool replay_onimasu_proximity(Player *player)
+{
+    if (!std::getenv("SM64DS_PC_TEST_ONIMASU_PROXIMITY") ||
+        data_0209f2f8 != 16 || !player || player->mIsNoControl ||
+        player->mIsControlDisabled) return false;
+    static uint64_t approach_at = 0, jump_at = 0;
+    static bool landed = false;
+    const uint64_t tick = ntr::rt_frame();
+    const double px = player->mPosX / 4096.0, pz = player->mPosZ / 4096.0;
+    const bool grounded = player->mMeshClsn.IsOnGround() && !player->mIsAirborne;
+    dActor_c *box = nullptr;
+    double distance = 1e9;
+    for (auto *a = dActor_c::FindWithActorID(309, nullptr); a;
+         a = dActor_c::FindWithActorID(309, a)) {
+        if (a->aliveState != 1) continue;
+        const double d = std::hypot(a->mPosX / 4096.0 - px, a->mPosZ / 4096.0 - pz);
+        if (d < distance) { distance = d; box = a; }
+    }
+    if (!approach_at && replay_course_route_waypoint >= 9 && box && grounded &&
+        px >= 5450 && px <= 5550 && pz >= 20 && pz <= 110 &&
+        player->mHorzSpeed >= 16 * 4096 && distance <= 1250 &&
+        std::abs(int(player->mPosY) - int(box->mPosY)) < 400 * 4096) {
+        approach_at = tick;
+        std::fprintf(stderr, "[native Onimasu proximity] run-up tick=%llu distance=%.1f\n",
+            static_cast<unsigned long long>(tick), distance);
+    }
+    if (!approach_at) return false;
+    if (!jump_at && grounded && (tick >= approach_at + 10 || px < 5380 || pz < -220)) {
+        jump_at = tick;
+        std::fprintf(stderr, "[native Onimasu proximity] jump tick=%llu uid=%u distance=%.1f\n",
+            static_cast<unsigned long long>(tick), unsigned(box->uniqueID), distance);
+    }
+    if (jump_at && tick > jump_at + 12 && grounded && !landed) {
+        const auto *floor = static_cast<const dBgPi *>(player->mMeshClsn.GetFloorResult());
+        const auto *owner = floor && floor->colliderIdx < 24 ? floor->owner : nullptr;
+        std::fprintf(stderr, "[native Onimasu proximity] landed tick=%llu owner=%u pos=%.1f,%.1f\n",
+            static_cast<unsigned long long>(tick), owner ? unsigned(owner->actorID) : 0u, px, pz);
+        landed = true;
+    }
+    // Steer only during early flight. Neutral input after that lets collision
+    // and the original movement code decide the landing.
+    int16_t sx = 0, sy = 0;
+    if (box && !landed && (!jump_at || tick < jump_at + 24)) {
+        const double angle = std::atan2(box->mPosX / 4096.0 - px,
+                                       box->mPosZ / 4096.0 - pz)
+            - GetAngleToCamera(0) * 6.283185307179586 / 65536.0;
+        sx = static_cast<int16_t>(std::sin(angle) * 28000);
+        sy = static_cast<int16_t>(-std::cos(angle) * 28000);
+    }
+    ntr::input_test_controls(true, jump_at && tick < jump_at + 8 ? 2 : 0, sx, sy);
+    return true;
+}
+
+// QA-only grounded attack after the surveyed floor route. The original actor
+// handles hit detection and launch. Keep the pilot on the measured bank.
+static bool replay_onimasu_ground_hit(Player *player)
+{
+    if (!std::getenv("SM64DS_PC_TEST_ONIMASU_GROUND_HIT") ||
+        data_0209f2f8 != 16 || !player || player->mIsNoControl ||
+        player->mIsControlDisabled) return false;
+    if(std::getenv("SM64DS_PC_TEST_ONIMASU_STATIONARY")) {
+        static uint64_t attack_at=0;
+        const uint64_t tick=ntr::rt_frame();
+        dActor_c *target=nullptr;
+        double distance=700;
+        for(auto *a=dActor_c::FindWithActorID(309,nullptr);a;
+            a=dActor_c::FindWithActorID(309,a)) {
+            if(a->aliveState!=1)continue;
+            const double d=std::hypot(double(a->mPosX)-player->mPosX,
+                                      double(a->mPosZ)-player->mPosZ)/4096.0;
+            if(d<distance){distance=d;target=a;}
+        }
+        int16_t sx=0,sy=0;
+        uint16_t buttons=0;
+        if(target && !player->mIsAirborne && player->mMeshClsn.IsOnGround()) {
+            constexpr double unit=6.283185307179586/65536.0;
+            const double bearing=std::atan2(double(target->mPosX)-player->mPosX,
+                                            double(target->mPosZ)-player->mPosZ);
+            const int error=std::abs(int(static_cast<int16_t>(int(bearing/unit)-player->mAngleY)));
+            if(distance<440 && error<5000 && (!attack_at || tick-attack_at>=55))attack_at=tick;
+            if(attack_at && tick-attack_at<8)buttons=1;
+            const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+            if(error>=5000 && px>=4700 && px<=4850 && pz>=-470 && pz<=-400) {
+                const double heading=bearing-GetAngleToCamera(0)*unit;
+                sx=static_cast<int16_t>(std::sin(heading)*14000);
+                sy=static_cast<int16_t>(-std::cos(heading)*14000);
+            }
+        }
+        ntr::input_test_controls(true,buttons,sx,sy);
+        return true;
+    }
+    static uint64_t attack_at=0, jump_at=0;
+    static bool staged=false, running=false, returning=false;
+    const uint64_t tick=ntr::rt_frame();
+    dActor_c *target=nullptr;
+    double distance=2000;
+    for(auto *a=dActor_c::FindWithActorID(309,nullptr);a;
+        a=dActor_c::FindWithActorID(309,a)) {
+        if(a->aliveState!=1)continue;
+        const double d=std::hypot(double(a->mPosX)-player->mPosX,
+                                  double(a->mPosZ)-player->mPosZ)/4096.0;
+        if(d<distance){distance=d;target=a;}
+    }
+    const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+    int16_t sx=0,sy=0;
+    uint16_t buttons=0;
+    constexpr double unit=6.283185307179586/65536.0;
+    const bool grounded=!player->mIsAirborne && player->mMeshClsn.IsOnGround();
+    auto steer=[&](double tx,double tz,int magnitude,double tolerance) {
+        if(std::hypot(tx-px,tz-pz)<=tolerance)return;
+        const double heading=std::atan2(tx-px,tz-pz)-GetAngleToCamera(0)*unit;
+        sx=static_cast<int16_t>(std::sin(heading)*magnitude);
+        sy=static_cast<int16_t>(-std::cos(heading)*magnitude);
+    };
+    // A 400-unit run-up lies on the surveyed ordinary floor. Starting the
+    // jump from rest in O30 only covered 85 units before landing.
+    if(!staged) {
+        if(grounded && std::hypot(px-4750,pz+80)<45)staged=true;
+        else steer(4750,-80,18000,25);
+    }
+    if(staged && !running && !returning && tick>=6505 && tick<6530 && grounded) {
+        running=true;
+        std::fprintf(stderr,"[native Onimasu runup] start tick=%llu pos=%.1f,%.1f\n",
+            static_cast<unsigned long long>(tick),px,pz);
+    }
+    if(running && !returning) {
+        steer(4750,-1200,30000,25);
+        if(!jump_at && grounded && pz<=-365 && pz>=-470 && std::abs(px-4750)<75) {
+            jump_at=tick;
+            std::fprintf(stderr,"[native Onimasu runup] jump tick=%llu pos=%.1f,%.1f\n",
+                static_cast<unsigned long long>(tick),px,pz);
+        }
+        if(jump_at && tick<jump_at+8)buttons=2;
+        if(target && jump_at && !attack_at) {
+        const auto *box=static_cast<const daOnms_c *>(target);
+        const unsigned orient=box->mOrientBits;
+        const bool flat=(((orient & 15)+((orient >> 4)&3)) & 3)==0;
+        const double bearing=std::atan2(double(target->mPosX)-player->mPosX,
+                                         double(target->mPosZ)-player->mPosZ);
+        const int error=std::abs(int(static_cast<int16_t>(int(bearing/unit)-player->mAngleY)));
+        if(flat && distance<300 && error<6000) {
+            attack_at=tick;
+            std::fprintf(stderr,"[native Onimasu runup] attack tick=%llu uid=%u distance=%.1f\n",
+                static_cast<unsigned long long>(tick),unsigned(target->uniqueID),distance);
+        }
+        }
+        if(attack_at && tick-attack_at<8)buttons=1;
+        if((jump_at && (pz<=-1050 || tick>=jump_at+40)) || tick>=6600)returning=true;
+    }
+    if(returning) { buttons=0; sx=sy=0; steer(4750,-80,24000,35); }
+    ntr::input_test_controls(true,buttons,sx,sy);
+    return true;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     if(replay_ccm_ice_interaction(static_cast<Player *>(data_0209f394[0])))return true;
     if(replay_pokey_yoshi(static_cast<Player *>(data_0209f394[0])))return true;
@@ -6744,11 +6901,13 @@ static bool replay_course_route(const char *route_override=nullptr) {
         if (*resume != ',') break;
         ++resume;
     }
+    if (!route_override && replay_onimasu_proximity(static_cast<Player *>(data_0209f394[0])))return true;
     const char *segment=route;
     for(unsigned i=0;i<waypoint && segment;++i) {
         const char *next=std::strchr(segment,',');segment=next?next+1:nullptr;
     }
     if(!segment) {
+        if(!route_override && replay_onimasu_ground_hit(static_cast<Player *>(data_0209f394[0])))return true;
         if(replay_bay_switch_star(static_cast<Player *>(data_0209f394[0])))return true;
         replay_course_route_complete=true;
         if(replay_fortress_island_exit && data_0209f2f8==7 && !fortress_east_walkway) {
