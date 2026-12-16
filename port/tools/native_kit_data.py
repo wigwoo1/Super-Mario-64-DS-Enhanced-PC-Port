@@ -30,6 +30,14 @@ ROM_ACTOR_SOURCES = (
     ('src/actors/daObjKanban_c.cpp', 'kanban_host', 'transform'),
     ('src/game/actors/d_a_obj_emm_log.cpp', 'emm_log_host', 'transform'),
     ('src/actors/daChoropu_c.cpp', 'monty_mole_host', 'transform'),
+    ('src/actors/daBasabasa_c.cpp', 'swoop_host', 'transform'),
+    ('src/actors/daBtfly_c.cpp', 'butterfly_host', 'transform'),
+    ('src/actors/daObjDpBrock_c.cpp', 'pyramid_step_host', 'transform'),
+    ('src/actors/daObjBkKillerdai_c.cpp', 'bullet_bill_host', 'launcher'),
+    ('src/game/actors/d_a_klr.cpp', 'bullet_bill_host', 'bill'),
+    ('src/game/actors/d_a_mc_flag.cpp', 'castle_flag_host', 'transform'),
+    ('src/game/actors/d_a_obj_rc_hane.cpp', 'rainbow_wing_host', 'transform'),
+    ('src/actors/daObjFl_UkiKi_c.cpp', 'simple_lift_host', 'transform_lll_bobbing_platform'),
 )
 DATA_SOURCES |= frozenset('build/port/pc-boot-src/' + rel
                           for rel, _, _ in ROM_ACTOR_SOURCES)
@@ -103,7 +111,14 @@ def generate(root):
         text = re.sub(r'\A//cpp[^\n]*\n', '', text)
         transformed, _ = hostgen.transform(text)
         transform = getattr(import_module(module), function)
-        transformed, _ = boot_closure.add_free_function_aliases(transform(root, transformed))
+        if module == 'bullet_bill_host':
+            transformed = transform(transformed, function == 'launcher')
+        elif module in {'swoop_host', 'butterfly_host', 'pyramid_step_host',
+                        'castle_flag_host', 'rainbow_wing_host'}:
+            transformed = transform(transformed)
+        else:
+            transformed = transform(root, transformed)
+        transformed, _ = boot_closure.add_free_function_aliases(transformed)
         path = directory / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f'// Generated from {relative}; do not edit.\n'

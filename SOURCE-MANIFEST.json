@@ -10270,8 +10270,8 @@
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "2ca71bd5429486d5dde38859ba58840a0602693bf9321a9ca078c9512aeaea7a",
-      "bytes": 5931
+      "sha256": "2982a72ea3a57d370e9804ad4753baa19410c25dad7d25eaecf26d610c3fc781",
+      "bytes": 6878
     },
     {
       "path": "port/tools/native_save_hooks.py",
