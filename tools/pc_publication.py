@@ -67,7 +67,7 @@ def stage(destination):
             text = PRIVATE_PATH.sub('<USER_HOME>', text)
             data = text.encode('utf-8')
         if relative == '.gitignore':
-            data += b'\n# Local reconstruction and release staging\n.native-kit/\nPlay.cmd\n*.obj\n*.lib\n*.exe\n*.pdb\n*.log\n'
+            data += b'\n# Local reconstruction and release staging\n.native-kit/\n.local-rom-path.txt\nlaunch-game.ps1\nPlay.cmd\nPlayWithAudio.cmd\n*.obj\n*.lib\n*.exe\n*.pdb\n*.log\n'
         data = data.replace(b'\r\r\n', b'\n').replace(b'\r\n', b'\n').replace(b'\r', b'\n')
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)

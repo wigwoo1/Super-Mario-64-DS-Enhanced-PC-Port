@@ -2,12 +2,15 @@
 """Verify the muted Moneybags re-entry/Yoshi five-coin runtime evidence."""
 
 import argparse
+import bisect
 import csv
 import json
+import itertools
 import re
 import sys
 from pathlib import Path
 
+CHARACTER_YOSHI = "3"  # Original character ID in d_a_pg_mthr.cpp.
 
 def read_csv(path: Path):
     with path.open(newline="", encoding="utf-8-sig") as stream:
@@ -45,6 +48,41 @@ def verify(case: Path) -> None:
     require(second is not None, "the re-entered Moneybags did not have a new actor ID")
     require(int(second["tick"]) > int(reset.group(1)),
             "second Moneybags interaction occurred before course re-entry")
+    # This fixed input replay approaches the same authored Moneybags position
+    # on both visits. Check its swallow state as well as its new actor ID.
+    for field in ("x", "y", "z", "state", "phase", "amount", "timer"):
+        require(egg_events[0][field] == second[field],
+                f"re-entered Moneybags differed at swallow in {field}")
+    spawns = {row["uid"]: row for row in interactions if row["event"] == "spawn"}
+    require(first_uid in spawns and second["uid"] in spawns,
+            "native initialization was not recorded for both Moneybags")
+    initial_spawn, reset_spawn = spawns[first_uid], spawns[second["uid"]]
+    require(int(initial_spawn["tick"]) < int(egg_events[0]["tick"]),
+            "first Moneybags was not initialized before its swallow")
+    require(int(egg_events[0]["tick"]) < int(reset_spawn["tick"]) < int(second["tick"]),
+            "re-entered Moneybags was not initialized during the second visit")
+    for field in ("x", "y", "z", "state", "phase", "amount", "timer"):
+        require(initial_spawn[field] == reset_spawn[field],
+                f"Moneybags did not reset its initial {field}")
+
+    player_rows = read_csv(case / "state.csv")
+    levels = [(level, list(rows)) for level, rows in
+              itertools.groupby(player_rows, key=lambda row: row["level"])]
+    first_tick = int(egg_events[0]["tick"])
+    second_tick = int(second["tick"])
+    between = [level for level, rows in levels
+               if int(rows[-1]["tick"]) > first_tick
+               and int(rows[0]["tick"]) < second_tick]
+    require(between == ["19", "2", "5", "19"],
+            f"expected Snowman's Land, castle grounds, castle, Snowman's Land; got {between}")
+    sample_ticks = [int(row["tick"]) for row in player_rows]
+    for tick in (first_tick, second_tick):
+        index = bisect.bisect_right(sample_ticks, tick) - 1
+        require(index >= 0 and tick - sample_ticks[index] <= 5,
+                f"no nearby player sample for swallow at tick {tick}")
+        row = player_rows[index]
+        require(row["level"] == "19" and row["player_character"] == CHARACTER_YOSHI,
+                f"swallow at tick {tick} did not occur with Yoshi in Snowman's Land")
 
     actors = read_csv(case / "rewards.csv")
     egg_rows = [row for row in actors
@@ -65,6 +103,21 @@ def verify(case: Path) -> None:
     require(len(spawned_ids) == 5,
             f"expected five reward coin actors at tick {payout_tick}, found {len(spawned_ids)}")
 
+    # A coincident unrelated coin must not satisfy the payout check. The
+    # original SpawnCoins creates all five at the egg's horizontal position.
+    first_coins = {}
+    for row in actors:
+        if row["id"] in spawned_ids:
+            first_coins.setdefault(row["id"], row)
+    require(len(first_coins) == 5, "reward coin identities are incomplete")
+    require(all(row["tick"] == str(payout_tick)
+                and row["x"] == payout["x"] and row["z"] == payout["z"]
+                and row["course_coins"] == payout["course_coins"]
+                for row in first_coins.values()),
+            "reward coins did not originate together at the payout egg")
+    require(len({row["y"] for row in first_coins.values()}) == 1,
+            "reward coins did not share a spawn height")
+
     coins_by_id = {uid: [] for uid in spawned_ids}
     for row in actors:
         if row["id"] in spawned_ids and int(row["tick"]) >= payout_tick:
@@ -81,7 +134,6 @@ def verify(case: Path) -> None:
             f"coin counter did not advance once per reward coin: {sorted(final_counts)}")
 
     last_pickup_tick = max(int(rows[-1]["tick"]) for rows in coins_by_id.values())
-    player_rows = read_csv(case / "state.csv")
     recovered = [row for row in player_rows
                  if int(row["tick"]) > last_pickup_tick and row["script_active"] == "0"]
     require(len(recovered) >= 20,

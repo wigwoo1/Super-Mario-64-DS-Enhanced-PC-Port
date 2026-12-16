@@ -27,8 +27,19 @@ def transform(text):
     pc_render_probe::Scope probe(this, false, mIsFlying == 1 ?
         static_cast<void *>(&mModelAnim1.mat4x3) : static_cast<void *>(&mModelAnim2.mat4x3));""")
     anchor='    mCurrentState = state;'
+    collision='    flags = mdCcAc_c.hitFlags;'
+    replace(collision, collision+'''
+    if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_PC_TEST_SWOOP_STOMP"))
+        std::fprintf(stderr,"[swoop collision native] uid=%u owner=%u flags=%x cc=%x push_y=%d enemy_y=%d player_y=%d vel_y=%d airborne=%d actor=%x\\n",
+            unsigned(uniqueID),unsigned(mdCcAc_c.otherOwner),unsigned(flags),unsigned(mdCcAc_c.flags),
+            int(mdCcAc_c.pushback.y),int(mPosY),int(p->mPosY),int(p->mVertSpeed),int(p->mIsAirborne),unsigned(p->actorID));''')
+    stomp='    if (JumpedOnByPlayer(mdCcAc_c, *p) != 0) {'
+    replace(stomp, stomp+'''
+        if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_PC_TEST_SWOOP_STOMP"))
+            std::fprintf(stderr,"[swoop stomp native] uid=%u\\n",unsigned(uniqueID));''')
     replace(anchor,anchor+"""
-    if (std::getenv("SM64DS_PC_TEST_SWOOP_FIXTURE"))
+    if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        (std::getenv("SM64DS_PC_TEST_SWOOP_FIXTURE") || std::getenv("SM64DS_PC_SWOOP_TRACE")))
         std::fprintf(stderr,"[swoop state] uid=%u state=%s pos=%d,%d,%d\\n",
             unsigned(uniqueID), state==&data_ov065_0211d700 ? "perch" :
             state==&data_ov065_0211d710 ? "drop" :

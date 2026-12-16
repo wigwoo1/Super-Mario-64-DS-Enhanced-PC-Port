@@ -25,6 +25,49 @@ def run(args, cwd=ROOT):
     subprocess.run([str(x) for x in args], cwd=cwd, check=True)
 
 
+def write_launchers(root, rom):
+    """Keep the machine-specific ROM location in a local file, outside the launchers."""
+    (root / '.local-rom-path.txt').write_text(str(rom) + '\n', encoding='utf-8')
+    # PowerShell reads the UTF-8 path losslessly, including on Windows systems
+    # whose command prompt uses a legacy code page.
+    launcher = r"""param([string]$RomPath, [switch]$Audio)
+$ErrorActionPreference = 'Stop'
+try {
+    if (-not $RomPath) {
+        $file = Join-Path $PSScriptRoot '.local-rom-path.txt'
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            $RomPath = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8).TrimEnd([char]13, [char]10)
+        }
+    }
+    if (-not $RomPath -or -not (Test-Path -LiteralPath $RomPath -PathType Leaf)) {
+        [Console]::Error.WriteLine('ROM not found. Drag your ROM onto this launcher or rebuild with its current path.')
+        exit 1
+    }
+    $RomPath = (Resolve-Path -LiteralPath $RomPath).Path
+    $env:SM64DS_ASSET_ROOT = $PSScriptRoot
+    if ($Audio) { $env:SM64DS_PC_NATIVE_AUDIO = '1' }
+    Push-Location -LiteralPath $PSScriptRoot
+    try {
+        & (Join-Path $PSScriptRoot 'build/port/sm64ds_pc.exe') $RomPath
+        $result = $LASTEXITCODE
+    } finally {
+        Pop-Location
+    }
+    exit $result
+} catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 1
+}
+"""
+    (root / 'launch-game.ps1').write_text(launcher, encoding='utf-8')
+    for name, audio in (('Play.cmd', False), ('PlayWithAudio.cmd', True)):
+        script = ('@echo off\nsetlocal DisableDelayedExpansion\n'
+                  'powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass '
+                  '-File "%~dp0launch-game.ps1" -RomPath "%~1"' +
+                  (' -Audio' if audio else '') + '\nexit /b %errorlevel%\n')
+        (root / name).write_text(script, encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rom', type=pathlib.Path)
@@ -106,8 +149,7 @@ def main():
     response.write_text('\n'.join(subprocess.list2cmdline([arg]) for arg in link_args) + '\n')
     run(['link', '/nologo', '@' + str(response), '/out:' + str(build / 'sm64ds_pc.exe'),
          '/subsystem:console', '/OPT:REF', '/version:0.0', '/MAP:' + str(build / 'sm64ds_pc.map')])
-    (ROOT / 'Play.cmd').write_text('@echo off\nsetlocal\ncd /d "%~dp0"\nset "SM64DS_ASSET_ROOT=%~dp0"\n"%~dp0build\\port\\sm64ds_pc.exe" "' + str(rom) + '"\n')
-    (ROOT / 'PlayWithAudio.cmd').write_text('@echo off\nsetlocal\ncd /d "%~dp0"\nset "SM64DS_ASSET_ROOT=%~dp0"\nset "SM64DS_PC_NATIVE_AUDIO=1"\n"%~dp0build\\port\\sm64ds_pc.exe" "' + str(rom) + '"\n')
+    write_launchers(ROOT, rom)
     print('Native game assembled locally. Use Play.cmd, or PlayWithAudio.cmd for experimental audio. This is an unfinished development preview.')
 
 

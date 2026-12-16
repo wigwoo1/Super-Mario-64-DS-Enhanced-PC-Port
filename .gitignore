@@ -121,7 +121,10 @@ Thumbs.db
 desktop.ini
 # Local reconstruction and release staging
 .native-kit/
+.local-rom-path.txt
+launch-game.ps1
 Play.cmd
+PlayWithAudio.cmd
 *.obj
 *.lib
 *.exe

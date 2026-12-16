@@ -45,6 +45,9 @@ static void pc_moneybags_trace(daGmch_c *a, const char *event) {
                              ('void daGmch_c::SpawnCoinsAndDie()', 'coins'),
                              ('void daGmch_c::OnTurnIntoEgg(Player &player)', 'egg')):
         replace(signature + '\n{', signature + '\n{\n    pc_moneybags_trace(this, "' + event + '");')
+    replace('    mMatrix = IDENTITY_MATRIX4X3;\n    UpdateDrawMatrices();\n    return 1;',
+            '    mMatrix = IDENTITY_MATRIX4X3;\n    UpdateDrawMatrices();\n'
+            '    pc_moneybags_trace(this, "spawn");\n    return 1;')
     for n in range(9):
         old = f'{{ {"(StatePmf)" if n == 1 else ""}&daGmch_c::EnterState{n}, &daGmch_c::UpdateState{n} }}'
         replace(old, f'{{ pc_moneybags_enter_{n}, pc_moneybags_update_{n} }}')

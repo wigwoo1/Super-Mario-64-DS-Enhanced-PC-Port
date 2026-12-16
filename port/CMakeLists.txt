@@ -15,6 +15,12 @@ add_test(NAME smoke_klepto_pillar_gate COMMAND smoke_klepto_pillar_gate)
 add_executable(smoke_ironball_encounter tests/smoke_ironball_encounter.cpp)
 add_test(NAME smoke_ironball_encounter COMMAND smoke_ironball_encounter)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_test(NAME smoke_pc_launchers
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../tools/test_pc_launchers.py")
+add_test(NAME smoke_moneybags_replay_checker
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_replay_checker.py")
+add_test(NAME smoke_swoop_stomp_checker
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_swoop_stomp_checker.py")
 add_test(NAME smoke_onimasu_adapter
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_onimasu_host.py" -v)
 add_test(NAME smoke_monty_mole_adapter

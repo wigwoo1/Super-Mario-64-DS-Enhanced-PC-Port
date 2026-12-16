@@ -13,6 +13,10 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 
 namespace ntr {
 namespace {
@@ -118,7 +122,16 @@ bool fs_mount_rom(const char *rom_path, bool build_path_index) {
     trace("previous mount cleared");
 
     trace("opening ROM file");
+    // Explicit launcher paths are UTF-8. Open through the wide Windows API
+    // so the ROM may live in a folder containing non-ASCII characters.
+#ifdef _WIN32
+    wchar_t wide_path[MAX_PATH * 3] = {};
+    const int converted = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+        rom_path, -1, wide_path, static_cast<int>(sizeof(wide_path) / sizeof(wide_path[0])));
+    std::FILE *f = converted ? _wfopen(wide_path, L"rb") : std::fopen(rom_path, "rb");
+#else
     std::FILE *f = std::fopen(rom_path, "rb");
+#endif
     if (!f) return false;
     std::fseek(f, 0, SEEK_END);
     const long size = std::ftell(f);

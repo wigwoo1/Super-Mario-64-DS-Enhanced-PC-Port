@@ -10,8 +10,8 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "7d3174d99bf39e65879842d230423520425f0a1de427471a90cb7cd5fb6d65dd",
-      "bytes": 2679
+      "sha256": "4b8d64909f8fb0ed1af56132a8350ba755b2f9fb2bea58e836ece79ab9eba39f",
+      "bytes": 2733
     },
     {
       "path": "attribution.json",
@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "3e482f842dfc3e4d23b2b08c0b8f68177670f56e6bbf20816e43ed8c35d0c2bb",
-      "bytes": 102833
+      "sha256": "61e283df87b99f0d19cbf5dcdc1801d20496ff60a6e4765716b557adca6118bf",
+      "bytes": 103255
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -8475,8 +8475,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "4a4bd72318141c9b59987cb34043f68e3e5c9a9966f418eb6694c0aef8903038",
-      "bytes": 1191634
+      "sha256": "54bfe0b7f2c941184affcd1cd45c142d34dd98ed6f9f1710f449c646a23d6684",
+      "bytes": 1196033
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8490,8 +8490,8 @@
     },
     {
       "path": "port/ntr/fs.cpp",
-      "sha256": "b31213c128dead253b997d95b2b423df5cfadeb761ff2dcc8281341c7289d253",
-      "bytes": 14810
+      "sha256": "e093732d487735c5b904ad519ca2c714a8a757acc3b62da486cd0a90116f8398",
+      "bytes": 15355
     },
     {
       "path": "port/ntr/fsr_bridge.cpp",
@@ -9750,8 +9750,8 @@
     },
     {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
-      "sha256": "74b7e872dd86db17ffcb953b6953024ecbf519d7c23c505cafcbbadcf1e0af25",
-      "bytes": 6077
+      "sha256": "fbcc26e2f692c8606b3cb2e4775359cdb16f6a5a48a1e2078a8c5081e7f0d510",
+      "bytes": 9122
     },
     {
       "path": "port/tools/check_native_actor_data.py",
@@ -9902,6 +9902,11 @@
       "path": "port/tools/check_star_selection_replay.py",
       "sha256": "271dea1120492d0b068f21274854e85a17935623381f272478393335fc87e9b8",
       "bytes": 1535
+    },
+    {
+      "path": "port/tools/check_swoop_stomp_replay.py",
+      "sha256": "4b0c927db0b9f2ed614f931d38ea1116eb0dc39437b09c8fdf83fcda2911e9c0",
+      "bytes": 1919
     },
     {
       "path": "port/tools/check_texture_consumers.py",
@@ -10250,8 +10255,8 @@
     },
     {
       "path": "port/tools/moneybags_host.py",
-      "sha256": "6ac9a2d62cd7730a1965aeb9b801bd351d99af81603c824587b1260ea1a679ce",
-      "bytes": 4555
+      "sha256": "e67112ef19ba0b4d6f41bc8654f96cf803e184c94120b5d176a2f0ed8a891e6b",
+      "bytes": 4792
     },
     {
       "path": "port/tools/monty_mole_host.py",
@@ -10505,8 +10510,8 @@
     },
     {
       "path": "port/tools/swoop_host.py",
-      "sha256": "315d387d4ca6158a663034e73c1e65c1003bd674332db4dde5c3bf8f1f71216e",
-      "bytes": 1916
+      "sha256": "067f9b8809a370fd9527f3d70508d55cadb2c166a2620204f9e47f355730aeed",
+      "bytes": 2850
     },
     {
       "path": "port/tools/test_battlefield_platform_host.py",
@@ -10554,6 +10559,11 @@
       "bytes": 1541
     },
     {
+      "path": "port/tools/test_moneybags_replay_checker.py",
+      "sha256": "b2bfff1b82ffaf4dbe847e11a660162a1bfb572bd86d841f3fe15ae131635d7e",
+      "bytes": 4890
+    },
+    {
       "path": "port/tools/test_monty_mole_host.py",
       "sha256": "aa6fb6bd736507e43199f7b4979a50c7868b7d232d86f76564db430f774c8a51",
       "bytes": 2579
@@ -10572,6 +10582,11 @@
       "path": "port/tools/test_rabbit_host.py",
       "sha256": "f1a1a6937b5e000624b09c5ec1c5cfecff3caad0fd7e221fc4f8204aebafd725",
       "bytes": 1617
+    },
+    {
+      "path": "port/tools/test_swoop_stomp_checker.py",
+      "sha256": "c32839af2545f2a91ec444a4e7db4d4996226f55bc03a11e28b67e44e7dbf675",
+      "bytes": 1312
     },
     {
       "path": "port/tools/test_tornado_host.py",
@@ -28270,8 +28285,8 @@
     },
     {
       "path": "tools/assemble_pc_build.py",
-      "sha256": "4b79ce89d693a4f2707f7f89cf40744863aad5c9ff9b4deff934ebb767bc54b5",
-      "bytes": 6310
+      "sha256": "21c107f4008525baf91e08e2abb4bde860b2c39d8bd31d03ca61c4270e6aa459",
+      "bytes": 7847
     },
     {
       "path": "tools/asset_catalog.py",
@@ -28780,8 +28795,8 @@
     },
     {
       "path": "tools/pc_publication.py",
-      "sha256": "07bd646cbbb7d039fb2263bcee3bbe9750fefa53e634f9c20381ecfdfb3aebcc",
-      "bytes": 4943
+      "sha256": "f343c22cdd70dc7ab4d72912e57b04daf7b82c3678f68c7b9e9d4a376da54ac6",
+      "bytes": 5000
     },
     {
       "path": "tools/permuter/batch.py",
@@ -29347,6 +29362,11 @@
       "path": "tools/test_opnew_sizes.py",
       "sha256": "d705ab807ab836e836cff80356a3d44014aa9d8cffaf87ad73584be91e2ed0f3",
       "bytes": 12383
+    },
+    {
+      "path": "tools/test_pc_launchers.py",
+      "sha256": "9044ad219c407f95e3140d10abb516a236b82feb39401c7115ceb4892db9e287",
+      "bytes": 1485
     },
     {
       "path": "tools/test_pgate.py",

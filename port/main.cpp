@@ -98,6 +98,8 @@ extern "C" unsigned char data_ov066_0211ae04;
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <shellapi.h>
+#pragma comment(lib, "shell32.lib")
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -6067,6 +6069,7 @@ static bool replay_onimasu_ground_hit(Player *player)
 extern "C" unsigned pc_btf_reward_id;
 static uint64_t lll_bob_ride_start=0;
 static uint64_t lll_bob_bank_start=0;
+static unsigned pc_qa_swoop_uid=0;
 static bool replay_course_route(const char *route_override=nullptr) {
     // Private QA: stage on surveyed solid ground, then use ordinary inputs
     // to jump toward the live platform. Never enabled in normal gameplay.
@@ -6155,6 +6158,61 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const int level=data_0209f2f8;
         const auto tick=ntr::rt_frame();
         const char *state=player?pc_player_state_name(player):"none";
+        // Isolated fixture only: steer and jump using normal controller input.
+        if(level==13 && pc_qa_swoop_uid && std::getenv("SM64DS_PC_TEST_SWOOP_STOMP")) {
+            static uint64_t held_until=0, retry_at=0;
+            auto *target=dActor_c::FindWithID(pc_qa_swoop_uid);
+            if(player && target && target->aliveState==1 && !player->mIsNoControl) {
+                const double dx=double(target->mPosX)-player->mPosX;
+                const double dz=double(target->mPosZ)-player->mPosZ;
+                const double distance=std::hypot(dx,dz)/4096.0;
+                if(!player->mIsAirborne && tick>=retry_at && distance<240 &&
+                   std::abs(target->mPosY-player->mPosY)<300*4096) {
+                    held_until=tick+12;retry_at=tick+65;
+                    std::fprintf(stderr,"[swoop stomp QA] jump tick=%llu distance=%.1f\n",
+                        static_cast<unsigned long long>(tick),distance);
+                }
+                const double bearing=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                const int strength=distance<55 ? 0 : 18000;
+                ntr::input_test_controls(true,tick<held_until?2:0,
+                    static_cast<int16_t>(std::sin(bearing)*strength),
+                    static_cast<int16_t>(-std::cos(bearing)*strength));
+                return true;
+            }
+            if(target && target->aliveState!=1) {
+                static bool logged=false;
+                if(!logged) { logged=true;std::fprintf(stderr,"[swoop stomp QA] target inactive tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(tick),pc_qa_swoop_uid); }
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+        }
+        // Read-only QA: capture the actual ground result near the HMC pit.
+        if(level==13 && player && std::getenv("SM64DS_PC_TEST_HMC_HURT_TRACE") &&
+           std::abs(player->mPosX-2150*4096)<100*4096 &&
+           player->mPosZ<-5350*4096 && player->mPosZ>-5700*4096 && tick%5==0) {
+            const auto *floor=static_cast<const dBgPi *>(player->mMeshClsn.GetFloorResult());
+            std::fprintf(stderr,"[hmc floor QA] tick=%llu pos=%d,%d,%d ground=%d surface=%d floor_valid=%d triangle=%u health=%d state=%s\n",
+                static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,
+                player->mGroundY,player->mSurfaceType,floor ? floor->IsValid() : 0,
+                floor ? unsigned(floor->triangleID) : 0,player->GetHealth(),state);
+        }
+        // Read-only QA: identify nearby actors on the first hurt in HMC.
+        if (level==13 && player && std::getenv("SM64DS_PC_TEST_HMC_HURT_TRACE")) {
+            static bool was_hurt=false;
+            const bool hurt=!std::strcmp(state,"St_Hurt_Main");
+            if(hurt && !was_hurt) {
+                std::fprintf(stderr,"[hmc hurt QA] tick=%llu pos=%d,%d,%d damage=%u health=%d\n",
+                    static_cast<unsigned long long>(tick),player->mPosX,player->mPosY,player->mPosZ,
+                    unsigned(player->mHurtDamage),player->GetHealth());
+                for(auto *a=dActor_c::Next(nullptr);a;a=dActor_c::Next(a)) {
+                    if(a==player || a->aliveState!=1 || std::abs(a->mPosY-player->mPosY)>300*4096)continue;
+                    const double dist=std::hypot(double(a->mPosX)-player->mPosX,double(a->mPosZ)-player->mPosZ)/4096;
+                    if(dist<550)std::fprintf(stderr,"[hmc hurt QA] nearby id=%u uid=%u distance=%.1f pos=%d,%d,%d\n",
+                        unsigned(a->actorID),unsigned(a->uniqueID),dist,a->mPosX,a->mPosY,a->mPosZ);
+                }
+            }
+            was_hurt=hurt;
+        }
         if(player && player->aliveState==1 && level==17 && std::getenv("SM64DS_PC_TEST_PYRAMID_SUMMIT_ROUTE") && tick>=9000) {
             const bool eyerok_approach=std::getenv("SM64DS_PC_TEST_EYEROK_APPROACH") && tick>=10000;
             static uint64_t cage_jump_at=0;
@@ -13001,8 +13059,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
            (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main") ||
             !std::strcmp(state,"St_HoldLight_Main"))) {
             bool close=false;
-            for(unsigned kind:{200u,201u,202u})
+            for(unsigned kind:{200u,201u,202u,255u,310u})
                 for(auto *a=dActor_c::FindWithActorID(kind,nullptr);a;a=dActor_c::FindWithActorID(kind,a)) {
+                    if((kind==255 || kind==310) && level!=13)continue; // HMC Scuttlebug avoidance, QA only.
                     if(a->aliveState==1 && std::abs(a->mPosY-player->mPosY)<200*4096 &&
                        std::hypot(double(a->mPosX)-player->mPosX,double(a->mPosZ)-player->mPosZ)<360*4096.0)close=true;
                 }
@@ -18378,6 +18437,7 @@ static void trace_actor_census(uint64_t frame)
             pos.x=player->mPosX+100*4096;pos.y=player->mPosY+400*4096;pos.z=player->mPosZ;
             swoop_spawned=true;
             auto *actor=dActor_c::Spawn(237,0xffff,pos,nullptr,player->mAreaId,-1);
+            pc_qa_swoop_uid=actor ? unsigned(actor->uniqueID) : 0;
             std::fprintf(stderr,"[swoop fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
         }
     }
@@ -19726,8 +19786,17 @@ static bool find_rom_path(int argc, char **argv, char *rom_path,
 {
     if (!rom_path || capacity == 0) return false;
     rom_path[0] = '\0';
-    if (argc > 1 && argv[1] && argv[1][0])
-        return copy_path(rom_path, capacity, argv[1]);
+    if (argc > 1 && argv[1] && argv[1][0]) {
+        // The narrow CRT argv loses characters outside the Windows code page.
+        int count = 0;
+        wchar_t **wide = CommandLineToArgvW(GetCommandLineW(), &count);
+        if (!wide) return false;
+        const int written = count > 1 ? WideCharToMultiByte(CP_UTF8,
+            WC_ERR_INVALID_CHARS, wide[1], -1, rom_path,
+            static_cast<int>(capacity), nullptr, nullptr) : 0;
+        LocalFree(wide);
+        return written > 0;
+    }
     const char *environment_path = std::getenv("SM64DS_ROM");
     if (environment_path && environment_path[0])
         return copy_path(rom_path, capacity, environment_path);
@@ -19772,7 +19841,7 @@ int main(int argc, char **argv)
     SetUnhandledExceptionFilter(report_unhandled_exception);
     trace("process start");
     trace("host MMIO initialized");
-    char rom_path[MAX_PATH] = {};
+    char rom_path[MAX_PATH * 3] = {};
     const bool has_rom_path = find_rom_path(argc, argv, rom_path,
                                              sizeof(rom_path));
     trace("ROM path lookup: completed");
