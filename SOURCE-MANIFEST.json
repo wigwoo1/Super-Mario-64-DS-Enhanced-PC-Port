@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "61dc31fa5184953a39a7c3a8e64c8b32b2fe31865dfb887ec87be78183e73242",
-      "bytes": 102239
+      "sha256": "3e482f842dfc3e4d23b2b08c0b8f68177670f56e6bbf20816e43ed8c35d0c2bb",
+      "bytes": 102833
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "c66b8a7bf5dbe968c8552751fdd3b68f38f7e7294b135738c66489762e826789",
-      "bytes": 92201
+      "sha256": "1e2249f1550460d71e23552304cb79f9fd18bbcb9c9ddd197853e4bda00ad8f8",
+      "bytes": 94041
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8475,8 +8475,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "177c535f12ada857cce62e6202197e8c057729f2b7399bfcc60682c8062ca52c",
-      "bytes": 1178608
+      "sha256": "4a4bd72318141c9b59987cb34043f68e3e5c9a9966f418eb6694c0aef8903038",
+      "bytes": 1191634
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9540,8 +9540,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "801c88184e4b036cf6cad6aa8973e90875732025204d14cb2bf3b9e72aed8375",
-      "bytes": 88897
+      "sha256": "337acff2882ff3989f58fc68ba2cf43bea884dc69b1b69419336a9aae92d3229",
+      "bytes": 90585
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9554,9 +9554,19 @@
       "bytes": 6455
     },
     {
+      "path": "port/tools/bullet_bill_host.py",
+      "sha256": "740f92d0d390dc1e660e364673948b86666f0899d47f373ada2b2bfddc97a15e",
+      "bytes": 4184
+    },
+    {
       "path": "port/tools/bully_host.py",
       "sha256": "d2a2c54b6b0c8b480919c3879158ff749d5b7dc397b420ed19b3b559e0ccbf9f",
       "bytes": 8535
+    },
+    {
+      "path": "port/tools/butterfly_host.py",
+      "sha256": "74ec7e583bf940e4923f8a8bfd89de8f7acdabfaa27288e08f34ce8f2403e0f1",
+      "bytes": 4241
     },
     {
       "path": "port/tools/camera_host.py",
@@ -9577,6 +9587,11 @@
       "path": "port/tools/casket_host.py",
       "sha256": "0760107f54881159fc50616c28d936858aebe8b19952db5169bfc1f20b75c97d",
       "bytes": 2771
+    },
+    {
+      "path": "port/tools/castle_flag_host.py",
+      "sha256": "8ec5f5556dc0689bde15bd6ad230524164e0ed882153ac3b28fac5ff9c2b0cc0",
+      "bytes": 1923
     },
     {
       "path": "port/tools/check_bombking_native_data.py",
@@ -9697,6 +9712,16 @@
       "path": "port/tools/check_large_goomba_blue_replay.py",
       "sha256": "9215d5bb4043c4fc4f33889ab768b3d224c4fbf54f5f5a7c4130cd3c96576b11",
       "bytes": 4392
+    },
+    {
+      "path": "port/tools/check_lll_bob_platform_replay.py",
+      "sha256": "7db95fd29a418760c65e022c5a7ba31439f5804e70a228c7e84bc042413ebf04",
+      "bytes": 2053
+    },
+    {
+      "path": "port/tools/check_lll_bob_ride_replay.py",
+      "sha256": "bfe8fac7dbbf20b788777ab0d5af8eb4c11cf74b85d852635b53e5eb325894ea",
+      "bytes": 1404
     },
     {
       "path": "port/tools/check_metalnet_star_gate_replay.py",
@@ -9832,6 +9857,11 @@
       "path": "port/tools/check_power_star_replay.py",
       "sha256": "4b4a8e744075d9a81efcc965f7e342684f830af18f1d66d24da8e5851affcdbe",
       "bytes": 4755
+    },
+    {
+      "path": "port/tools/check_pyramid_step_replay.py",
+      "sha256": "fc7aff7aaeeb666a13f571673f54d038eaa1ec5cbe34c46b055c9fe201ebf0ae",
+      "bytes": 1402
     },
     {
       "path": "port/tools/check_rabbit_capture.py",
@@ -10359,6 +10389,11 @@
       "bytes": 3121
     },
     {
+      "path": "port/tools/pyramid_step_host.py",
+      "sha256": "dd347842401ea8fd44228a1700b68dfd0e5282a5b3779a1141d217f8f8dbb87e",
+      "bytes": 1898
+    },
+    {
       "path": "port/tools/rabbit_host.py",
       "sha256": "8777d0971b22107c2fe4b53417bb3bc2024c0a034e2af927dc766642c5f170e5",
       "bytes": 4955
@@ -10382,6 +10417,11 @@
       "path": "port/tools/rainbow_swing_host.py",
       "sha256": "b4663093f705e9214dff848f7100a44d047edf64267a938d6bbf45f5697941f3",
       "bytes": 1772
+    },
+    {
+      "path": "port/tools/rainbow_wing_host.py",
+      "sha256": "a0266e7dc49f1128656b498cdfde6f98aa1b5287a2aacfaab86cbb98909ac25b",
+      "bytes": 1756
     },
     {
       "path": "port/tools/rec_room_touch_fixture.py",
@@ -10435,8 +10475,8 @@
     },
     {
       "path": "port/tools/simple_lift_host.py",
-      "sha256": "106f65281cb7d3c27f3e801054545883395500c2b8e5eaa43f53730477f8cb25",
-      "bytes": 53956
+      "sha256": "f6d2fae8fc22335992bc48a53829f97975c80e4e5599aa86dbb61d46b0b7d60f",
+      "bytes": 55628
     },
     {
       "path": "port/tools/skeeter_host.py",
@@ -10462,6 +10502,11 @@
       "path": "port/tools/star_select_host.py",
       "sha256": "89587a9a850a402d2d15809fa17895a4fda4276d01809bb2e050cf26f15c2808",
       "bytes": 6298
+    },
+    {
+      "path": "port/tools/swoop_host.py",
+      "sha256": "315d387d4ca6158a663034e73c1e65c1003bd674332db4dde5c3bf8f1f71216e",
+      "bytes": 1916
     },
     {
       "path": "port/tools/test_battlefield_platform_host.py",

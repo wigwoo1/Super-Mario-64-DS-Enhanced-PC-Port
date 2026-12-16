@@ -55,7 +55,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daObjEwbIce_c_classInit_EWB_ICE_C", "_ZN13daObjEwbIce_cD1Ev",
                  "daKing_Donketu_c_classInit", "daPgDfdr_c_classInit",
                  "daSnmBth_c_classInit", "_ZN6Player8BlowAwayEs",
-                 "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit",
+                 "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit", "daBtfly_c_classInit", "daBasabasa_c_classInit", "daObjRc_Hane_c_classInit", "daMcFlag_c_classInit", "daObjDpBrock_c_classInit", "daObjBkKillerdai_c_classInit", "daKlr_c_classInit",
                  "daFish_c_classInit", "daObjWakame_c_classInit",
                  "daObjWaterfall_c_classInit", "daObjKumo_c_classInit",
                  "daObjKb1Billboard_c_classInit",
@@ -69,7 +69,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daBbl_c_classInit", "daObjFlamethrower_c_classInit",
                  "daObjFire_c_classInit_OBJ_RED_FIRE", "daObjFire_c_classInit_OBJ_BLUE_FIRE",
                  "_ZN13daObjMaruta_c6RenderEv", "_ZN13daObjMaruta_c15OnHitByMegaCharER6Player",
-                 "daObjFl_Ukiyuka_c_classInit_FL_UKIYUKA", "daObjFl_Ukiyuka_c_classInit_FL_UKIYUKA_L",
+                 "daObjFl_UkiKi_c_classInit", "daObjFl_Ukiyuka_c_classInit_FL_UKIYUKA", "daObjFl_Ukiyuka_c_classInit_FL_UKIYUKA_L",
                  "_ZN17daObjFl_Ukiyuka_c13InitResourcesEv",
                  "daObjKm2_Ami_Bou_c_classInit",
                  "daObjKm2_Agaru_c_classInit", "daObjKm2_Nobiru_c_classInit",
@@ -947,6 +947,30 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                     import whomp_host
                     transformed=whomp_host.transform_cannon_walls(root, transformed)
                     rewrites+=1
+                if path.name == 'daObjDpBrock_c.cpp':
+                    import pyramid_step_host
+                    transformed=pyramid_step_host.transform(transformed)
+                    rewrites+=1
+                if path.name in ('daObjBkKillerdai_c.cpp', 'd_a_klr.cpp'):
+                    import bullet_bill_host
+                    transformed=bullet_bill_host.transform(transformed,path.name=='daObjBkKillerdai_c.cpp')
+                    rewrites+=1
+                if path.name == 'd_a_mc_flag.cpp':
+                    import castle_flag_host
+                    transformed=castle_flag_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'd_a_obj_rc_hane.cpp':
+                    import rainbow_wing_host
+                    transformed=rainbow_wing_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daBasabasa_c.cpp':
+                    import swoop_host
+                    transformed=swoop_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daBtfly_c.cpp':
+                    import butterfly_host
+                    transformed=butterfly_host.transform(transformed)
+                    rewrites+=1
                 if path.name == 'daGmch_c.cpp':
                     import moneybags_host
                     transformed=moneybags_host.transform(transformed)
@@ -1003,6 +1027,10 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name == 'd_a_obj_km2_ukishima.cpp':
                     import simple_lift_host
                     transformed=simple_lift_host.transform_firesea_ukishima(root,transformed)
+                    rewrites+=1
+                if path.name == 'daObjFl_UkiKi_c.cpp':
+                    import simple_lift_host
+                    transformed=simple_lift_host.transform_lll_bobbing_platform(root,transformed)
                     rewrites+=1
                 if path.name == 'daObjUkiyuka_c.cpp':
                     import simple_lift_host

@@ -1091,3 +1091,34 @@ def transform_wdw_float_board(text, name):
                     f'extern WcObj{leaf}CollisionFilePtr data_ov029_{collision};\n')
     return '#include "hal/level_overlay.h"\n' + text.replace(anchor, declarations + anchor, 1)
 
+
+def transform_lll_bobbing_platform(root, text):
+    """Bind the original FL_UKI_KI model, collision and surface on the host."""
+    import struct
+    rom=(root/'extracted/overlays/overlay_0022.bin').read_bytes()
+    row=struct.unpack_from('<IHHIiiii',rom,0x021141cc-0x021111a0)
+    assert row==(0x02112350,82,290,6,0x80000,0x200000,0x2000000,0)
+    surface=(root/'extracted/overlays/overlay_0064.bin').read_bytes()
+    assert struct.unpack_from('<4sHHII',surface,0x0211ba6c-0x02115ee0)==(b'CLPS',8,1,0xfc5,0xff)
+    for name in ('FloatingFloorLllBig_ModelFile','FloatingFloorLllBig_ClsnFile'):
+        anchor='extern SharedFilePtr '+name+';'
+        assert text.count(anchor)==1
+        text=text.replace(anchor,'static LllHandle '+name+';',1)
+    text=text.replace('extern CLPS_Block    data_ov064_0211ba6c;',
+        'static const u32 lllClps[]={0x53504c43,0x00010008,0x00000fc5,0xff};\n'
+        '#define data_ov064_0211ba6c (*reinterpret_cast<CLPS_Block *>(const_cast<u32 *>(lllClps)))',1)
+    anchor='s32 daObjFl_UkiKi_c::InitResources()\n{'
+    assert text.count(anchor)==1
+    text=text.replace(anchor,anchor+"""
+    static const bool ready=[] {
+        FloatingFloorLllBig_ModelFile.Construct(1554);
+        FloatingFloorLllBig_ClsnFile.Construct(1555);
+        return true;
+    }();
+    (void)ready;
+""",1)
+    anchor='s32 daObjFl_UkiKi_c::Render()\n{'
+    assert text.count(anchor)==1
+    text=text.replace(anchor,anchor+'\n    pc_render_probe::Scope probe(this,0,&mModel.mat4x3);',1)
+    return ('#include "SharedFilePtr.h"\nstruct LllHandle : SharedFilePtr { unsigned int idAndRefs; void *file; };\n'
+            '#include "hal/actor_render_probe.h"\n'+text)
