@@ -110,7 +110,7 @@ def generate(root):
         text = (root / relative).read_text(encoding='utf-8')
         text = re.sub(r'\A//cpp[^\n]*\n', '', text)
         transformed, _ = hostgen.transform(text)
-        transform = getattr(import_module(module), function)
+        transform = getattr(import_module(module), 'transform' if module == 'bullet_bill_host' else function)
         if module == 'bullet_bill_host':
             transformed = transform(transformed, function == 'launcher')
         elif module in {'swoop_host', 'butterfly_host', 'pyramid_step_host',
