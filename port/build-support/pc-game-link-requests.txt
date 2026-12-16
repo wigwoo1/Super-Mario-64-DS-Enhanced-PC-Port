@@ -3331,3 +3331,7 @@ unresolved external symbol __ZN3OAM15CAM_ZOOM_BUTTONE referenced in function "pu
 unresolved external symbol __ZN3OAM23CAM_ZOOM_BUTTON_PRESSEDE referenced in function "public: void __thiscall dMeter_c::RenderCameraButtons(void)" (?RenderCameraButtons@dMeter_c@@QAEXXZ)
 unresolved external symbol __ZN3OAM17S_CAM_ZOOM_BUTTONE referenced in function "public: void __thiscall dMeter_c::RenderCameraButtons(void)" (?RenderCameraButtons@dMeter_c@@QAEXXZ)
 unresolved external symbol __ZN3OAM25S_CAM_ZOOM_BUTTON_PRESSEDE referenced in function "public: void __thiscall dMeter_c::RenderCameraButtons(void)" (?RenderCameraButtons@dMeter_c@@QAEXXZ)
+unresolved external symbol _data_ov003_020b1764 referenced in function "public: virtual int __thiscall dScGameOver_c::InitResources(void)" (?InitResources@dScGameOver_c@@UAEHXZ)
+unresolved external symbol _data_ov003_020b1774 referenced in function "public: virtual int __thiscall dScGameOver_c::Behavior(void)" (?Behavior@dScGameOver_c@@UAEHXZ)
+unresolved external symbol _data_ov003_020b174c referenced in function "public: void __thiscall dScGameOver_c::func_ov003_020b0730(int)" (?func_ov003_020b0730@dScGameOver_c@@QAEXH@Z)
+unresolved external symbol _data_ov003_020b1824 referenced in function "public: virtual int __thiscall dScGameOver_c::Render(void)" (?Render@dScGameOver_c@@UAEHXZ)

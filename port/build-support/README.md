@@ -4,6 +4,16 @@ These files contain symbol names, aliases and compiler declarations, without
 ROM payload bytes. They seed the indirect data link closure on a fresh source
 checkout. CMake retains an existing local history/cache when one is present.
 
+December 15 Game Over update: 5,440 aliases and 3,337 declarations include four
+additional original ov003 table names from a successfully linked native build.
+Existing mappings are unchanged. Glyph pointers and descriptor bytes regenerate
+locally in the existing private link-data object. All 30 ROM-derived data objects
+stay local. Selected scene/Continue and original-menu Quit/File A reload checks
+pass. Selected natural life exhaustion, Continue and Quit checks also pass with
+prepared Mario saves. D-pad/stick and A/B navigation passed synthetic UI-key
+tests; physical controllers remain unverified. This support refresh does not certify
+a newly reconstructed kit. See native-game-over-integration-2026-12-15.txt in docs.
+
 `pc_link_data.json` records the native/ROM symbol spellings requested by the
 current closure. `pc-game-link-requests.txt` contains only the relevant compiler
 declarations from past unresolved-symbol diagnostics, with machine paths removed.

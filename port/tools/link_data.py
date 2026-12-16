@@ -13,6 +13,7 @@ import struct
 import sys
 from penguin_host import owned_names as penguin_owned_names
 from racing_penguin_host import owned_names as racer_owned_names
+from game_over_host import pointer_table_specs as game_over_pointer_table_specs
 
 
 SYMBOL = re.compile(r"^(\S+) kind:(?:data\([^)]*\)|bss) addr:0x([0-9a-fA-F]+)")
@@ -516,7 +517,8 @@ def main() -> int:
             (('ov002', 0x0210c9b4), 16, 'ov002'),
             (('ov002', 0x0210c748), 3, 'ov002'),
             (('ov002', 0x0210cac8), 3, 'ov002'),
-            (('ov002', 0x0210cae4), 2, 'ov002')):
+            (('ov002', 0x0210cae4), 2, 'ov002'),
+            *game_over_pointer_table_specs(root)):
         if sequence_key not in selected:
             continue
         sequence_targets = []

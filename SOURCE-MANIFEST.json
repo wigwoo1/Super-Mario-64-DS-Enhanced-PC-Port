@@ -6250,23 +6250,23 @@
     },
     {
       "path": "port/build-support/pc-game-link-requests.txt",
-      "sha256": "39847dc99e20a07865164e447bd8a0b239dc67e7d995004df9a2c55e636c02f7",
-      "bytes": 472272
+      "sha256": "0199701f5acb52f5039e20247dc244c14977336afebb0535bf2e352890f5a0f2",
+      "bytes": 472965
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "65702f0647fd666a4cd08518893e50a6461171be638d86e3c295978deac028e6",
-      "bytes": 260000
+      "sha256": "6086700aa3c8dbec0d455bfd8f36a1abe1f3b807b86dea504a8744db36493e69",
+      "bytes": 260196
     },
     {
       "path": "port/build-support/README.md",
-      "sha256": "ba06c2b7a70ad26c2c8a434a459e234bb042cf6e814ff73544043ebbaa26023c",
-      "bytes": 1370
+      "sha256": "c039be68fab2884078950cc54ae43b37a9b6c0dbb04d4936fc24381d323de5ef",
+      "bytes": 2098
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "91edb25059a89d1bfae1a7b7267590e4902a235550249bea992966dd6dcf5cad",
-      "bytes": 101508
+      "sha256": "61dc31fa5184953a39a7c3a8e64c8b32b2fe31865dfb887ec87be78183e73242",
+      "bytes": 102239
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6962,6 +6962,11 @@
       "path": "port/docs/native-fortress-falling-block-2026-12-05.txt",
       "sha256": "52ce4e94b95e9261536f0e77bf440f8026e58fb0d7e4fed21270984b2c0e5f13",
       "bytes": 10183
+    },
+    {
+      "path": "port/docs/native-game-over-integration-2026-12-15.txt",
+      "sha256": "57374f8fdf6e68e4a093275adebfe05c1d18fbcc9f56b9de40f1c63ea425e232",
+      "bytes": 5541
     },
     {
       "path": "port/docs/native-giant-clam-2026-12-02.txt",
@@ -7980,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "a4bc7be12e33a5f7753c55e3ec1d5e624b7b3fe78d9d26d4ab7996811197d79a",
-      "bytes": 91930
+      "sha256": "c66b8a7bf5dbe968c8552751fdd3b68f38f7e7294b135738c66489762e826789",
+      "bytes": 92201
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8680,8 +8685,8 @@
     },
     {
       "path": "port/ntr/include/ntr/video.h",
-      "sha256": "8ab60ccdd16fc78bd45cb81044023217203cc1fbb6fcdf21036a51442ccaf417",
-      "bytes": 6093
+      "sha256": "e2df06e52a905b1913a3629c6cbcdc47241c582e8e2069df20827aa7b8e8e124",
+      "bytes": 6139
     },
     {
       "path": "port/ntr/input.cpp",
@@ -8770,8 +8775,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "901bfd0382de84f6a3c717695ff989a15a7245eaba51f54d41d66b065f9a6475",
-      "bytes": 83162
+      "sha256": "187ada2890bdcf5e8002e009242d3570ef8d452d64a801e48e85da96c589de55",
+      "bytes": 83604
     },
     {
       "path": "port/README.md",
@@ -9135,8 +9140,8 @@
     },
     {
       "path": "port/tests/smoke_screen_layout.cpp",
-      "sha256": "3dba9bad3cb46769c426d9564ea26b12193931f39a1fec34b27d903e8f1e3ca7",
-      "bytes": 6061
+      "sha256": "f5ce23ddb74ae36d8f76e0d69757e86ee9e19c16e1836050007a8011276be525",
+      "bytes": 6383
     },
     {
       "path": "port/tests/smoke_sdat.cpp",
@@ -9535,8 +9540,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "5aae6d274ef9d90bc05057ed126e18dfdf0ad972aea3ab88061ed3b9fe9e84b2",
-      "bytes": 88462
+      "sha256": "801c88184e4b036cf6cad6aa8973e90875732025204d14cb2bf3b9e72aed8375",
+      "bytes": 88897
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -10029,6 +10034,11 @@
       "bytes": 9950
     },
     {
+      "path": "port/tools/game_over_host.py",
+      "sha256": "b9705ce29db0e72dbb7af6ecfb91e44d4f0e69b164b0576481a08328dcb26832",
+      "bytes": 8063
+    },
+    {
       "path": "port/tools/goomba_host.py",
       "sha256": "fc337acf729016f53a3c4182eb61553d63371bc7ffb6c4fd15d1c26cb9c8bd62",
       "bytes": 6512
@@ -10165,8 +10175,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "b87406289c3959d95e74967550120422422ca436719d3edc2042636a3c802380",
-      "bytes": 37424
+      "sha256": "d7f1d1f3bb5d050b882ecd40c808dbc66f035ad340dfa713a8ade767e3b1d1c7",
+      "bytes": 37554
     },
     {
       "path": "port/tools/linkage.py",
@@ -10482,6 +10492,11 @@
       "path": "port/tools/test_floor_switch_host.py",
       "sha256": "e7a813a7855ab6162c28154e18d7173e20c04c5184d86be48909b32f7b8ca848",
       "bytes": 2559
+    },
+    {
+      "path": "port/tools/test_game_over_host.py",
+      "sha256": "74e67b3e1252c213db7b5ef1c2866bcd140ca0d8e5a1300f4be7c1a4cfe693d0",
+      "bytes": 6637
     },
     {
       "path": "port/tools/test_klepto_star_repeat_replay.py",

@@ -1201,8 +1201,13 @@ static PcActorProfile pc_title_profile = {
 // header declares this original allocation boundary.
 extern "C" void *dScStage_c_classInit(void);
 extern "C" void *dScStarSel_c_classInit(void);
+extern "C" void *dScGameOver_c_classInit(void);
 static PcActorProfile pc_star_select_profile = {
     (void *)&dScStarSel_c_classInit, 4,7
+};
+// Original ov003 GAME_OVER profile: scene ID 8, scheduler priorities 8/11.
+static PcActorProfile pc_game_over_profile = {
+    (void *)&dScGameOver_c_classInit, 8,11
 };
 static PcActorProfile pc_stage_profile = {
     (void *)&dScStage_c_classInit, 3, 6
@@ -1227,6 +1232,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[3] = &pc_stage_profile;
 #if defined(SM64DS_GAME_TARGET)
     data_020a4bb8_storage[4] = &pc_star_select_profile;
+    data_020a4bb8_storage[8] = &pc_game_over_profile;
 #endif
     data_020a4bb8_storage[191] = &pc_player_profile;
     data_020a4bb8_storage[196] = g_profile_LAVA;

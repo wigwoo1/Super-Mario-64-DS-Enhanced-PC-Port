@@ -93,6 +93,7 @@ void video_set_minigame_active(bool active);
 void video_set_minigame_unavailable(bool visible);
 void video_set_credits_active(bool active);
 void video_set_star_select_active(bool active);
+void video_set_game_over_active(bool active);
 bool video_dual_screen_active();
 bool video_widescreen_gameplay();
 // Controller focus on the original touch menu; negative left hides it.

@@ -21,6 +21,8 @@ add_test(NAME smoke_monty_mole_adapter
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_monty_mole_host.py" -v)
 add_test(NAME smoke_meter_adapter
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_meter_host.py" -v)
+add_test(NAME smoke_game_over_adapter
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_game_over_host.py" -v)
 set(ONIMASU_ABI "${CMAKE_BINARY_DIR}/onimasu-abi-test/onimasu_abi.inc")
 add_custom_command(OUTPUT "${ONIMASU_ABI}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/onimasu_host.py"
@@ -1069,7 +1071,13 @@ endif()
 # MMIO rewrites at configure time. It is opt-in until its full ROM data/overlay
 # link closure is complete; the smoke targets remain the default build.
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+set(PC_GAME_OVER_INPUTS
+    "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov001/symbols.txt"
+    "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov003/symbols.txt"
+    "${PORT_REPO_ROOT_ABS}/config/arm9/overlays/ov003/delinks.txt"
+    "${PORT_REPO_ROOT_ABS}/extracted/overlays/overlay_0003.bin")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    ${PC_GAME_OVER_INPUTS}
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/boot_closure.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/dark_world_wheel_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/simple_lift_host.py"
@@ -1160,6 +1168,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/emm_log_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/monty_mole_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/meter_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/game_over_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/pyramid_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py"
@@ -1197,7 +1206,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     ${PC_BOOT_SOURCE_INPUTS})
 set(BOOT_CLOSURE_CMAKE "${CMAKE_BINARY_DIR}/pc-boot-sources.cmake")
 set(PC_BOOT_SOURCE_CHANGED FALSE)
-foreach(source IN LISTS PC_BOOT_SOURCE_INPUTS)
+foreach(source IN LISTS PC_BOOT_SOURCE_INPUTS PC_GAME_OVER_INPUTS)
     if("${source}" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}")
         set(PC_BOOT_SOURCE_CHANGED TRUE)
         break()
@@ -1291,6 +1300,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/emm_log_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/monty_mole_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/meter_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/game_over_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/particle_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1392,6 +1402,8 @@ add_custom_command(OUTPUT "${BOOT_LINK_DATA_CPP}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_data.py"
             "${PORT_REPO_ROOT_ABS}" "${BOOT_LINK_LOG}" "${BOOT_LINK_DATA_CPP}"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_data.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/game_over_host.py"
+            ${PC_GAME_OVER_INPUTS}
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_host.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_data.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/dsmt_host.py"

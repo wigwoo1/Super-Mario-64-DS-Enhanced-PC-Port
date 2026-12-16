@@ -143,7 +143,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "dScMiniGm_c_classInit", "dScMgLuigi_c_classInit",
                  "dScStarSel_c_classInit", "_ZN12dScStarSel_c13InitResourcesEv",
                  "_ZN12dScStarSel_c16CleanupResourcesEv", "_ZN12dScStarSel_c8BehaviorEv",
-                 "_ZN12dScStarSel_c6RenderEv")
+                 "_ZN12dScStarSel_c6RenderEv", "dScGameOver_c_classInit")
 SYMBOL_ROW = re.compile(r"^(\S+) kind:(function\([^)]*\)) addr:0x([0-9a-fA-F]+)")
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 ASM = re.compile(r"^\s*(?:extern\s+\"C\"\s+)?(?:__)?asm\s", re.MULTILINE)
@@ -1298,6 +1298,14 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name == 'dMeter_c.cpp':
                     import meter_host
                     transformed=meter_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name == 'dScGameOver_c.cpp':
+                    import game_over_host
+                    transformed=game_over_host.transform(root,transformed)
+                    rewrites+=1
+                if path.name == 'dScStage_c.cpp':
+                    import game_over_host
+                    transformed=game_over_host.transform_arrows(root,transformed)
                     rewrites+=1
                 if path.name == 'dMap_c.cpp':
                     # Display orientation applies to the BG and every icon.

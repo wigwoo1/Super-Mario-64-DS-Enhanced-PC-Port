@@ -75,6 +75,7 @@ bool g_minigame_active = false;
 uint64_t g_minigame_notice_until=0;
 bool g_credits_active = false;
 bool g_star_select_active = false;
+bool g_game_over_active = false;
 int g_focus_left=-1,g_focus_top=0,g_focus_right=0,g_focus_bottom=0;
 std::vector<uint32_t> g_output;
 bool g_gpu = false;
@@ -615,6 +616,7 @@ void video_close() {
     g_minigame_notice_until=0;
     g_credits_active = false;
     g_star_select_active = false;
+    g_game_over_active = false;
     video_set_cutscene_letter(false);
     g_output.clear();
     ++g_scanout_revision;
@@ -940,7 +942,14 @@ void video_set_star_select_active(bool active) {
     video_set_minigame_active(active);g_star_select_active=active;
 }
 void video_set_credits_active(bool active) { g_credits_active=active; }
-bool video_dual_screen_active() { return (g_minigame_active || g_credits_active) && !g_pause_screen; }
+void video_set_game_over_active(bool active) {
+    g_game_over_active=active;
+    if(active) {
+        g_pause_screen=false;g_hide_pause_objects=false;g_minimap_gameplay=false;
+        g_dialogue_card_active=false;g_course_clear_active=false;
+    }
+}
+bool video_dual_screen_active() { return (g_minigame_active || g_credits_active || g_game_over_active) && !g_pause_screen; }
 bool video_widescreen_gameplay() {
     return g_gpu && g_minimap_gameplay && !g_pause_screen && !video_dual_screen_active() &&
         3u*g_settings.width>4u*g_settings.height;
@@ -1340,6 +1349,7 @@ bool video_present_frame() {
     const int touch_h = std::max(1L, touch_area.bottom - touch_area.top);
     const bool dual=video_dual_screen_active();
     const auto screens=g_credits_active?credits_layout(g_settings.width,g_settings.height):
+        g_game_over_active?screen_layout(MinigameLayout::TopBottom,g_settings.width,g_settings.height):
         g_star_select_active?star_select_layout(g_settings.width,g_settings.height):
         screen_layout(g_settings.minigame_layout,g_settings.width,g_settings.height);
     const auto output_area=dual?screen_fit(g_settings.width,g_settings.height,{0,0,touch_w,touch_h}):ScreenRect{0,0,touch_w,touch_h};

@@ -1,0 +1,84 @@
+Native original Game Over scene - 2026-12-15
+
+Later verification supersedes the historical open items below. Five natural
+castle-water deaths in one process produced four life debits and Game Over.
+Continue restored full health and four lives. Quit returned through the
+original menu to prepared-save gameplay. Saves and Star credit stayed intact.
+The PC host adapter now supports directional highlighting, A confirmation and
+B for Quit. Two muted runs exercised down/up/A and down/A through the UI key
+path. Physical controllers and full-campaign acceptance remain unverified.
+
+Status: PARTIALLY VERIFIED. The original scene is now compiled and registered;
+selected diagnostic scene/Continue and original-menu Quit/reload checks pass.
+Natural last-life exhaustion remains unverified. This is not campaign acceptance.
+
+Previously the native build linked KillPlayer/HitDeathPlane, which request scene8
+at zero lives, but had no native GAME_OVER factory/profile. The original
+dScGameOver_c code is now connected using profile priorities8/11. Original source
+and header are unchanged; the host adapter binds the fader through IsAtStart,
+tracks original layout0x98/glyph0x50/cursor0x90, and optionally observes state.
+The nine-entry glyph pointer table is regenerated from the user's own ROM and
+rebased to canonical native descriptors in the existing private link-data object.
+
+The original shared RenderBouncingArrows helper passed a pointer object's address
+as sprite data on the host. It could walk unrelated bytes until the128-sprite
+limit. The host transform now uses the canonical ov001 descriptor address and
+preserves all five original calls/coordinates/branches. The descriptor's actual
+two-entry chain is retained. Game Over's independent presentation flag uses
+existing top/bottom composition and is cleared on cleanup. It does not enable
+minigame state or alter preferences.
+
+Verification:
+- Native compilation/linking pass; original main restored byte-for-byte.
+- Nine GameOver fidelity checks, three Meter checks and five Monty checks pass.
+- Screen-layout state/composition/touch tests and five native-kit data guards pass.
+- Existing native-actor data/callback audit passes on the restored normal build;
+  that regression audit does not establish natural GameOver acceptance.
+- First scene-only scout was NOT EXERCISED because the shared launcher cleared
+  private flags. That test is not used as GameOver evidence.
+- A corrected diagnostic request reached original init, animation phase2 and
+  Continue, then restored normal Yoshi control in castle exterior. Saves/61Stars
+  remained unchanged. Muted5000-frame run exited0 without audio errors.
+- Initial graphics were visibly corrupt. After canonical arrow binding and
+  dual-screen presentation, a fresh5000-frame muted run passes15 acceptance
+  checks. Phase2 main OAM fill stays12, not128. Screenshots show clean original
+  GAME OVER/Touch arrows/Continue/Quit and normal full gameplay after Continue.
+- An older pre-graphics-fix No-choice run committed selection1 and created
+  scene1, but showed only the title background after development-menu startup.
+  That older result did NOT prove usable Quit return and is superseded below.
+- G5 boots the original menu, selects File A and waits for normal Yoshi control
+  before the private scene request at3200. Original No commits at6000 and cleans
+  up6047. The visible Adventure menu is ready6350; ordinary Start reaches file
+  selection, and ordinary File A input reloads normal Yoshi gameplay. All20
+  acceptance gates pass in a muted10000-frame run, exit0/errors0/zero audio output.
+  Saves and50Stars unchanged; phase2 OAM fill12. Screenshots show Adventure,
+  File A/B/C and full gameplay after re-entry. No gameplay code changed for G5.
+  Correct startup is a positive control; do not attribute the earlier blank
+  background to one specific missing preload without a separate comparison.
+
+The private diagnostic requests scene8 and the original exit wipe. It never
+changes health, lives, actor state or physics, and does not fabricate a death.
+All observed lives remain4. It cannot establish natural zero-life routing.
+Lives are transient: SetPlayerGlobals initializes4; they are not a save field.
+KillPlayer/HitDeathPlane decide the zero-life branch before the later Meter
+decrement, so a natural same-process test must count actual deaths/transitions
+from traces rather than assume how many deaths exhaust the displayed counter.
+
+Current normal executable SHA256 after G5's restored-main relink:
+c226b3436778c999c20d5df207ac66b88bf5e218f3ea24095086b236254fd79c
+It is compiled but not directly runtime-accepted as a complete game.
+Verified scene-only input pilot SHA256:
+ffd8a50f39ca3892f0b96fdc7d29333af2953abf00ae26a00a78fdb4eaaabcfd
+Private request code was removed/restored before the normal rebuild.
+G5 original-menu private input pilot SHA256:
+efb79c5f4d80e33b1dfbebbc57fcb7d629b9c8381f14fb5619a5f193063eee68
+The G5 request waits for actual original File A gameplay; health/lives remain4.
+
+Build support now contains5440symbol aliases and3337symbol-only requests,
+exactly four additional ov003 table names, with all older mappings unchanged.
+All30 ROM-derived data objects remain private. No additional data TU is needed.
+No ROM/assets/full executable/saves/private logs/screenshots are distributed.
+No new kit, source publication, F: installation or stable promotion is implied.
+
+Next: natural life exhaustion/recovery, keyboard
+and controller navigation, other shared arrow consumers and hardware acceptance.

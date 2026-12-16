@@ -57,6 +57,12 @@ int main() {
     CHECK(video_dual_screen_active() && !video_minimap_visible());
     video_set_credits_active(false);
     CHECK(!video_dual_screen_active());
+    video_set_game_over_active(true);
+    CHECK(video_dual_screen_active() && !video_minimap_visible());
+    video_set_pause_screen(true);CHECK(!video_dual_screen_active());
+    video_set_pause_screen(false);CHECK(video_dual_screen_active());
+    video_set_game_over_active(false);
+    CHECK(!video_dual_screen_active());
     video_set_minimap_gameplay(false);
     for(unsigned mode=0;mode<minigame_layout_count;++mode) {
         VideoSettings s;s.minigame_layout=static_cast<MinigameLayout>(mode);video_set_settings(s);
