@@ -54,6 +54,7 @@ extern "C" unsigned char data_ov066_0211ae04;
 #include "daStarBase_c.h"
 #include "daObjMarioCap_c.h"
 #include "daPropeller_Heyho_c.h"
+#include "daYurei_Mucho_c.h"
 #include "daSnowman_c.h"
 #include "daBgSnmBdy_c.h"
 #include "PathPtr.h"
@@ -78,6 +79,7 @@ extern "C" unsigned char data_ov066_0211ae04;
 #include "daMenbo_c.h"
 #include "daKrpa_c.h"
 #include "daWanwan_c.h"
+#include "daWanwan2_c.h"
 #include "daObjPile_c.h"
 #include "daObjWanwanShutter_c.h"
 #include "daKinopio_c.h"
@@ -152,6 +154,7 @@ extern "C" int pc_pause_settings_row();
 extern "C" int pc_pause_save_status();
 extern "C" const char *pc_player_state_name(const Player *player);
 extern "C" short data_0209f358[];
+extern "C" unsigned char data_0209f220;
 extern "C" signed char data_0209f310[];
 extern "C" unsigned char data_0209f208;
 extern "C" unsigned char *data_0209f344;
@@ -266,6 +269,7 @@ extern "C" int pc_star_select_status(unsigned *,unsigned *,unsigned *,unsigned *
 #include "hal/lift_replay.h"
 #include "hal/signpost_replay.h"
 #include "hal/crate_replay.h"
+#include "hal/batta_replay.h"
 static bool pc_ironball_player_hurt_pending=false;
 extern "C" void pc_ironball_report_player_hurt() {
     const char *enabled=std::getenv("SM64DS_PC_TEST_IRONBALL_RECOVER");
@@ -6070,7 +6074,347 @@ extern "C" unsigned pc_btf_reward_id;
 static uint64_t lll_bob_ride_start=0;
 static uint64_t lll_bob_bank_start=0;
 static unsigned pc_qa_swoop_uid=0;
+// Drive only ordinary movement and attack input for the opt-in mission replay.
+static bool replay_battlefield_goombas(Player *player, unsigned waypoint)
+{
+    const char *setting=std::getenv("SM64DS_PC_TEST_BATTLEFIELD_WEST_GOOMBA");
+    if (!setting || std::strcmp(setting,"1") || data_0209f2f8!=6 ||
+        data_0209f220!=3 || waypoint<120 || !player)
+        return false;
+
+    constexpr int scale=4096;
+    constexpr double angle_unit=6.283185307179586/65536.0;
+    static bool west_complete=false;
+    static bool east_complete=false;
+    static uint64_t next_attack=0;
+    static uint64_t release_button_at=0;
+    static uint16_t held_button=0;
+    if (data_0209f310[0]>=3) west_complete=true;
+    const char *east_at=std::getenv("SM64DS_PC_TEST_BATTLEFIELD_EAST_GOOMBA_AT");
+    const bool east=west_complete && east_at && *east_at;
+    if (east && waypoint<std::strtoul(east_at,nullptr,10)) return false;
+    if (east && data_0209f310[0]>=4) east_complete=true;
+    if (east_complete && std::getenv("SM64DS_PC_TEST_BATTLEFIELD_CHOMP_AT")) return false;
+    const bool completed=east ? east_complete : west_complete;
+    if (completed || player->aliveState!=1 || player->mIsNoControl ||
+        player->mIsControlDisabled || player->mIsAirborne) {
+        ntr::input_test_controls(true,0,0,0);
+        return true;
+    }
+
+    const int home_x=east ? 6850 : -4195;
+    const int home_z=east ? -5250 : 2256;
+    dActor_c *target=nullptr;
+    dActor_c *dropped_star=nullptr;
+    bool chasing_reward=false;
+    for (auto *actor=dActor_c::FindWithActorID(179,nullptr);actor;
+         actor=dActor_c::FindWithActorID(179,actor)) {
+        if (actor->aliveState!=1 || actor->param1!=0x10) continue;
+        auto *star=static_cast<daStar_c *>(actor);
+        auto *marker=dActor_c::FindWithID(star->mMarkerID);
+        if (!marker || marker->actorID!=180) continue;
+        if (marker->mPosX==home_x*scale && marker->mPosZ==home_z*scale) {
+            target=actor;
+            chasing_reward=true;
+            break;
+        }
+        if (east || (marker->mPosX==-1474*scale && marker->mPosZ==4974*scale))
+            dropped_star=actor;
+    }
+    if (!target) {
+        for (auto *actor=dActor_c::FindWithActorID(200,nullptr);actor;
+             actor=dActor_c::FindWithActorID(200,actor)) {
+            if (actor->aliveState!=1 || actor->param1!=65311) continue;
+            auto *goomba=static_cast<daKrb_c *>(actor);
+            if (goomba->mHomePos.x==home_x*scale && goomba->mHomePos.z==home_z*scale) {
+                target=actor;
+                break;
+            }
+        }
+    }
+    if (!target && dropped_star) {
+        target=dropped_star;
+        chasing_reward=true;
+    }
+    if (!target) {
+        ntr::input_test_controls(true,0,0,0);
+        return true;
+    }
+
+    const double dx=(double(target->mPosX)-player->mPosX)/scale;
+    const double dz=(double(target->mPosZ)-player->mPosZ)/scale;
+    const double distance=std::hypot(dx,dz);
+    const double heading=std::atan2(dx,dz);
+    const auto desired=static_cast<int16_t>(std::lround(heading/angle_unit));
+    const int facing_error=static_cast<int16_t>(desired-player->mAngleY);
+    const double relative=heading-GetAngleToCamera(0)*angle_unit;
+    const auto tick=ntr::rt_frame();
+    const char *state=pc_player_state_name(player);
+    const bool ready=!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main");
+    uint16_t buttons=tick<release_button_at ? held_button : 0;
+    const bool start_button=ready && tick>=next_attack;
+    if (start_button) {
+        if (!chasing_reward && distance<165 && std::abs(facing_error)<0x1200 &&
+            std::abs(target->mPosY-player->mPosY)<110*scale) {
+            buttons=1;
+        } else if (chasing_reward && distance<100 && target->mPosY-player->mPosY>170*scale) {
+            buttons=2;
+        }
+        if (buttons) {
+            // Input polling can skip a presentation frame.
+            held_button=buttons;
+            release_button_at=tick+6;
+            next_attack=tick+40;
+        }
+    }
+    const double magnitude=distance<55 && chasing_reward ? 0 : distance<230 ? 12000 : 23000;
+    ntr::input_test_controls(true,buttons,
+        static_cast<int16_t>(std::sin(relative)*magnitude),
+        static_cast<int16_t>(-std::cos(relative)*magnitude));
+    if (tick%40==0 || (start_button && buttons))
+        std::fprintf(stderr,"[battlefield %s goomba replay] tick=%llu target=%u reward=%d distance=%.1f facing=%d buttons=%u\n",
+            east ? "east" : "west",static_cast<unsigned long long>(tick),unsigned(target->uniqueID),int(chasing_reward),
+            distance,facing_error,unsigned(buttons));
+    return true;
+}
+
+static bool replay_battlefield_chomp_star(Player *player, unsigned &waypoint, const char *route)
+{
+    const char *start=std::getenv("SM64DS_PC_TEST_BATTLEFIELD_CHOMP_AT");
+    if (!start || !*start || data_0209f2f8!=6 || data_0209f220!=3 ||
+        waypoint<std::strtoul(start,nullptr,10) || !player) return false;
+
+    static uint64_t five_held_at=0;
+    static bool departure_started=false;
+    static bool rejoin_lower_route=false;
+    static uint64_t jump_until=0, retry_at=0;
+    static PcKoopaMotionSample star_motion;
+    const auto tick=ntr::rt_frame();
+    if (data_0209f310[0]>=5 && !five_held_at) five_held_at=tick;
+    const char *power_at=std::getenv("SM64DS_PC_TEST_BATTLEFIELD_POWER_STAR_AT");
+    const char *lower_at=std::getenv("SM64DS_PC_TEST_BATTLEFIELD_LOWER_RETURN_AT");
+    if (player->aliveState!=1 || player->mIsNoControl || player->mIsControlDisabled ||
+        (five_held_at && !power_at)) {
+        ntr::input_test_controls(true,0,0,0);
+        return true;
+    }
+    if (data_0209f310[0]>=5) {
+        const char *state=pc_player_state_name(player);
+        // Let the appearance camera and the observed downhill slide finish.
+        if (!departure_started && tick>=five_held_at+150 && !player->mIsAirborne &&
+            (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main"))) {
+            departure_started=true;
+            std::fprintf(stderr,"[battlefield five-star return] tick=%llu waypoint=%u\n",
+                static_cast<unsigned long long>(tick),waypoint);
+        }
+        if (rejoin_lower_route && player->mIsAirborne) {
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
+        if (rejoin_lower_route) {
+            const auto first=waypoint;
+            const auto end=std::strtoul(power_at,nullptr,10);
+            unsigned index=0;
+            waypoint=static_cast<unsigned>(end);
+            for (const char *segment=route;segment && index<end;++index) {
+                int level,x,y,z,radius,jump;
+                bool has_y;
+                if (index>=first && replay_parse_route_target(segment,level,x,y,z,radius,jump,has_y) &&
+                    level==6 && x*4096<=player->mPosX-64*4096) {
+                    waypoint=index;
+                    break;
+                }
+                segment=std::strchr(segment,',');
+                if (segment) ++segment;
+            }
+            rejoin_lower_route=false;
+            std::fprintf(stderr,"[battlefield lower-route rejoin] tick=%llu from=%u to=%u\n",
+                static_cast<unsigned long long>(tick),first,waypoint);
+        }
+        if (departure_started) return false;
+        ntr::input_test_controls(true,0,0,0);
+        return true;
+    }
+    // A dropped star can bounce off the high path. Follow the measured
+    // descent before steering toward it so the actor and Mario share a floor.
+    if (departure_started && lower_at) {
+        if (waypoint<std::strtoul(lower_at,nullptr,10)) return false;
+        rejoin_lower_route=power_at!=nullptr;
+    }
+
+    const auto *chomp=static_cast<const daWanwan2_c *>(dActor_c::FindWithActorID(337,nullptr));
+    dActor_c *target=chomp ? dActor_c::FindWithID(chomp->mChainEndActorID) : nullptr;
+    if (!target || target->actorID!=179 || target->aliveState!=1) {
+        target=nullptr;
+        for (auto *actor=dActor_c::FindWithActorID(179,nullptr);actor;
+             actor=dActor_c::FindWithActorID(179,actor)) {
+            if (actor->aliveState==1 && actor->param1==0x10) {
+                target=actor;
+                break;
+            }
+        }
+    }
+    if (!target) {
+        ntr::input_test_controls(true,0,0,0);
+        return true;
+    }
+
+    constexpr double scale=4096.0;
+    constexpr double angle_unit=6.283185307179586/65536.0;
+    star_motion.observe(target,tick);
+    const double dx=(double(target->mPosX)-player->mPosX)/scale;
+    const double dy=(double(target->mPosY)-player->mPosY)/scale;
+    const double dz=(double(target->mPosZ)-player->mPosZ)/scale;
+    const double distance=std::hypot(dx,dz);
+    const double lead=(std::min)(distance/25.0,16.0);
+    const double heading=std::atan2(dx+star_motion.vx*lead/scale,dz+star_motion.vz*lead/scale);
+    const double relative=heading-GetAngleToCamera(0)*angle_unit;
+    const char *state=pc_player_state_name(player);
+    const bool ready=!player->mIsAirborne &&
+        (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main"));
+    if (ready && tick>=retry_at && distance<185 && dy>85) {
+        jump_until=tick+16;
+        retry_at=tick+58;
+    }
+    const double strength=distance<42 && dy<140 ? 0 : distance<180 ? 16000 : 32767;
+    ntr::input_test_controls(true,tick<jump_until ? 2 : 0,
+        static_cast<int16_t>(std::sin(relative)*strength),
+        static_cast<int16_t>(-std::cos(relative)*strength));
+    if (tick%40==0 || tick+16==jump_until)
+        std::fprintf(stderr,"[battlefield chomp star replay] tick=%llu chomp=%u target=%u distance=%.1f dy=%.1f jump=%d\n",
+            static_cast<unsigned long long>(tick),chomp ? chomp->uniqueID : 0u,target->uniqueID,
+            distance,dy,int(tick<jump_until));
+    return true;
+}
+
+static bool replay_battlefield_power_star(Player *player, unsigned waypoint)
+{
+    const char *start=std::getenv("SM64DS_PC_TEST_BATTLEFIELD_POWER_STAR_AT");
+    if (!start || !*start || data_0209f2f8!=6 || data_0209f220!=3 ||
+        waypoint<std::strtoul(start,nullptr,10) || !player) return false;
+    uint16_t buttons=0;
+    int16_t sx=0,sy=0;
+    if (player->aliveState==1 && !player->mIsNoControl && !player->mIsControlDisabled) {
+        for (auto *actor=dActor_c::FindWithActorID(178,nullptr);actor;
+             actor=dActor_c::FindWithActorID(178,actor)) {
+            const auto *star=static_cast<const daStar_c *>(actor);
+            if (star->aliveState!=1 || star->mKind!=daStar_c::KIND_6 ||
+                star->mStarID!=3 || star->mState!=daStar_c::STATE_IDLE ||
+                !star->mBits.appeared) continue;
+
+            constexpr double scale=4096.0;
+            constexpr double angle_unit=6.283185307179586/65536.0;
+            const double dx=(double(star->mPosX)-player->mPosX)/scale;
+            const double dz=(double(star->mPosZ)-player->mPosZ)/scale;
+            const double distance=std::hypot(dx,dz);
+            const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*angle_unit;
+            const double strength=distance<32 ? 0 : distance<170 ? 13000 : 21500;
+            sx=static_cast<int16_t>(std::sin(angle)*strength);
+            sy=static_cast<int16_t>(-std::cos(angle)*strength);
+            if (!player->mIsAirborne && distance<135 && star->mPosY-player->mPosY>105*scale &&
+                ntr::rt_frame()%70<14) buttons=2;
+            break;
+        }
+    }
+    ntr::input_test_controls(true,buttons,sx,sy);
+    return true;
+}
+
+// Request ordinary jumps for rolling balls and the rematch's east-road Bob-omb.
+// The rematch replay starts at the trench, after its separate brick jump.
+static uint16_t replay_battlefield_hazard_jump(Player *player, unsigned waypoint)
+{
+    const unsigned mission=data_0209f220;
+    if (data_0209f2f8!=6 || (mission!=3 && mission!=4) ||
+        waypoint<(mission==4 ? 133u : 120u) ||
+        !std::getenv("SM64DS_PC_TEST_BATTLEFIELD_BALL_DODGE")) return 0;
+
+    constexpr double scale=4096.0;
+    const auto tick=ntr::rt_frame();
+    static PcKoopaMotionSample player_motion, ball_motion[64];
+    static uint64_t hold_until=0, retry_at=0;
+    player_motion.observe(player,tick);
+    const char *state=pc_player_state_name(player);
+    const bool ready=!player->mIsAirborne && !player->mIsNoControl && !player->mIsControlDisabled &&
+        (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main"));
+    if (mission==4 && waypoint>=199 && waypoint<206 && ready && tick>=retry_at) {
+        for (auto *actor=dActor_c::FindWithActorID(206,nullptr);actor;
+             actor=dActor_c::FindWithActorID(206,actor)) {
+            const auto *bomb=static_cast<const daBmb_c *>(actor);
+            if (bomb->aliveState!=1 || bomb->mVariant!=4 || bomb->mFuse<5 || bomb->mFuse>14)
+                continue;
+            const double dx=double(bomb->mPosX)-player->mPosX;
+            const double dy=double(bomb->mPosY)-player->mPosY;
+            const double dz=double(bomb->mPosZ)-player->mPosZ;
+            if (std::abs(dy)>160*scale || std::hypot(dx,dz)>220*scale) continue;
+            hold_until=tick+32;
+            retry_at=tick+70;
+            std::fprintf(stderr,"[battlefield Bob-omb dodge] tick=%llu waypoint=%u bomb=%u fuse=%u\n",
+                static_cast<unsigned long long>(tick),waypoint,bomb->uniqueID,unsigned(bomb->mFuse));
+            return 2;
+        }
+    }
+    unsigned threat=0;
+    double soonest=22, separation=0;
+    for (auto *actor=dActor_c::FindWithActorID(220,nullptr);actor;
+         actor=dActor_c::FindWithActorID(220,actor)) {
+        auto *ball=static_cast<daIbl_c *>(actor);
+        if (ball->aliveState!=1 || ball->mVariant==daIbl_KIND_SPAWNER || ball->mDeathState) continue;
+        auto &motion=ball_motion[ball->uniqueID%64];
+        motion.observe(ball,tick);
+        if (!ready || tick<retry_at || std::abs(double(ball->mPosY)-player->mPosY)>220*scale) continue;
+
+        const double dx=double(ball->mPosX)-player->mPosX, dz=double(ball->mPosZ)-player->mPosZ;
+        if (std::hypot(dx,dz)>460*scale) continue;
+        const double vx=motion.vx-player_motion.vx, vz=motion.vz-player_motion.vz;
+        const double speed_squared=vx*vx+vz*vz;
+        if (speed_squared<1) continue;
+        const double time=-(dx*vx+dz*vz)/speed_squared;
+        if (time<0 || time>=soonest) continue;
+        const double closest=std::hypot(dx+time*vx,dz+time*vz)/scale;
+        if (closest>195) continue;
+        threat=ball->uniqueID;
+        soonest=time;
+        separation=closest;
+    }
+    if (threat) {
+        hold_until=tick+18;
+        retry_at=tick+54;
+        std::fprintf(stderr,"[battlefield ball dodge] tick=%llu waypoint=%u ball=%u lead=%.1f separation=%.1f\n",
+            static_cast<unsigned long long>(tick),waypoint,threat,soonest,separation);
+    }
+    return tick<hold_until ? 2 : 0;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
+    // Isolated QA: drop the player onto the live sliding crate. Collision and
+    // platform movement remain entirely in the normal game update.
+    if (const char *at=std::getenv("SM64DS_PC_TEST_SLIDE_BOX_CONTACT")) {
+        static bool placed=false;
+        static uint64_t placedAt=0;
+        const auto tick=ntr::rt_frame();
+        const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        if (automation && !std::strcmp(automation,"1") && data_0209f2f8==8) {
+            auto *p=static_cast<Player *>(data_0209f394[0]);
+            if (!placed && tick>=std::strtoull(at,nullptr,10) && p && p->aliveState==1 &&
+                !p->mIsNoControl && !p->mIsControlDisabled) {
+                auto *box=dActor_c::FindWithActorID(313,nullptr);
+                if (box && box->aliveState==1) {
+                    p->mPosX=p->mPrevPosX=p->mPreClsnPosX=box->mPosX;
+                    p->mPosY=p->mPrevPosY=p->mPreClsnPosY=box->mPosY+240*4096;
+                    p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=box->mPosZ;
+                    p->mHorzSpeed=p->mVertSpeed=0;
+                    placed=true; placedAt=tick;
+                    std::fprintf(stderr,"[native slide box contact QA] tick=%llu uid=%u\n",
+                        static_cast<unsigned long long>(tick),unsigned(box->uniqueID));
+                }
+            }
+            if (placed && tick<placedAt+700) {
+                ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
+        }
+    }
     // Private QA: stage on surveyed solid ground, then use ordinary inputs
     // to jump toward the live platform. Never enabled in normal gameplay.
     if (data_0209f2f8==14 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
@@ -6158,6 +6502,108 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const int level=data_0209f2f8;
         const auto tick=ntr::rt_frame();
         const char *state=player?pc_player_state_name(player):"none";
+        // Opt-in input-only Snufit stomp pilot. Never changes actor state.
+        if (level==13 && player && std::getenv("SM64DS_PC_TEST_SNUFIT_STOMP")) {
+            static unsigned uid=0;
+            static uint64_t held_until=0, retry_at=0;
+            static bool ended=false, second_visit=false;
+            static int death_x=0,death_z=0,coin_baseline=0;
+            static uint64_t inactive_at=0;
+            static std::vector<unsigned> old_coins, reward_coins;
+            if (replay_lava_bridge_reentered && !second_visit) {
+                uid=0;held_until=retry_at=inactive_at=0;ended=false;second_visit=true;
+                old_coins.clear();reward_coins.clear();death_x=death_z=coin_baseline=0;
+                std::fprintf(stderr,"[native Snufit pilot] reset after re-entry tick=%llu\n",
+                    static_cast<unsigned long long>(tick));
+            }
+            if (!uid) {
+                double best=650;
+                for (auto *a=dActor_c::FindWithActorID(236,nullptr);a;
+                     a=dActor_c::FindWithActorID(236,a)) {
+                    if (a->aliveState!=1 || a->mPosX<1000*4096 || a->mPosX>2600*4096 ||
+                        a->mPosZ<-2200*4096 || a->mPosZ>-800*4096) continue;
+                    double d=std::hypot(double(a->mPosX)-player->mPosX,
+                                        double(a->mPosZ)-player->mPosZ)/4096.0;
+                    if (d<best && std::abs(a->mPosY-player->mPosY)<500*4096) {
+                        best=d;uid=a->uniqueID;
+                    }
+                }
+                if(uid) {
+                    old_coins.clear();
+                    for(auto *c=dActor_c::FindWithActorID(288,nullptr);c;c=dActor_c::FindWithActorID(288,c))
+                        old_coins.push_back(c->uniqueID);
+                }
+                if(uid) std::fprintf(stderr,"[native Snufit pilot] target tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(tick),uid);
+            }
+            if(uid) {
+                auto *a=dActor_c::FindWithID(uid);
+                if (!a || a->aliveState!=1) {
+                    if(!ended) std::fprintf(stderr,"[native Snufit pilot] inactive tick=%llu uid=%u\n",
+                        static_cast<unsigned long long>(tick),uid);
+                    if(!ended) {
+                        ended=true;inactive_at=tick;coin_baseline=int(data_0209f358[0]);
+                    }
+                    if(std::getenv("SM64DS_PC_TEST_SNUFIT_COINS")) {
+                        const int collected=int(data_0209f358[0])-coin_baseline;
+                        if(collected>=2) {
+                            static uint64_t last_report=0;
+                            if(last_report!=inactive_at) {
+                                last_report=inactive_at;
+                                std::fprintf(stderr,"[native Snufit coins] collected tick=%llu uid=%u count=%d\n",
+                                    static_cast<unsigned long long>(tick),uid,collected);
+                            }
+                        } else if(tick-inactive_at<450) {
+                            // Identify the two original drops at birth, then follow
+                            // their IDs after they scatter away from the enemy.
+                            if(tick-inactive_at<12 && reward_coins.size()<2) {
+                                for(auto *c=dActor_c::FindWithActorID(288,nullptr);c;c=dActor_c::FindWithActorID(288,c)) {
+                                    if(c->aliveState!=1 ||
+                                       std::find(old_coins.begin(),old_coins.end(),c->uniqueID)!=old_coins.end() ||
+                                       std::find(reward_coins.begin(),reward_coins.end(),c->uniqueID)!=reward_coins.end() ||
+                                       std::hypot(double(c->mPosX)-death_x,double(c->mPosZ)-death_z)>200*4096.0)continue;
+                                    reward_coins.push_back(c->uniqueID);
+                                    if(reward_coins.size()==2)break;
+                                }
+                            }
+                            if(tick-inactive_at>=100) {
+                                dActor_c *coin=nullptr;double best=1200;
+                                for(unsigned id:reward_coins) {
+                                    auto *c=dActor_c::FindWithID(id);
+                                    if(!c || c->aliveState!=1)continue;
+                                    double d=std::hypot(double(c->mPosX)-player->mPosX,double(c->mPosZ)-player->mPosZ)/4096.0;
+                                    if(d<best){best=d;coin=c;}
+                                }
+                                if(coin) {
+                                    double angle=std::atan2(double(coin->mPosX)-player->mPosX,double(coin->mPosZ)-player->mPosZ)
+                                        -GetAngleToCamera(0)*6.283185307179586/65536.0;
+                                    int strength=best<45?0:best<100?14000:24000;
+                                    ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*strength),
+                                        static_cast<int16_t>(-std::cos(angle)*strength));
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                death_x=a->mPosX;death_z=a->mPosZ;
+                double dx=double(a->mPosX)-player->mPosX,dz=double(a->mPosZ)-player->mPosZ;
+                double dist=std::hypot(dx,dz)/4096.0;
+                if(!player->mIsAirborne && !player->mIsNoControl && tick>=retry_at &&
+                   dist<130 && a->mPosY>player->mPosY-80*4096) {
+                    held_until=tick+12;retry_at=tick+65;
+                    std::fprintf(stderr,"[native Snufit pilot] jump tick=%llu distance=%.1f\n",
+                        static_cast<unsigned long long>(tick),dist);
+                }
+                double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                int strength=dist<25?0:dist<70?9000:24000;
+                ntr::input_test_controls(true,tick<held_until?2:0,
+                    static_cast<int16_t>(std::sin(angle)*strength),
+                    static_cast<int16_t>(-std::cos(angle)*strength));
+                return true;
+            }
+        }
         // Isolated fixture only: steer and jump using normal controller input.
         if(level==13 && pc_qa_swoop_uid && std::getenv("SM64DS_PC_TEST_SWOOP_STOMP")) {
             static uint64_t held_until=0, retry_at=0;
@@ -7001,6 +7447,12 @@ static bool replay_course_route(const char *route_override=nullptr) {
     if(!route_override && replay_big_boo_combat())return true;
     if(!route_override && pc_replay_sign_pound(static_cast<Player *>(data_0209f394[0])))return true;
     if(!route_override && pc_replay_crate_pound(static_cast<Player *>(data_0209f394[0])))return true;
+    if (!route_override && replay_battlefield_goombas(
+            static_cast<Player *>(data_0209f394[0]),replay_course_route_waypoint)) return true;
+    if (!route_override && replay_battlefield_chomp_star(
+            static_cast<Player *>(data_0209f394[0]),replay_course_route_waypoint,route)) return true;
+    if (!route_override && replay_battlefield_power_star(
+            static_cast<Player *>(data_0209f394[0]),replay_course_route_waypoint)) return true;
     auto &waypoint=replay_course_route_waypoint;
     // Let isolated replays insert timed controller segments between waypoints.
     // The first entry also bounds the opening chute predictor.
@@ -8068,6 +8520,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
         static bool egg_attack_started=false, egg_attack_done=false, egg_flight_logged=false;
         static uint16_t press=0;
         const auto now=ntr::rt_frame();
+        const bool payout_enabled=player->mCharacter==3 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT");
         static bool saw_course_reentry=false;
         if(replay_lava_bridge_reentered && !saw_course_reentry) {
             uid=0;existing_coins.clear();reward_x=reward_y=reward_z=0;
@@ -8105,8 +8558,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if (distance<best) {target=a;best=distance;}
             }
             if (!target) {
-                const bool payout_phase=saw_course_reentry &&
-                    std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT");
+                const bool payout_phase=saw_course_reentry && payout_enabled;
                 // The egg is carried after swallowing. Absence of floor coins
                 // cannot finish this QA waypoint until the ordinary spit input
                 // has been sent and the reward has had time to land.
@@ -8127,7 +8579,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // input as the verified crate egg test to spit the Moneybags reward
         // egg after re-entry. Never write actor, player, reward or save data.
         if (!enemy && saw_course_reentry && uid &&
-            std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT") && !egg_attack_done) {
+            payout_enabled && !egg_attack_done) {
             if (!moneybags_gone_at) moneybags_gone_at=now;
             auto *reward_egg=static_cast<daYegg_c *>(dActor_c::FindWithActorID(9,nullptr));
             if (!egg_attack_started && now-moneybags_gone_at>=180 &&
@@ -8529,8 +8981,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
                                  static_cast<int16_t>(-std::cos(angle)*strength));
         return true;
     }
+    const uint16_t battlefield_hazard_jump=route_override ? 0 : replay_battlefield_hazard_jump(player,waypoint);
     if(precise && ntr::rt_frame()<settle_until && !maintain_uphill && !fortress_lower_gap && !continuous_steering) {
-        ntr::input_test_controls(true,replay_route_window_buttons(waypoint,true),0,0);return true;
+        ntr::input_test_controls(true,replay_route_window_buttons(waypoint,true)|battlefield_hazard_jump,0,0);return true;
     }
     // Isolated Docks contact replay. Approach on the original platform, jump
     // only when its moving pole arrives, observe the real climb contact, then
@@ -12064,13 +12517,46 @@ static bool replay_course_route(const char *route_override=nullptr) {
             ntr::input_test_controls(true,swim_buttons,0,0);return true;
         }
         const char *block_replay=std::getenv("SM64DS_PC_TEST_BLOCK_INTERACTION");
+        // QA-only pursuit uses normal stick input and the native cap collider.
+        if (block_replay && level==7) {
+            if (const char *fixture=std::getenv("SM64DS_PC_TEST_CAP_BLOCK_FIXTURE")) {
+                const int id=std::atoi(fixture);
+                if (id>=23 && id<=25) {
+                    const int character=id==23?0:id==24?2:1;
+                    const unsigned param=0x12+(character<<8);
+                    static bool pursuing_cap=false, cap_collected=false;
+                    if (pursuing_cap && !cap_collected && player->mHatCharacter==character &&
+                        player->IsCollectingCap()) {
+                        cap_collected=true;
+                        std::fprintf(stderr,"[cap block QA collected] block=%d hat=%d tick=%llu\n",
+                            id,character,static_cast<unsigned long long>(tick));
+                    }
+                    if (cap_collected) {
+                        ntr::input_test_controls(true,0,0,0);return true;
+                    }
+                    auto *cap=dActor_c::FindWithActorID(269,nullptr);
+                    while (cap && (cap->aliveState!=1 || unsigned(cap->param1)!=param))
+                        cap=dActor_c::FindWithActorID(269,cap);
+                    if (cap) {
+                        pursuing_cap=true;
+                        constexpr double turn=6.283185307179586/65536.0;
+                        const double angle=std::atan2(double(cap->mPosX)-player->mPosX,
+                            double(cap->mPosZ)-player->mPosZ)-GetAngleToCamera(0)*turn;
+                        const int16_t sx=static_cast<int16_t>(std::sin(angle)*18000);
+                        const int16_t sy=static_cast<int16_t>(-std::cos(angle)*18000);
+                        ntr::input_test_controls(true,0,sx,sy);return true;
+                    }
+                }
+            }
+        }
         int block_level=6,block_actor=15;
         if(const char *target=std::getenv("SM64DS_PC_TEST_BLOCK_TARGET")) {
             char extra=0;
             if(std::sscanf(target,"%d:%d%c",&block_level,&block_actor,&extra)!=2 ||
                block_level<0 || block_level>=52 ||
                (block_actor!=15 && block_actor!=16 && block_actor!=17 && block_actor!=19 &&
-                block_actor!=20 && block_actor!=21 && block_actor!=46 && block_actor!=295))
+                block_actor!=20 && block_actor!=21 && block_actor!=23 &&
+                block_actor!=24 && block_actor!=25 && block_actor!=46 && block_actor!=295))
                 block_level=-1;
         }
         const bool soaked_brick=level==21 && block_actor==15 &&
@@ -12230,6 +12716,32 @@ static bool replay_course_route(const char *route_override=nullptr) {
                             ntr::input_test_controls(true,wing_buttons,flight_sx,flight_sy);
                             return true;
                         }
+                        if(std::getenv("SM64DS_PC_PYRAMID_CAP_CENTER")) {
+                            // Settle beneath the authored cap block before jumping.
+                            // This pilot only supplies ordinary stick and jump input.
+                            const double dx=-2900.0-px,dz=750.0-pz;
+                            const double distance=std::hypot(dx,dz);
+                            const double speed=player->mHorzSpeed/4096.0;
+                            const double heading=player->mAngleY*turn;
+                            double vx=dx*180.0-std::sin(heading)*speed*180.0;
+                            double vz=dz*180.0-std::cos(heading)*speed*180.0;
+                            const double mag=std::hypot(vx,vz);
+                            if(mag>12000.0){vx*=12000.0/mag;vz*=12000.0/mag;}
+                            const double camera=GetAngleToCamera(0)*turn;
+                            const double a=std::atan2(vx,vz)-camera;
+                            int16_t sx=static_cast<int16_t>(std::sin(a)*(std::min)(mag,12000.0));
+                            int16_t sy=static_cast<int16_t>(-std::cos(a)*(std::min)(mag,12000.0));
+                            if(distance<60 && std::abs(speed)<3 && !player->mIsAirborne &&
+                               (!feather_jump || tick-feather_jump>=50)) {
+                                feather_jump=tick;
+                                std::fprintf(stderr,"[native pyramid centered cap jump] tick=%llu pos=%.1f,%.1f,%.1f\n",
+                                    static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
+                            }
+                            const uint16_t buttons=feather_jump && tick-feather_jump<20?2:0;
+                            if(buttons){sx=0;sy=0;}
+                            ntr::input_test_controls(true,buttons,sx,sy);
+                            return true;
+                        }
                         if(!feather_jump && !player->mIsAirborne && !player->mHorzSpeed &&
                            !std::strcmp(state,"St_Wait_Main")) {
                             feather_jump=tick;
@@ -12297,6 +12809,21 @@ static bool replay_course_route(const char *route_override=nullptr) {
                             static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz);
                     }
                     if(north_hop && tick-north_hop<48)shell_buttons=2;
+                }
+                if(all_pillars && contact_count==2 && north_leg<2 &&
+                   std::getenv("SM64DS_PC_PYRAMID_EARLY_WEST")) {
+                    // Start the westward turn at the second switch. Shell
+                    // steering takes time to change the actual heading.
+                    target_x=-5750.0;
+                    target_z=-3900.0;
+                }
+                if(std::getenv("SM64DS_PC_PYRAMID_SHELL_JUMP_TRACE") &&
+                   all_pillars && contact_count==2) {
+                    std::fprintf(stderr,"[native pyramid shell jump trace] tick=%llu pos=%.2f,%.2f,%.2f step=%u airborne=%u grounded=%u vert=%.3f speed=%.3f ground=%.2f buttons=%04x\n",
+                        static_cast<unsigned long long>(tick),px,player->mPosY/4096.0,pz,
+                        unsigned(player->mStateStep),unsigned(player->mIsAirborne),
+                        unsigned(player->mMeshClsn.IsOnGround()),player->mVertSpeed/4096.0,
+                        player->mHorzSpeed/4096.0,player->mGroundY/4096.0,unsigned(shell_buttons));
                 }
                 const double angle=std::atan2(target_x-px,target_z-pz)-GetAngleToCamera(0)*turn;
                 const auto stick_x=static_cast<int16_t>(std::sin(angle)*32767);
@@ -13557,7 +14084,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
         }
     }
-    buttons|=replay_route_window_buttons(waypoint);
+    buttons|=replay_route_window_buttons(waypoint)|battlefield_hazard_jump;
     // Saved-state CCM cannon replay: Buddy's longer repeat conversation
     // changes the camera/turning phase before the old waypoint jump window.
     // Request the same ordinary crouch/long jump only from the observed
@@ -15290,23 +15817,63 @@ static bool replay_cannon_controls() {
         }
         return true;
     }
-    if(std::strcmp(mode,"fire"))return false;
+    const bool sky_ring=!std::strcmp(mode,"battlefield-first-ring");
+    const bool sky_flight=!std::strcmp(mode,"battlefield-sky-flight");
+    const bool sky_island=sky_flight || !std::strcmp(mode,"battlefield-sky-island");
+    const bool east_cannon=sky_ring || sky_island;
+    if(std::strcmp(mode,"fire") && !east_cannon)return false;
     if(data_0209f2f8!=6 || !p || p->aliveState!=1)return false;
+    if(east_cannon && data_0209f220!=5)return false;
     static unsigned target=0;
     static bool shot=false,done=false;
     static uint64_t aim_tick=0;
+    static uint64_t jump_until=0,next_jump=0;
+    static uint64_t cap_jump_until=0,next_cap_jump=0;
+    static bool island_cannon=false;
+    const auto tick=ntr::rt_frame();
+    if(sky_flight && !island_cannon && done && p->mHasWings) {
+        if(data_0209d660 || p->mIsNoControl || p->mIsControlDisabled || p->mIsAirborne) {
+            ntr::input_test_controls(true,data_0209d660 && tick%45<3?1:0,0,0);
+            return true;
+        }
+        island_cannon=true;
+        target=0;
+        shot=false;
+        done=false;
+        aim_tick=jump_until=next_jump=0;
+        std::fprintf(stderr,"[battlefield sky flight replay] island cannon approach tick=%llu\n",
+            static_cast<unsigned long long>(tick));
+    }
+    if(island_cannon && shot && !std::strcmp(pc_player_state_name(p),"St_Fly_Main")) {
+        const double x=p->mPosX/4096.0,y=p->mPosY/4096.0,z=p->mPosZ/4096.0;
+        const double target_y=x>950?3550:x> -600?4100:5450;
+        const double target_x=x>950?1250:x> -600?-450:-1500;
+        const double lookahead=(std::max)(530.0,x-target_x);
+        const double units_per_radian=65536.0/6.283185307179586;
+        const int desired_pitch=static_cast<int>((std::clamp)(std::atan2(target_y-y,lookahead),-0.28,0.76)*units_per_radian);
+        const auto desired_yaw=static_cast<int16_t>(std::lround(std::atan2(-lookahead,1200-z)*units_per_radian));
+        const int yaw_error=static_cast<int16_t>(desired_yaw-p->mPrevAngleY);
+        const int pitch_error=desired_pitch-p->mPrevAngleX;
+        const auto sx=static_cast<int16_t>((std::clamp)(-yaw_error*24+int(p->mAngleYSpeed)*52,-26000,26000));
+        const auto sy=static_cast<int16_t>((std::clamp)(-pitch_error*28+int(p->unk_69e)*55,-30000,30000));
+        if(tick%12==0)std::fprintf(stderr,"[battlefield sky flight replay] tick=%llu pos=%.1f,%.1f,%.1f pitch=%d yaw=%d stick=%d,%d\n",
+            static_cast<unsigned long long>(tick),x,y,z,int(p->mPrevAngleX),int(p->mPrevAngleY),int(sx),int(sy));
+        ntr::input_test_controls(true,0,x> -1800?sx:0,x> -1800?sy:0);
+        return true;
+    }
     unsigned cannon_flags=0;std::memcpy(&cannon_flags,data_0209caa0+0x10,4);
     // Let original entry/dialogue and the Buddy opening finish before riding.
     if(!target && (!(cannon_flags&1) || data_0209d660 || p->mIsNoControl || p->mIsControlDisabled))return false;
-    const auto tick=ntr::rt_frame();
     daCnn_c *c=nullptr;double best=1e100;
     for(auto *a=dActor_c::FindWithActorID(207,nullptr);a;a=dActor_c::FindWithActorID(207,a)) {
         auto *candidate=static_cast<daCnn_c *>(a);
         if(a->aliveState!=1 || candidate->mVariant!=2 || (target && a->uniqueID!=target))continue;
+        if(east_cannon && (a->mPosX!=(island_cannon?4250:5250)*4096 ||
+                           a->mPosZ!=(island_cannon?1201:4500)*4096))continue;
         const double distance=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ);
         if(distance<best){c=candidate;best=distance;}
     }
-    if(!c || (!target && best>1200*4096.0))return false;
+    if(!c || (!target && best>(east_cannon && !island_cannon?650:1200)*4096.0))return false;
     if(!target) {
         target=c->uniqueID;
         std::fprintf(stderr,"[native cannon replay] target=%u pos=%d,%d,%d tick=%llu\n",target,c->mPosX,c->mPosY,c->mPosZ,static_cast<unsigned long long>(tick));
@@ -15315,21 +15882,74 @@ static bool replay_cannon_controls() {
     if(c->mState==3 && c->mLoadStep==3 && !shot) {
         if(!aim_tick){aim_tick=tick;std::fprintf(stderr,"[native cannon replay] aiming tick=%llu\n",static_cast<unsigned long long>(tick));}
         const auto elapsed=tick-aim_tick;
-        if(elapsed<60) {
+        if(east_cannon && data_0209f318) {
+            // The lower arc crosses the nearest center coin. The high arc
+            // passes west of the tree that caught the earlier island shot.
+            const int target_x=island_cannon?1250:sky_island?3650:2950;
+            const int target_z=sky_island && !island_cannon?1250:1200;
+            const int target_pitch=island_cannon?3660:sky_island?13872:7707;
+            const auto yaw=static_cast<int16_t>(std::lround(
+                std::atan2(target_x*4096.0-c->mPosX,target_z*4096.0-c->mPosZ)*65536.0/6.283185307179586));
+            short pitch=0;
+            std::memcpy(&pitch,reinterpret_cast<const char *>(data_0209f318)+0x17e,2);
+            const int yaw_error=static_cast<int16_t>(GetAngleToCamera(0)+0x8000-yaw);
+            const int pitch_error=int(pitch)-target_pitch;
+            if(sky_island && elapsed>=360) {
+                if(elapsed%60==0)std::fprintf(stderr,"[battlefield sky island replay] aim did not settle tick=%llu pitch=%d yaw_error=%d\n",
+                    static_cast<unsigned long long>(tick),int(pitch),yaw_error);
+            } else if(std::abs(yaw_error)>125) {
+                const int strength=(std::clamp)(std::abs(yaw_error)*8,12000,24000);
+                sx=static_cast<int16_t>(yaw_error>0?strength:-strength);
+            } else if(std::abs(pitch_error)>110) {
+                const int strength=(std::clamp)(std::abs(pitch_error)*8,12000,24000);
+                sy=static_cast<int16_t>(pitch_error>0?strength:-strength);
+            } else {
+                buttons=1;
+                std::fprintf(stderr,"[battlefield sky %s replay] fire tick=%llu pitch=%d yaw_error=%d\n",
+                    island_cannon?"flight":sky_island?"island":"ring",static_cast<unsigned long long>(tick),int(pitch),yaw_error);
+            }
+        } else if(elapsed<60) {
             short camera_pitch=0;if(data_0209f318)std::memcpy(&camera_pitch,reinterpret_cast<const char *>(data_0209f318)+0x17e,2);
             if(camera_pitch>0x1000)sy=24000;
             if(elapsed<20)sx=18000;
         }
-        if(elapsed>=120 && elapsed<123)buttons=1;
+        if(!east_cannon && elapsed>=120 && elapsed<123)buttons=1;
     } else if(c->mState==3 && c->mLoadStep==4) {
         if(!shot)std::fprintf(stderr,"[native cannon replay] launched tick=%llu\n",static_cast<unsigned long long>(tick));
         shot=true;
     } else if(!shot && !p->mIsNoControl && !p->mIsControlDisabled) {
+        // Like the second-cannon replay, jump up the east mound's steep side.
+        if(east_cannon && (!island_cannon || best<165*4096.0) && !p->mIsAirborne && tick>=next_jump &&
+           (!std::strcmp(pc_player_state_name(p),"St_Wait_Main") || !std::strcmp(pc_player_state_name(p),"St_Walk_Main"))) {
+            jump_until=tick+12;
+            next_jump=tick+75;
+        }
+        if(east_cannon && tick<jump_until)buttons=2;
         const double angle=std::atan2(double(c->mPosX)-p->mPosX,double(c->mPosZ)-p->mPosZ)-GetAngleToCamera(0)*6.283185307179586/65536.0;
-        if(best>15*4096.0){sx=static_cast<int16_t>(std::sin(angle)*18000);sy=static_cast<int16_t>(-std::cos(angle)*18000);}
+        const int stick_strength=east_cannon?22000:18000;
+        if(best>15*4096.0){sx=static_cast<int16_t>(std::sin(angle)*stick_strength);sy=static_cast<int16_t>(-std::cos(angle)*stick_strength);}
     }
     if(shot && !done && !p->mIsAirborne && !p->mIsControlDisabled && !p->mIsNoControl && std::strcmp(pc_player_state_name(p),"St_Cannon_Main")) {
         done=true;std::fprintf(stderr,"[native cannon replay] landed tick=%llu state=%s\n",static_cast<unsigned long long>(tick),pc_player_state_name(p));
+    }
+    if(sky_island && !island_cannon && done && p->mPosY>2950*4096 && !p->mHasWings &&
+       !p->mIsNoControl && !p->mIsControlDisabled) {
+        // Stand directly beneath the island's authored box, then jump into it.
+        const double dx=3700.0*4096-p->mPosX,dz=1950.0*4096-p->mPosZ;
+        const double distance=std::hypot(dx,dz);
+        if(distance>26*4096.0 && !p->mIsAirborne) {
+            const double heading=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+            const int strength=distance>145*4096.0?18000:11000;
+            sx=static_cast<int16_t>(std::sin(heading)*strength);
+            sy=static_cast<int16_t>(-std::cos(heading)*strength);
+        } else if(!p->mIsAirborne && tick>=next_cap_jump &&
+                  !std::strcmp(pc_player_state_name(p),"St_Wait_Main")) {
+            cap_jump_until=tick+25;
+            next_cap_jump=tick+120;
+            std::fprintf(stderr,"[battlefield sky island replay] box jump tick=%llu distance=%.1f\n",
+                static_cast<unsigned long long>(tick),distance/4096.0);
+        }
+        if(tick<cap_jump_until)buttons=2;
     }
     ntr::input_test_controls(true,buttons,sx,sy);return true;
 }
@@ -17930,6 +18550,103 @@ static bool replay_bowser_tail_controls() {
     return true;
 }
 
+// This replay takes over only after the original mission-four dialogue and
+// uses the same movement, grab, throw and pickup inputs as a player.
+static bool replay_battlefield_rematch() {
+    const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    if(!automation || std::strcmp(automation,"1") ||
+       !std::getenv("SM64DS_PC_TEST_BATTLEFIELD_REMATCH") ||
+       data_0209f2f8!=6 || data_0209f220!=4 || data_0209f20c)
+        return false;
+    auto *player=static_cast<Player *>(data_0209f394[0]);
+    if(!player || player->aliveState!=1)return false;
+    auto *boss=static_cast<daBombking_c *>(dActor_c::FindWithActorID(189,nullptr));
+    const unsigned state=boss?observed_boss_state(boss):0;
+    const auto tick=ntr::rt_frame();
+    constexpr unsigned active=0x0212703c;
+    static bool started=false;
+    if(!started && state!=active)return false;
+    if(!started)std::fprintf(stderr,"[battlefield rematch] combat handoff tick=%llu boss=%u\n",
+        static_cast<unsigned long long>(tick),boss->uniqueID);
+    started=true;
+
+    constexpr double scale=4096.0;
+    constexpr double turn=6.283185307179586;
+    const double heading=player->mAngleY*turn/65536.0;
+    const char *player_state=pc_player_state_name(player);
+    const bool grounded=!player->mIsAirborne &&
+        (!std::strcmp(player_state,"St_Wait_Main") || !std::strcmp(player_state,"St_Walk_Main"));
+    static uint64_t button_until=0,next_action=0;
+    static uint16_t action=0;
+    uint16_t buttons=tick<button_until?action:0;
+    int16_t sx=0,sy=0;
+    auto steer=[&](double angle,int magnitude) {
+        const double relative=angle-GetAngleToCamera(0)*turn/65536.0;
+        sx=static_cast<int16_t>(std::sin(relative)*magnitude);
+        sy=static_cast<int16_t>(-std::cos(relative)*magnitude);
+    };
+    auto press=[&](uint16_t mask,unsigned hold,unsigned delay) {
+        if(tick<next_action)return;
+        action=buttons=mask;button_until=tick+hold;next_action=tick+delay;
+    };
+
+    if(data_0209d660)press(1,3,32);
+    else if(!player->mIsNoControl && !player->mIsControlDisabled) {
+        if(boss && boss->mHealth>0) {
+            const double dx=(double(player->mPosX)-boss->mPosX)/scale;
+            const double dz=(double(player->mPosZ)-boss->mPosZ)/scale;
+            const double distance=std::hypot(dx,dz);
+            const double radial=std::atan2(dx,dz);
+            const double facing=boss->mAngleY*turn/65536.0;
+            const double flank=std::remainder(radial-facing,turn);
+            const double arena_x=(double(boss->mArenaPosX)-player->mPosX)/scale;
+            const double arena_z=(double(boss->mArenaPosZ)-player->mPosZ)/scale;
+            const double arena_range=std::hypot(arena_x,arena_z);
+            const double inward=std::atan2(arena_x,arena_z);
+            const auto *held=reinterpret_cast<const dActor_c *>(player->mHeldObj);
+            const char *phase="circle";
+            if(held==boss) {
+                phase="carry";
+                if(arena_range>250 && std::abs(std::remainder(heading-inward,turn))>0.28)
+                    steer(inward,15000);
+                else if(!std::strcmp(player_state,"St_HoldHeavy_Main") && player->mStateStep)
+                    press(1,4,42);
+            } else if(state==active && std::abs(flank)>1.48 && distance<440 && arena_range<1250) {
+                phase="rear-approach";
+                const double toward=std::atan2(-dx,-dz);
+                steer(toward,distance<200?13500:27000);
+                if(grounded && distance<255 && std::abs(std::remainder(toward-heading,turn))<0.40)
+                    press(1,4,34);
+            } else if(arena_range>1050) {
+                phase="recenter";
+                steer(inward,32767);
+            } else {
+                const double orbit=radial+(flank < -0.18?-0.74:0.74);
+                steer(std::atan2(std::sin(orbit)*340-dx,std::cos(orbit)*340-dz),32767);
+            }
+            if(tick%24==0 || (buttons && tick+4==button_until))
+                std::fprintf(stderr,"[battlefield rematch] tick=%llu phase=%s state=%x player=%s range=%.1f flank=%.2f arena=%.1f health=%d held=%u buttons=%x\n",
+                    static_cast<unsigned long long>(tick),phase,state,player_state,distance,flank,
+                    arena_range,boss->mHealth,held==boss?boss->uniqueID:0,unsigned(buttons));
+        } else {
+            for(auto *actor=dActor_c::FindWithActorID(178,nullptr);actor;
+                actor=dActor_c::FindWithActorID(178,actor)) {
+                const auto *star=static_cast<const daStar_c *>(actor);
+                if(star->aliveState!=1 || star->mStarID!=4 || star->mState>=5)continue;
+                const double dx=(double(star->mPosX)-player->mPosX)/scale;
+                const double dz=(double(star->mPosZ)-player->mPosZ)/scale;
+                const double distance=std::hypot(dx,dz);
+                if(distance>40)steer(std::atan2(dx,dz),18500);
+                if(grounded && distance<180 && star->mPosY-player->mPosY>60*scale)
+                    press(2,26,70);
+                break;
+            }
+        }
+    }
+    ntr::input_test_controls(true,buttons,sx,sy);
+    return true;
+}
+
 static void replay_boss_controls() {
     const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
     const char *bot=std::getenv("SM64DS_PC_TEST_BOSS_BOT");
@@ -18424,6 +19141,198 @@ static void trace_actor_census(uint64_t frame)
             std::fprintf(stderr,"[rainbow wing fixture] uid=%u\n",wing?unsigned(wing->uniqueID):0);
         }
     }
+    // QA-only: spawn the three original clock cog profiles near the camera.
+    const char *cog_qa=std::getenv("SM64DS_PC_TEST_CLOCK_COG_FIXTURE");
+    const char *cog_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool cogs_spawned=false;
+    if (!cogs_spawned && cog_qa && !std::strcmp(cog_qa,"1") &&
+        cog_auto && !std::strcmp(cog_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            cogs_spawned=true;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            const unsigned ids[]={119,121,122};
+            for(unsigned i=0;i<3;++i) {
+                Vector3 pos;
+                const double side=(int(i)-1)*450.0;
+                pos.x=player->mPosX+int(-750*std::sin(angle)+side*std::cos(angle))*4096;
+                pos.y=player->mPosY;
+                pos.z=player->mPosZ+int(-750*std::cos(angle)-side*std::sin(angle))*4096;
+                auto *actor=dActor_c::Spawn(ids[i],0,pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[clock cog fixture] id=%u uid=%u\n",ids[i],
+                    actor?unsigned(actor->uniqueID):0);
+            }
+        }
+    }
+    // QA-only: observe a native Grindel approaching and turning.
+    const char *grindel_qa=std::getenv("SM64DS_PC_TEST_GRINDEL_FIXTURE");
+    const char *grindel_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool grindel_spawned=false;
+    if (!grindel_spawned && grindel_qa && !std::strcmp(grindel_qa,"1") &&
+        grindel_auto && !std::strcmp(grindel_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            grindel_spawned=true;
+            Vector3 pos;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            pos.x=player->mPosX+int(-300*std::sin(angle))*4096;
+            pos.y=player->mPosY+200*4096;
+            pos.z=player->mPosZ+int(-300*std::cos(angle))*4096;
+            auto *actor=dActor_c::Spawn(162,0xff01,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[grindel fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+        }
+    }
+    // QA-only: observe the native Thwomp cycle without changing its state.
+    const char *thwomp_qa=std::getenv("SM64DS_PC_TEST_THWOMP_FIXTURE");
+    const char *thwomp_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool thwomp_spawned=false;
+    if (!thwomp_spawned && thwomp_qa && !std::strcmp(thwomp_qa,"1") &&
+        thwomp_auto && !std::strcmp(thwomp_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            thwomp_spawned=true;
+            Vector3 pos;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            pos.x=player->mPosX+int(-250*std::sin(angle))*4096;
+            pos.y=player->mPosY+500*4096;
+            pos.z=player->mPosZ+int(-250*std::cos(angle))*4096;
+            auto *actor=dActor_c::Spawn(161,0,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[thwomp fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+        }
+    }
+    // QA-only: exercise both native fire Piranha profiles near the camera.
+    const char *fire_qa=std::getenv("SM64DS_PC_TEST_FIRE_PIRANHA_FIXTURE");
+    const char *fire_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool fire_spawned=false;
+    if (!fire_spawned && fire_qa && !std::strcmp(fire_qa,"1") &&
+        fire_auto && !std::strcmp(fire_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            fire_spawned=true;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            for (unsigned i=0;i<3;++i) {
+                Vector3 pos;
+                const double side=(int(i)-1.0)*450.0;
+                // The lunge variant only emerges inside its activation radius.
+                const double distance=i==2 ? 550.0 : 800.0;
+                pos.x=player->mPosX+int(-distance*std::sin(angle)+side*std::cos(angle))*4096;
+                pos.y=player->mPosY+100*4096;
+                pos.z=player->mPosZ+int(-distance*std::cos(angle)-side*std::sin(angle))*4096;
+                auto *actor=dActor_c::Spawn(251+i,0,pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[fire piranha fixture] id=%u uid=%u\n",251+i,
+                    actor?unsigned(actor->uniqueID):0);
+            }
+        }
+    }
+    // Isolated QA fixture for the four original slide decoration profiles.
+    const char *hs_qa=std::getenv("SM64DS_PC_TEST_HS_BILLBOARD_FIXTURE");
+    const char *hs_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool hs_spawned=false;
+    if (!hs_spawned && hs_qa && !std::strcmp(hs_qa,"1") &&
+        hs_auto && !std::strcmp(hs_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            hs_spawned=true;
+            const double camera_angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            for (unsigned i=0;i<4;++i) {
+                Vector3 pos;
+                const double side=(int(i)-1.5)*240.0;
+                pos.x=player->mPosX+int(-800*std::sin(camera_angle)+side*std::cos(camera_angle))*4096;
+                pos.y=player->mPosY+100*4096;
+                pos.z=player->mPosZ+int(-800*std::cos(camera_angle)-side*std::sin(camera_angle))*4096;
+                auto *actor=dActor_c::Spawn(302+i,0,pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[hs billboard fixture] id=%u uid=%u\n",302+i,
+                    actor?unsigned(actor->uniqueID):0);
+            }
+        }
+    }
+    // Isolated QA fixture for the original BATTA_BLOCK constructor.
+    const char *batta_qa=std::getenv("SM64DS_PC_TEST_BATTA_FIXTURE");
+    const char *batta_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool batta_spawned=false;
+    if (!batta_spawned && batta_qa && !std::strcmp(batta_qa,"1") &&
+        batta_auto && !std::strcmp(batta_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            Vector3 pos;
+            pos.x=player->mPosX+300*4096; pos.y=player->mPosY+200*4096; pos.z=player->mPosZ;
+            batta_spawned=true;
+            auto *actor=dActor_c::Spawn(193,0,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[batta fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+        }
+    }
+    // Automation-only scenery probe; normal level placement stays untouched.
+    const char *castle_scene_qa=std::getenv("SM64DS_PC_TEST_CASTLE_SCENERY_FIXTURE");
+    const char *castle_scene_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool castle_scene_spawned=false;
+    if (!castle_scene_spawned && castle_scene_qa && !std::strcmp(castle_scene_qa,"1") &&
+        castle_scene_auto && !std::strcmp(castle_scene_auto,"1") && data_0209f2f8==1) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            castle_scene_spawned=true;
+            for (int id=340;id<=341;++id) {
+                Vector3 pos;
+                pos.x=player->mPosX+(id==341?-160:160)*4096;
+                pos.y=player->mPosY;pos.z=player->mPosZ-400*4096;
+                auto *actor=dActor_c::Spawn(id,0xffff,pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[castle scenery QA] actor=%d uid=%u\n",
+                    id,actor?unsigned(actor->uniqueID):0);
+            }
+        }
+    }
+    // Automation-only fixture for the native character cap block and reward.
+    const char *cap_block_qa=std::getenv("SM64DS_PC_TEST_CAP_BLOCK_FIXTURE");
+    const char *cap_block_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool cap_block_spawned=false, cap_reward_seen=false;
+    if (cap_block_qa && cap_block_auto && !std::strcmp(cap_block_auto,"1") &&
+        data_0209f2f8==7) {
+        int id=0; char extra=0;
+        if (std::sscanf(cap_block_qa,"%d%c",&id,&extra)!=1 || id<23 || id>25)
+            std::abort();
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (!cap_block_spawned && player && player->aliveState==1 &&
+            !player->mIsNoControl && !player->mIsControlDisabled && !player->mIsAirborne) {
+            Vector3 pos;
+            pos.x=player->mPosX+100*4096;pos.y=player->mPosY+200*4096;pos.z=player->mPosZ;
+            cap_block_spawned=true;
+            auto *actor=dActor_c::Spawn(id,0,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[cap block QA] actor=%d uid=%u\n",id,actor?unsigned(actor->uniqueID):0);
+        }
+        if (cap_block_spawned && !cap_reward_seen) {
+            const unsigned expected=0x12+((id==23?0:id==24?2:1)<<8);
+            auto *cap=dActor_c::FindWithActorID(269,nullptr);
+            while (cap && (cap->aliveState!=1 || unsigned(cap->param1)!=expected))
+                cap=dActor_c::FindWithActorID(269,cap);
+            if (cap) {
+                cap_reward_seen=true;
+                std::fprintf(stderr,"[cap block QA reward] block=%d uid=%u param=%u\n",
+                    id,unsigned(cap->uniqueID),unsigned(cap->param1));
+            }
+        }
+    }
+    // Isolated QA fixture for the original VS item-block constructor.
+    const char *vs_block_qa=std::getenv("SM64DS_PC_TEST_VS_BLOCK_FIXTURE");
+    const char *vs_block_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool vs_block_spawned=false;
+    if (!vs_block_spawned && vs_block_qa && !std::strcmp(vs_block_qa,"1") &&
+        vs_block_auto && !std::strcmp(vs_block_auto,"1") && data_0209f2f8==7) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            Vector3 pos;
+            pos.x=player->mPosX+100*4096;pos.y=player->mPosY+200*4096;pos.z=player->mPosZ;
+            vs_block_spawned=true;
+            auto *actor=dActor_c::Spawn(22,0,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[vs item block fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+        }
+    }
     // Isolated QA fixture for the original Swoop state machine.
     const char *swoop_qa=std::getenv("SM64DS_PC_TEST_SWOOP_FIXTURE");
     const char *swoop_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
@@ -18568,7 +19477,7 @@ static void trace_actor_census(uint64_t frame)
             unsigned(boss->mSubState), unsigned(boss->mSizeIndex), boss->mScaleX,
             unsigned(boss->mSpawnedCount), int(boss->mAngleY));
     }
-    if ((data_0209f2f8 == 27 || data_0209f2f8 == 32) && std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
+    if ((data_0209f2f8 == 7 || data_0209f2f8 == 17 || data_0209f2f8 == 27 || data_0209f2f8 == 32) && std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
         auto *player = static_cast<Player *>(data_0209f394[0]);
         const auto *floor = player && player->mMeshClsn.IsOnGround()
             ? static_cast<const dBgPi *>(player->mMeshClsn.GetFloorResult())
@@ -18693,7 +19602,7 @@ static bool trace_script_progress(uint64_t)
     auto dispatch_probe=[](const char *driver,bool handled) {
         const char *path=std::getenv("SM64DS_PC_REPLAY_DISPATCH_TRACE");
         const auto tick=ntr::rt_frame();
-        if(path && *path && tick>=1100 && tick<=1800 && tick%30==0) {
+        if(path && *path && tick>=10590 && tick<=10650 && tick%10==0) {
             static FILE *file=nullptr;
             if(!file){file=std::fopen(path,"w");if(file)std::fputs("tick,phase,driver,handled,automation,koopa,lifecycle\n",file);}
             if(file){
@@ -18858,11 +19767,13 @@ static bool trace_script_progress(uint64_t)
         if (automation_only && !std::strcmp(automation_only, "1") &&
             std::sscanf(clock_contact, "%u:%u:%llu", &actor_id, &unique_id,
                         &contact_tick) == 3 &&
-            (data_0209f2f8 == 27 || (data_0209f2f8 == 6 && actor_id == 357) ||
+            (data_0209f2f8 == 27 || (data_0209f2f8 == 17 && actor_id == 162) ||
+             (data_0209f2f8 == 7 && actor_id == 161) ||
+             (data_0209f2f8 == 6 && actor_id == 357) ||
              (data_0209f2f8 == 32 && (actor_id == 28 || actor_id == 30))) &&
             (actor_id == 28 || actor_id == 30 || actor_id == 108 || actor_id == 109 || actor_id == 113 ||
-             actor_id == 114 || actor_id == 115 ||
-             actor_id == 120 || actor_id == 357) &&
+             actor_id == 114 || actor_id == 115 || actor_id == 119 ||
+             actor_id == 120 || actor_id == 161 || actor_id == 162 || actor_id == 357) &&
             contact_tick >= 2250 && contact_tick <= 20000 &&
             ntr::rt_frame() == contact_tick) {
             auto *player = static_cast<Player *>(data_0209f394[0]);
@@ -18874,8 +19785,19 @@ static bool trace_script_progress(uint64_t)
                     platform->uniqueID != unique_id) continue;
                 player->mPosX = player->mPrevPosX = player->mPreClsnPosX = platform->mPosX;
                 player->mPosY = player->mPrevPosY = player->mPreClsnPosY =
-                    platform->mPosY + 240 * 4096;
+                    platform->mPosY + (actor_id == 161 && std::getenv("SM64DS_PC_TEST_THWOMP_CRUSH")
+                        ? -380 : (actor_id == 161 || actor_id == 162) ? 600 : 240) * 4096;
                 player->mPosZ = player->mPrevPosZ = player->mPreClsnPosZ = platform->mPosZ;
+                if (actor_id == 119) {
+                    // The original mesh extends along local +Z from its central axle.
+                    // Sample its top face 600 units along the live rotated mesh.
+                    const auto *cog = static_cast<const dBgActor_c *>(platform);
+                    const int *matrix = reinterpret_cast<const int *>(&cog->mMeshCollider.newScaledMat);
+                    player->mPosX = player->mPrevPosX = player->mPreClsnPosX =
+                        platform->mPosX + 600 * matrix[6];
+                    player->mPosZ = player->mPrevPosZ = player->mPreClsnPosZ =
+                        platform->mPosZ + 600 * matrix[8];
+                }
                 player->mHorzSpeed = player->mVertSpeed = 0;
                 std::fprintf(stderr,
                     "[native clock contact QA] tick=%llu id=%u uid=%u player=%d,%d,%d\n",
@@ -18978,6 +19900,16 @@ static bool trace_script_progress(uint64_t)
                 fixture_param,power_star_fixture_target,position.x,position.y,position.z);
         }else std::fprintf(stderr,"[native QA fixture] Power Star cancelled: player not ready\n");
     }
+    // Observe the native player response during an original-course Thwomp slam.
+    if (std::getenv("SM64DS_PC_TEST_THWOMP_CRUSH") && data_0209f2f8 == 7 &&
+        ntr::rt_frame() >= 2470 && ntr::rt_frame() <= 2620) {
+        auto *p = static_cast<Player *>(data_0209f394[0]);
+        if (p) std::fprintf(stderr,
+            "[native thwomp crush QA] tick=%llu health=%d state=%s pos=%d,%d,%d grounded=%d\n",
+            static_cast<unsigned long long>(ntr::rt_frame()), p->GetHealth(),
+            pc_player_state_name(p), p->mPosX, p->mPosY, p->mPosZ,
+            int(p->mMeshClsn.IsOnGround()));
+    }
     // Explicit QA travel only. The boss, fight, health and rewards stay on
     // their original map/native state path; the test starts at the summit.
     static bool boss_arena_placed=false;
@@ -19030,6 +19962,8 @@ static bool trace_script_progress(uint64_t)
     if(last_controls_tick!=ntr::rt_frame()) {
         last_controls_tick=ntr::rt_frame();
         replay_igloo_reward_collected();
+        if(!replay_battlefield_rematch())
+        if(!pc_replay_batta_eat(static_cast<Player *>(data_0209f394[0])))
         if(!replay_klepto_pillar_frame())
         if(!replay_klepto_east_frame())
         if(!dispatch_probe("replay_ccm_wall_kick",replay_ccm_wall_kick()))
@@ -19113,7 +20047,7 @@ static bool trace_script_progress(uint64_t)
                 bytes_read==sizeof(anim_file)) ? static_cast<int>(anim_file) : -1;
             unsigned count=0;
             for(auto *a=dActor_c::Next(nullptr);a && count++<4096;a=dActor_c::Next(a)) {
-                if(a->actorID!=9 && a->actorID!=10 && a->actorID!=178 && a->actorID!=179 && a->actorID!=180 && a->actorID!=232 && a->actorID!=269 && (a->actorID<200 || a->actorID>202) && (a->actorID<288 || a->actorID>290))continue;
+                if(a->actorID!=9 && a->actorID!=10 && a->actorID!=178 && a->actorID!=179 && a->actorID!=180 && a->actorID!=232 && a->actorID!=236 && a->actorID!=269 && (a->actorID<200 || a->actorID>202) && (a->actorID<288 || a->actorID>290))continue;
                 int state=-1,death=0,index=-1,bits=0,payload=0;
                 unsigned hit=0,other=0,target=0,last_hit=0;
                 int tracked_star=-1;
@@ -19144,6 +20078,12 @@ static bool trace_script_progress(uint64_t)
                 }else if(a->actorID==180) {
                     const auto *s=static_cast<daStarBase_c *>(a);
                     state=s->mState;target=s->mLinkedStarID;
+                }else if(a->actorID==236) {
+                    const auto *c=static_cast<daYurei_Mucho_c *>(a);
+                    state=c->mCurrentState?1:0;
+                    death=c->mDeathState;hit=c->mdCcAc_c.hitFlags;
+                    other=c->mdCcAc_c.otherOwner;target=c->mEatenByYoshi;
+                    index=c->mShotCount;
                 }else if(a->actorID==232) {
                     // Fly Guy QA row: state indicates that the recovered state pointer is set;
                     // target=mEatenByYoshi, index=mStateStep, bits=mHitDuringAttack, payload=mCooldown.
@@ -19308,7 +20248,7 @@ static bool trace_script_progress(uint64_t)
             if (!state_file) {
                 state_file = std::fopen(state_path, "w");
                 if (state_file)
-                    std::fprintf(state_file, "tick,level,script_active,stick_x,stick_y,player_x,player_y,player_z,actors,yellow_total,yellow_alive,red_alive,blue_alive,intro_ready,game_stick_magnitude,game_mode,lakitu_alive,lakitu_state,lakitu_timer,lakitu_param,camera_state,camera_flags,camera_look_x,camera_look_y,camera_look_z,camera_x,camera_y,camera_z,player_heading,minimap_pa,minimap_pb,minimap_pc,minimap_pd,minimap_rotate,minimap_hide_target,pause_active,pause_state,pause_next,pause_selection,pause_delay,pause_fullscreen,pc_settings_page,pc_settings_row,output_width,output_height,target_fps,hd_textures,crisp_2d,minimap_enabled,map_opacity,map_scale,map_x,map_y,player_state,player_disabled,player_no_control,player_airborne,player_horz_speed,player_vert_speed,player_attachment,player_state_step,player_state_work,player_state_timer,player_state_flags,player_pre_x,player_pre_y,player_pre_z,game_held,game_pressed,reader_magnitude,reader_angle,control_mode,texture_quality,save_character,selected_character,player_character,player_parameter,player_body_model,player_hat_character,save_status,save_course2_stars,save_course5_coins,power_star_total,story_course,story_star_mask\n");
+                    std::fprintf(state_file, "tick,level,script_active,stick_x,stick_y,player_x,player_y,player_z,actors,yellow_total,yellow_alive,red_alive,blue_alive,intro_ready,game_stick_magnitude,game_mode,lakitu_alive,lakitu_state,lakitu_timer,lakitu_param,camera_state,camera_flags,camera_look_x,camera_look_y,camera_look_z,camera_x,camera_y,camera_z,player_heading,minimap_pa,minimap_pb,minimap_pc,minimap_pd,minimap_rotate,minimap_hide_target,pause_active,pause_state,pause_next,pause_selection,pause_delay,pause_fullscreen,pc_settings_page,pc_settings_row,output_width,output_height,target_fps,hd_textures,crisp_2d,minimap_enabled,map_opacity,map_scale,map_x,map_y,player_state,player_disabled,player_no_control,player_airborne,player_horz_speed,player_vert_speed,player_attachment,player_state_step,player_state_work,player_state_timer,player_state_flags,player_pre_x,player_pre_y,player_pre_z,game_held,game_pressed,reader_magnitude,reader_angle,control_mode,texture_quality,save_character,selected_character,player_character,player_parameter,player_body_model,player_hat_character,save_status,save_course2_stars,save_course5_coins,power_star_total,story_course,story_star_mask,player_jump_combo_timer,player_jump_combo_stage\n");
             }
             if (state_file) {
                 unsigned actors = 0, yellow = 0, alive[3] = {};
@@ -19396,11 +20336,12 @@ static bool trace_script_progress(uint64_t)
                     full?full->mStateFlags:0u,full?full->mPreClsnPosX:0,
                     full?full->mPreClsnPosY:0,full?full->mPreClsnPosZ:0,
                     game_held,game_pressed,reader_magnitude,reader_angle,data_0209f4ae[0],static_cast<unsigned>(settings.texture_quality));
-                std::fprintf(state_file,",%u,%u,%u,%u,%u,%u,%d,%u,%u,%u,%d,%u\n",data_0209caa0[0x41],data_02092128[0],
+                std::fprintf(state_file,",%u,%u,%u,%u,%u,%u,%d,%u,%u,%u,%d,%u,%u,%u\n",data_0209caa0[0x41],data_02092128[0],
                     full?full->mCharacter:255u,full?full->param1:255u,full?full->mBodyModelId:255u,full?full->mHatCharacter:255u,pc_pause_save_status(),
                     static_cast<unsigned>(SaveData::CountStarsCollectedInLevel(2)),static_cast<unsigned>(SaveData::GetCoinRecord(5)),
                     observed_power_star_total(),observed_story_course(),
-                    observed_story_course()>=0 && observed_story_course()<30 ? data_0209caa0[0x14+observed_story_course()] : 0u);
+                    observed_story_course()>=0 && observed_story_course()<30 ? data_0209caa0[0x14+observed_story_course()] : 0u,
+                    full?unsigned(full->mJumpComboTimer):0u, full?unsigned(full->mJumpComboStage):0u);
 
                 std::fflush(state_file);
                 if(auto *gate_player=static_cast<Player *>(player); gate_player && std::getenv("SM64DS_PC_STAR_GATE_TRACE") &&

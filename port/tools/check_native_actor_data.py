@@ -59,6 +59,14 @@ def main():
         base = int(re.search(r'\.text\s+start:0x([\da-f]+)', text)[1], 16)
         return base, (ROOT / f'extracted/overlays/overlay_{number:04d}.bin').read_bytes()
 
+    from clock_cog_audit import audit_native as audit_cog_native
+    audit_cog_native(ROOT,args,named,pe_bytes)
+    from clock_pendulum_audit import audit_native as audit_pendulum_native
+    audit_pendulum_native(ROOT,args,named,pe_bytes)
+    from clock_hands_audit import audit_native as audit_hands_native
+    audit_hands_native(ROOT,args,named,pe_bytes)
+    from crusher_audit import audit_native as audit_crusher_native
+    audit_crusher_native(ROOT,args,named,pe_bytes)
     from piranha_host import audit_native as audit_piranha_native
     audit_piranha_native(ROOT,args,named,pe_bytes)
     from scuttlebug_host import audit_native as audit_scuttlebug_native
@@ -439,6 +447,16 @@ def main():
                             *original_billboard[1:]):
         raise ValueError('Bowser arena billboard profile differs from the original')
     print('PASS: Bowser arena billboard profile and native factory')
+
+    slide_base, slide_rom = overlay(31)
+    for variant, address in (('moon', 0x0211190c), ('star', 0x02111928),
+                             ('y_star', 0x02111944), ('b_star', 0x02111960)):
+        original = struct.unpack_from('<IHHIiiii', slide_rom, address - slide_base)
+        factory = named('daObjHsBillboard_c_classInit_HS_' + variant.upper())
+        actual = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named('pc_hs_' + variant + '_profile'), 28))
+        if actual != (factory, *original[1:]):
+            raise ValueError('Slide billboard profile differs from original: ' + variant)
+    print('PASS: four slide billboard profiles and native factories')
 
     shared_base, shared_rom = overlay(2)
     surface = 0x0210d8d4 - shared_base
@@ -1968,4 +1986,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
 

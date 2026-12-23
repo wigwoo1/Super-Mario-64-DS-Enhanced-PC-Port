@@ -14,17 +14,18 @@ import sys
 
 
 DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328", "func_ov002_020de33c", "daJango_c_classInit", "daSanbo_c_classInit_SANBO", "daSanbo_c_classInit_SANBO_BODY", "daBgSnwmn_c_classInit", "daBgSnmBdy_c_classInit", "daBgSnmHed_c_classInit", "func_0201a054", "func_020197b8",
+                 "daBttBk_c_classInit",
                  "daKpa_c_classInit", "daKpaTail_c_classInit", "daKpaFire_c_classInit", "daKirai_c_classInit", "daObjKey_c_classInit_OBJ_KEY",
                  "_ZN10dScStage_c14GraphCallback1Ev",
                  "func_0204c194", "func_0204c0a8", "func_0204c0e8",
                  "daKinopio_c_classInit", "_ZN11daKinopio_cD1Ev",
                  "daSBird_c_classInit", "_ZN9daSBird_cD1Ev", "daOwl_c_classInit",
                  "daCnn_c_classInit", "daWbm_c_classInit", "daTree_c_classInit",
-                 "daPropeller_Heyho_Fire_c_classInit", "__sinit_ov065_0211c110",
+                 "daPropeller_Heyho_Fire_c_classInit", "daYurei_Mucho_c_classInit", "__sinit_ov065_0211c110",
                  "daObjKi_Hasira_c_classInit",
                  "daObjTbox_c_classInit", "daObjAbuku_c_classInit", "daObjShell_c_classInit",
                  "daManta_c_classInit", "daWater_Ring_c_classInit",
-                 "daPkn_c_classInit", "daSpd_c_classInit", "_ZN10ScuttlebugD1Ev",
+                 "daDsn_c_classInit", "daDkk_c_classInit", "daPkn_c_classInit", "daFPkn_c_classInit_FIREPAKUN", "daFPkn_c_classInit_FIREPAKUN_S", "daFPkn_c_classInit_PAKUN2", "daSpd_c_classInit", "_ZN10ScuttlebugD1Ev",
                  "daPgBby_c_classInit", "daPgMthr_c_classInit", "daPgRcer_c_classInit", "_ZN6Player8IsDivingEv",
                  "daObjKsWater_c_classInit",
                  "daObjKi_Fune_c_classInit_KI_FUNE", "daObjKi_Fune_c_classInit_KI_FUNE_UP",
@@ -32,7 +33,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daWarpkun_c_classInit", "_ZN11daWarpkun_cD1Ev",
                  "daObjMc_Metalnet_c_classInit",
                  "daRedBombhei_c_classInit", "daObjCannonShutter_c_classInit",
-                 "daWanwan_c_classInit", "daObjPile_c_classInit", "daObjWanwanShutter_c_classInit",
+                 "daWanwan_c_classInit", "daWanwan2_c_classInit", "daObjPile_c_classInit", "daObjWanwanShutter_c_classInit",
                  "daObjFl_London_c_classInit",
                  "daObjFl_Puzzle_c_classInit", "daObjFl_Coin_c_classInit",
                  "daObjFl_Seesaw_c_classInit", "daObjRc_Tikuwa_c_classInit", "daObjRcBuranko_c_classInit",
@@ -55,11 +56,17 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daObjEwbIce_c_classInit_EWB_ICE_C", "_ZN13daObjEwbIce_cD1Ev",
                  "daKing_Donketu_c_classInit", "daPgDfdr_c_classInit",
                  "daSnmBth_c_classInit", "_ZN6Player8BlowAwayEs",
-                 "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit", "daBtfly_c_classInit", "daBasabasa_c_classInit", "daObjRc_Hane_c_classInit", "daMcFlag_c_classInit", "daObjDpBrock_c_classInit", "daObjBkKillerdai_c_classInit", "daKlr_c_classInit",
+                 "daSnowman_c_classInit", "daSnowball_c_classInit", "daHuwa_c_classInit", "daGmch_c_classInit", "daBtfly_c_classInit", "daBasabasa_c_classInit", "daObjRc_Hane_c_classInit", "daMcFlag_c_classInit", "daObjDpBrock_c_classInit", "daSlide_Box_c_classInit", "daObjBkKillerdai_c_classInit", "daKlr_c_classInit",
                  "daFish_c_classInit", "daObjWakame_c_classInit",
                  "daObjWaterfall_c_classInit", "daObjKumo_c_classInit",
                  "daObjKb1Billboard_c_classInit",
-                 "daObjCtMecha05_c_classInit", "daObjCtMecha11_c_classInit",
+                 "daObjHsBillboard_c_classInit_HS_MOON",
+                 "daObjHsBillboard_c_classInit_HS_STAR",
+                 "daObjHsBillboard_c_classInit_HS_Y_STAR",
+                 "daObjHsBillboard_c_classInit_HS_B_STAR",
+                 "daObjClock_c_classInit_CLOCK_LONG", "daObjClock_c_classInit_CLOCK_SHORT",
+                 "daObjCtMecha03_c_classInit", "daObjCtMecha05_c_classInit", "daObjCtMecha11_c_classInit",
+                 "daObjCtMecha10_c_classInit_CT_MECHA10", "daObjCtMecha10_c_classInit_CT_MECHA12L", "daObjCtMecha10_c_classInit_CT_MECHA12S",
                  "daObjCtKaitendai_c_classInit_CT_MECHA06",
                  "daObjCtKaitendai_c_classInit_CT_MECHA07",
                  "daObjCtRotateBlock_c_classInit_CT_MECHA01",
@@ -101,6 +108,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "daObjBC_Switch_c_classInit",
                  "daSCoin_c_classInit", "daObjNumber_c_classInit", "daObjPushblock_c_classInit",
                  "daObjHatenaBlock_c_classInit_ITEM_BLOCK",
+"daObjHatenaBlock_c_classInit_VS_ITEM_BLOCK",
                  "daShl_c_classInit",
                  "daObjHatenaBlock_c_classInit_HATENA_BLOCK",
                  "daObjPowerUpItem_c_classInit",
@@ -603,6 +611,10 @@ def main() -> int:
                     import crate_host
                     transformed=crate_host.transform(transformed)
                     rewrites+=1
+                if path.name == 'daBttBk_c.cpp':
+                    import batta_block_host
+                    transformed=batta_block_host.transform(transformed)
+                    rewrites+=1
                 if path.name == 'da1up_c.cpp':
                     import oneup_host
                     transformed=oneup_host.transform(transformed)
@@ -618,6 +630,10 @@ def main() -> int:
                 if path.name == 'daObjHatenaBlock_c.cpp':
                     import item_block_host
                     transformed=item_block_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daYurei_Mucho_c.cpp':
+                    import snufit_host
+                    transformed=snufit_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'd_a_propeller_heyho.cpp':
                     import propeller_heyho_host
@@ -947,6 +963,10 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                     import whomp_host
                     transformed=whomp_host.transform_cannon_walls(root, transformed)
                     rewrites+=1
+                if path.name == 'daSlide_Box_c.cpp':
+                    import slide_box_host
+                    transformed=slide_box_host.transform(root,transformed)
+                    rewrites+=1
                 if path.name == 'daObjDpBrock_c.cpp':
                     import pyramid_step_host
                     transformed=pyramid_step_host.transform(transformed)
@@ -995,9 +1015,25 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                     import kb1_billboard_host
                     transformed=kb1_billboard_host.transform(transformed)
                     rewrites+=1
+                if path.name == 'd_a_obj_hs_billboard.cpp':
+                    import hs_billboard_host
+                    transformed=hs_billboard_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjClock_c.cpp':
+                    import clock_hands_host
+                    transformed=clock_hands_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjCtMecha03_c.cpp':
+                    import ct_mecha03_host
+                    transformed=ct_mecha03_host.transform(transformed)
+                    rewrites+=1
                 if path.name == 'daObjCtMecha05_c.cpp':
                     import ct_mecha05_host
                     transformed=ct_mecha05_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daObjCtMecha10_c.cpp':
+                    import ct_mecha10_host
+                    transformed=ct_mecha10_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'daObjCtMecha11_c.cpp':
                     import ct_mecha11_host
@@ -1069,6 +1105,22 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name in ('daManta_c.cpp','daWater_Ring_c.cpp'):
                     import manta_host
                     transformed=manta_host.transform(root,transformed,path.name=='daWater_Ring_c.cpp')
+                    rewrites+=1
+                if path.name == 'daDsnBase_c.cpp':
+                    import thwomp_host
+                    transformed=thwomp_host.transform_base(transformed)
+                    rewrites+=1
+                if path.name == 'daDkk_c.cpp':
+                    import grindel_host
+                    transformed=grindel_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daDsn_c.cpp':
+                    import thwomp_host
+                    transformed=thwomp_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'daFPkn_c.cpp':
+                    import fire_piranha_host
+                    transformed=fire_piranha_host.transform(root,transformed)
                     rewrites+=1
                 if path.name == 'daPkn_c.cpp':
                     import piranha_host
@@ -1167,6 +1219,9 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name in ('dActor_c.cpp', 'daFPknBall_c.cpp'):
                     import boo_host
                     transformed=boo_host.transform_fireball(transformed,path.name)
+                    if path.name == 'dActor_c.cpp':
+                        import clock_activation_host
+                        transformed=clock_activation_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'daTrs_c.cpp':
                     import boo_host
@@ -1284,6 +1339,10 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                 if path.name in ('dActor_c.cpp','d_a_wanwan.cpp','daObjPile_c.cpp','d_a_obj_wanwan_shutter.cpp'):
                     import chomp_host
                     transformed = chomp_host.transform(root, transformed, path.name)
+                    rewrites += 1
+                if path.name == 'daWanwan2_c.cpp':
+                    import unchained_chomp_host
+                    transformed = unchained_chomp_host.transform(root, transformed)
                     rewrites += 1
                 if path.name == 'daObjFl_London_c.cpp':
                     import lava_bridge_host

@@ -91,6 +91,16 @@ static bool present(uint64_t) {
 }
 int main() {
     diagnostics=std::getenv("SM64DS_PC_TEST_CLOCK_DIAGNOSTICS")!=nullptr;
+    // Initialize host input and the fiber before measuring simulation cadence.
+    // Cold SDL/HID startup is outside the emulated scene clock.
+    data_0208ee44=1;data_0209d514=0;
+    prepared=first_draws=0;last_tick=0;last_phase=0;current_fps=60;valid=true;
+    ntr::rt_set_target_fps(60);
+    const auto warmup_frames=ntr::rt_run(game,present,1,prepare);
+    if(warmup_frames!=1 || !valid || first_draws!=1) {
+        std::printf("scene-clock host warmup failed: frames=%llu\n",warmup_frames);
+        return 1;
+    }
     bool passed=true;
     for(unsigned fps: {60u,120u,240u}) for(int interval: {1,2,3}) {
         data_0208ee44=interval;data_0209d514=0;

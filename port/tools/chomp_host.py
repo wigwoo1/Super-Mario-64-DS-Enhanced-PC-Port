@@ -129,3 +129,21 @@ extern "C" int pc_chomp_release_target(int *position) {
     else:
         suffix += ['static_assert(sizeof(daObjWanwanShutter_c)==0x324 && offsetof(daObjWanwanShutter_c,mDisabled)==0x320,"native fence tail padding");']
     return '#include <stddef.h>\n' + text + '\n' + '\n'.join(suffix) + '\n'
+
+
+def unchained_inventory(root):
+    """Read the original unchained Chomp profile and walking callbacks.
+
+    The state record itself is initialized at startup in BSS. Its enter and
+    execute descriptors are stored separately in the original overlay.
+    """
+    raw, base = overlay(root, 100)
+    profile = struct.unpack_from('<IHHIiiii', raw, 0x02148030 - base)
+    if profile != (0x021442dc, 337, 337, 0x10000002,
+                   0x190000, 0x190000, 0x1f40000, 0x1f40000):
+        raise ValueError('Unchained Chomp profile changed')
+    callbacks = tuple(struct.unpack_from('<II', raw, address - base)
+                      for address in (0x02148000, 0x02147ff8))
+    if callbacks != ((0x02143ae0, 0), (0x02143aa4, 0)):
+        raise ValueError('Unchained Chomp walking callbacks changed')
+    return profile[1:], callbacks

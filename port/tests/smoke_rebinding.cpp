@@ -5,12 +5,13 @@
 
 int main() {
     using namespace pc_pause;
-    for(unsigned state:{1u,3u,13u}) {
-        const unsigned y=state==1?72:state==3?64:80;
+    for(unsigned state:{1u,3u}) {
+        const unsigned y=state==1?72:64;
         if(controller_modes_hit(state,7,y) || !controller_modes_hit(state,8,y) ||
            !controller_modes_hit(state,247,y+31) || controller_modes_hit(state,248,y) ||
            controller_modes_hit(state,128,y-1) || controller_modes_hit(state,128,y+32))return 24;
     }
+    if(controller_modes_hit(13,128,96))return 24;
     ntr::VideoSettings settings;Menu menu;menu.page=Page::Controls;menu.row=3;
     auto press=[&](unsigned key){menu.update(0,settings);return menu.update(uint16_t(key),settings);};
     press(1);if(menu.page!=Page::Gamepad)return 1;

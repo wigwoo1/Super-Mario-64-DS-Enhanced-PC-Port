@@ -46,7 +46,17 @@ def transform(text: str) -> str:
         r"((dActor_c *)\1)->dActor_c::SmallPoofDust();", text)
     assert count == 2, "Fly Guy fireball dust calls changed"
 
-    text = '#include <cstddef>\n' + text
+    damage_call = '    _ZN6Player4HurtERK7Vector3j5Fix12IiEjjj(a, v, 1, 0xc000, 1, 0, 1);'
+    assert text.count(damage_call) == 1, "Projectile damage call changed"
+    text = text.replace(damage_call, '''    if (std::getenv("SM64DS_PC_PROJECTILE_HIT_TRACE")) {
+        const auto *projectile = reinterpret_cast<const dActor_c *>(self);
+        const auto *target = reinterpret_cast<const dActor_c *>(a);
+        std::fprintf(stderr, "[native projectile hit] tick=%llu actor=%u uid=%u target=%u target_uid=%u\\n",
+            static_cast<unsigned long long>(ntr::rt_frame()), unsigned(projectile->actorID),
+            projectile->uniqueID, unsigned(target->actorID), target->uniqueID);
+    }
+''' + damage_call, 1)
+    text = '#include <cstddef>\n#include <cstdio>\n#include <cstdlib>\n#include "ntr/rt.h"\n' + text
     text += '''
 static_assert(offsetof(daPropeller_Heyho_Fire_c, mdCcAc_c) == 0x110,
               "native fireball collision field offset");

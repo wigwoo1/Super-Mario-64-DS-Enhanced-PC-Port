@@ -4,10 +4,13 @@
 import argparse
 import bisect
 import csv
+import hashlib
 import json
 import itertools
 import re
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 CHARACTER_YOSHI = "3"  # Original character ID in d_a_pg_mthr.cpp.
@@ -22,15 +25,65 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
+def valid_capture(path: Path) -> bool:
+    """Reject truncated or placeholder screenshots in replay evidence."""
+    data = path.read_bytes()
+    if path.suffix.lower() == ".bmp":
+        if len(data) < 54 or data[:2] != b"BM":
+            return False
+        offset = struct.unpack_from("<I", data, 10)[0]
+        dib, width, height, planes, depth, compression = struct.unpack_from("<IiiHHI", data, 14)
+        if dib < 40 or width <= 0 or height == 0 or planes != 1 or depth not in (24, 32) or compression != 0:
+            return False
+        stride = ((width * depth + 31) // 32) * 4
+        return offset >= 14 + dib and offset + stride * abs(height) <= len(data)
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return False
+    pos, has_header, has_data = 8, False, False
+    while pos + 12 <= len(data):
+        length = struct.unpack_from(">I", data, pos)[0]
+        end = pos + 12 + length
+        if end > len(data):
+            return False
+        kind = data[pos + 4:pos + 8]
+        payload = data[pos + 8:pos + 8 + length]
+        crc = struct.unpack_from(">I", data, pos + 8 + length)[0]
+        if zlib.crc32(kind + payload) & 0xffffffff != crc:
+            return False
+        if not has_header:
+            if kind != b"IHDR" or length != 13:
+                return False
+            width, height = struct.unpack_from(">II", payload)
+            if not width or not height:
+                return False
+            has_header = True
+        elif kind == b"IDAT":
+            has_data |= length > 0
+        elif kind == b"IEND":
+            return length == 0 and has_data and end == len(data)
+        pos = end
+    return False
+
+
 def verify(case: Path) -> None:
     config = json.loads((case / "test-config.json").read_text(encoding="utf-8"))
     require(config.get("expected_level") == 19, "replay is not Snowman's Land")
     require(config.get("menu_mission") == 6, "replay did not select Moneybags mission 6")
     require(config.get("moneybags_combat") is True, "Moneybags combat replay was not enabled")
+    # Older recordings enabled payout through the run name. New recordings
+    # record the setting explicitly so a renamed run cannot silently omit it.
+    if "moneybags_payout" in config:
+        require(config["moneybags_payout"] is True, "Moneybags payout replay was not enabled")
     require(config.get("lifecycle_course_level") == 19, "course re-entry lifecycle was not enabled")
     require(bool(config.get("lifecycle_reentry_route")), "re-entry route is missing")
     require((case / "exit-code.txt").read_text(encoding="utf-8").strip() == "0",
             "runtime did not exit cleanly")
+
+    expected_hash = config.get("exe_sha256", "").lower()
+    with (case / "sm64ds_pc.exe").open("rb") as executable:
+        actual_hash = hashlib.file_digest(executable, "sha256").hexdigest()
+    require(bool(re.fullmatch(r"[0-9a-f]{64}", expected_hash)) and actual_hash == expected_hash,
+            "replay executable does not match the recorded build hash")
 
     log = (case / "run.log").read_text(encoding="utf-8", errors="replace")
     reset = re.search(r"reset after course re-entry tick=(\d+)", log)
@@ -39,6 +92,8 @@ def verify(case: Path) -> None:
             "Yoshi did not spit the reward egg with attack input")
     require("[native audio] submission output_muted=1 nonzero_samples=0" in log,
             "audio output was not confirmed muted")
+    require(bool(re.search(r"\[native audio\] shutdown [^\n]*\berrors=0\b", log)),
+            "native audio shutdown did not report zero errors")
 
     interactions = read_csv(case / "moneybags.csv")
     egg_events = [row for row in interactions if row["event"] == "egg"]
@@ -68,6 +123,27 @@ def verify(case: Path) -> None:
     player_rows = read_csv(case / "state.csv")
     levels = [(level, list(rows)) for level, rows in
               itertools.groupby(player_rows, key=lambda row: row["level"])]
+    # The replay may use a prepared save, but it must walk through the
+    # castle and confirm the mission in the original selector.
+    require(config.get("development_menu") is False
+            and config.get("mission_select_override") is False,
+            "original castle entry was bypassed or mission selection overridden")
+    require(bool(re.search(r"\[native mission context\] menu_level=19 save_course=9\b", log))
+            and bool(re.search(r"\[native mission selection\] confirmed mission=6 level=19\b", log))
+            and "[native mission test override]" not in log,
+            "original Snowman's Land mission selection was not confirmed")
+    first_course = next((i for i, (level, _) in enumerate(levels) if level == "19"), None)
+    require(first_course is not None and
+            [level for level, _ in levels[:first_course] if level != "0"] == ["1", "2", "5"],
+            "first entry did not traverse castle approach and interior")
+    for level in ("2", "5"):
+        require(any(row["level"] == level
+                    and row.get("player_state") in ("St_Wait_Main", "St_Walk_Main")
+                    and row.get("player_no_control") == "0"
+                    and row.get("player_disabled") == "0"
+                    and row.get("player_airborne") == "0"
+                    for _, rows in levels[:first_course] for row in rows),
+                f"no controlled original entry in castle level {level}")
     first_tick = int(egg_events[0]["tick"])
     second_tick = int(second["tick"])
     between = [level for level, rows in levels
@@ -134,6 +210,10 @@ def verify(case: Path) -> None:
             f"coin counter did not advance once per reward coin: {sorted(final_counts)}")
 
     last_pickup_tick = max(int(rows[-1]["tick"]) for rows in coins_by_id.values())
+    post_pickup_counts = [int(row["course_coins"]) for row in actors
+                          if int(row["tick"]) > last_pickup_tick]
+    require(bool(post_pickup_counts) and all(count == 5 for count in post_pickup_counts),
+            "coin count did not remain at five after the final reward pickup")
     recovered = [row for row in player_rows
                  if int(row["tick"]) > last_pickup_tick and row["script_active"] == "0"]
     require(len(recovered) >= 20,
@@ -147,10 +227,12 @@ def verify(case: Path) -> None:
     configured_captures = config.get("capture_ticks", "")
     capture_ticks = sorted({int(value) for value in str(configured_captures).split(",")
                             if value.strip().isdigit()})
-    screenshot = next((case / f"frame-{tick}.bmp" for tick in capture_ticks
+    # Captures may be kept as lossless PNGs to save disk space after a run.
+    screenshot = next((case / f"frame-{tick}.{extension}" for tick in capture_ticks
                        if tick >= last_pickup_tick
-                       and (case / f"frame-{tick}.bmp").is_file()), None)
-    require(screenshot is not None and screenshot.stat().st_size > 54,
+                       for extension in ("png", "bmp")
+                       if (case / f"frame-{tick}.{extension}").is_file()), None)
+    require(screenshot is not None and valid_capture(screenshot),
             f"no captured screenshot exists after the last coin pickup at tick {last_pickup_tick}")
     print("PASS: Moneybags reset, Yoshi swallowed the second one, and the five-coin egg payout was collected.")
     print(f"  first UID {first_uid}; re-entry UID {second['uid']}; payout egg UID {payout_egg_id}; coins {sorted(coins_by_id)}")

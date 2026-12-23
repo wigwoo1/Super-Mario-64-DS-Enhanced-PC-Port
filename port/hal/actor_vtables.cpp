@@ -292,7 +292,8 @@ extern "C" void pc_lava_bridge_init_resources();
 extern "C" unsigned char g_profile_FL_LONDON[];
 extern "C" void *daObjFl_Seesaw_c_classInit();
 extern "C" void pc_fl_seesaw_init_resources();
-extern "C" unsigned char g_profile_WANWAN[], g_profile_PILE[], g_profile_WANWAN_SHUTTER[];
+extern "C" unsigned char g_profile_WANWAN[], g_profile_WANWAN2[], g_profile_PILE[], g_profile_WANWAN_SHUTTER[];
+extern "C" void pc_unchained_chomp_init_resources();
 extern "C" void *daRedBombhei_c_classInit();
 extern "C" void *daCnn_c_classInit(), *daWbm_c_classInit();
 extern "C" void *daWarpkun_c_classInit();
@@ -371,6 +372,38 @@ static PcNativeActorProfile pc_scuttlebug_profile = {
 };
 static PcNativeActorProfile pc_piranha_profile = {
     (void *)&daPkn_c_classInit,250,108,0x10000002,0x64000,0xc8000,0x1000000,0x1000000
+};
+extern "C" void *daObjCtMecha10_c_classInit_CT_MECHA10();
+extern "C" void *daObjCtMecha10_c_classInit_CT_MECHA12L();
+extern "C" void *daObjCtMecha10_c_classInit_CT_MECHA12S();
+static PcNativeActorProfile pc_mecha10_profile={
+    (void *)&daObjCtMecha10_c_classInit_CT_MECHA10,119,242,2,0x60000,0x1000000,0x1000000,0
+};
+static PcNativeActorProfile pc_mecha12l_profile={
+    (void *)&daObjCtMecha10_c_classInit_CT_MECHA12L,121,244,3,0x60000,0x250000,0x1000000,0
+};
+static PcNativeActorProfile pc_mecha12s_profile={
+    (void *)&daObjCtMecha10_c_classInit_CT_MECHA12S,122,245,3,0x60000,0x250000,0x1000000,0
+};
+extern "C" void *daDkk_c_classInit();
+static PcNativeActorProfile pc_grindel_profile={
+    (void *)&daDkk_c_classInit,162,72,0x12000002,0x100000,0x200000,0x1000000,0x1000000
+};
+extern "C" void *daDsn_c_classInit();
+static PcNativeActorProfile pc_thwomp_profile={
+    (void *)&daDsn_c_classInit,161,71,0x12000002,0x100000,0x200000,0x1000000,0x1000000
+};
+extern "C" void *daFPkn_c_classInit_PAKUN2();
+extern "C" void *daFPkn_c_classInit_FIREPAKUN();
+extern "C" void *daFPkn_c_classInit_FIREPAKUN_S();
+static PcNativeActorProfile pc_piranha2_profile={
+    (void *)&daFPkn_c_classInit_PAKUN2,253,111,0x10000006,0x50000,0x50000,0x1000000,0x500000
+};
+static PcNativeActorProfile pc_fire_piranha_profile={
+    (void *)&daFPkn_c_classInit_FIREPAKUN,251,109,0x18000002,0x96000,0x12c000,0x1000000,0x500000
+};
+static PcNativeActorProfile pc_small_fire_piranha_profile={
+    (void *)&daFPkn_c_classInit_FIREPAKUN_S,252,110,0x10000006,0x50000,0x50000,0x1000000,0x500000
 };
 static PcNativeActorProfile pc_boo_fireball_profile = {
     (void *)&daFPknBall_c_classInit,254,112,2,0x50000,0x50000,0x1000000,0x500000
@@ -598,6 +631,28 @@ static PcNativeActorProfile pc_castle_light_profile = {
     (void *)&daObjC1Hikari_c_classInit,37,324,3,0,0x7d0000,0xfa0000,0
 };
 extern "C" void *daObjBlockS_c_classInit();
+extern "C" void *daBttBk_c_classInit();
+// Original ov080 BATTA_BLOCK descriptor.
+static PcNativeActorProfile pc_batta_block_profile = {
+    (void *)&daBttBk_c_classInit,193,123,0x8283,0x32000,0x5a000,0x1000000,0x1000000
+};
+extern "C" void *daObjHsBillboard_c_classInit_HS_MOON();
+extern "C" void *daObjHsBillboard_c_classInit_HS_STAR();
+extern "C" void *daObjHsBillboard_c_classInit_HS_Y_STAR();
+extern "C" void *daObjHsBillboard_c_classInit_HS_B_STAR();
+// Original ov031 slide decoration descriptors.
+static PcNativeActorProfile pc_hs_moon_profile = {
+    (void *)&daObjHsBillboard_c_classInit_HS_MOON,302,191,0,0,0x10000,0,0
+};
+static PcNativeActorProfile pc_hs_star_profile = {
+    (void *)&daObjHsBillboard_c_classInit_HS_STAR,303,192,0,0,0x10000,0,0
+};
+static PcNativeActorProfile pc_hs_y_star_profile = {
+    (void *)&daObjHsBillboard_c_classInit_HS_Y_STAR,304,193,0,0,0x10000,0,0
+};
+static PcNativeActorProfile pc_hs_b_star_profile = {
+    (void *)&daObjHsBillboard_c_classInit_HS_B_STAR,305,194,0,0,0x10000,0,0
+};
 // Original ov098 BLOCK_S descriptor at0213c510 with its native factory.
 static PcNativeActorProfile pc_crate_profile = {
     (void *)&daObjBlockS_c_classInit,194,37,0x82,0x32000,0x64000,0x1000000,0x1000000
@@ -618,6 +673,10 @@ static PcNativeActorProfile pc_oneup_logo_profile = {
     (void *)&daObj1UpLogo_c_classInit,331,333,0x4800000,0,0xa000,0,0
 };
 extern "C" void *daObjHatenaBlock_c_classInit_ITEM_BLOCK();
+extern "C" void *daObjHatenaBlock_c_classInit_VS_ITEM_BLOCK();
+extern "C" void *daObjHatenaBlock_c_classInit_CAP_BLOCK_M();
+extern "C" void *daObjHatenaBlock_c_classInit_CAP_BLOCK_W();
+extern "C" void *daObjHatenaBlock_c_classInit_CAP_BLOCK_L();
 extern "C" void *daShl_c_classInit();
 extern "C" void pc_init_shell_resources();
 extern "C" void *daObjHatenaBlock_c_classInit_HATENA_BLOCK();
@@ -634,6 +693,20 @@ static PcNativeActorProfile pc_question_block_profile = {
 // Original ov102 ITEM_BLOCK descriptor; only its constructor is native.
 static PcNativeActorProfile pc_item_block_profile = {
     (void *)&daObjHatenaBlock_c_classInit_ITEM_BLOCK,21,39,2,0x60000,0x100000,0x1000000,0x1000000
+};
+// Original ov102 VS_ITEM_BLOCK descriptor, with its native constructor.
+static PcNativeActorProfile pc_vs_item_block_profile = {
+    (void *)&daObjHatenaBlock_c_classInit_VS_ITEM_BLOCK,22,40,2,0x60000,0x100000,0x1000000,0x1000000
+};
+// Original ov102 character cap blocks, using the native block constructors.
+static PcNativeActorProfile pc_mario_cap_block_profile = {
+    (void *)&daObjHatenaBlock_c_classInit_CAP_BLOCK_M,23,41,2,0x60000,0x100000,0x1000000,0x1000000
+};
+static PcNativeActorProfile pc_wario_cap_block_profile = {
+    (void *)&daObjHatenaBlock_c_classInit_CAP_BLOCK_W,24,42,2,0x60000,0x100000,0x1000000,0x1000000
+};
+static PcNativeActorProfile pc_luigi_cap_block_profile = {
+    (void *)&daObjHatenaBlock_c_classInit_CAP_BLOCK_L,25,43,2,0x60000,0x100000,0x1000000,0x1000000
 };
 static PcNativeActorProfile pc_shell_profile = {
     (void *)&daShl_c_classInit,285,151,2,0x64000,0x64000,0x1000000,0x640000
@@ -726,6 +799,8 @@ extern "C" void *daObjBkKillerdai_c_classInit();
 extern "C" void *daKlr_c_classInit();
 static PcNativeActorProfile pc_bill_launcher_profile = {(void *)&daObjBkKillerdai_c_classInit,43,196,2,0,0x200000,0x1000000,0};
 static PcNativeActorProfile pc_bill_profile = {(void *)&daKlr_c_classInit,222,76,2,0,0x64000,0x1000000,0x500000};
+extern "C" void *daSlide_Box_c_classInit();
+static PcNativeActorProfile pc_slide_box_profile = {(void *)&daSlide_Box_c_classInit,313,312,2,0x96000,0x12c000,0x2000000,0x2000000};
 extern "C" void *daObjDpBrock_c_classInit();
 static PcNativeActorProfile pc_pyramid_step_profile = {(void *)&daObjDpBrock_c_classInit,87,246,2,0xfa000,0x1f4000,0x1900000,0xc80000};
 extern "C" void *daMcFlag_c_classInit();
@@ -762,6 +837,12 @@ static PcNativeActorProfile pc_cloud_profile = {
     (void *)&daObjKumo_c_classInit, 314, 5, 0, 0, 0, 0, 0
 };
 extern "C" unsigned char g_profile_KB1_BILLBOARD[];
+extern "C" void *daObjCtMecha03_c_classInit();
+static PcNativeActorProfile pc_mecha03_profile = {
+    (void *)&daObjCtMecha03_c_classInit, 110, 233, 2, -0x200000, 0x600000, 0x1000000, 0x1000000
+};
+extern "C" unsigned char g_profile_CLOCK_LONG[];
+extern "C" unsigned char g_profile_CLOCK_SHORT[];
 extern "C" unsigned char g_profile_CT_MECHA05[];
 extern "C" unsigned char g_profile_CT_MECHA11[];
 extern "C" unsigned char g_profile_CT_MECHA06[];
@@ -777,6 +858,11 @@ extern "C" void *daPropeller_Heyho_Fire_c_classInit();
 static PcNativeActorProfile pc_flyguy_fireball_profile = {
     (void *)&daPropeller_Heyho_Fire_c_classInit, 233, 88, 0x00000002,
     0x64000, 0x64000, 0x01000000, 0x01000000
+};
+extern "C" void *daYurei_Mucho_c_classInit();
+static PcNativeActorProfile pc_snufit_profile = {
+    (void *)&daYurei_Mucho_c_classInit, 236, 91, 0x10000003,
+    0x64000, 0xc8000, 0x1000000, 0x1000000
 };
 
 static PcNativeActorProfile pc_ice_block_profile = {
@@ -903,6 +989,15 @@ static PcNativeActorProfile pc_sky_path_lift_profile = {
 extern "C" void *daObjSimpleBg_c_classInit_DOKAN();
 extern "C" void *daObjSimpleBg_c_classInit_KI_IWA();
 extern "C" void *daObjSimpleBg_c_classInit_KI_HASIRA_DAI();
+extern "C" void *daObjSimpleBg_c_classInit_MC_DODAI();
+extern "C" void *daObjSimpleBg_c_classInit_MC_HAZAD();
+// Original ov102 castle cannon base and hazard scenery descriptors.
+static PcNativeActorProfile pc_castle_cannon_base_profile = {
+    (void *)&daObjSimpleBg_c_classInit_MC_DODAI,340,340,0,0x60000,0x300000,0x1000000,0
+};
+static PcNativeActorProfile pc_castle_hazard_profile = {
+    (void *)&daObjSimpleBg_c_classInit_MC_HAZAD,341,341,0,0x60000,0x300000,0x1000000,0
+};
 extern "C" void *daObjKi_Hasira_c_classInit();
 static PcNativeActorProfile pc_bay_pillar_profile = {
     (void *)&daObjKi_Hasira_c_classInit,58,182,0x02000002,0x100000,0x500000,0x2000000,0
@@ -1304,6 +1399,10 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[17] = &pc_big_block_profile;
     data_020a4bb8_storage[19] = &pc_switch_block_profile;
     data_020a4bb8_storage[21] = &pc_item_block_profile;
+    data_020a4bb8_storage[22] = &pc_vs_item_block_profile;
+    data_020a4bb8_storage[23] = &pc_mario_cap_block_profile;
+    data_020a4bb8_storage[24] = &pc_wario_cap_block_profile;
+    data_020a4bb8_storage[25] = &pc_luigi_cap_block_profile;
     data_020a4bb8_storage[285] = &pc_shell_profile;
     data_020a4bb8_storage[20] = &pc_question_block_profile;
     data_020a4bb8_storage[26] = g_profile_HATENA_SWITCH;
@@ -1320,7 +1419,12 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[139] = &pc_firesea_fall_block_profile;
     data_020a4bb8_storage[65] = &pc_kaidan_profile;
     data_020a4bb8_storage[209] = &pc_boo_profile;
+    data_020a4bb8_storage[161] = &pc_thwomp_profile;
+    data_020a4bb8_storage[162] = &pc_grindel_profile;
     data_020a4bb8_storage[250] = &pc_piranha_profile;
+    data_020a4bb8_storage[251] = &pc_fire_piranha_profile;
+    data_020a4bb8_storage[252] = &pc_small_fire_piranha_profile;
+    data_020a4bb8_storage[253] = &pc_piranha2_profile;
     data_020a4bb8_storage[255] = &pc_scuttlebug_profile;
     data_020a4bb8_storage[272] = &pc_big_snowman_profile;
     data_020a4bb8_storage[273] = &pc_big_snowman_head_profile;
@@ -1379,6 +1483,11 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[310] = &pc_monty_mole_profile;
     data_020a4bb8_storage[311] = &pc_monty_rock_profile;
     data_020a4bb8_storage[194] = &pc_crate_profile;
+    data_020a4bb8_storage[193] = &pc_batta_block_profile;
+    data_020a4bb8_storage[302] = &pc_hs_moon_profile;
+    data_020a4bb8_storage[303] = &pc_hs_star_profile;
+    data_020a4bb8_storage[304] = &pc_hs_y_star_profile;
+    data_020a4bb8_storage[305] = &pc_hs_b_star_profile;
     data_020a4bb8_storage[331] = &pc_oneup_logo_profile;
     data_020a4bb8_storage[10] = &pc_blue_coin_switch_profile;
     data_020a4bb8_storage[11] = &pc_floor_switch_profile;
@@ -1434,6 +1543,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[52] = &pc_fortress_tower_step_profile;
     data_020a4bb8_storage[230] = &pc_skeeter_profile;
     data_020a4bb8_storage[261] = &pc_moneybags_profile;
+    data_020a4bb8_storage[313] = &pc_slide_box_profile;
     data_020a4bb8_storage[87] = &pc_pyramid_step_profile;
     data_020a4bb8_storage[43] = &pc_bill_launcher_profile;
     data_020a4bb8_storage[222] = &pc_bill_profile;
@@ -1447,14 +1557,21 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[197] = &pc_waterfall_profile;
     data_020a4bb8_storage[314] = &pc_cloud_profile;
     data_020a4bb8_storage[301] = g_profile_KB1_BILLBOARD;
+    data_020a4bb8_storage[292] = g_profile_CLOCK_SHORT;
+    data_020a4bb8_storage[293] = g_profile_CLOCK_LONG;
+    data_020a4bb8_storage[110] = &pc_mecha03_profile;
     data_020a4bb8_storage[113] = g_profile_CT_MECHA05;
     data_020a4bb8_storage[120] = g_profile_CT_MECHA11;
+    data_020a4bb8_storage[119] = &pc_mecha10_profile;
+    data_020a4bb8_storage[121] = &pc_mecha12l_profile;
+    data_020a4bb8_storage[122] = &pc_mecha12s_profile;
     data_020a4bb8_storage[114] = g_profile_CT_MECHA06;
     data_020a4bb8_storage[115] = g_profile_CT_MECHA07;
     data_020a4bb8_storage[108] = g_profile_CT_MECHA01;
     data_020a4bb8_storage[109] = g_profile_CT_MECHA02;
     data_020a4bb8_storage[232] = &pc_flyguy_profile;
     data_020a4bb8_storage[233] = &pc_flyguy_fireball_profile;
+    data_020a4bb8_storage[236] = &pc_snufit_profile;
     data_020a4bb8_storage[270] = g_profile_KERONPA;
     data_020a4bb8_storage[271] = g_profile_KERONPA_FIRE;
     data_020a4bb8_storage[238] = &pc_heave_ho_profile;
@@ -1482,6 +1599,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[48] = &pc_fortress_cannon_wall_profile;
     pc_fl_seesaw_init_resources();
     data_020a4bb8_storage[77] = &pc_fl_seesaw_profile;
+    pc_unchained_chomp_init_resources();
+    data_020a4bb8_storage[337] = g_profile_WANWAN2;
     data_020a4bb8_storage[219] = g_profile_WANWAN;
     data_020a4bb8_storage[27] = g_profile_PILE;
     data_020a4bb8_storage[41] = g_profile_WANWAN_SHUTTER;
@@ -1489,6 +1608,8 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[207] = &pc_cannon_profile;
     data_020a4bb8_storage[208] = &pc_waterbomb_profile;
     data_020a4bb8_storage[339] = &pc_metalnet_profile;
+    data_020a4bb8_storage[340] = &pc_castle_cannon_base_profile;
+    data_020a4bb8_storage[341] = &pc_castle_hazard_profile;
     data_020a4bb8_storage[338] = &pc_castle_water_profile;
     data_020a4bb8_storage[34] = &pc_basement_pillar_profile;
     data_020a4bb8_storage[35] = &pc_basement_water_profile;

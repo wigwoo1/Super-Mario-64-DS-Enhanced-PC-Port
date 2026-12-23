@@ -4,6 +4,13 @@ These files contain symbol names, aliases and compiler declarations, without
 ROM payload bytes. They seed the indirect data link closure on a fresh source
 checkout. CMake retains an existing local history/cache when one is present.
 
+December 23 update: 5,448 aliases and 3,337 declarations match the linked
+development build. Eight additional aliases identify native clock and actor
+table dependencies. Existing aliases and compiler declarations are unchanged.
+The kit recipes rebuild the slide box and the identified Chomp, bird, Toad and
+tree profile objects locally. The full prebuilt object inventory is still
+under review for the next downloadable kit.
+
 December 15 Game Over update: 5,440 aliases and 3,337 declarations include four
 additional original ov003 table names from a successfully linked native build.
 Existing mappings are unchanged. Glyph pointers and descriptor bytes regenerate

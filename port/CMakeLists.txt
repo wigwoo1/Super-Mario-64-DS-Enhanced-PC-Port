@@ -19,6 +19,22 @@ add_test(NAME smoke_pc_launchers
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../tools/test_pc_launchers.py")
 add_test(NAME smoke_moneybags_replay_checker
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_replay_checker.py")
+add_test(NAME smoke_moneybags_character_checker
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_character_checker.py")
+add_test(NAME smoke_batta_block_host
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_batta_block_host.py")
+add_test(NAME smoke_batta_motion_checker
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_batta_motion_checker.py")
+add_test(NAME smoke_crusher_audit
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_crusher_audit.py")
+add_test(NAME smoke_grindel_fixture
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_grindel_fixture.py")
+add_test(NAME smoke_thwomp_fixture
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_thwomp_fixture.py")
+add_test(NAME smoke_fire_piranha_fixture
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_fire_piranha_fixture.py")
+add_test(NAME smoke_hs_billboard_checker
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_hs_billboard_checker.py")
 add_test(NAME smoke_swoop_stomp_checker
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_swoop_stomp_checker.py")
 add_test(NAME smoke_onimasu_adapter
@@ -1094,6 +1110,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/clam_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/manta_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/piranha_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/fire_piranha_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/thwomp_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/grindel_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/scuttlebug_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/big_snowman_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ice_board_host.py"
@@ -1115,6 +1134,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/crate_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/item_block_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/propeller_heyho_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/snufit_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/propeller_heyho_fire_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/warp_pipe_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/shell_host.py"
@@ -1152,7 +1172,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/wakame_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/kumo_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/kb1_billboard_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/hs_billboard_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_mecha05_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_mecha10_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_mecha11_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_kaitendai_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_rotate_block_host.py"
@@ -1221,7 +1243,12 @@ endforeach()
 if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_LIST_FILE}" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR NOT EXISTS "${PORT_REPO_ROOT_ABS}/build/pc-game-link-history.log"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_mecha10_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/boot_closure.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/hs_billboard_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/fire_piranha_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/thwomp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/grindel_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/dark_world_wheel_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/simple_lift_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/chief_chilly_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1253,6 +1280,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/tree_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/warp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/chomp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/unchained_chomp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/lava_bridge_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/lava_volcano_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/ukiki_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1262,6 +1290,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/crate_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/item_block_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/propeller_heyho_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/snufit_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/propeller_heyho_fire_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/warp_pipe_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/shell_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1306,6 +1335,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/emm_log_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/monty_mole_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/meter_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/batta_block_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/game_over_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_swim_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/koopa_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1321,6 +1351,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/bird_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/butterfly_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/rainbow_wing_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/slide_box_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/pyramid_step_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/bullet_bill_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/castle_flag_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1336,6 +1367,8 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/bombking_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/goomboss_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/picture_gate_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/clock_hands_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/ct_mecha03_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/swoop_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/star_select_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_data.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1632,6 +1665,13 @@ if(MSVC)
 endif()
 
 if(BUILD_TESTING)
+    if(MSVC AND EXISTS "${PORT_REPO_ROOT_ABS}/extracted/arm9_dec.bin")
+        add_test(NAME smoke_native_actor_profiles
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_native_actor_data.py"
+                --map "${CMAKE_BINARY_DIR}/sm64ds_pc.map" --exe $<TARGET_FILE:sm64ds_pc>)
+        set_tests_properties(smoke_native_actor_profiles PROPERTIES
+            WORKING_DIRECTORY "${PORT_REPO_ROOT_ABS}")
+    endif()
     add_executable(smoke_gx_bank_state tests/smoke_gx_bank_state.cpp
         hal/gx_bank_state.asm
         "${PORT_REPO_ROOT_ABS}/src/_ZN2GX22SetBankForSubBGExtPlttEt.cpp"
@@ -1736,3 +1776,15 @@ endif()
 
 
 
+
+
+# Exercise the recovered clock selector body at every quadrant boundary.
+set(CLOCK_BEHAVIOR_TEST_INC "${CMAKE_CURRENT_BINARY_DIR}/clock_behavior_test.inc")
+add_custom_command(OUTPUT "${CLOCK_BEHAVIOR_TEST_INC}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/extract_clock_behavior_test.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daObjClock_c.cpp" "${CLOCK_BEHAVIOR_TEST_INC}"
+    DEPENDS tools/extract_clock_behavior_test.py ../src/actors/daObjClock_c.cpp
+    VERBATIM)
+add_executable(smoke_clock_hands tests/smoke_clock_hands.cpp "${CLOCK_BEHAVIOR_TEST_INC}")
+target_include_directories(smoke_clock_hands PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME smoke_clock_hands COMMAND smoke_clock_hands)

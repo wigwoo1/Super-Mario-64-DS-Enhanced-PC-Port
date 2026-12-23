@@ -25,7 +25,8 @@ Frame::Frame() {
     if(pause_buttons) {
         const int row=pc_stage_pause_take_action();
         if(gTouchHeld[slot] || row<0 || row>=4)return;
-        if(row==1) {
+        // Row 1 on the Quit confirmation is the original Save & Quit action.
+        if(row==1 && state!=13) {
             pc_pause_settings_open_controller_bindings();
             return;
         }

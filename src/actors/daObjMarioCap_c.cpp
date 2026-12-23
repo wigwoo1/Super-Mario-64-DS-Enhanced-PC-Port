@@ -121,6 +121,8 @@
 #include "Player.h"
 #include "SharedFilePtr.h"
 #include "SaveData.h"
+#include <cstdio>
+#include <cstdlib>
 #include "Sound.h"
 #include "SurfaceInfo.h"
 #include "dBgCh_Gnd.h"
@@ -1418,6 +1420,9 @@ void daObjMarioCap_c::CheckTouch()
 
     mPlayer->SetNewHatCharacter(
         mModelIndex & 0xff, 0, 0);
+    if (std::getenv("SM64DS_PC_TEST_CAP_BLOCK_FIXTURE"))
+        std::fprintf(stderr,"[native cap touch QA] uid=%u character=%u param=%u\n",
+            unsigned(uniqueID),unsigned(mModelIndex),unsigned(param1));
 
     {
         /* `a = b ? a : a` through a V16 is the MATCH form. */

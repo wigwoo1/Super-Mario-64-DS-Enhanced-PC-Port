@@ -3121,7 +3121,15 @@ void daStar_c::func_ov002_020e7554() {
         }
     } while (cnt < 5);
 
+#if defined(SM64DS_PLATFORM_PC)
+    // A dropped Silver Star can have no free marker. Keep the RNG draw,
+    // and leave the drop unlinked when the candidate list is empty.
+    const unsigned int draw = (unsigned int)RandomIntInternal(&data_0209e650) >> 16;
+    if (cnt == 0) return;
+    idx = draw % (unsigned int)cnt;
+#else
     idx = ((unsigned int)RandomIntInternal(&data_0209e650) >> 16) % (unsigned int)cnt;
+#endif
     found = arr[idx];
     if (found == 0) return;
     mMarkerID = found->uniqueID;

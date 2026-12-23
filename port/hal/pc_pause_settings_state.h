@@ -9,8 +9,8 @@ enum class Action { None, Changed, GameOptions, BackPause, SaveProgress };
 // Shared pixel geometry for drawing and both stage/minigame touch handling.
 constexpr unsigned row_top = 24, row_height = 24;
 inline bool controller_modes_hit(unsigned state,unsigned x,unsigned y) {
-    if(state!=1 && state!=3 && state!=13)return false;
-    const unsigned top=(state==1?72:state==3?64:80);
+    if(state!=1 && state!=3)return false;
+    const unsigned top=(state==1?72:64);
     return x>=8 && x<248 && y>=top && y<top+32;
 }
 inline int hit_row(unsigned y, unsigned count) {

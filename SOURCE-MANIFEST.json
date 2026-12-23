@@ -6255,18 +6255,18 @@
     },
     {
       "path": "port/build-support/pc_link_data.json",
-      "sha256": "6086700aa3c8dbec0d455bfd8f36a1abe1f3b807b86dea504a8744db36493e69",
-      "bytes": 260196
+      "sha256": "d0dff13b0c4225cdfd5d443ee3d03080e4c3649810e10a7c67e76b6bdfef1b0b",
+      "bytes": 260588
     },
     {
       "path": "port/build-support/README.md",
-      "sha256": "c039be68fab2884078950cc54ae43b37a9b6c0dbb04d4936fc24381d323de5ef",
-      "bytes": 2098
+      "sha256": "82fc7cc5dcd9b33373aadc115292b538a0ddbd9287e412d84eeca387776e594a",
+      "bytes": 2524
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "61e283df87b99f0d19cbf5dcdc1801d20496ff60a6e4765716b557adca6118bf",
-      "bytes": 103255
+      "sha256": "a83a21813877324b717bebe7435e25cfe2aa71d754bfbf34c53e4b2542913664",
+      "bytes": 106999
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "2f96624d339c2379cbff199dc0a37e6f6d783932142f1f251b214907b6f6fcf2",
-      "bytes": 56066
+      "sha256": "71ed1d5f638c67caf475a56b1434140e2d15b563ce0638449957ec854f7cce31",
+      "bytes": 56749
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "1e2249f1550460d71e23552304cb79f9fd18bbcb9c9ddd197853e4bda00ad8f8",
-      "bytes": 94041
+      "sha256": "6bdd2ae1d7f154dcdf9f31e396c2f4b9e79effe88491d5a266b3003e7543d97b",
+      "bytes": 100363
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8002,6 +8002,11 @@
       "path": "port/hal/arrow_sign_replay.h",
       "sha256": "e290454d09653b39f099c47414396903474068a2d98a9844754c109dfe891f3b",
       "bytes": 3915
+    },
+    {
+      "path": "port/hal/batta_replay.h",
+      "sha256": "afb39aa33828a44e857aea62f6d8c510c71dfe44a347c4a93beab2e9835ae1b7",
+      "bytes": 2998
     },
     {
       "path": "port/hal/bg_ctor_bridge.cpp",
@@ -8315,8 +8320,8 @@
     },
     {
       "path": "port/hal/pc_pause_settings_state.h",
-      "sha256": "14c1d9f278cbc6b4dc087f386d436b6dd10c0fb946be8796723c3698101e40fb",
-      "bytes": 2608
+      "sha256": "34e26139984f670c6fafcb868e9dff018804008016fc5d1414484749c8d64154",
+      "bytes": 2583
     },
     {
       "path": "port/hal/pc_session.cpp",
@@ -8405,8 +8410,8 @@
     },
     {
       "path": "port/hal/stage_options_input.cpp",
-      "sha256": "183b5a393d60cbf5e5a6bb01d77c706223dbf26d2f3ddb3b26138be887de5332",
-      "bytes": 2451
+      "sha256": "887888c37efcf3933cfce14523f0011b833d72753af7b039c8a1feaf18c64d8c",
+      "bytes": 2542
     },
     {
       "path": "port/hal/stage_options_input.h",
@@ -8475,8 +8480,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "54bfe0b7f2c941184affcd1cd45c142d34dd98ed6f9f1710f449c646a23d6684",
-      "bytes": 1196033
+      "sha256": "de76e3a75e4d5c4298bdae428d46e954535d90ac4d47b834479862cdb4a5eaf3",
+      "bytes": 1249073
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8879,6 +8884,11 @@
       "bytes": 2361
     },
     {
+      "path": "port/tests/smoke_clock_hands.cpp",
+      "sha256": "d945c84b65687c4585321f94b03c0006891b8d741568ee6360c03bcc1d51b9a3",
+      "bytes": 1960
+    },
+    {
       "path": "port/tests/smoke_clsn.cpp",
       "sha256": "c1ce76aff0f4a51cf0072237321333c074425aa15b815f486e983799915afe89",
       "bytes": 6454
@@ -9110,8 +9120,8 @@
     },
     {
       "path": "port/tests/smoke_rebinding.cpp",
-      "sha256": "e1142fd975b938ef60eb244056077f5673834dc4ff8819ae6698332da66bde28",
-      "bytes": 7012
+      "sha256": "8d6c34356342d8ada8ea0b0f0f3df6bdcf84c2f652f36340f7c756ef68ce233a",
+      "bytes": 7046
     },
     {
       "path": "port/tests/smoke_rec_room_touch.cpp",
@@ -9135,8 +9145,8 @@
     },
     {
       "path": "port/tests/smoke_scene_clock.cpp",
-      "sha256": "4ef5ea050edbf27300f0f6387c908cce78271fbf3001a207777e6010fcfa96bb",
-      "bytes": 5942
+      "sha256": "8299a26c793097fc8db5515297a1e1210db6b7308685bf8b110a914ee37c5e87",
+      "bytes": 6464
     },
     {
       "path": "port/tests/smoke_screen_layout.cpp",
@@ -9320,8 +9330,8 @@
     },
     {
       "path": "port/tests/test_native_kit_data_guard.py",
-      "sha256": "fc1ba2e10f688a79fe838ee7abe93be96600fe65868f900d106c052d1dfd30c0",
-      "bytes": 3983
+      "sha256": "5d27520e6ccf50b82132da9354721cbe00bac4871ff97dd9bcbcb8759125a129",
+      "bytes": 4689
     },
     {
       "path": "port/tests/test_picture_gate_transform.py",
@@ -9362,6 +9372,16 @@
       "path": "port/tests/test_toad_reward_test_source.py",
       "sha256": "92b19d9fe8148a944e8c669a6f13ee087d98086edd42601a3a2288fc36fe92ed",
       "bytes": 1021
+    },
+    {
+      "path": "port/tests/test_unchained_chomp_host.py",
+      "sha256": "df72df2d24b9f10e0c1b717dd7571ee05ec08063ec2d4f1f1a8c003283b41a27",
+      "bytes": 976
+    },
+    {
+      "path": "port/tests/test_unchained_chomp_profile.py",
+      "sha256": "3c0c49df57337e4e34fe031de1042746df39c91592f68121d9c0e358a0aeec3e",
+      "bytes": 606
     },
     {
       "path": "port/third_party/sseqplayer/Channel.cpp",
@@ -9499,6 +9519,11 @@
       "bytes": 1476
     },
     {
+      "path": "port/tools/batta_block_host.py",
+      "sha256": "4c1038dccc8d74df98418a45ffa2d592dd302456c1dd3a755e2bc3a2768cb7be",
+      "bytes": 3012
+    },
+    {
       "path": "port/tools/battlefield_platform_host.py",
       "sha256": "398278f62645f64b078ac0d50447c291333b9259f679e03fa9fe4e995f3e9b95",
       "bytes": 14992
@@ -9540,8 +9565,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "337acff2882ff3989f58fc68ba2cf43bea884dc69b1b69419336a9aae92d3229",
-      "bytes": 90585
+      "sha256": "0452e8e09c696081e06ecd4f855b1e5ddc798a2cef1e04ae35cd714a24800e82",
+      "bytes": 93963
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9594,6 +9619,11 @@
       "bytes": 1923
     },
     {
+      "path": "port/tools/check_batta_motion.py",
+      "sha256": "e2be6b74e4f9130d55ab07fa94de24c676f2af9b2f2e7228296aca7f647c4f5c",
+      "bytes": 1722
+    },
+    {
       "path": "port/tools/check_bombking_native_data.py",
       "sha256": "6f89436d48b36f4c0aec30f8bad4612020d895eaeea4f0de2a3af24002373f98",
       "bytes": 2363
@@ -9639,6 +9669,21 @@
       "bytes": 4736
     },
     {
+      "path": "port/tools/check_clock_cog_authored.py",
+      "sha256": "db10b5d13393403bda5c5711e38fb92fa3fea524c4a4f4acca55a8e9c4c78d25",
+      "bytes": 2514
+    },
+    {
+      "path": "port/tools/check_clock_cog_contact.py",
+      "sha256": "966a1542e6e04c488976173964df15a34761cf09d6e761e94aa333e4e303397c",
+      "bytes": 2456
+    },
+    {
+      "path": "port/tools/check_clock_cog_fixture.py",
+      "sha256": "e927548a658168d441a1236bd5971aa8da3754765966e85c0395e0b859a048d5",
+      "bytes": 1935
+    },
+    {
       "path": "port/tools/check_conditional_goomba_replay.py",
       "sha256": "55d7d943375bce9e07ab028a42627a2c19dd30a16305ab95162be67c3a8d714f",
       "bytes": 4565
@@ -9674,6 +9719,11 @@
       "bytes": 2666
     },
     {
+      "path": "port/tools/check_fire_piranha_fixture.py",
+      "sha256": "a55fdfb5c9fa59548d6da4334213b49a6c2245d01588e616b4c3cd6a90fe0c5d",
+      "bytes": 2027
+    },
+    {
       "path": "port/tools/check_goomba_native_data.py",
       "sha256": "08aa0ec580442579fec288b8de76053045c3ac52d9b2982b9fd7b1074ec84b33",
       "bytes": 4137
@@ -9682,6 +9732,26 @@
       "path": "port/tools/check_goomba_rewards_replay.py",
       "sha256": "921e4eb60a76bf10d84ab9534668380313d1f9520a5192ccdc2eb268fa69d830",
       "bytes": 2845
+    },
+    {
+      "path": "port/tools/check_grindel_authored.py",
+      "sha256": "5ec1fdf69e0e6b8f5397af62c056170601996ea93cba84cdceba49afac5e87c6",
+      "bytes": 3400
+    },
+    {
+      "path": "port/tools/check_grindel_contact.py",
+      "sha256": "9bedaa7bef347d5193141b64c1835363c71865dc7615d3dcbe7da3805ec75988",
+      "bytes": 2296
+    },
+    {
+      "path": "port/tools/check_grindel_fixture.py",
+      "sha256": "1d5ba9cb4086e04c961dfe6da400a2c990fafe1b40c0979a88fc10da8f1bbd8a",
+      "bytes": 2598
+    },
+    {
+      "path": "port/tools/check_hs_billboard_replay.py",
+      "sha256": "a38311edbc4c85ac0fee16eba4b4f038d657542e595fce0258d67dd90c03b34f",
+      "bytes": 2500
     },
     {
       "path": "port/tools/check_klepto_bump_drop_replay.py",
@@ -9749,14 +9819,19 @@
       "bytes": 1454
     },
     {
+      "path": "port/tools/check_moneybags_character_replay.py",
+      "sha256": "09df08c56e7826b456b6d29ea7f4a95f95f3419ae14f5d7e7bf72c884b428e92",
+      "bytes": 4705
+    },
+    {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
-      "sha256": "fbcc26e2f692c8606b3cb2e4775359cdb16f6a5a48a1e2078a8c5081e7f0d510",
-      "bytes": 9122
+      "sha256": "5d1aba5b1c2bd5657f1eb1e6df019f6c8070e7c228e2491b918352ddc1b81032",
+      "bytes": 13507
     },
     {
       "path": "port/tools/check_native_actor_data.py",
-      "sha256": "d6d72699b364e6cf529d8bfd62083facc767e9434689401b204b5edb7b56ce29",
-      "bytes": 140051
+      "sha256": "647619b40c2f26cb2a27024af13871c4d2713236ad9a00fea59ccfc4eb5ddaa6",
+      "bytes": 141197
     },
     {
       "path": "port/tools/check_native_big_boo_combat.py",
@@ -9919,6 +9994,21 @@
       "bytes": 6480
     },
     {
+      "path": "port/tools/check_thwomp_authored.py",
+      "sha256": "1b1cf59f1669e3fddef9a7cf47f94bcda6624d22d5c6e672c836faf5d3ae7937",
+      "bytes": 3134
+    },
+    {
+      "path": "port/tools/check_thwomp_crush.py",
+      "sha256": "5cfd29656582e291041e0aac303cbe94d6a84effe66a3fc2205078ac3b3619d6",
+      "bytes": 2040
+    },
+    {
+      "path": "port/tools/check_thwomp_fixture.py",
+      "sha256": "68944e53635e20784c6871da4edf1bd0b4588303d6d9111505565329e01859a1",
+      "bytes": 2456
+    },
+    {
       "path": "port/tools/check_title_text_mode.py",
       "sha256": "e8ddbcd13b10b3812f37c6a5cbc34fd1b6e39964acf1826b6fd6cdee2ac9e3f9",
       "bytes": 3464
@@ -9945,8 +10035,8 @@
     },
     {
       "path": "port/tools/chomp_host.py",
-      "sha256": "5a70711a58c50b08845260877dd0df6346ac76c52b68e495d66b5ffe5f010ea1",
-      "bytes": 7751
+      "sha256": "fa91b63a1d577288536ae71c972ea070cfae27f6bc973944cc6c293fd8c6ec4e",
+      "bytes": 8584
     },
     {
       "path": "port/tools/chuckya_host.py",
@@ -9959,9 +10049,39 @@
       "bytes": 4098
     },
     {
+      "path": "port/tools/clock_activation_host.py",
+      "sha256": "2ab5d2f2547c16dbcc7eb1ff23fc931f74a2733527c7a60bd74cc7126e11f5d8",
+      "bytes": 1039
+    },
+    {
+      "path": "port/tools/clock_cog_audit.py",
+      "sha256": "6b5af158017be57109254e2a32497ea65889d83ea8d00f434cbecd0fb1254383",
+      "bytes": 1548
+    },
+    {
+      "path": "port/tools/clock_hands_audit.py",
+      "sha256": "eea98987fc514fec0b46b5cf38b60255d0d6762092773da1f4e3492dba2a680b",
+      "bytes": 1470
+    },
+    {
+      "path": "port/tools/clock_hands_host.py",
+      "sha256": "ee7a64d1c71127d6dc9b6262e15a25582393426f9e36d0fb7ce4314879cd4341",
+      "bytes": 1998
+    },
+    {
+      "path": "port/tools/clock_pendulum_audit.py",
+      "sha256": "9e7c10c5e64bf54372cced77af1d095d142174b6cc7d5aaaf8683e8b1ad8ca30",
+      "bytes": 1697
+    },
+    {
       "path": "port/tools/crate_host.py",
       "sha256": "0a4d653574d68b609ada5658c631c19c3b23b182be0688610b3d549e51fad063",
       "bytes": 5197
+    },
+    {
+      "path": "port/tools/crusher_audit.py",
+      "sha256": "12badd43d834cee8b74689ff7dee7c05daeedcb1b17d29b7ef8b2053da644c07",
+      "bytes": 2028
     },
     {
       "path": "port/tools/ct_kaitendai_host.py",
@@ -9969,9 +10089,19 @@
       "bytes": 2728
     },
     {
+      "path": "port/tools/ct_mecha03_host.py",
+      "sha256": "d6fc88cbc4cf9c4537e88e7fb128e92b72f9efa8209ae3676b5d377f906ea62b",
+      "bytes": 2143
+    },
+    {
       "path": "port/tools/ct_mecha05_host.py",
       "sha256": "c4aacf6f7d423f33889970301befa3c5a462060e98037691bc618f6e492f35c9",
       "bytes": 1068
+    },
+    {
+      "path": "port/tools/ct_mecha10_host.py",
+      "sha256": "64988131926bdcae26d1a4c71440a7b90abc370cbf74d0f17bc676faf4a5c60c",
+      "bytes": 2904
     },
     {
       "path": "port/tools/ct_mecha11_host.py",
@@ -10029,6 +10159,11 @@
       "bytes": 1999
     },
     {
+      "path": "port/tools/extract_clock_behavior_test.py",
+      "sha256": "1a788764a8c113b4771462db3582610c884957faebb80110bb903c7269e98991",
+      "bytes": 518
+    },
+    {
       "path": "port/tools/extract_nitrofs.py",
       "sha256": "4760eb34b25f58bd91f1fbdb575b6247770f25d18c610e9fbdde74b75ce332db",
       "bytes": 1766
@@ -10047,6 +10182,11 @@
       "path": "port/tools/feather_host.py",
       "sha256": "9bd9712071fca025e0b1084a893641bd7180d173c2170ffe2bbabcdbab44077b",
       "bytes": 1739
+    },
+    {
+      "path": "port/tools/fire_piranha_host.py",
+      "sha256": "acf3e9c04f33fb9475ecaef76b8ddbc6b6768ea3ed8d4873cf9a445301195d75",
+      "bytes": 679
     },
     {
       "path": "port/tools/fish_host.py",
@@ -10082,6 +10222,11 @@
       "path": "port/tools/goomboss_host.py",
       "sha256": "2308270d8ac320c8f2450043cf6734f3a5e5238026d79b12eb55d8173287355c",
       "bytes": 7391
+    },
+    {
+      "path": "port/tools/grindel_host.py",
+      "sha256": "875d8ef0e736765f3848a355eaf4d785306d4347933949d474c9748ef044bb20",
+      "bytes": 2047
     },
     {
       "path": "port/tools/grock_host.py",
@@ -10122,6 +10267,11 @@
       "path": "port/tools/hostgen.py",
       "sha256": "4e13eaea794b9d35565e328bc8492aff68c7b11bb0e027dc735d3febb0f73dc0",
       "bytes": 29331
+    },
+    {
+      "path": "port/tools/hs_billboard_host.py",
+      "sha256": "2a5ce72bb2bc2afbd924ee8537d003760fb8192cf9f257f30a2a53a401ef8295",
+      "bytes": 2276
     },
     {
       "path": "port/tools/ice_board_host.py",
@@ -10210,8 +10360,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "d7f1d1f3bb5d050b882ecd40c808dbc66f035ad340dfa713a8ade767e3b1d1c7",
-      "bytes": 37554
+      "sha256": "5beba6e0af53d402674f90b2ba06bdf85718f17d87f2226d03da88c7e09919a9",
+      "bytes": 38753
     },
     {
       "path": "port/tools/linkage.py",
@@ -10275,8 +10425,8 @@
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "beee1fae3dfed83f997b8e65f92292a578a59a5be461bb9afda2779e62ef4ee6",
-      "bytes": 6927
+      "sha256": "a7c1ca604b94c88c47510bfc7b28f4a6a1d9e55e3c513286d5781da5e6af60d6",
+      "bytes": 7603
     },
     {
       "path": "port/tools/native_save_hooks.py",
@@ -10380,8 +10530,8 @@
     },
     {
       "path": "port/tools/propeller_heyho_fire_host.py",
-      "sha256": "bc6ef7e947cfa7906d4c0b7bbfe9d362a020b729c69fe5fbd4422e0200d011d8",
-      "bytes": 2629
+      "sha256": "cadeb548a3756f760bc11d3341a6f56281aee2d69fc305a69ff6ff998f32ae22",
+      "bytes": 3404
     },
     {
       "path": "port/tools/propeller_heyho_host.py",
@@ -10489,6 +10639,16 @@
       "bytes": 2357
     },
     {
+      "path": "port/tools/slide_box_host.py",
+      "sha256": "4f676f21db3cabfc4fb27a125ca35d50f6add46c48b2b3fb539b99b1a95049f5",
+      "bytes": 2553
+    },
+    {
+      "path": "port/tools/snufit_host.py",
+      "sha256": "706b4a9c3b7231eb65a42d21812fdcb3c69f632b8327da19c8a47b27d0f38cc9",
+      "bytes": 4375
+    },
+    {
       "path": "port/tools/sound_host.py",
       "sha256": "eb486fc9fb330c8f106621b005e70e2f5c3a1d7be0c1852c34f39a7bb0200c14",
       "bytes": 6620
@@ -10512,6 +10672,16 @@
       "path": "port/tools/swoop_host.py",
       "sha256": "067f9b8809a370fd9527f3d70508d55cadb2c166a2620204f9e47f355730aeed",
       "bytes": 2850
+    },
+    {
+      "path": "port/tools/test_batta_block_host.py",
+      "sha256": "99043e6736904b30afbe6c45fdefaff64f8e8e681c572d299641403baebf82e6",
+      "bytes": 1404
+    },
+    {
+      "path": "port/tools/test_batta_motion_checker.py",
+      "sha256": "8d4784a2925171aea481e16e8bdd0d9c5d7e5d37524b67d3d1274b554c84a667",
+      "bytes": 1096
     },
     {
       "path": "port/tools/test_battlefield_platform_host.py",
@@ -10539,6 +10709,16 @@
       "bytes": 2515
     },
     {
+      "path": "port/tools/test_crusher_audit.py",
+      "sha256": "3e150d635094719c7f2bb2431b4b39cfc40dc3bc597481fa8cfd918a3f5f1ae9",
+      "bytes": 2882
+    },
+    {
+      "path": "port/tools/test_fire_piranha_fixture.py",
+      "sha256": "947a7a336612f470b2917c00503a040a34eda2abc7b42dc8ad27eb2ba93fe2ca",
+      "bytes": 1969
+    },
+    {
       "path": "port/tools/test_floor_switch_host.py",
       "sha256": "e7a813a7855ab6162c28154e18d7173e20c04c5184d86be48909b32f7b8ca848",
       "bytes": 2559
@@ -10547,6 +10727,16 @@
       "path": "port/tools/test_game_over_host.py",
       "sha256": "74e67b3e1252c213db7b5ef1c2866bcd140ca0d8e5a1300f4be7c1a4cfe693d0",
       "bytes": 6637
+    },
+    {
+      "path": "port/tools/test_grindel_fixture.py",
+      "sha256": "9ee7c40ded49f63eb79338758ff681ef61183de16e7b230cc3e5119706648a0a",
+      "bytes": 1648
+    },
+    {
+      "path": "port/tools/test_hs_billboard_checker.py",
+      "sha256": "230595738be6a5e747ef423d6e974e21847eab661e0e969486ee5c2911d97364",
+      "bytes": 1902
     },
     {
       "path": "port/tools/test_klepto_star_repeat_replay.py",
@@ -10559,9 +10749,14 @@
       "bytes": 1541
     },
     {
+      "path": "port/tools/test_moneybags_character_checker.py",
+      "sha256": "03312c1d05233f792a4992f76f32701f999ceba8259b48193c95c7f220bf5e1f",
+      "bytes": 4538
+    },
+    {
       "path": "port/tools/test_moneybags_replay_checker.py",
-      "sha256": "b2bfff1b82ffaf4dbe847e11a660162a1bfb572bd86d841f3fe15ae131635d7e",
-      "bytes": 4890
+      "sha256": "cd41561d9f8b3bfc92cc763ae932f6221234df89152fda03bdea48734a449c57",
+      "bytes": 8467
     },
     {
       "path": "port/tools/test_monty_mole_host.py",
@@ -10589,6 +10784,11 @@
       "bytes": 1312
     },
     {
+      "path": "port/tools/test_thwomp_fixture.py",
+      "sha256": "ce4c8c4c7829424522b5db0790f3cb4321bc61ac651679cd4454f8d505fc486a",
+      "bytes": 1909
+    },
+    {
       "path": "port/tools/test_tornado_host.py",
       "sha256": "ba59026cb00c219d9c31658ff9c583a3960ff6667fd954b3f0e85cbc538f6649",
       "bytes": 4962
@@ -10612,6 +10812,11 @@
       "path": "port/tools/texture_model_identities.py",
       "sha256": "fc975a17a22cbacb1ed7cf29c0ff80d06b510dc201d197de18399e0a6e09df3d",
       "bytes": 4347
+    },
+    {
+      "path": "port/tools/thwomp_host.py",
+      "sha256": "8b79fcbc97a717da3da0808c3f995920b37ef7ce5b08533e8bf312a8b09a7b09",
+      "bytes": 3925
     },
     {
       "path": "port/tools/title_overlay_data.py",
@@ -10654,6 +10859,11 @@
       "bytes": 8268
     },
     {
+      "path": "port/tools/unchained_chomp_host.py",
+      "sha256": "787ced61e04f0898b1bd34ef931b2dd85af72af8ccc0cdd5859ccb4d1718621f",
+      "bytes": 3433
+    },
+    {
       "path": "port/tools/wakame_host.py",
       "sha256": "008031417a8f60ccb07f9d2366f45b19b5f61f682c0170fb609a7a595070c65c",
       "bytes": 1350
@@ -10665,8 +10875,8 @@
     },
     {
       "path": "port/tools/warp_pipe_host.py",
-      "sha256": "6c1250477ff5c5f01407b4d43eacdfdbf557fa986385c660e94717addb3587d7",
-      "bytes": 5433
+      "sha256": "89c65936b62ad57482921e949ccdbea083906b652bc6f766aea95c35dab160e2",
+      "bytes": 6803
     },
     {
       "path": "port/tools/white_door_bridge_test_source.py",
@@ -13735,8 +13945,8 @@
     },
     {
       "path": "src/actors/daObjMarioCap_c.cpp",
-      "sha256": "a7a38bccffc034d18a01bbdc7db03ba30318eb810193320b32d0f6e7b48adaa4",
-      "bytes": 56880
+      "sha256": "3a1a7585fd1a7618c348a8af1fb3b43686628d10893ae22776f0ac7c93433117",
+      "bytes": 57130
     },
     {
       "path": "src/actors/daObjPile_c.cpp",
@@ -13935,8 +14145,8 @@
     },
     {
       "path": "src/actors/daStar_c.cpp",
-      "sha256": "b7fbba9f423d6c924428772a62dbbc41bb6c0779d32d503a90ae47a36ac3b94b",
-      "bytes": 152278
+      "sha256": "2a526a76fd39a610ed3c9019f688e1e7c6b74dd0ac0705ee4a0f80f6ce8efa48",
+      "bytes": 152612
     },
     {
       "path": "src/actors/daTgz_c.cpp",
@@ -15290,8 +15500,8 @@
     },
     {
       "path": "src/game/actors/d_a_ch_scene.cpp",
-      "sha256": "53b6fd8fe108eb5bfb83874207c59a11215bb596c213d5c91c41ab278e03ae56",
-      "bytes": 12374
+      "sha256": "378ffde5aac5a9219279da10a8a8476a136e55bbb5d1f149045710133855bb4e",
+      "bytes": 13326
     },
     {
       "path": "src/game/actors/d_a_cnn.cpp",
@@ -16690,8 +16900,8 @@
     },
     {
       "path": "src/stage/LevelObjects.cpp",
-      "sha256": "4c09abe7638015a306ecad6259e1afb8c865842e6f9cfc4df42f4b6be2928664",
-      "bytes": 21754
+      "sha256": "684568f35f2f275b41c251e513636b5fa8ca57420b6e6b9067c131503c22c1c5",
+      "bytes": 22690
     },
     {
       "path": "src/StartExitCharacterWipe.c",
@@ -29365,8 +29575,8 @@
     },
     {
       "path": "tools/test_pc_launchers.py",
-      "sha256": "9044ad219c407f95e3140d10abb516a236b82feb39401c7115ceb4892db9e287",
-      "bytes": 1485
+      "sha256": "ad9971b37602bb8be25fe94e64cf1f1ec48a2995f891eb1c8a09b58c9c920820",
+      "bytes": 2987
     },
     {
       "path": "tools/test_pgate.py",

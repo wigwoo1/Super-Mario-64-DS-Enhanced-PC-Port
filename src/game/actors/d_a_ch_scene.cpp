@@ -132,6 +132,25 @@ s32 daChScene_c::Behavior()
     int out1[3];
     int out2[3];
     dActor_c *player = data_0209f394[data_0209f250];
+#if defined(SM64DS_PLATFORM_PC)
+    // Read-only diagnostics for the authored Tick Tock Clock entrance.
+    // Report the same local coordinates and previous plane sign used below.
+    const char *clockTrace = std::getenv("SM64DS_PC_CLOCK_EXIT_TRACE");
+    if (clockTrace && clockTrace[0] && clockTrace[0] != '0' &&
+        param1 == 0x1b000844 && player) {
+        static unsigned samples = 0;
+        if (samples++ % 30 == 0) {
+            int local[3];
+            MulVec3Mat4x3(&player->mPosX, &mInvMat, local);
+            std::fprintf(stderr,
+                "[clock exit volume] level=%d player=%d,%d,%d local=%d,%d,%d "
+                "width=%d height=%d previous_z=%d door=%d,%d,%d angles=%d,%d\n",
+                int(data_02092110), player->mPosX, player->mPosY, player->mPosZ,
+                local[0], local[1], local[2], mScaleX, mScaleY, mScaleZ,
+                mPosX, mPosY, mPosZ, int(mAngleX), int(mAngleY));
+        }
+    }
+#endif
     if (mHorzSpeed != 0) {
         MulVec3Mat4x3(&player->mPosX, &mInvMat, out1);
         if (out1[2] > mHorzSpeed || out1[2] < -0x300000) {

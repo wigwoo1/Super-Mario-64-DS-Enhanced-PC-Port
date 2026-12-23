@@ -15,6 +15,17 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The December 23 source checkpoint fixes Save & Quit opening Controller
+Bindings from the stage pause menu. A muted prepared-save replay opened
+Battlefield's cannons through the Bob-omb Buddy dialogue, saved through the
+original menu, and observed the open cannon after reloading. The replay also
+landed on the floating island and obtained its original Wing Cap. Winged
+flight through all five secret coins and the mission's Power Star remain
+unverified. This checkpoint adds native actor and Tick Tock Clock adapters
+with scoped diagnostic tests. The high-frame-rate timing checks missed their
+presentation targets during separate runs. Full campaign completion remains
+unverified.
+
 The later December 15 source checkpoint connects native Monty Moles and their
 thrown rocks, and restores the original METER health/life controller. Selected
 muted prepared-input source tests cover the solo Hazy Maze Cave mole's eight-hit

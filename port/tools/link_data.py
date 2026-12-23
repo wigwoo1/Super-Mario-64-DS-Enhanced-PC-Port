@@ -29,6 +29,7 @@ FILE_BACKED_AFTER_BSS = ((0x020994D4, 0x02099CE4),
 # production linker map showed C++ references landing in separate generated
 # ROM/BSS copies. Bind every recovered spelling to the live HAL object.
 HAL_OWNED_DATA = set(snowman_owned_names()) | set(penguin_owned_names()) | set(racer_owned_names()) | {
+    "data_ov035_02112c78", "data_ov035_02112c68", "data_ov035_02112c70", "data_ov035_02112c60",
     "g_profile_CT_MECHA06", "g_profile_CT_MECHA07",
     "data_ov065_0211d35c",  # live gear/triangle resource pointers
     "g_profile_CT_MECHA01", "g_profile_CT_MECHA02",
@@ -227,6 +228,13 @@ def records(root: pathlib.Path):
                 # Shutter CLPS: eight-byte header plus one eight-byte entry.
                 # The +8 label names the entry and must not truncate the block.
                 row["size"] = 16
+            if module == "ov035" and row["address"] == 0x02112198:
+                overlay = (root / "extracted/overlays/overlay_0035.bin").read_bytes()
+                offset = row["address"] - row["segment_start"]
+                magic, stride, count = struct.unpack_from("<4sHH", overlay, offset)
+                if (magic, stride, count) != (b"CLPS", 8, 2):
+                    raise ValueError("unexpected pendulum collision surface header")
+                row["size"] = 8 + stride * count
             if module == "ov035" and row["address"] == 0x021120f8:
                 # The gear CLPS header reports one eight-byte entry. An
                 # interior label at +12 names the entry's last word; it must
@@ -439,6 +447,18 @@ def main() -> int:
                 rows = by_name.get("IDENTITY_MATRIX4X3", [])
                 if len(rows) == 1:
                     external_names["?IDENTITY_MATRIX4X3@@3PAHA"] = "IDENTITY_MATRIX4X3"
+
+    # Thwomp's original collision-property block, used by the native resource table.
+    external_names['_data_ov091_02135100'] = 'data_ov091_02135100'
+    external_names['_data_ov025_02112d28'] = 'data_ov025_02112d28'
+
+    # Original clock cog angle, dwell and collision tables.
+    for name in ('data_ov035_02111ef0', 'data_ov035_02111ef4', 'data_ov035_021121d8'):
+        external_names['_' + name] = name
+
+    # Pendulum acceleration table and complete collision surface.
+    for name in ('data_ov013_021116ac', 'data_ov065_0211c0b0', 'data_ov035_02112198'):
+        external_names['_' + name] = name
 
     selected = {}
     missing = []
@@ -682,4 +702,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

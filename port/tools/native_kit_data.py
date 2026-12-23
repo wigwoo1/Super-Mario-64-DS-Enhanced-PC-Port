@@ -32,6 +32,14 @@ ROM_ACTOR_SOURCES = (
     ('src/actors/daChoropu_c.cpp', 'monty_mole_host', 'transform'),
     ('src/actors/daBasabasa_c.cpp', 'swoop_host', 'transform'),
     ('src/actors/daBtfly_c.cpp', 'butterfly_host', 'transform'),
+    ('src/actors/daSlide_Box_c.cpp', 'slide_box_host', 'transform'),
+    ('src/game/actors/d_a_wanwan.cpp', 'chomp_host', 'transform'),
+    ('src/actors/daObjPile_c.cpp', 'chomp_host', 'transform'),
+    ('src/game/actors/d_a_obj_wanwan_shutter.cpp', 'chomp_host', 'transform'),
+    ('src/actors/daWanwan2_c.cpp', 'unchained_chomp_host', 'transform'),
+    ('src/game/actors/d_a_s_bird.cpp', 'bird_host', 'transform'),
+    ('src/game/actors/d_a_kinopio.cpp', 'toad_host', 'transform'),
+    ('src/game/actors/d_a_tree.cpp', 'tree_host', 'transform'),
     ('src/actors/daObjDpBrock_c.cpp', 'pyramid_step_host', 'transform'),
     ('src/actors/daObjBkKillerdai_c.cpp', 'bullet_bill_host', 'launcher'),
     ('src/game/actors/d_a_klr.cpp', 'bullet_bill_host', 'bill'),
@@ -113,6 +121,8 @@ def generate(root):
         transform = getattr(import_module(module), 'transform' if module == 'bullet_bill_host' else function)
         if module == 'bullet_bill_host':
             transformed = transform(transformed, function == 'launcher')
+        elif module in {'chomp_host', 'bird_host'}:
+            transformed = transform(root, transformed, Path(relative).name)
         elif module in {'swoop_host', 'butterfly_host', 'pyramid_step_host',
                         'castle_flag_host', 'rainbow_wing_host'}:
             transformed = transform(transformed)

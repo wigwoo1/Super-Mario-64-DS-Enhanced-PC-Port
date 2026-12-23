@@ -53,6 +53,7 @@ extern fBase_c *data_0209f5c0;
 
 extern u8   data_0209f21c;
 extern u8   data_0209f220;
+extern s8   data_02092110;
 extern u8   data_0209f250;
 extern u8   data_0209f2d8;
 extern void *data_0209f318;
@@ -463,10 +464,24 @@ void LoadStarCameraObjects(LVL_Overlay::ObjSubTable& tbl, int areaID, u32 param)
 void LoadObjects(LVL_Overlay::ObjTable& t, int areaID, u32 param)
 {
     u8* e = (u8*)t.entries;
+#if defined(SM64DS_PLATFORM_PC)
+    if ((data_02092110 == 1 || data_02092110 == 2) && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        std::getenv("SM64DS_PC_TEST_CASTLE_FILTER_TRACE"))
+        std::fprintf(stderr,"[castle table trace] level=%d area=%d star=%u count=%u\n",
+            int(data_02092110),areaID,unsigned(data_0209f220),unsigned(t.count));
+#endif
     int i;
     for (i = 0; i < (int)t.count; i++) {
         u8 b = *e;
         int type = (b >> 5) & 7;
+#if defined(SM64DS_PLATFORM_PC)
+        // Observe original castle table selection only during automated tests.
+        if ((data_02092110 == 1 || data_02092110 == 2) && type && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+            std::getenv("SM64DS_PC_TEST_CASTLE_FILTER_TRACE"))
+            std::fprintf(stderr,"[castle object filter] level=%d area=%d category=%u filter=%d star=%u load=%d\n",
+                int(data_02092110),areaID,unsigned(b & 0x1f),type,unsigned(data_0209f220),
+                int(type == data_0209f220));
+#endif
         if (type == 0 || type == data_0209f220) {
 #if defined(SM64DS_PLATFORM_PC)
             /* Overlay 2 stores ARM code addresses in this dispatch table.

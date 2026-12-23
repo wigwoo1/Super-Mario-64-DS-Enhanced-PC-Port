@@ -1,0 +1,88 @@
+"""Verify a muted character attack and five-coin Moneybags payout on both visits."""
+import argparse
+import csv
+import hashlib
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def verify(case, character="0"):
+    config = json.loads((case / "test-config.json").read_text(encoding="utf-8"))
+    log = (case / "run.log").read_text(encoding="utf-8", errors="replace")
+    require(config.get("expected_level") == 19 and config.get("menu_mission") == 6,
+            "expected Snowman's Land mission 6")
+    require(config.get("moneybags_combat") is True and config.get("lifecycle_course_level") == 19,
+            "combat and course re-entry must be enabled")
+    require(config.get("development_menu") is False and config.get("mission_select_override") is False,
+            "original castle entry was bypassed")
+    require("[native mission selection] confirmed mission=6 level=19" in log
+            and "[native mission test override]" not in log,
+            "original mission selection was not confirmed")
+    with (case / "sm64ds_pc.exe").open("rb") as executable:
+        require(hashlib.file_digest(executable, "sha256").hexdigest() == config.get("exe_sha256", "").lower(),
+                "replay executable does not match the recorded build")
+    require((case / "exit-code.txt").read_text().strip() == "0", "runtime failed")
+    require("[native audio] submission output_muted=1 nonzero_samples=0" in log,
+            "muted output not confirmed")
+    require(bool(re.search(r"\[native audio\] shutdown [^\n]*\berrors=0\b", log)),
+            "audio shutdown reported errors")
+    require("press-egg-attack" not in log, "non-Yoshi replay used the egg attack")
+    require("reset after course re-entry" in log, "course re-entry not confirmed")
+    with (case / "moneybags.csv").open(newline="", encoding="utf-8-sig") as f:
+        events = list(csv.DictReader(f))
+    spawns = {r["uid"]: r for r in events if r["event"] == "spawn"}
+    payouts = [r for r in events if r["event"] == "coins"]
+    require(len(payouts) == 2 and payouts[0]["uid"] != payouts[1]["uid"],
+            "expected two distinct native Moneybags coin payouts")
+    for payout in payouts:
+        require(payout["uid"] in spawns, "payout lacks a native spawn")
+    for field in ("x", "y", "z", "state", "phase", "amount", "timer"):
+        require(spawns[payouts[0]["uid"]][field] == spawns[payouts[1]["uid"]][field],
+                "Moneybags did not reset " + field)
+    with (case / "state.csv").open(newline="", encoding="utf-8-sig") as f:
+        states = list(csv.DictReader(f))
+    for payout in payouts:
+        tick = int(payout["tick"])
+        nearby = [r for r in states if 0 <= tick - int(r["tick"]) <= 5]
+        require(nearby and all(r["level"] == "19" and r["player_character"] == character
+                               for r in nearby), "payout did not occur with selected character")
+    # Stream the large actor trace, retaining only coins born after either payout.
+    coins = [dict() for _ in payouts]
+    with (case / "rewards.csv").open(newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            if row["kind"] != "288" or row["param"] != "2":
+                continue
+            tick = int(row["tick"])
+            for i, payout in enumerate(payouts):
+                start = int(payout["tick"]) + 1
+                if tick == start:
+                    if all(row[axis] == payout[axis] for axis in ("x", "y", "z")):
+                        coins[i][row["id"]] = row
+                elif row["id"] in coins[i]:
+                    coins[i][row["id"]] = row
+    require(not (set(coins[0]) & set(coins[1])), "coin identities reused across visits")
+    for visit in coins:
+        require(len(visit) == 5, "expected five native coin actors per payout")
+        require(all(r["alive"] == "2" and r["coin_timer"] == "0" for r in visit.values()),
+                "a payout coin was not collected")
+        require({int(r["course_coins"]) for r in visit.values()} == {1, 2, 3, 4, 5},
+                "coin counter did not advance five times")
+    print(f"PASS: character {character} defeated two Moneybags and collected five coins each, muted.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", type=Path)
+    parser.add_argument("--character", choices=("0", "1", "2"), default="0",
+                        help="0 Mario, 1 Luigi, 2 Wario")
+    args = parser.parse_args()
+    try:
+        verify(args.case, args.character)
+    except (OSError, KeyError, ValueError) as exc:
+        parser.exit(1, f"FAIL: {exc}\n")
