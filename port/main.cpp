@@ -15846,19 +15846,88 @@ static bool replay_cannon_controls() {
     }
     if(island_cannon && shot && !std::strcmp(pc_player_state_name(p),"St_Fly_Main")) {
         const double x=p->mPosX/4096.0,y=p->mPosY/4096.0,z=p->mPosZ/4096.0;
-        const double target_y=x>950?3550:x> -600?4100:5450;
-        const double target_x=x>950?1250:x> -600?-450:-1500;
-        const double lookahead=(std::max)(530.0,x-target_x);
+        // Fixed-waypoint wing-flight route: committed phases with 3D pure pursuit
+        // and no reactive target flips. P0 full-climb west overshoot to
+        // ~(-2400,5650,1200); P1 committed east turn and pursuit to ring 5
+        // (-1500,5450,1200); P2 bearing-matched dive to ring 4 (-450,4100,1200);
+        // P3 west dive to the spawned Power Star (178, param 0x45; fallback
+        // StarBase (-6300,850,1050)+300y); P4 neutral glide. Measured flight
+        // physics: climb build-up ~24-36 ticks to ~30 y/tick; sustained gradient
+        // ~0.97-1.43; turn ~230 yaw-units/tick (radius ~2000); wing budget ~3300
+        // trace ticks (the cap timer counts game_ticks). An earlier reactive
+        // signed-yaw controller flipped 180 degrees at each target crossing and
+        // orbited ring 4 without collecting it; the committed phase machine
+        // avoids that failure mode.
+        int coins=0;
+        for(auto *a=dActor_c::FindWithActorID(329,nullptr);a;a=dActor_c::FindWithActorID(329,a))
+            if(a->aliveState==1 && a->param1==0x0f05)++coins;
+        double star_x=0,star_y=0,star_z=0;
+        bool have_star=false;
+        for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;a=dActor_c::FindWithActorID(178,a)) {
+            if(a->aliveState==1 && a->param1==0x45) {
+                star_x=a->mPosX/4096.0;star_y=a->mPosY/4096.0;star_z=a->mPosZ/4096.0;
+                have_star=true;break;
+            }
+        }
+        static int phase=-1,star_seen=0;
+        static uint64_t phase_tick=0;
+        if(phase<0){phase=0;phase_tick=tick;
+            std::fprintf(stderr,"[battlefield sky flight r4] phase=0 tick=%llu coins=%d\n",
+                static_cast<unsigned long long>(tick),coins);}
+        const uint64_t elapsed=tick-phase_tick;
+        double tx=0,ty=0,tz=0;
+        if(phase==0){
+            tx=-2400.0;ty=5650.0;tz=1200.0;
+            if((x< -2300.0 && y>5400.0)||elapsed>500){phase=1;phase_tick=tick;
+                std::fprintf(stderr,"[battlefield sky flight r4] phase=1 tick=%llu x=%.0f y=%.0f\n",
+                    static_cast<unsigned long long>(tick),x,y);}
+        } else if(phase==1){
+            tx=-1500.0;ty=5450.0;tz=1200.0;
+            if(coins<=1||elapsed>800){phase=2;phase_tick=tick;
+                std::fprintf(stderr,"[battlefield sky flight r4] phase=2 tick=%llu coins=%d\n",
+                    static_cast<unsigned long long>(tick),coins);}
+        } else if(phase==2){
+            tx=-450.0;ty=4100.0;tz=1200.0;
+            if(coins<=0||elapsed>500){phase=3;phase_tick=tick;
+                std::fprintf(stderr,"[battlefield sky flight r4] phase=3 tick=%llu coins=%d\n",
+                    static_cast<unsigned long long>(tick),coins);}
+        } else if(phase==3){
+            if(have_star){tx=star_x;ty=star_y;tz=star_z;star_seen=1;}
+            else{tx=-6300.0;ty=1150.0;tz=1050.0;}
+            if((star_seen&&!have_star)||elapsed>700){phase=4;phase_tick=tick;
+                std::fprintf(stderr,"[battlefield sky flight r4] phase=4 tick=%llu star=%d\n",
+                    static_cast<unsigned long long>(tick),int(have_star));}
+        }
         const double units_per_radian=65536.0/6.283185307179586;
-        const int desired_pitch=static_cast<int>((std::clamp)(std::atan2(target_y-y,lookahead),-0.28,0.76)*units_per_radian);
-        const auto desired_yaw=static_cast<int16_t>(std::lround(std::atan2(-lookahead,1200-z)*units_per_radian));
+        int desired_pitch;
+        int16_t desired_yaw;
+        if(phase==0){
+            // Stable west-only yaw (r2 proved this straight-line stable) + full climb.
+            const double lookahead=(std::max)(300.0,x+2400.0);
+            desired_pitch=static_cast<int>(1.0*units_per_radian);
+            desired_yaw=static_cast<int16_t>(std::lround(std::atan2(-lookahead,1200.0-z)*units_per_radian));
+        } else if(phase==4){
+            if(tick%12==0)std::fprintf(stderr,"[battlefield sky flight r4] tick=%llu phase=4 glide pos=%.1f,%.1f,%.1f coins=%d\n",
+                static_cast<unsigned long long>(tick),x,y,z,coins);
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        } else {
+            // Committed 3D pure pursuit at the phase waypoint (direct ring-center
+            // aim on collection legs; steeper +/-1.05 clamp for the ring-5 climb and
+            // the ring-4 / star dives).
+            const double dx=tx-x,dz0=tz-z;
+            const double horiz=(std::max)(300.0,std::abs(dx));
+            desired_pitch=static_cast<int>((std::clamp)(std::atan2(ty-y,horiz),-1.05,1.05)*units_per_radian);
+            const double dz=(std::abs(dz0)<50.0?(dz0>=0?50.0:-50.0):dz0);
+            desired_yaw=static_cast<int16_t>(std::lround(std::atan2(dx,dz)*units_per_radian));
+        }
         const int yaw_error=static_cast<int16_t>(desired_yaw-p->mPrevAngleY);
         const int pitch_error=desired_pitch-p->mPrevAngleX;
         const auto sx=static_cast<int16_t>((std::clamp)(-yaw_error*24+int(p->mAngleYSpeed)*52,-26000,26000));
         const auto sy=static_cast<int16_t>((std::clamp)(-pitch_error*28+int(p->unk_69e)*55,-30000,30000));
-        if(tick%12==0)std::fprintf(stderr,"[battlefield sky flight replay] tick=%llu pos=%.1f,%.1f,%.1f pitch=%d yaw=%d stick=%d,%d\n",
-            static_cast<unsigned long long>(tick),x,y,z,int(p->mPrevAngleX),int(p->mPrevAngleY),int(sx),int(sy));
-        ntr::input_test_controls(true,0,x> -1800?sx:0,x> -1800?sy:0);
+        if(tick%12==0)std::fprintf(stderr,"[battlefield sky flight r4] tick=%llu phase=%d pos=%.1f,%.1f,%.1f pitch=%d yaw=%d stick=%d,%d target=%.0f,%.0f,%.0f coins=%d star=%d\n",
+            static_cast<unsigned long long>(tick),phase,x,y,z,int(p->mPrevAngleX),int(p->mPrevAngleY),int(sx),int(sy),tx,ty,tz,coins,int(have_star));
+        ntr::input_test_controls(true,0,sx,sy);
         return true;
     }
     unsigned cannon_flags=0;std::memcpy(&cannon_flags,data_0209caa0+0x10,4);
