@@ -23,7 +23,9 @@
 struct daObjFl_Block_c : dBgActor_c {
     /* dBgActor_c ends at 0x31e (its own sizeof rounds 0x31e up to 0x320);
        these two bytes are the base's tail padding, unused here. */
+#ifndef SM64DS_PLATFORM_PC
     u8  pad_31e[0x2];
+#endif
     s32 mMaxPosY;           /* 0x320 -- spawn height; InitResources copies mPosY */
     u8  mHadClsn;           /* 0x324 -- set by the collision callback
                                func_ov022_0211191c when actor 0xbf (the

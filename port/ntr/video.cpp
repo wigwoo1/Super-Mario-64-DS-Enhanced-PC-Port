@@ -1040,9 +1040,9 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     const bool dialogue_card=(g_dialogue_card_active || g_course_clear_active) && !g_pause_screen && !g_minigame_active &&
         !g_cutscene_letter && !g_menu_open && !dual;
     const bool dialogue_cursor=dialogue_card && !g_course_clear_active && g_dialogue_card_choosing;
-    ppu_scanout(ENGINE_A, g_top);
-    ppu_scanout_obj(ENGINE_A,g_top,nullptr,dialogue_cursor?&g_dialogue_objects:nullptr);
     const bool geometry_visible=!g_pause_screen && ppu_geometry_active();
+    ppu_scanout(ENGINE_A,g_top,false,0x0f,nullptr,g_gpu && geometry_visible);
+    ppu_scanout_obj(ENGINE_A,g_top,nullptr,dialogue_cursor?&g_dialogue_objects:nullptr);
     if(std::getenv("SM64DS_PC_BACKGROUND_TRACE")) {
         static bool observed=false;static uint32_t previous[5]{};
         const uint32_t values[]={static_cast<uint32_t>(io_read(0x04000000,4)),

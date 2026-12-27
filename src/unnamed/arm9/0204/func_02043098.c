@@ -36,6 +36,14 @@ int func_02043098(int idx, int b, int c, int d)
 #endif
 
     data_020a4b50 = (unsigned short)idx;
+#if defined(SM64DS_PLATFORM_PC)
+    if (idx == 265 && getenv("SM64DS_PC_AUTOMATION_ONLY") && getenv("SM64DS_LAKITU_TRACE")) {
+        fprintf(stderr, "[native Lakitu dispatch] table=%p profile=%p factory=%p\n",
+                (void *)data_020a4bb8, data_020a4bb8 ? (void *)data_020a4bb8[idx] : 0,
+                data_020a4bb8 && data_020a4bb8[idx] ? (void *)*data_020a4bb8[idx] : 0);
+        fflush(stderr);
+    }
+#endif
     data_020a4b4c = 2;
     PC_BOOT_FACTORY_TRACE("profile validation: begin");
     {

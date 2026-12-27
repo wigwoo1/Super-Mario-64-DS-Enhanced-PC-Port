@@ -118,6 +118,12 @@ def transform(root,text):
     assert struct.unpack_from('<IHHIiiii',raw,0x02134fd0-base)==(
         0x02132848,147,218,2,0,0x350000,0x1000000,0)
     assert struct.unpack_from('<3I',raw,0x02135054-base)==(0x02135510,0x02135540,0x02112530)
+    assert struct.unpack_from('<3I',raw,0x02135048-base)==(0x02135558,0x02135550,0x02112b08)
+    assert struct.unpack_from('<3I',raw,0x02135060-base)==(0x02135548,0x02135500,0x02112590)
+    rainbow=(root/'extracted/overlays/overlay_0036.bin').read_bytes()
+    assert struct.unpack_from('<4sHH',rainbow,0x02112b08-0x021111a0)==(b'CLPS',8,1)
+    firesea=(root/'extracted/overlays/overlay_0045.bin').read_bytes()
+    assert struct.unpack_from('<4sHH',firesea,0x02112590-0x021111a0)[:2]==(b'CLPS',8)
     assert struct.unpack_from('<H',raw,0x0213450c-base)[0]==60
     assert struct.unpack_from('<h',raw,0x0213451c-base)[0]==0
     firesea=(root/'extracted/overlays/overlay_0045.bin').read_bytes()
@@ -147,18 +153,22 @@ def transform(root,text):
     text,n=re.subn(r'\*\(SharedFilePtr \*\*\)\(data_ov091_02135024 \+ mVariant \* 0xc\)',
                    '(mVariant==1 ? &data_ov091_02135560 : '
                    'mVariant==2 ? &data_ov091_02135528 : '
+                   'mVariant==3 ? &data_ov091_02135558 : '
                    'mVariant==4 ? &data_ov091_02135510 : '
+                   'mVariant==5 ? &data_ov091_02135548 : '
                    'mVariant==6 ? &data_ov091_02135508 : &data_ov091_02135520)',text);assert n==2,n
     text,n=re.subn(r'\*\(SharedFilePtr \*\*\)\(data_ov091_02135028 \+ (?:mVariant \* 0xc|tableOffset)\)',
                    '(mVariant==1 ? &data_ov091_021354f8 : '
                    'mVariant==2 ? &data_ov091_02135518 : '
+                   'mVariant==3 ? &data_ov091_02135550 : '
                    'mVariant==4 ? &data_ov091_02135540 : '
+                   'mVariant==5 ? &data_ov091_02135500 : '
                    'mVariant==6 ? &data_ov091_02135530 : &data_ov091_02135538)',text);assert n==3,n
     text=text.replace('*(void **)(data_ov091_0213502c + tableOffset)','surface')
     text=text.replace('extern char data_ov091_0213502c[];','extern unsigned char data_ov043_02111be0[];')
     anchor='int daObjSimpleLift_c::InitResources()\n{'
     text=text.replace(anchor,anchor+'''
-    assert(actorID==55 || actorID==138 || actorID==147 || actorID==154 || actorID==155);
+    assert(actorID==55 || actorID==124 || actorID==138 || actorID==146 || actorID==147 || actorID==154 || actorID==155);
     void *surface=data_ov043_02111be0;
     if (actorID==55) {
         surface=pc_level_overlay_address(7, 0x02113554);
@@ -184,6 +194,24 @@ def transform(root,text):
         static const bool ready=[] {
             data_ov091_02135528.Construct(0x67b);
             data_ov091_02135518.Construct(0x67c);
+            return true;
+        }();
+        (void)ready;
+    } else if (actorID==124) {
+        surface=pc_level_overlay_address(28, 0x02112b08);
+        if (!surface) return 0;
+        static const bool ready=[] {
+            data_ov091_02135558.Construct(0x6a9);
+            data_ov091_02135550.Construct(0x6aa);
+            return true;
+        }();
+        (void)ready;
+    } else if (actorID==146) {
+        surface=pc_level_overlay_address(37, 0x02112590);
+        if (!surface) return 0;
+        static const bool ready=[] {
+            data_ov091_02135548.Construct(0x667);
+            data_ov091_02135500.Construct(0x668);
             return true;
         }();
         (void)ready;

@@ -241,6 +241,7 @@ extern "C" void pc_battlefield_gate_init_resources() {
     }.items():
         assert old in text,old
         text=text.replace(old,new)
+    text=text.replace('#include "daObjBSwdoor_c.h"','#include "daObjBSwdoor_c.h"\n#include "daObjCvShutter_c.h"',1)
     render='s32 daObjSwdoor_c::Render()\n{'
     assert text.count(render)==1
     text=text.replace(render,render+'\n    pc_render_probe::Scope probe(this,0,&mModel.mat4x3);',1)
@@ -263,6 +264,9 @@ extern "C" void pc_battlefield_gate_init_resources() {
     text+='''
 static_assert(offsetof(dBgActor_c,unk_31d)+3<=sizeof(dBgActor_c),
               "switch-gate direction/state must stay in native base padding");
+static_assert(offsetof(daObjBSwdoor_c,mTimer)==offsetof(daObjCvShutter_c,mTimer) &&
+              offsetof(daObjBSwdoor_c,mEventBit)==offsetof(daObjCvShutter_c,mEventBit),
+              "switch-door leaf field layouts must match");
 static_assert(offsetof(daObjBSwdoor_c,mTimer)>=sizeof(dBgActor_c),
               "switch-gate timer must not overlap native base padding");
 '''

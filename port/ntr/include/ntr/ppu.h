@@ -27,7 +27,8 @@ struct Framebuffer {
 // with rectangular and OBJ window masks.
 // Bitmap backgrounds, mosaic and color effects are not implemented.
 void ppu_scanout(Engine eng, Framebuffer &fb, bool transparent_backdrop = false,
-                 uint8_t background_mask = 0x0f, uint8_t *visible_bg3 = nullptr);
+                 uint8_t background_mask = 0x0f, uint8_t *visible_bg3 = nullptr,
+                 bool fog_rear_plane = false);
 
 // Rasterise one engine's OBJ layer (sprites) from its OAM + OBJ VRAM over
 // whatever fb already holds. Plain and affine sprites, 16- and 256-color

@@ -10,6 +10,7 @@
 // are taken from code that is byte-verified against the ROM rather than from docs.
 
 #include "ntr/ppu.h"
+#include "ntr/fog.h"
 
 #include "ntr/mmio.h"
 #include "ntr/minimap_layout.h"
@@ -260,7 +261,7 @@ bool ppu_geometry_active() {
 }
 
 void ppu_scanout(Engine eng, Framebuffer &fb, bool transparent_backdrop,
-                 uint8_t background_mask,uint8_t *visible_bg3) {
+                 uint8_t background_mask,uint8_t *visible_bg3,bool fog_rear_plane) {
     if(visible_bg3)std::fill_n(visible_bg3,SCREEN_W*SCREEN_H,0);
     const EngineMap &em = kEngines[eng];
     const uint32_t dispcnt = rd32(em.reg_base);
@@ -283,7 +284,17 @@ void ppu_scanout(Engine eng, Framebuffer &fb, bool transparent_backdrop,
     const bool opaque_rear_plane = eng == ENGINE_A && disp_mode == 1 &&
         (dispcnt & 0x108u) == 0x108u && (background_mask & 1u) &&
         !(rd16(0x04000060) & (1u << 14)) && ((clear >> 16) & 31u) == 31u;
-    const uint32_t rear_color = bgr555(static_cast<uint16_t>(clear));
+    uint32_t rear_color = bgr555(static_cast<uint16_t>(clear));
+    // GPU geometry is drawn over this scanout. The software geometry pass
+    // applies fog itself, so only pre-fog the rear plane for GPU scanout.
+    const uint32_t fog_control=fog_rear_plane && opaque_rear_plane ? rd16(0x04000060) : 0;
+    if((clear&0x8000u) && (fog_control&0xc0u)==0x80u) {
+        uint8_t table[32];
+        for(unsigned i=0;i<32;++i)table[i]=*reinterpret_cast<volatile uint8_t *>(0x04000360+i);
+        const float density=fog_density(float(rd16(0x04000354)&0x7fffu),
+            rd16(0x0400035c)&0x7fffu,(fog_control>>8)&15u,table);
+        rear_color=fog_rgb(rear_color,bgr555(rd16(0x04000358)),density);
+    }
     const unsigned rear_priority = rd16(em.reg_base + 8) & 3u;
     const unsigned rear_scroll = rd16(em.reg_base + 0x10) & 511u;
     BgConfig bgs[4];

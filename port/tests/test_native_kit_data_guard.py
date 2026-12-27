@@ -16,11 +16,15 @@ class KitDataGuard(unittest.TestCase):
                      'src/actors/daSlide_Box_c.cpp','src/game/actors/d_a_wanwan.cpp',
                      'src/actors/daObjPile_c.cpp','src/game/actors/d_a_obj_wanwan_shutter.cpp',
                      'src/actors/daWanwan2_c.cpp','src/game/actors/d_a_s_bird.cpp',
-                     'src/game/actors/d_a_kinopio.cpp','src/game/actors/d_a_tree.cpp'):
+                     'src/game/actors/d_a_kinopio.cpp','src/game/actors/d_a_tree.cpp','src/actors/daTgz_c.cpp'):
             path='CMakeFiles/sm64ds_pc.dir/pc-boot-src/'+name+'.obj'
             for spelling in (path,path.replace('/','\\')):
                 self.assertEqual(local_source(spelling),'build/port/pc-boot-src/'+name)
-        self.assertEqual(len(DATA_SOURCES),46)
+        self.assertIn('build/port/pc-boot-src/src/actors/daTgz_c.cpp', DATA_SOURCES)
+        for source in DATA_SOURCES:
+            self.assertEqual(local_source('CMakeFiles/sm64ds_pc.dir/pc-boot-src/'+
+                source.removeprefix('build/port/pc-boot-src/')+'.obj'), source) if source.startswith(
+                    'build/port/pc-boot-src/') else None
 
     def test_object_overlays_must_be_regenerated_and_cannot_be_prebuilt(self):
         for name in ('ov012_data.cpp','ov015_data.cpp'):
@@ -56,7 +60,7 @@ class KitDataGuard(unittest.TestCase):
                      'src/actors/daSlide_Box_c.cpp','src/game/actors/d_a_wanwan.cpp',
                      'src/actors/daObjPile_c.cpp','src/game/actors/d_a_obj_wanwan_shutter.cpp',
                      'src/actors/daWanwan2_c.cpp','src/game/actors/d_a_s_bird.cpp',
-                     'src/game/actors/d_a_kinopio.cpp','src/game/actors/d_a_tree.cpp'):
+                     'src/game/actors/d_a_kinopio.cpp','src/game/actors/d_a_tree.cpp','src/actors/daTgz_c.cpp'):
             bad=copy.deepcopy(metadata)
             bad['prebuilt'][0]['origin_object']=f'CMakeFiles/sm64ds_pc.dir/pc-boot-src/{name}.obj'
             with self.assertRaisesRegex(ValueError,'cannot be prebuilt'):validate_manifest(bad)

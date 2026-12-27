@@ -259,6 +259,18 @@ int dScStage_c::InitResources()
 
         s8 prevLevel = data_0209f2f8;
         data_0209f2f8 = data_02092110;
+#if defined(SM64DS_PLATFORM_PC)
+        // Automation-only: enter through the authored Tiny-Huge return entrance.
+        // This changes the requested entrance index, never the player position.
+        if (data_02092110 == 25 && getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+            getenv("SM64DS_TINY_LID_ENTRANCE")) {
+            const int entrance = atoi(getenv("SM64DS_TINY_LID_ENTRANCE"));
+            if (entrance >= 4 && entrance <= 6) {
+                data_0209f268 = (u8)entrance;
+                fprintf(stderr, "[tiny lid authored entrance] index=%d\n", entrance);
+            }
+        }
+#endif
         data_0209f264 = data_0209f268;
         data_0209f220 = data_0209f1f0;
         data_02092120 = -1;

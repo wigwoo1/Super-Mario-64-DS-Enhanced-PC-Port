@@ -5,6 +5,15 @@
 #include "decl_common.h"
 /* recovered: named members + shared header */
 #include "Player.h"
+#ifdef SM64DS_PLATFORM_PC
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+#include <intrin.h>
+extern "C" char __ImageBase;
+#pragma intrinsic(_ReturnAddress)
+#endif
+
 extern "C" {
 extern int _ZN6Player8HasNoCapEv(char* c);
 extern void _ZN5Sound13PlayCharVoiceEjjRK7Vector3(u32 a, u32 b, void* v);
@@ -27,6 +36,13 @@ extern "C" int _ZN6Player4HurtERK7Vector3j5Fix12IiEjjj(struct Player *self, void
         return 0;
     }
 
+#ifdef SM64DS_PLATFORM_PC
+    if (std::getenv("SM64DS_PC_HURT_CALLER_TRACE")) {
+        auto rva=reinterpret_cast<std::uintptr_t>(_ReturnAddress())-reinterpret_cast<std::uintptr_t>(&__ImageBase);
+        std::fprintf(stderr,"[native hurt caller] rva=%llx damage=%u speed=%d pos=%d,%d,%d\n",
+            static_cast<unsigned long long>(rva),unsigned(b),dmg,self->mPosX,self->mPosY,self->mPosZ);
+    }
+#endif
     if (arg5 != 0) {
         if ((int)b < 2) {
             b += 2;

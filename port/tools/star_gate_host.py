@@ -33,6 +33,15 @@ def transform(text):
         nextState==&ST_WAIT?0:nextState==&ST_TALKING_TO_PLAYER?1:nextState==&ST_UNLOCKING?2:nextState==&ST_OPEN_CLOSE?3:4,
         mPosX,mPosY,mPosZ,mScaleX,mScaleY,mScaleZ);
     mState = nextState;''')
+    replace('    Player *player = CalculateRelativePlayerPos();', '''    Player *player = CalculateRelativePlayerPos();
+    if (std::getenv("CODEX_CASTLE_GATE_TRACE") && param1 == 0 &&
+        ntr::rt_frame() % 120 < 2 &&
+        std::abs(mScaleX) < 4096*600 && std::abs(mScaleZ) < 4096*600)
+        std::fprintf(stderr, "[castle gate probe] tick=%llu uid=%u pos=%d,%d,%d angle=%d relative=%d,%d,%d heading=%d front=%d state=%d\\n",
+            static_cast<unsigned long long>(ntr::rt_frame()), unsigned(uniqueID),
+            mPosX,mPosY,mPosZ,int(mAngleY),mScaleX,mScaleY,mScaleZ,
+            int(player->mAngleY),int(IsInFrontOfPlayer(player)),
+            mState==&ST_WAIT?0:mState==&ST_OPEN_CLOSE?3:1);''')
     return '''#include <cstdio>
 #include <cstdlib>
 #include <cstddef>

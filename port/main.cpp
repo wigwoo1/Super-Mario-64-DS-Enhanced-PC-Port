@@ -1,3 +1,5 @@
+extern "C" void ShowArea(int);
+extern "C" void *data_0209f314;
 // Native entrypoint: preserve the cartridge's initialization and scene loop.
 #include "ntr/mmio.h"
 #include "ntr/rt.h"
@@ -21,6 +23,8 @@ extern "C" unsigned char data_ov066_0211ae04;
 #include "dBgPi.h"
 #include "dBgCh_Gnd.h"
 #include "daObjFm_Battan_c.h"
+#include "daObjFloatBoard_c.h"
+#include "daObjBk_Botaosi_c.h"
 #include "daObjFlamethrower_c.h"
 #include "daKrb_c.h"
 #include "daKuriKing_c.h"
@@ -29,6 +33,7 @@ extern "C" unsigned char data_ov066_0211ae04;
 #include "daKing_Donketu_c.h"
 #include "daDonketu_c.h"
 #include "daObjFl_Ukiyuka_c.h"
+#include "daObjCvNewsLift_c.h"
 #include "daObjFl_Puzzle_c.h"
 #include "daObj_volcanoCannon_c.h"
 #include "daKpa_c.h"
@@ -1443,6 +1448,50 @@ static bool replay_carpet_reboard() {
         else if(tick-launch>24){phase=5;event("failed-exit-launch");}
     }
     if(phase==8 && !p->mIsAirborne && p->mPosY< -1000*4096 && std::abs(p->mPosX-3100*4096)<350*4096){phase=9;event("landed-platform");}
+    // Optional input-only encounter after the accepted carpet dismount.
+    // No player position, health, actor state or collision data is modified.
+    if (phase==9 && std::getenv("CODEX_QA_LAKITU_NATURAL")) {
+        static uint64_t approach_at=0, last_punch=0;
+        if (!approach_at) { approach_at=tick; event("natural-approach"); }
+        if (tick-approach_at>1800 || p->mPosY < -2500*4096) {
+            phase=10; event("natural-approach-ended");
+            ntr::input_test_controls(true,0,0,0); return true;
+        }
+        dActor_c *target=nullptr;
+        double best=1200;
+        for(auto *a=dActor_c::FindWithActorID(260,nullptr);a;a=dActor_c::FindWithActorID(260,a)) {
+            if(a->aliveState!=1)continue;
+            const double d=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ)/4096.0;
+            if(d<best && std::abs(int64_t(a->mPosY)-p->mPosY)<350*4096LL){best=d;target=a;}
+        }
+        if(!target) {
+            best=3500;
+            for(auto *a=dActor_c::FindWithActorID(265,nullptr);a;a=dActor_c::FindWithActorID(265,a)) {
+                if(a->aliveState!=1)continue;
+                const double d=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ)/4096.0;
+                if(d<best){best=d;target=a;}
+            }
+        }
+        if(target) {
+            const double a=std::atan2(double(target->mPosX)-p->mPosX,double(target->mPosZ)-p->mPosZ);
+            const double input=a-GetAngleToCamera(0)*6.283185307179586/65536.0;
+            // Start the punch before contact. At full walking speed the
+            // player otherwise reaches the spikes during the punch wind-up.
+            const bool punch=target->actorID==260 && best<210 &&
+                !p->mIsNoControl && !p->mIsControlDisabled &&
+                (!last_punch || tick-last_punch>45);
+            if(punch){last_punch=tick;std::fprintf(stderr,"[natural Spiny punch] tick=%llu uid=%u distance=%.1f\n",
+                static_cast<unsigned long long>(tick),unsigned(target->uniqueID),best);}
+            const double mag=best<65?0:best<180?10000:22000;
+            if(tick%30==0)event("natural-sample");
+            // Presentation frames can fall between simulation input polls.
+            // Hold the attack until the game has sampled its rising edge.
+            const bool attack_held=last_punch && tick-last_punch<6;
+            ntr::input_test_controls(true,attack_held?1:0,int16_t(std::sin(input)*mag),int16_t(-std::cos(input)*mag));
+            return true;
+        }
+        ntr::input_test_controls(true,0,0,0);return true;
+    }
     if(phase>=1 && phase<=3 || phase>=6 && phase<=8){
         // Wario retains westward speed longer on this transfer. Aim farther
         // inside the bank so ordinary air steering brakes before its far edge.
@@ -1456,10 +1505,17 @@ static bool replay_carpet_reboard() {
     ntr::input_test_controls(true,buttons,sx,sy);return true;
 }
 // Ordinary-input QA for the original upper-castle course entrance.
-static bool replay_rainbow_castle_entry() {
+static bool replay_rainbow_castle_entry(bool reset=false) {
     if(!std::getenv("SM64DS_PC_AUTOMATION_ONLY") || !std::getenv("SM64DS_PC_TEST_RAINBOW_CASTLE_ENTRY"))return false;
     auto *p=static_cast<Player *>(data_0209f394[0]);
     static unsigned phase=0;static uint64_t began=0,launch=0,rimJump=0;
+    if (reset) {
+        phase=0; began=launch=rimJump=0;
+        return false;
+    }
+    if (phase==3 && data_0209f2f8!=28) {
+        phase=0; began=launch=rimJump=0;
+    }
     const auto tick=ntr::rt_frame();const char *state=p?pc_player_state_name(p):"none";
     auto event=[&](const char *name){std::fprintf(stderr,"[rainbow castle entry] %s tick=%llu phase=%u level=%d player=%s pos=%d,%d,%d\n",name,static_cast<unsigned long long>(tick),phase,int(data_0209f2f8),state,p->mPosX,p->mPosY,p->mPosZ);};
     uint16_t buttons=0;int16_t sx=0,sy=0;
@@ -6387,6 +6443,231 @@ static uint16_t replay_battlefield_hazard_jump(Player *player, unsigned waypoint
 }
 
 static bool replay_course_route(const char *route_override=nullptr) {
+    // QA only. Approach the authored rotating platform without moving it.
+    if(std::getenv("CODEX_RAINBOW_ARM_ORIGINAL") &&
+       std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==28) {
+        static bool attempted=false;
+        const auto tick=ntr::rt_frame();
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if(!attempted && tick>=3000 && player && player->aliveState==1 &&
+           !player->mIsNoControl && !player->mIsControlDisabled) {
+            auto *platform=dActor_c::FindWithActorID(132,nullptr);
+            if(platform && platform->aliveState==1) {
+                attempted=true;
+                // Collision is initially culled while distant. Drop the QA
+                // player near the platform so its native range check can run.
+                player->mPosX=player->mPrevPosX=player->mPreClsnPosX=platform->mPosX+150*4096;
+                player->mPosY=player->mPrevPosY=player->mPreClsnPosY=platform->mPosY+400*4096;
+                player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=platform->mPosZ;
+                player->mHorzSpeed=player->mVertSpeed=0;
+                std::fprintf(stderr,"[rainbow arm QA] dropped tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(tick),unsigned(platform->uniqueID));
+            }
+        }
+    }
+
+    // QA only. Keep Fwoosh at the authored location and place the player
+    // on a nearby collision-tested floor. Subsequent updates are native.
+    if (std::getenv("CODEX_FWOOSH_ORIGINAL") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==22) {
+        static bool placed=false, attempted=false;
+        static uint64_t placed_at=0;
+        const auto tick=ntr::rt_frame();
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (!attempted && tick>=2000 && player && player->aliveState==1 &&
+            !player->mIsNoControl && !player->mIsControlDisabled) {
+            auto *cloud=dActor_c::FindWithActorID(231,nullptr);
+            if (cloud && cloud->aliveState==1) {
+                attempted=true;
+                const int offsets[][2]={{-300,0},{0,-300},{300,0},{0,300},
+                                        {-450,0},{0,-450},{450,0},{0,450}};
+                for (const auto &offset:offsets) {
+                    Vector3 origin{cloud->mPosX+offset[0]*4096,
+                                   cloud->mPosY+350*4096,
+                                   cloud->mPosZ+offset[1]*4096};
+                    dBgCh_Gnd ray;
+                    ray.SetObjAndPos(origin,player);
+                    if (!ray.DetectClsn() || std::abs(int(ray.clsnY)-cloud->mPosY)>250*4096) continue;
+                    player->mPosX=player->mPrevPosX=player->mPreClsnPosX=origin.x;
+                    player->mPosY=player->mPrevPosY=player->mPreClsnPosY=ray.clsnY+20*4096;
+                    player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=origin.z;
+                    player->mHorzSpeed=player->mVertSpeed=0;
+                    placed=true; placed_at=tick;
+                    std::fprintf(stderr,"[fwoosh original QA] placed tick=%llu uid=%u cloud=%d,%d,%d floor=%d player=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),unsigned(cloud->uniqueID),
+                        cloud->mPosX,cloud->mPosY,cloud->mPosZ,int(ray.clsnY),
+                        player->mPosX,player->mPosY,player->mPosZ);
+                    break;
+                }
+                if (!placed) std::fprintf(stderr,"[fwoosh original QA] no nearby floor\n");
+            }
+        }
+        if (placed && tick<placed_at+700) {
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
+    }
+    // Follow the authored door connecting HMC areas 0 and 1 after the
+    // original approach reaches its doorway. Native code opens the door.
+    if (std::getenv("SM64DS_PC_TEST_HMC_SCUTTLE_ATTACK") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==13 &&
+        replay_course_route_waypoint>=242) {
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        dActor_c *door=nullptr;
+        for(auto *a=dActor_c::FindWithActorID(353,nullptr);a;
+            a=dActor_c::FindWithActorID(353,a))
+            if(a->uniqueID==214) {door=a;break;}
+        static bool entered=false;
+        if(p && door && p->aliveState==1) {
+            if(p->mAreaId==1 && !entered) {
+                entered=true;
+                std::fprintf(stderr,"[HMC lift door QA] entered area=1 tick=%llu\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()));
+            }
+            if (p->mIsNoControl || p->mIsControlDisabled) {
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            if (entered) {
+                static unsigned step=0;
+                static uint64_t jump_at=0;
+                static constexpr int route[][2]={{750,3800},{800,3900},{1100,4350},{1100,4800},{1100,6200}};
+                const auto tick=ntr::rt_frame();
+                if(step<5) {
+                    const double dx=route[step][0]-p->mPosX/4096.0;
+                    const double dz=route[step][1]-p->mPosZ/4096.0;
+                    if(std::hypot(dx,dz)<65) {
+                        std::fprintf(stderr,"[HMC lift approach QA] reached step=%u tick=%llu\n",step,
+                            static_cast<unsigned long long>(tick));
+                        ++step;
+                    }
+                }
+                if(step==5) {ntr::input_test_controls(true,0,0,0);return true;}
+                const double dx=route[step][0]-p->mPosX/4096.0;
+                const double dz=route[step][1]-p->mPosZ/4096.0;
+                const double a=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                if(step==2 && !jump_at && p->mMeshClsn.IsOnGround() && !p->mIsAirborne) jump_at=tick;
+                if(tick%120==0)
+                    std::fprintf(stderr,"[HMC lift approach QA] step=%u tick=%llu pos=%.1f,%.1f,%.1f dist=%.1f\n",
+                        step,static_cast<unsigned long long>(tick),p->mPosX/4096.0,
+                        p->mPosY/4096.0,p->mPosZ/4096.0,std::hypot(dx,dz));
+                ntr::input_test_controls(true,2048|(jump_at && tick-jump_at<30?2:0),
+                    int16_t(std::sin(a)*24000),int16_t(-std::cos(a)*24000));
+                return true;
+            }
+            const double yaw=door->mAngleY*6.283185307179586/65536.0;
+            const double dx=door->mPosX/4096.0-100*std::sin(yaw)-p->mPosX/4096.0;
+            const double dz=door->mPosZ/4096.0-100*std::cos(yaw)-p->mPosZ/4096.0;
+            const double a=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+            if(ntr::rt_frame()%60==0)
+                std::fprintf(stderr,"[HMC lift door QA] tick=%llu pos=%.1f,%.1f,%.1f yaw=%d dist=%.1f\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),p->mPosX/4096.0,
+                    p->mPosY/4096.0,p->mPosZ/4096.0,int(door->mAngleY),std::hypot(dx,dz));
+            ntr::input_test_controls(true,2048,int16_t(std::sin(a)*18000),int16_t(-std::cos(a)*18000));
+            return true;
+        }
+    }
+    // The HMC input pilot can meet a talking NPC at the upper walkway.
+    // Advance the ordinary dialogue before resuming route steering.
+    if (std::getenv("SM64DS_PC_TEST_HMC_SCUTTLE_ATTACK") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==13) {
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(p && p->aliveState==1 && !std::strcmp(pc_player_state_name(p),"St_Talk_Main")) {
+            ntr::input_test_controls(true,ntr::rt_frame()%45<3?1:0,0,0);
+            return true;
+        }
+    }
+    // QA placement onto the original HMC lift; collision and movement remain
+    // controlled by the native lift callbacks.
+    if (std::getenv("SM64DS_PC_TEST_NEWS_LIFT_RIDE") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==13) {
+        static bool placed=false;
+        static uint64_t placed_at=0;
+        static int shown_area=-1;
+        static int phase=-1;
+        if(shown_area>=0 && data_0209f314) ShowArea(shown_area);
+        const auto tick=ntr::rt_frame();
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if (!placed && p && p->aliveState==1 && !p->mIsNoControl && !p->mIsControlDisabled) {
+            auto *lift=dActor_c::FindWithActorID(68,nullptr);
+            if (lift && lift->aliveState==1 && data_0209f314) {
+                shown_area=lift->mAreaId;
+                if(shown_area>=0) { p->mAreaId=shown_area; ShowArea(shown_area); }
+                placed=true; placed_at=tick;
+                std::fprintf(stderr,"[news lift ride QA] tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(tick),unsigned(lift->uniqueID));
+            }
+        }
+        if (placed && tick<placed_at+1300) {
+            const int next=static_cast<int>((tick-placed_at)/180);
+            if(next!=phase && next<5) {
+                auto *lift=static_cast<daObjCvNewsLift_c *>(dActor_c::FindWithActorID(68,nullptr));
+                if(lift && p) {
+                    phase=next;
+                    int x=lift->mPosX,y=lift->mPosY,z=lift->mPosZ;
+                    if(phase<4) {
+                        x=lift->mPlatformMats[phase].t.x;
+                        y=lift->mPlatformMats[phase].t.y;
+                        z=lift->mPlatformMats[phase].t.z;
+                    }
+                    p->mPosX=p->mPrevPosX=p->mPreClsnPosX=x;
+                    p->mPosY=p->mPrevPosY=p->mPreClsnPosY=y+(phase==1?12:100)*4096;
+                    p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=z;
+                    p->mHorzSpeed=p->mVertSpeed=0;
+                    std::fprintf(stderr,"[news lift ride QA] phase=%d tick=%llu\n",phase,
+                        static_cast<unsigned long long>(tick));
+                }
+            }
+            if (p && phase>=0 && phase<5) {
+                const auto elapsed=(tick-placed_at)%180;
+                if (elapsed==5 || elapsed==15 || elapsed==30 || elapsed==60) {
+                    auto *lift=static_cast<daObjCvNewsLift_c *>(dActor_c::FindWithActorID(68,nullptr));
+                    if (lift) {
+                        Vector3 origin{p->mPosX,p->mPosY+120*4096,p->mPosZ};
+                        dBgCh_Gnd ray; ray.SetObjAndPos(origin,p);
+                        int hit=ray.DetectClsn();
+                        int which=-2;
+                        if(hit && ray.collider==&lift->mMeshCollider) which=-1;
+                        if(hit) for(int j=0;j<4;++j)
+                            if(ray.collider==&lift->mPlatformColliders[j]) which=j;
+                        std::fprintf(stderr,"[news ground QA] tick=%llu phase=%d dt=%llu hit=%d mesh=%d owner=%d floor=%d player=(%d,%d,%d) target=(%d,%d,%d) airborne=%d\n",
+                            static_cast<unsigned long long>(tick),phase,static_cast<unsigned long long>(elapsed),
+                            hit,which,hit && ray.owner ? int(ray.owner->actorID) : -1,
+                            int(ray.clsnY),p->mPosX,p->mPosY,p->mPosZ,
+                            phase<4?int(lift->mPlatformMats[phase].t.x):lift->mPosX,
+                            phase<4?int(lift->mPlatformMats[phase].t.y):lift->mPosY,
+                            phase<4?int(lift->mPlatformMats[phase].t.z):lift->mPosZ,int(p->mIsAirborne));
+                    }
+                }
+            }
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
+    }
+    // Isolated QA at the original Lethal Lava Land firebar. Only the initial
+    // placement is scripted; the actor, collision and burn use game updates.
+    if (std::getenv("SM64DS_PC_TEST_LLL_FIREBAR_CONTACT") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==14) {
+        static bool placed=false;
+        static uint64_t placed_at=0;
+        const auto tick=ntr::rt_frame();
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if (!placed && p && p->aliveState==1 && !p->mIsNoControl && !p->mIsControlDisabled) {
+            auto *bar=dActor_c::FindWithActorID(81,nullptr);
+            if (bar && bar->aliveState==1) {
+                p->mPosX=p->mPrevPosX=p->mPreClsnPosX=bar->mPosX+250*4096;
+                p->mPosY=p->mPrevPosY=p->mPreClsnPosY=bar->mPosY+60*4096;
+                p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=bar->mPosZ;
+                p->mHorzSpeed=p->mVertSpeed=0;
+                placed=true; placed_at=tick;
+                std::fprintf(stderr,"[firebar contact QA] tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(tick),unsigned(bar->uniqueID));
+            }
+        }
+        if (placed && tick<placed_at+600) {
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
+    }
     // Isolated QA: drop the player onto the live sliding crate. Collision and
     // platform movement remain entirely in the normal game update.
     if (const char *at=std::getenv("SM64DS_PC_TEST_SLIDE_BOX_CONTACT")) {
@@ -6415,6 +6696,36 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
         }
     }
+    // Isolated QA only: drop onto the original floating lava block, then walk off.
+    if (data_0209f2f8==14 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        std::getenv("SM64DS_PC_TEST_FL_BLOCK_RIDE")) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        auto *block=dActor_c::FindWithActorID(74,nullptr);
+        if (player && block && player->aliveState==1 &&
+            !player->mIsNoControl && !player->mIsControlDisabled) {
+            const auto tick=ntr::rt_frame();
+            static uint64_t start=0;
+            if (!start) {
+                start=tick;
+                // Fixture teleports outside the camera view. Keep this one actor
+                // thinking until the camera catches up; normal play is unchanged.
+                block->mFlags &= ~3u;
+                player->mPosX=block->mPosX;
+                player->mPosY=block->mPosY+250*4096;
+                player->mPosZ=block->mPosZ;
+                player->mHorzSpeed=0;
+                player->mVertSpeed=0;
+                std::fprintf(stderr,"[native fl block QA] staged tick=%llu uid=%u\n",
+                    static_cast<unsigned long long>(tick),unsigned(block->uniqueID));
+            }
+            const auto elapsed=tick-start;
+            if (elapsed<350) {
+                ntr::input_test_controls(true,0,elapsed>=150 ? 26000 : 0,0);
+                return true;
+            }
+        }
+    }
+
     // Private QA: stage on surveyed solid ground, then use ordinary inputs
     // to jump toward the live platform. Never enabled in normal gameplay.
     if (data_0209f2f8==14 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
@@ -12556,7 +12867,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
                block_level<0 || block_level>=52 ||
                (block_actor!=15 && block_actor!=16 && block_actor!=17 && block_actor!=19 &&
                 block_actor!=20 && block_actor!=21 && block_actor!=23 &&
-                block_actor!=24 && block_actor!=25 && block_actor!=46 && block_actor!=295))
+                block_actor!=24 && block_actor!=25 && block_actor!=46 && block_actor!=295 &&
+                !(block_level==25 && block_actor==104) &&
+                !(block_level==24 && block_actor==27)))
                 block_level=-1;
         }
         const bool soaked_brick=level==21 && block_actor==15 &&
@@ -13155,7 +13468,9 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if(block && block_distance<block_approach_radius*4096.0) {
                 block_contact_seen=true;reward_x=block->mPosX;reward_z=block->mPosZ;
             }
-            if(block_contact_seen && (!block || block_distance>=block_approach_radius*4096.0)) {
+            if(block_contact_seen && (!block || block_distance>=block_approach_radius*4096.0) &&
+               !(block_level==25 && block_actor==104 &&
+                 dActor_c::FindWithActorID(104,nullptr))) {
                 // Keep the verified brick approach, then resume normal route
                 // inputs when this switch's camera sequence starts its timer.
                 if(fortress_switch_route && !block) {
@@ -13171,6 +13486,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
                 // The ice sheet opens access below it; it does not spawn a coin.
                 // Stop the isolated input pilot after the original break callback.
+                if(block_level==25 && block_actor==104 && !block) {
+                    static bool reported=false;
+                    if (!reported) {
+                        reported=true;
+                        std::fprintf(stderr,"[native tiny lid replay] actor absent tick=%llu\n",
+                            static_cast<unsigned long long>(tick));
+                    }
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
                 if(block_actor==295 && !block) {
                     ntr::input_test_controls(true,0,0,0);return true;
                 }
@@ -14234,6 +14558,31 @@ static bool replay_course_route(const char *route_override=nullptr) {
             if (launch_tick[gap] && frame - launch_tick[gap] < 36) buttons |= 2;
         }
     }
+    // On the upper HMC walkway, avoid interacting with the nearby NPC
+    // while following the measured descent. This only changes QA input.
+    if (!route_override && level==13 && waypoint>=242 && waypoint<=246 &&
+        std::getenv("SM64DS_PC_TEST_HMC_SCUTTLE_ATTACK")) {
+        buttons &= ~uint16_t(0x7ff);
+    }
+    // Opt-in route pilot: attack nearby native Scuttlebugs on the HMC
+    // upper walkway. Only controller input is changed; enemies retain their
+    // normal collision and damage behavior.
+    if (!route_override && level==13 && waypoint>=165 && waypoint<=200 &&
+        std::getenv("SM64DS_PC_TEST_HMC_SCUTTLE_ATTACK")) {
+        const auto frame=ntr::rt_frame();
+        for (auto *enemy=dActor_c::FindWithActorID(255,nullptr);enemy;
+             enemy=dActor_c::FindWithActorID(255,enemy)) {
+            if (enemy->aliveState!=1 || std::abs(enemy->mPosY-player->mPosY)>120*4096) continue;
+            const double ex=double(enemy->mPosX)-player->mPosX;
+            const double ez=double(enemy->mPosZ)-player->mPosZ;
+            if (ex*ex+ez*ez < (210.0*4096)*(210.0*4096)) {
+                if (frame%16<8) buttons|=1;
+                if (frame%16==0) std::fprintf(stderr,"[HMC scuttle attack QA] tick=%llu uid=%u waypoint=%u\n",
+                    static_cast<unsigned long long>(frame),unsigned(enemy->uniqueID),waypoint);
+                break;
+            }
+        }
+    }
     ntr::input_test_controls(true,buttons,sx,sy);
     // Repair only the QA breadcrumb cursor after this call has emitted its
     // ordinary input. The next invocation reparses the physically reached
@@ -14517,6 +14866,8 @@ static bool replay_lava_bridge_lifecycle() {
     if(phase==1) {
         if((data_0209f2f8==2 || data_0209f2f8==4 || (course_level==21 && data_0209f2f8==5)) && ready) {
             phase=2;event("castle-return");
+            if (course_level==28 && std::getenv("CODEX_QA_SPINY_CYCLE"))
+                replay_rainbow_castle_entry(true);
             const char *crate_mode=std::getenv("SM64DS_PC_TEST_CRATE");
             if(crate_mode && !std::strcmp(crate_mode,"pound-reentry"))++pc_crate_reentry_epoch;
             replay_course_route_waypoint=0;replay_course_route_complete=false;
@@ -15988,8 +16339,15 @@ static bool replay_cannon_controls() {
         shot=true;
     } else if(!shot && !p->mIsNoControl && !p->mIsControlDisabled) {
         // Like the second-cannon replay, jump up the east mound's steep side.
-        if(east_cannon && (!island_cannon || best<165*4096.0) && !p->mIsAirborne && tick>=next_jump &&
-           (!std::strcmp(pc_player_state_name(p),"St_Wait_Main") || !std::strcmp(pc_player_state_name(p),"St_Walk_Main"))) {
+        // The repeat run (r8) entered a ButtSlide/StomachSlide cycle on the slope
+        // after a hurt knockback; the jump gate previously required Wait/Walk and
+        // never fired inside the slide cycle, stalling 411-795 units short of the
+        // boarding collider. Slide states now also trigger the mound jump.
+        const bool slide_state=!std::strcmp(pc_player_state_name(p),"St_StomachSlide_Main")||
+                               !std::strcmp(pc_player_state_name(p),"St_ButtSlide_Main");
+        if(east_cannon && (!island_cannon || best<165*4096.0) && (!p->mIsAirborne || slide_state) && tick>=next_jump &&
+           (slide_state || !std::strcmp(pc_player_state_name(p),"St_Wait_Main") ||
+            !std::strcmp(pc_player_state_name(p),"St_Walk_Main"))) {
             jump_until=tick+12;
             next_jump=tick+75;
         }
@@ -19110,6 +19468,131 @@ static bool replay_goomboss_second_hit()
 extern "C" unsigned char data_ov001_020ad628[], data_ov001_020ad62c[];
 static void trace_actor_census(uint64_t frame)
 {
+    // Isolated QA: run the real controller's fog/music branch in a loaded
+    // scene. This fixture never runs in normal play.
+    if (std::getenv("SM64DS_PC_TEST_MUGEN_FOG_FIXTURE") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==8) {
+        static bool spawned=false;
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (!spawned && player && player->aliveState==1 &&
+            !player->mIsNoControl && !player->mIsControlDisabled) {
+            spawned=true;
+            Vector3 pos;
+            pos.x=player->mPosX;
+            pos.y=player->mPosY;
+            pos.z=player->mPosZ+300*4096;
+            auto *actor=dActor_c::Spawn(351,0x7f,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[native Mugen fog fixture] spawned uid=%u\n",
+                actor?unsigned(actor->uniqueID):0);
+        }
+    }
+
+    // Isolated QA: exercise the native castle trap controller and painting
+    // resources together. Authored area placement is tested separately.
+    if (std::getenv("CODEX_QA_CASTLE_TRAP") && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        data_0209f2f8==2) {
+        static bool spawned=false;
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if (!spawned && p && p->aliveState==1 && !p->mIsNoControl &&
+            !p->mIsControlDisabled && !p->mIsAirborne) {
+            spawned=true;
+            Vector3 pos;
+            pos.x=p->mPosX+600*4096; pos.y=p->mPosY; pos.z=p->mPosZ;
+            auto *trap=dActor_c::Spawn(36,0xff,pos,nullptr,p->mAreaId,-1);
+            pos.x+=400*4096;
+            auto *painting=dActor_c::Spawn(38,0,pos,nullptr,p->mAreaId,-1);
+            std::fprintf(stderr,"[castle trap QA] spawned trap=%u painting=%u\n",
+                trap?unsigned(trap->uniqueID):0,painting?unsigned(painting->uniqueID):0);
+        }
+        if (spawned && ntr::rt_frame()%120==0) {
+            unsigned traps=0, paintings=0;
+            for(auto *a=dActor_c::FindWithActorID(36,nullptr);a;
+                a=dActor_c::FindWithActorID(36,a)) if(a->aliveState==1) ++traps;
+            for(auto *a=dActor_c::FindWithActorID(38,nullptr);a;
+                a=dActor_c::FindWithActorID(38,a)) if(a->aliveState==1) ++paintings;
+            std::fprintf(stderr,"[castle trap QA] tick=%llu live_traps=%u paintings=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),traps,paintings);
+        }
+    }
+    // Isolated QA: deliver the native mega-hit callback to the authored
+    // linked pile. This checks the reward chain, not player attack input.
+    const char *kinoko_qa=std::getenv("CODEX_KINOKO_QA");
+    const char *kinoko_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool kinoko_hit=false;
+    if (kinoko_qa && !std::strcmp(kinoko_qa,"1") &&
+        (frame==2200 || frame==2400) && data_0209f2f8==24) {
+        auto *tag=dActor_c::FindWithActorID(320,nullptr);
+        auto *pile=tag ? dActor_c::FindWithActorID(27,nullptr) : nullptr;
+        while (pile && !static_cast<daObjPile_c *>(pile)->mLinkedTag)
+            pile=dActor_c::FindWithActorID(27,pile);
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (tag) {
+            auto *base=static_cast<fBase_c *>(tag);
+            std::fprintf(stderr,"[kinoko scheduling] tick=%llu pause=%u killed=%u behavior=%p before=%p\n",
+                static_cast<unsigned long long>(frame),unsigned(base->pauseFlags),
+                unsigned(base->shouldBeKilled),(*reinterpret_cast<void ***>(base))[6],(*reinterpret_cast<void ***>(base))[7]);
+        }
+        std::fprintf(stderr,"[kinoko inspect] tick=%llu tag=%u pile=%u player=%u alive=%d\n",
+            static_cast<unsigned long long>(frame), tag?unsigned(tag->uniqueID):0,
+            pile?unsigned(pile->uniqueID):0, player?unsigned(player->uniqueID):0,
+            player?int(player->aliveState):-1);
+    }
+    if (!kinoko_hit && kinoko_qa && !std::strcmp(kinoko_qa,"1") &&
+        kinoko_auto && !std::strcmp(kinoko_auto,"1") && data_0209f2f8==24) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        // QA only: approach the authored pile so its invisible tag is inside
+        // the native actor update clip volume. No behavior is called directly.
+        static bool approached=false;
+        if (!approached && player && player->aliveState==1 &&
+            !player->mIsNoControl && !player->mIsControlDisabled) {
+            auto *tag=dActor_c::FindWithActorID(320,nullptr);
+            if (tag) {
+                approached=true;
+                player->mPosX=tag->mPosX+100*4096;
+                player->mPosY=tag->mPosY+80*4096;
+                player->mPosZ=tag->mPosZ+100*4096;
+                player->mHorzSpeed=0; player->mVertSpeed=0;
+                std::fprintf(stderr,"[kinoko QA] approached tag=%u\n",unsigned(tag->uniqueID));
+            }
+        }
+        dActor_c *candidate=nullptr;
+        while ((candidate=dActor_c::FindWithActorID(27,candidate))) {
+            auto *pile=static_cast<daObjPile_c *>(candidate);
+            if (pile->mLinkedTag && player && player->aliveState==1 &&
+                pile->mStepsLeft && !pile->mAttackCooldown && !pile->mBusy) {
+                kinoko_hit=true;
+                std::fprintf(stderr,"[kinoko QA] linked pile hit uid=%u\n",unsigned(pile->uniqueID));
+                pile->OnHitByMegaChar(*player);
+                break;
+            }
+        }
+    }
+
+    // QA only: let the native mushroom settle, then overlap it with the
+    // player. The normal collision callback must grant the mega state.
+    if (kinoko_qa && !std::strcmp(kinoko_qa,"1") && kinoko_auto &&
+        !std::strcmp(kinoko_auto,"1") && data_0209f2f8==24 && kinoko_hit) {
+        static uint64_t spawned_at=0;
+        static bool placed=false, collected=false;
+        auto *mushroom=dActor_c::FindWithActorID(277,nullptr);
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (mushroom && !spawned_at) spawned_at=frame;
+        if (mushroom && player && frame-spawned_at>=60 && frame-spawned_at<90) {
+            if (!placed) {
+                placed=true;
+                std::fprintf(stderr,"[kinoko QA] overlap mushroom=%u\n",unsigned(mushroom->uniqueID));
+            }
+            // The route pilot otherwise moves away before collision resolves.
+            player->mPosX=mushroom->mPosX;
+            player->mPosY=mushroom->mPosY;
+            player->mPosZ=mushroom->mPosZ;
+            player->mHorzSpeed=0; player->mVertSpeed=0;
+        }
+        if (placed && player && player->mIsMega && !collected) {
+            collected=true;
+            std::fprintf(stderr,"[kinoko QA] native mega state=%d\n",int(player->mIsMega));
+        }
+    }
     // QA only. Drop the player onto a live, authored LLL platform and
     // observe the normal ground collision and carry behavior afterward.
     const char *ride_qa=std::getenv("SM64DS_PC_TEST_LLL_BOB_RIDE");
@@ -19139,6 +19622,43 @@ static void trace_actor_census(uint64_t frame)
                     static_cast<unsigned long long>(frame),ride_platform->mPosY,
                     player->mPosY,player->mGroundY,unsigned(player->mIsAirborne));
             if (frame-lll_bob_ride_start>=240) { ride_finished=true; ride_platform=nullptr; }
+        }
+    }
+    // Opt-in isolated QA only: place the native firebar near the camera.
+    const char *firebar_qa=std::getenv("SM64DS_PC_TEST_LAVA_FIREBAR_FIXTURE");
+    static bool firebar_spawned=false;
+    if (!firebar_spawned && firebar_qa && !std::strcmp(firebar_qa,"1") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==1) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            firebar_spawned=true;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            Vector3 pos;
+            pos.x=player->mPosX+int(-300*std::sin(angle))*4096;
+            pos.y=player->mPosY+30*4096;
+            pos.z=player->mPosZ+int(-300*std::cos(angle))*4096;
+            auto *actor=dActor_c::Spawn(81,0xffff,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[firebar fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+        }
+    }
+    // Opt-in isolated QA only: place the native lava disc near the camera.
+    const char *lava_disc_qa=std::getenv("SM64DS_PC_TEST_LAVA_DISC_FIXTURE");
+    const char *lava_disc_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool lava_disc_spawned=false;
+    if (!lava_disc_spawned && lava_disc_qa && !std::strcmp(lava_disc_qa,"1") &&
+        lava_disc_auto && !std::strcmp(lava_disc_auto,"1") && data_0209f2f8==1) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            lava_disc_spawned=true;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            Vector3 pos;
+            pos.x=player->mPosX+int(-300*std::sin(angle))*4096;
+            pos.y=player->mPosY+100*4096;
+            pos.z=player->mPosZ+int(-300*std::cos(angle))*4096;
+            auto *actor=dActor_c::Spawn(80,0xffff,pos,nullptr,player->mAreaId,-1);
+            std::fprintf(stderr,"[lava disc fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
         }
     }
     // Isolated QA fixture for the original Lethal Lava Land platform.
@@ -19386,6 +19906,107 @@ static void trace_actor_census(uint64_t frame)
             }
         }
     }
+    // QA-only start near the authored lid. The subsequent jump and pound use
+    // ordinary controller input; neither the lid nor its event is modified.
+    if (std::getenv("SM64DS_TINY_LID_APPROACH") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==25) {
+        static bool placed=false;
+        static unsigned ticks=0;
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        auto *lid=dActor_c::FindWithActorID(104,nullptr);
+        if (!placed && p && p->aliveState==1 && !p->mIsNoControl &&
+            !p->mIsControlDisabled && lid && lid->aliveState==1) {
+            placed=true;
+            p->mPosX=p->mPrevPosX=p->mPreClsnPosX=lid->mPosX;
+            p->mPosY=p->mPrevPosY=p->mPreClsnPosY=lid->mPosY+100*4096;
+            p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=lid->mPosZ;
+            p->mHorzSpeed=p->mVertSpeed=0;
+            std::fprintf(stderr,"[tiny lid QA approach] uid=%u\n",unsigned(lid->uniqueID));
+        }
+        if (placed && ++ticks%30==0) {
+            auto *water=dActor_c::FindWithActorID(105,nullptr);
+            std::fprintf(stderr,"[tiny lid QA sample] t=%u lid=%d water_y=%d\n",
+                ticks,lid?1:0,water?water->mPosY:0);
+        }
+    }
+    // Controlled Tiny-Huge lid/water lifecycle diagnostic. Normal scenes
+    // never spawn these fixtures or invoke their callbacks.
+    if (const char *qa=std::getenv("SM64DS_TINY_HUGE_FIXTURE")) {
+        const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        static unsigned started=0;
+        static bool pounded=false;
+        if (automation && !std::strcmp(automation,"1") && !std::strcmp(qa,"1")
+            && data_0209f2f8==13) {
+            auto *p=static_cast<Player *>(data_0209f394[0]);
+            if (!started && p && p->aliveState==1 && !p->mIsNoControl &&
+                !p->mIsControlDisabled && !p->mIsAirborne) {
+                for (unsigned id=104; id<=107; ++id) {
+                    Vector3 pos;
+                    pos.x=p->mPosX+int(id-103)*300*4096;
+                    pos.y=p->mPosY; pos.z=p->mPosZ;
+                    auto *a=dActor_c::Spawn(id,0,pos,nullptr,p->mAreaId,-1);
+                    std::fprintf(stderr,"[tiny huge fixture] id=%u uid=%u\n",
+                        id,a?unsigned(a->uniqueID):0);
+                }
+                started=unsigned(frame);
+            }
+            if (started && !pounded && p && unsigned(frame)-started>90) {
+                auto *lid=dActor_c::FindWithActorID(104,nullptr);
+                if (lid && lid->aliveState==1) {
+                    pounded=true;
+                    lid->OnGroundPounded(*p);
+                    std::fprintf(stderr,"[tiny huge fixture] ground pound callback\n");
+                }
+            }
+            if (started && (unsigned(frame)-started)%30==0) {
+                for (unsigned id=104; id<=107; ++id) {
+                    auto *a=dActor_c::FindWithActorID(id,nullptr);
+                    if (a) std::fprintf(stderr,
+                        "[tiny huge sample] t=%u id=%u uid=%u y=%d alive=%u\n",
+                        unsigned(frame)-started,id,unsigned(a->uniqueID),a->mPosY,
+                        unsigned(a->aliveState));
+                }
+            }
+        }
+    }
+    // Isolated resource/lifecycle check for the HMC switch shutter.
+    if (const char *qa=std::getenv("SM64DS_CV_SHUTTER_FIXTURE")) {
+        const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        static bool spawned=false;
+        if (automation && !std::strcmp(automation,"1") && !std::strcmp(qa,"1") &&
+            data_0209f2f8==13 && !spawned) {
+            auto *player=static_cast<Player *>(data_0209f394[0]);
+            if (player && player->aliveState==1 && !player->mIsControlDisabled &&
+                !player->mIsNoControl && !player->mIsAirborne) {
+                Vector3 pos;
+                pos.x=player->mPosX+200*4096; pos.y=player->mPosY; pos.z=player->mPosZ;
+                spawned=true;
+                auto *actor=dActor_c::Spawn(67,66,pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[cv shutter fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+            }
+        }
+    }
+    // QA approach to the scene's own HMC shutters; no actor is spawned here.
+    if (std::getenv("SM64DS_CV_SHUTTER_ORIGINAL_FIXTURE") &&
+        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==13) {
+        static bool placed=false;
+        static int shown_area=-1;
+        if(shown_area>=0 && data_0209f314) ShowArea(shown_area); // QA: expose the destination room.
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        auto *door=dActor_c::FindWithActorID(67,nullptr);
+        if (!placed && data_0209f314 && p && p->aliveState==1 && !p->mIsNoControl &&
+            !p->mIsControlDisabled && door && door->aliveState==1) {
+            placed=true;
+            p->mPosX=p->mPrevPosX=p->mPreClsnPosX=door->mPosX-150*4096;
+            p->mPosY=p->mPrevPosY=p->mPreClsnPosY=door->mPosY+30*4096;
+            p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=door->mPosZ;
+            p->mHorzSpeed=p->mVertSpeed=0;
+            p->mAreaId=door->mAreaId;
+            shown_area=door->mAreaId; ShowArea(shown_area);
+            std::fprintf(stderr,"[cv original approach QA] uid=%u area=%d\n",
+                unsigned(door->uniqueID),int(door->mAreaId));
+        }
+    }
     // Isolated QA fixture for the original VS item-block constructor.
     const char *vs_block_qa=std::getenv("SM64DS_PC_TEST_VS_BLOCK_FIXTURE");
     const char *vs_block_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
@@ -19417,6 +20038,50 @@ static void trace_actor_census(uint64_t frame)
             auto *actor=dActor_c::Spawn(237,0xffff,pos,nullptr,player->mAreaId,-1);
             pc_qa_swoop_uid=actor ? unsigned(actor->uniqueID) : 0;
             std::fprintf(stderr,"[swoop fixture] uid=%u\n",actor?unsigned(actor->uniqueID):0);
+        }
+    }
+    // Isolated collision test: spawn a native Koopa under a descending player.
+    const char *stomp_qa=std::getenv("SM64DS_PC_TEST_NKNK_STOMP");
+    const char *stomp_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool stomp_ground=false, stomp_spawned=false;
+    static Vector3 stomp_pos;
+    if (stomp_qa && !std::strcmp(stomp_qa,"1") && stomp_auto &&
+        !std::strcmp(stomp_auto,"1") && data_0209f2f8==6 && frame>=4550 && !stomp_spawned) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1) {
+            if (!stomp_ground && !player->mIsAirborne) {
+                stomp_pos.x=player->mPosX; stomp_pos.y=player->mPosY;
+                stomp_pos.z=player->mPosZ; stomp_ground=true;
+            }
+            if (stomp_ground && player->mIsAirborne && player->mVertSpeed<0 && frame>=4650) {
+                stomp_spawned=true;
+                auto *actor=dActor_c::Spawn(203,0,stomp_pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[Koopa stomp fixture] uid=%u tick=%llu\n",actor?unsigned(actor->uniqueID):0,
+                    static_cast<unsigned long long>(frame));
+            }
+        }
+    }
+    // Isolated QA scene: place both original Koopa profiles in camera range.
+    const char *nknk_qa=std::getenv("SM64DS_PC_TEST_NKNK_FIXTURE");
+    const char *nknk_auto=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    static bool nknk_spawned=false;
+    if (!nknk_spawned && nknk_qa && !std::strcmp(nknk_qa,"1") &&
+        nknk_auto && !std::strcmp(nknk_auto,"1") && data_0209f2f8==6) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled && !player->mIsAirborne) {
+            nknk_spawned=true;
+            const double angle=GetAngleToCamera(0)*6.283185307179586/65536.0;
+            for (unsigned i=0;i<2;++i) {
+                const double side=i?100.0:-100.0;
+                Vector3 pos;
+                pos.x=player->mPosX+int(-220*std::sin(angle)+side*std::cos(angle))*4096;
+                pos.y=player->mPosY;
+                pos.z=player->mPosZ+int(-220*std::cos(angle)-side*std::sin(angle))*4096;
+                auto *actor=dActor_c::Spawn(203+i,0,pos,nullptr,player->mAreaId,-1);
+                std::fprintf(stderr,"[Koopa fixture] id=%u uid=%u tick=%llu\n",203+i,
+                    actor?unsigned(actor->uniqueID):0,static_cast<unsigned long long>(frame));
+            }
         }
     }
     // Explicit QA fixture: exercise the original butterfly reward state beside
@@ -19461,6 +20126,14 @@ static void trace_actor_census(uint64_t frame)
             actor->uniqueID, actor->aliveState, actor->param1,
             static_cast<int>(actor->mAreaId), actor->mPosX, actor->mPosY,
             actor->mPosZ, actor->mFlags);
+        if (data_0209f2f8==13 && actor->actorID==353 &&
+            std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+            std::getenv("SM64DS_PC_TEST_HMC_SCUTTLE_ATTACK")) {
+            std::fprintf(stderr,"[HMC door links] uid=%u pos=%d,%d,%d area=%d angle_x=%d angle_z=%d scale_z=%d param=%u\n",
+                unsigned(actor->uniqueID),actor->mPosX/4096,actor->mPosY/4096,actor->mPosZ/4096,
+                int(actor->mAreaId),int(actor->mAngleX),int(actor->mAngleZ),
+                int(actor->mScaleZ),unsigned(actor->param1));
+        }
         if ((actor->actorID == 113 || actor->actorID == 114 ||
              actor->actorID == 115 || actor->actorID == 120) &&
             actor->aliveState == 1) {
@@ -19546,7 +20219,7 @@ static void trace_actor_census(uint64_t frame)
             unsigned(boss->mSubState), unsigned(boss->mSizeIndex), boss->mScaleX,
             unsigned(boss->mSpawnedCount), int(boss->mAngleY));
     }
-    if ((data_0209f2f8 == 7 || data_0209f2f8 == 17 || data_0209f2f8 == 27 || data_0209f2f8 == 32) && std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
+    if ((data_0209f2f8 == 7 || data_0209f2f8 == 8 || data_0209f2f8 == 17 || data_0209f2f8 == 27 || data_0209f2f8 == 32) && std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
         auto *player = static_cast<Player *>(data_0209f394[0]);
         const auto *floor = player && player->mMeshClsn.IsOnGround()
             ? static_cast<const dBgPi *>(player->mMeshClsn.GetFloorResult())
@@ -19665,6 +20338,141 @@ static bool replay_chomp_controls() {
     ntr::input_test_controls(true,buttons,sx,sy);return true;
 }
 
+
+// QA only: stage beside the scene's real HMC switch. All activation is
+// performed through normal player input and the original ground-pound callback.
+static bool pc_replay_cv_switch() {
+    if (!std::getenv("CODEX_QA_CV_SWITCH_POUND") ||
+        !std::getenv("SM64DS_PC_AUTOMATION_ONLY") || data_0209f2f8 != 13)
+        return false;
+    static bool placed=false, observed=false, jump_sent=false, pound_sent=false;
+    static uint64_t jump_tick=0;
+    auto *p=static_cast<Player *>(data_0209f394[0]);
+    daObjSwitch_c *sw=nullptr;
+    for (auto *a=dActor_c::FindWithActorID(11,nullptr);a;
+         a=dActor_c::FindWithActorID(11,a)) {
+        if (a->aliveState==1 && a->mAreaId==5 && ((a->param1>>3)&15)==1) {
+            sw=static_cast<daObjSwitch_c *>(a); break;
+        }
+    }
+    if (!p || p->aliveState!=1 || !sw) return false;
+    const auto tick=ntr::rt_frame();
+    if (!placed && data_0209f314 && !p->mIsNoControl && !p->mIsControlDisabled) {
+        placed=true; jump_sent=true; jump_tick=tick;
+        ShowArea(5);
+        p->mAreaId=5;
+        p->mPosX=p->mPrevPosX=p->mPreClsnPosX=sw->mPosX;
+        p->mPosY=p->mPrevPosY=p->mPreClsnPosY=sw->mPosY+600*4096;
+        p->mPosZ=p->mPrevPosZ=p->mPreClsnPosZ=sw->mPosZ;
+        p->mHorzSpeed=p->mVertSpeed=0;
+        std::fprintf(stderr,"[cv switch pound QA] staged uid=%u tick=%llu\n",
+            unsigned(sw->uniqueID),static_cast<unsigned long long>(tick));
+    }
+    if (!placed) return false;
+    ShowArea(5);
+    if (!observed && Event::GetBit(1)) {
+        observed=true;
+        std::fprintf(stderr,"[cv switch pound QA] event=1 tick=%llu state=%d\n",
+            static_cast<unsigned long long>(tick),sw->mState);
+    }
+    uint16_t buttons=0;
+    if (!observed && !jump_sent && p->mMeshClsn.IsOnGround() &&
+        !p->mIsNoControl && !p->mIsControlDisabled) {
+        jump_sent=true; jump_tick=tick; buttons=2;
+    } else if (jump_sent && !pound_sent && p->mIsAirborne && tick>=jump_tick+5) {
+        pound_sent=true; buttons=0x100;
+        std::fprintf(stderr,"[cv switch pound QA] pound-input tick=%llu\n",
+            static_cast<unsigned long long>(tick));
+    } else if (pound_sent && tick<jump_tick+12) buttons=0x100;
+    ntr::input_test_controls(true,buttons,0,0);
+    return true;
+}
+
+static bool replay_lakitu_near() {
+    static uint64_t start=0,attack_at=0;
+    static unsigned target_id=0;
+    static bool observed=false,second_visit_reset=false;
+    if (replay_lava_bridge_reentered && !second_visit_reset) {
+        start=attack_at=0; target_id=0; observed=false; second_visit_reset=true;
+    }
+    // A fresh course visit creates new native actors. Reset only QA bookkeeping.
+    if (data_0209f2f8!=28) {
+        start=attack_at=0; target_id=0; observed=false;
+        return false;
+    }
+
+    // Isolated diagnostic fixture: stand below the second Lakitu on surveyed floor.
+    // This does not establish a normal-play route to the encounter.
+    if (data_0209f2f8==28 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        std::getenv("CODEX_QA_LAKITU_NEAR")) {
+        auto *player=static_cast<Player *>(data_0209f394[0]);
+        if (player && player->aliveState==1 && !player->mIsNoControl &&
+            !player->mIsControlDisabled) {
+            const auto tick=ntr::rt_frame();
+            if (!start) {
+                dActor_c *target=nullptr;
+                for (unsigned n=0;n<32;++n) {
+                    target=dActor_c::FindWithActorID(265,target);
+                    if (!target) break;
+                    if (std::abs(int64_t(target->mPosX)-4500LL*4096)<500LL*4096 &&
+                        std::abs(int64_t(target->mPosZ)+3000LL*4096)<500LL*4096) break;
+                }
+                if (target) {
+                    start=tick;
+                    player->mPosX=player->mPrevPosX=player->mPreClsnPosX=4500*4096; player->mPosY=player->mPrevPosY=player->mPreClsnPosY=3010*4096;
+                    player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=-2900*4096;
+                    player->mHorzSpeed=0; player->mVertSpeed=0;
+                    std::fprintf(stderr,"[lakitu near QA] tick=%llu uid=%u\n",
+                        static_cast<unsigned long long>(tick),unsigned(target->uniqueID));
+                }
+            }
+            if (start) {
+                auto *spiny=dActor_c::FindWithActorID(260,nullptr);
+                if (spiny && !observed) {
+                    observed=true;
+                    std::fprintf(stderr,"[lakitu spiny QA] tick=%llu uid=%u pos=%d,%d,%d\n",
+                        static_cast<unsigned long long>(tick),unsigned(spiny->uniqueID),
+                        spiny->mPosX,spiny->mPosY,spiny->mPosZ);
+                }
+            }
+            if (start && std::getenv("CODEX_QA_SPINY_COMBAT") && tick>=start+620 && tick<start+1000) {
+                auto *spiny=dActor_c::FindWithActorID(260,nullptr);
+                if (spiny && spiny->aliveState==1 && player->mCharacter<=1) {
+                    if (!attack_at || tick>=attack_at+75) {
+                        // The staged punch places the player directly beside a hazard.
+                        // Keep this isolated diagnostic from dying before its input is consumed.
+                        const int health_before=player->GetHealth();
+                        if (health_before<8) player->Heal(0x880);
+                        std::fprintf(stderr,"[spiny attack health QA] before=%d after=%d\n",
+                            health_before,player->GetHealth());
+                        attack_at=tick; target_id=spiny->uniqueID;
+                        player->mPosX=player->mPrevPosX=player->mPreClsnPosX=spiny->mPosX+80*4096;
+                        player->mPosY=player->mPrevPosY=player->mPreClsnPosY=spiny->mPosY+8*4096;
+                        player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=spiny->mPosZ;
+                        player->mAngleY=player->mPrevAngleY=-0x4000;
+                        player->mHorzSpeed=player->mVertSpeed=0;
+                        std::fprintf(stderr,"[spiny attack QA] tick=%llu uid=%u\n",
+                            static_cast<unsigned long long>(tick),target_id);
+                    }
+                    ntr::input_test_controls(true,tick==attack_at ? 1 : 0,0,0);
+                    return true;
+                }
+            }
+            if (start && tick<start+620) {
+                // QA-only hold: idle slope drift otherwise drops the player before the throw.
+                player->mPosX=player->mPrevPosX=player->mPreClsnPosX=4500*4096;
+                player->mPosY=player->mPrevPosY=player->mPreClsnPosY=3010*4096;
+                player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=-2900*4096;
+                player->mHorzSpeed=player->mVertSpeed=0;
+                ntr::input_test_controls(true,0,0,0);
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 static bool trace_script_progress(uint64_t)
 {
     // Opt-in read-only ownership trace: preserve driver order and return values.
@@ -19773,6 +20581,68 @@ static bool trace_script_progress(uint64_t)
             std::fflush(file);
         }
     }
+    // Read-only, opt-in collision observation during ordinary movement.
+    if (const char *enabled=std::getenv("CODEX_QA_BAR_FLOOR_TRACE")) {
+        const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+        if (automation && !std::strcmp(automation,"1")) {
+            static int last_uid=-1;
+            auto *player=static_cast<Player *>(data_0209f394[0]);
+            const auto *floor=player && player->mMeshClsn.IsOnGround()
+                ? static_cast<const dBgPi *>(player->mMeshClsn.GetFloorResult()) : nullptr;
+            const auto *owner=floor && floor->colliderIdx<24 ? floor->owner : nullptr;
+            const int uid=owner && (owner->actorID==53 || owner->actorID==54)
+                ? int(owner->uniqueID) : -1;
+            static int last_wall=-1;
+            const auto *wall=player && player->mMeshClsn.IsOnWall()
+                ? static_cast<const dBgPi *>(player->mMeshClsn.GetWallResult()) : nullptr;
+            const auto *wall_owner=wall && wall->colliderIdx<24 ? wall->owner : nullptr;
+            const int wall_uid=wall_owner && (wall_owner->actorID==53 || wall_owner->actorID==54)
+                ? int(wall_owner->uniqueID) : -1;
+            if (wall_uid!=last_wall) {
+                if (wall_uid!=-1) std::fprintf(stderr,
+                    "[native bar wall] tick=%llu id=%d uid=%d player=%d,%d,%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),int(wall_owner->actorID),
+                    wall_uid,player->mPosX,player->mPosY,player->mPosZ);
+                last_wall=wall_uid;
+            }
+            if (uid!=last_uid) {
+                if (uid!=-1) std::fprintf(stderr,
+                    "[native bar floor] tick=%llu id=%d uid=%d player=%d,%d,%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),int(owner->actorID),uid,
+                    player->mPosX,player->mPosY,player->mPosZ);
+                last_uid=uid;
+            }
+        }
+    }
+    // Read-only observation of normal boarding and recovery on the JRB board.
+    if (std::getenv("CODEX_QA_ITA_FLOOR") && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        data_0209f2f8==8) {
+        static bool boarded=false;
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        const auto *floor=p && p->mMeshClsn.IsOnGround()
+            ? static_cast<const dBgPi *>(p->mMeshClsn.GetFloorResult()) : nullptr;
+        const auto *owner=floor && floor->colliderIdx<24 ? floor->owner : nullptr;
+        const auto tick=ntr::rt_frame();
+        if (owner && owner->actorID==60) {
+            boarded=true;
+            if (tick%10==0) {
+                const auto *board=static_cast<const daObjFloatBoard_c *>(owner);
+                std::fprintf(stderr,"[native JRB board support] tick=%llu uid=%u player=%d,%d,%d sink=%d bob=%d angles=%d,%d rider=%d\n",
+                    static_cast<unsigned long long>(tick),unsigned(owner->uniqueID),p->mPosX,p->mPosY,p->mPosZ,
+                    board->mSinkOffset,board->mBobOffset,int(board->mAngleX),int(board->mAngleZ),
+                    board->mRider ? int(board->mRider->uniqueID) : -1);
+            }
+        } else if (boarded && tick%10==0 && tick<6500) {
+            auto *actor=dActor_c::FindWithActorID(60,nullptr);
+            if (actor && actor->aliveState==1) {
+                const auto *board=static_cast<const daObjFloatBoard_c *>(actor);
+                std::fprintf(stderr,"[native JRB board recovery] tick=%llu uid=%u sink=%d bob=%d angles=%d,%d rider=%d player=%d,%d,%d\n",
+                    static_cast<unsigned long long>(tick),unsigned(actor->uniqueID),board->mSinkOffset,board->mBobOffset,
+                    int(board->mAngleX),int(board->mAngleZ),board->mRider ? int(board->mRider->uniqueID) : -1,
+                    p?p->mPosX:0,p?p->mPosY:0,p?p->mPosZ:0);
+            }
+        }
+    }
     trace_actor_census(ntr::rt_frame());
     // No prism is authored in this mission. Spawn one only for the isolated
     // automation check of its distinct original model/collision resource row.
@@ -19820,6 +20690,62 @@ static bool trace_script_progress(uint64_t)
             }
         }
     }
+    // Controlled callback test only. Normal play never injects plank hits.
+    if (data_0209f2f8 == 7 && std::getenv("SM64DS_PC_AUTOMATION_ONLY")) {
+        const char *fixture = std::getenv("SM64DS_PC_TEST_PLANK_HITS");
+        const auto tick = ntr::rt_frame();
+        const bool plank_repeat = fixture && !std::strcmp(fixture,"4");
+        if (fixture && ((!std::strcmp(fixture,"3") && (tick==10000 || tick==10045)) ||
+            (plank_repeat && (tick==10000 || tick==10045 || tick==13000 || tick==13045)))) {
+            auto *player=static_cast<Player *>(data_0209f394[0]);
+            auto *actor=dActor_c::FindWithActorID(44,nullptr);
+            if (player && player->aliveState==1 && actor && (plank_repeat || actor->uniqueID==241)) {
+                double angle=double(actor->mAngleY)*6.283185307179586/65536.0;
+                player->mPosX=player->mPrevPosX=player->mPreClsnPosX=actor->mPosX+int(90*4096*std::sin(angle));
+                player->mPosY=player->mPrevPosY=player->mPreClsnPosY=actor->mPosY+(tick==10000 || tick==13000 ? 20 : 240)*4096;
+                player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=actor->mPosZ+int(90*4096*std::cos(angle));
+                player->mAngleY=player->mPrevAngleY=static_cast<s16>(actor->mAngleY+0x8000);
+                player->mHorzSpeed=player->mVertSpeed=0;
+                std::fprintf(stderr,"[native plank elevated fixture] tick=%llu\n",static_cast<unsigned long long>(tick));
+            }
+        }
+        if (fixture && !std::strcmp(fixture,"2") && tick >= 10000 && tick <= 10160) {
+            auto *player=static_cast<Player *>(data_0209f394[0]);
+            if (tick==10000 && player && player->aliveState==1) {
+                auto *actor=dActor_c::FindWithActorID(44,nullptr);
+                if (actor && actor->uniqueID==241) {
+                    double angle=double(actor->mAngleY)*6.283185307179586/65536.0;
+                    player->mPosX=player->mPrevPosX=player->mPreClsnPosX=actor->mPosX+int(90*4096*std::sin(angle));
+                    player->mPosY=player->mPrevPosY=player->mPreClsnPosY=actor->mPosY+20*4096;
+                    player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=actor->mPosZ+int(90*4096*std::cos(angle));
+                    player->mAngleY=player->mPrevAngleY=static_cast<s16>(actor->mAngleY+0x8000);
+                    player->mHorzSpeed=player->mVertSpeed=0;
+                    std::fprintf(stderr,"[native plank input fixture] placed player near plank\n");
+                }
+            }
+            const auto phase=tick-10000;
+            ntr::input_test_controls(true, (phase%30>=2 && phase%30<6) ? 1 : 0,0,0);
+            if (tick==10160) ntr::input_test_controls(false,0,0,0);
+        }
+        if (fixture && !std::strcmp(fixture,"1") && (tick == 10000 || tick == 10030)) {
+            auto *player = static_cast<Player *>(data_0209f394[0]);
+            for (auto *plank = dActor_c::FindWithActorID(44,nullptr); plank;
+                 plank = dActor_c::FindWithActorID(44,plank)) {
+                if (!player || player->aliveState != 1 || plank->aliveState != 1 || plank->uniqueID != 241) continue;
+                auto *board = static_cast<daObjBk_Botaosi_c *>(plank);
+                const auto x=player->mPosX, y=player->mPosY, z=player->mPosZ;
+                const double angle=double(board->mAngleY)*6.283185307179586/65536.0;
+                player->mPosX=board->mPosX+int(100*4096*std::sin(angle));
+                player->mPosY=board->mPosY+700*4096;
+                player->mPosZ=board->mPosZ+int(100*4096*std::cos(angle));
+                board->OnKicked(*player);
+                player->mPosX=x; player->mPosY=y; player->mPosZ=z;
+                std::fprintf(stderr,"[native plank QA hit] tick=%llu uid=%u state=%u timer=%d\n",
+                    static_cast<unsigned long long>(tick),unsigned(board->uniqueID),unsigned(board->mState),int(board->mWobbleTimer));
+                break;
+            }
+        }
+    }
     // Opt-in QA placement near an original clock platform. The game's own
     // falling, mesh activation and support logic handle every later frame.
     if (const char *clock_contact = std::getenv("SM64DS_PC_TEST_CLOCK_CONTACT")) {
@@ -19828,23 +20754,29 @@ static bool trace_script_progress(uint64_t)
         unsigned long long contact_tick = 0;
         // QA-only comma-separated placements allow repeat-contact checks.
         while (std::sscanf(clock_contact, "%u:%u:%llu", &actor_id, &unique_id,
-                           &contact_tick) == 3 && ntr::rt_frame() > contact_tick) {
+                           &contact_tick) == 3 && ntr::rt_frame() >
+                           contact_tick + (actor_id==163 ? 8 : 0)) {
             const char *next = std::strchr(clock_contact, ',');
             if (!next) break;
             clock_contact = next + 1;
         }
+        static bool spindel_contact_placed=false;
         if (automation_only && !std::strcmp(automation_only, "1") &&
             std::sscanf(clock_contact, "%u:%u:%llu", &actor_id, &unique_id,
                         &contact_tick) == 3 &&
-            (data_0209f2f8 == 27 || (data_0209f2f8 == 17 && actor_id == 162) ||
-             (data_0209f2f8 == 7 && actor_id == 161) ||
+            (data_0209f2f8 == 27 || (data_0209f2f8 == 17 && (actor_id == 162 || actor_id == 163)) ||
+             (data_0209f2f8 == 7 && (actor_id == 44 || actor_id == 53 || actor_id == 54 || actor_id == 161)) ||
+             (data_0209f2f8 == 8 && actor_id == 60) ||
              (data_0209f2f8 == 6 && actor_id == 357) ||
              (data_0209f2f8 == 32 && (actor_id == 28 || actor_id == 30))) &&
-            (actor_id == 28 || actor_id == 30 || actor_id == 108 || actor_id == 109 || actor_id == 113 ||
+            (actor_id == 60 || actor_id == 28 || actor_id == 30 || actor_id == 108 || actor_id == 109 || actor_id == 113 ||
              actor_id == 114 || actor_id == 115 || actor_id == 119 ||
-             actor_id == 120 || actor_id == 161 || actor_id == 162 || actor_id == 357) &&
+             actor_id == 120 || actor_id == 44 || actor_id == 53 || actor_id == 54 || actor_id == 161 || actor_id == 162 ||
+             actor_id == 163 || actor_id == 357) &&
             contact_tick >= 2250 && contact_tick <= 20000 &&
-            ntr::rt_frame() == contact_tick) {
+            (ntr::rt_frame() == contact_tick ||
+             (actor_id==163 && !spindel_contact_placed &&
+              ntr::rt_frame() >= contact_tick && ntr::rt_frame() <= contact_tick+8))) {
             auto *player = static_cast<Player *>(data_0209f394[0]);
             for (auto *platform = dActor_c::FindWithActorID(actor_id, nullptr);
                  platform;
@@ -19855,7 +20787,8 @@ static bool trace_script_progress(uint64_t)
                 player->mPosX = player->mPrevPosX = player->mPreClsnPosX = platform->mPosX;
                 player->mPosY = player->mPrevPosY = player->mPreClsnPosY =
                     platform->mPosY + (actor_id == 161 && std::getenv("SM64DS_PC_TEST_THWOMP_CRUSH")
-                        ? -380 : (actor_id == 161 || actor_id == 162) ? 600 : 240) * 4096;
+                        ? -380 : (actor_id == 53 || actor_id == 54) ? 400 :
+                        (actor_id == 161 || actor_id == 162 || actor_id == 163) ? 600 : 240) * 4096;
                 player->mPosZ = player->mPrevPosZ = player->mPreClsnPosZ = platform->mPosZ;
                 if (actor_id == 119) {
                     // The original mesh extends along local +Z from its central axle.
@@ -19868,6 +20801,7 @@ static bool trace_script_progress(uint64_t)
                         platform->mPosZ + 600 * matrix[8];
                 }
                 player->mHorzSpeed = player->mVertSpeed = 0;
+                if(actor_id==163)spindel_contact_placed=true;
                 std::fprintf(stderr,
                     "[native clock contact QA] tick=%llu id=%u uid=%u player=%d,%d,%d\n",
                     contact_tick, actor_id, unique_id, player->mPosX,
@@ -20031,6 +20965,22 @@ static bool trace_script_progress(uint64_t)
     if(last_controls_tick!=ntr::rt_frame()) {
         last_controls_tick=ntr::rt_frame();
         replay_igloo_reward_collected();
+        // Give the course-exit pilot ownership before the fixture or entrance
+        // pilot can consume the same input. Release it on the second visit.
+        static bool spiny_cycle_started=false,spiny_cycle_done=false;
+        const bool spiny_cycle=std::getenv("CODEX_QA_SPINY_CYCLE")!=nullptr;
+        if (spiny_cycle && !spiny_cycle_done && data_0209f2f8==28) {
+            const char *exit_tick=std::getenv("SM64DS_PC_TEST_LIFECYCLE_EXIT_TICK");
+            if (exit_tick && ntr::rt_frame()>=std::strtoull(exit_tick,nullptr,10))
+                spiny_cycle_started=true;
+        }
+        bool spiny_cycle_handled=false;
+        if (spiny_cycle_started && !spiny_cycle_done) {
+            spiny_cycle_handled=replay_lava_bridge_lifecycle();
+            if (replay_lava_bridge_reentered) spiny_cycle_done=true;
+        }
+        if(!spiny_cycle_handled && !pc_replay_cv_switch())
+        if(!spiny_cycle_handled && !dispatch_probe("replay_lakitu_near",replay_lakitu_near()))
         if(!replay_battlefield_rematch())
         if(!pc_replay_batta_eat(static_cast<Player *>(data_0209f394[0])))
         if(!replay_klepto_pillar_frame())
@@ -20925,6 +21875,7 @@ int main(int argc, char **argv)
     trace("terminating process after native shutdown");
     ExitProcess(0);
 }
+
 
 
 

@@ -4,6 +4,8 @@ import struct
 
 
 def transform(root, text, name):
+    if name == 'daObjFl_Koma_D_c.cpp':
+        return transform_lava_disc(root, text)
     if name == 'daObjKaitendai_c.cpp':
         helper = r'''
 static void pc_disc_observe(daObjKaitendai_c *a){
@@ -153,3 +155,44 @@ def transform_sky(root, text):
     data_ov047_02112334.clps = surface;
     const s16 angle = (param1 & 0xff) == 1 ? 624 : 312;''')
     return '#include "hal/level_overlay.h"\n' + text
+
+
+def transform_lava_disc(root, text):
+    # The leaf uses the shared rotating-platform implementation.
+    image = (root / 'extracted/overlays/overlay_0022.bin').read_bytes()
+    base = 0x021111a0
+    assert struct.unpack_from('<IHHIiiii', image, 0x02113dc4-base) == (
+        0x02111688, 80, 288, 2, 0x60000, 0x380000, 0x2000000, 0)
+    assert struct.unpack_from('<3I', image, 0x02113da4-base) == (
+        0x02114530, 0x02114528, 0x0211bb4c)
+    shared = (root / 'extracted/overlays/overlay_0064.bin').read_bytes()
+    offset = 0x0211bb4c - 0x02115ee0
+    magic, size, count = struct.unpack_from('<4sHH', shared, offset)
+    assert magic == b'CLPS' and size == 8 and 0 < count < 32
+    surface = shared[offset:offset+8+size*count]
+    anchor = 'int daObjFl_Koma_D_c::InitResources()'
+    assert text.count(anchor) == 1
+    text = '#include "SharedFilePtr.h"\nstatic bool pc_fl_koma_d_resources();\n' + text
+    text = text.replace(anchor+'\n{', anchor+'\n{\n    if (!pc_fl_koma_d_resources()) return 0;', 1)
+    start = text.rindex('#include "SharedFilePtr.h"')
+    text = text[:start]
+    text += '''
+struct KomaDModelFilePtr : SharedFilePtr { u32 words[2]; };
+struct KomaDCollisionFilePtr : SharedFilePtr { u32 words[2]; };
+extern "C" KomaDModelFilePtr data_ov022_02114530 = {};
+extern "C" KomaDCollisionFilePtr data_ov022_02114528 = {};
+alignas(4) static unsigned char pc_fl_koma_d_surface[] = {SURFACE};
+extern "C" ResourceDescriptor data_ov022_02113da4 = {};
+static bool pc_fl_koma_d_resources() {
+    static bool ready = [] {
+        data_ov022_02114530.Construct(1525);
+        data_ov022_02114528.Construct(1526);
+        data_ov022_02113da4 = {&data_ov022_02114530, &data_ov022_02114528,
+                              reinterpret_cast<CLPS_Block *>(pc_fl_koma_d_surface)};
+        return true;
+    }();
+    return ready;
+}
+static_assert(sizeof(daObjFl_Koma_D_c)==0x320, "native lava disc layout");
+'''.replace('SURFACE', ','.join(str(v) for v in surface))
+    return text

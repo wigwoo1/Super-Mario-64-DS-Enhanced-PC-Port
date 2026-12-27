@@ -67,12 +67,45 @@ def main():
     audit_hands_native(ROOT,args,named,pe_bytes)
     from crusher_audit import audit_native as audit_crusher_native
     audit_crusher_native(ROOT,args,named,pe_bytes)
+    from spindel_audit import audit_native as audit_spindel_native
+    audit_spindel_native(ROOT,args,named,pe_bytes)
     from piranha_host import audit_native as audit_piranha_native
     audit_piranha_native(ROOT,args,named,pe_bytes)
     from scuttlebug_host import audit_native as audit_scuttlebug_native
     audit_scuttlebug_native(ROOT,args,named,pe_bytes)
     from big_snowman_host import audit_native as audit_snowman_native
     audit_snowman_native(ROOT,args,named,pe_bytes)
+    # The arena profiles are a contiguous native array, registered through
+    # an indexed loop. Check every complete descriptor, not just the factory.
+    arena_base, arena_rom = overlay(73)
+    arena_profiles = named('pc_arena_ice_profiles')
+    for index, variant in enumerate('ABC'):
+        guest = 0x02123168 + index * 0x1c
+        expected = struct.unpack_from('<IHHIiiii', arena_rom, guest - arena_base)
+        native = struct.unpack('<IHHIiiii', pe_bytes(args.exe, arena_profiles + index * 28, 28))
+        factory = named('daObjEwbIce_c_classInit_EWB_ICE_' + variant)
+        if native != (factory, *expected[1:]) or native[1] != 170 + index:
+            raise ValueError('Chief Chilly arena ice profile mismatch: ' + variant)
+    print('PASS: all three arena ice profiles match the original descriptors and native factories')
+    # The endless-stairs controller has no visible model. Its profile and
+    # lifecycle must still resolve to the native actor, including the fog
+    # accessor used by the stage renderer.
+    bgm_base, bgm_rom = overlay(2)
+    bgm_expected = struct.unpack_from('<IHHIiiii', bgm_rom, 0x0210b560 - bgm_base)
+    bgm_native = struct.unpack('<IHHIiiii', pe_bytes(args.exe, named('pc_mugen_bgm_profile'), 28))
+    if bgm_native != (named('daMugenBGM_c_classInit'), *bgm_expected[1:]):
+        raise ValueError('Endless-stairs controller profile differs from the original')
+    bgm_vtable = symbols.get('??_7daMugenBGM_c@@6B@')
+    if not bgm_vtable:
+        raise ValueError('Endless-stairs controller native vtable missing')
+    for slot, method in ((0, 'InitResources'), (3, 'CleanupResources'),
+                         (6, 'Behavior'), (9, 'Render')):
+        actual = struct.unpack('<I', pe_bytes(args.exe, bgm_vtable + 4 * slot, 4))[0]
+        expected = symbols.get(f'?{method}@daMugenBGM_c@@UAEHXZ')
+        if not expected or actual != expected:
+            raise ValueError('Endless-stairs native lifecycle slot mismatch: ' + method)
+    named('func_ov002_020f1c20')
+    print('PASS: endless-stairs native profile, lifecycle and fog accessor')
     from ice_board_host import audit_native as audit_ice_board_native
     audit_ice_board_native(ROOT,args,named,pe_bytes)
     from penguin_host import audit_native as audit_penguin_native

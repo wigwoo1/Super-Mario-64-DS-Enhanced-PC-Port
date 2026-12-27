@@ -5,6 +5,7 @@
 // and is not a fidelity question for geometry this size.
 
 #include "ntr/gx.h"
+#include "ntr/fog.h"
 
 #include "ntr/texture.h"
 #include "ntr/texture_assets.h"
@@ -109,6 +110,7 @@ struct State {
     std::vector<uint64_t> motion_strip;
     std::vector<GxMotionTriangle> motion_pending,motion_presented,motion_previous;
     bool has_presented_frame = false;
+    bool presented_w_buffer = false, next_w_buffer = false;
     GxCameraFrame pending_camera,presented_camera,previous_camera;
     Mat camera_projection{};
     uint64_t frame_serial=0;
@@ -472,6 +474,21 @@ void exec(uint8_t cmd, const uint32_t *p, int np) {
             break;
         case 0x41: g.prim = -1; clear_primitive(); break;      // END_VTXS
         case 0x50:                                              // SWAP_BUFFERS
+            if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_PC_MUGEN_TRACE")) {
+                static uint32_t previous_control=~0u, previous_color=~0u, previous_offset=~0u;
+                static unsigned reports=0;
+                const uint32_t control=static_cast<uint32_t>(io_read(0x04000060,2));
+                const uint32_t color=static_cast<uint32_t>(io_read(0x04000358,4));
+                const uint32_t offset=static_cast<uint32_t>(io_read(0x0400035c,2));
+                if ((control!=previous_control || color!=previous_color || offset!=previous_offset) && reports<32) {
+                    unsigned fog_polygons=0;
+                    for (const auto &tri:g.tris) fog_polygons+=(tri.attributes & 0x8000u)!=0;
+                    std::fprintf(stderr,"[native fog registers] control=%04x color=%08x offset=%04x swap=%x fog_polygons=%u total=%zu table0=%02x table31=%02x\n",
+                        control,color,offset,unsigned(p[0]),fog_polygons,g.tris.size(),
+                        unsigned(io_read(0x04000360,1)),unsigned(io_read(0x0400037f,1)));
+                    previous_control=control; previous_color=color; previous_offset=offset; ++reports;
+                }
+            }
             if (const char *trace = std::getenv("SM64DS_PC_RENDER_TRACE")) {
                 static unsigned logged = 0;
                 if (trace[0] && trace[0] != '0' && !g.tris.empty() && logged++ < 64) {
@@ -507,6 +524,9 @@ void exec(uint8_t cmd, const uint32_t *p, int np) {
                 g.motion_draws.clear();
             }
             g.has_presented_frame = true;
+            // Swap attributes apply to the geometry submitted after this command.
+            g.presented_w_buffer = g.next_w_buffer;
+            g.next_w_buffer = (p[0] & 2u) != 0;
             g.previous_camera=g.presented_camera;
             g.presented_camera=g.pending_camera;
             g.presented_camera.serial=++g.frame_serial;
@@ -970,19 +990,50 @@ unsigned gx_clip_polygon(const GxTriangle &triangle, GxVertex *out,
     return count;
 }
 
+GxFogParameters gx_read_fog_parameters() {
+    GxFogParameters p;
+    p.control=static_cast<uint32_t>(io_read(0x04000060,2));
+    p.w_buffer=g.presented_w_buffer?1u:0u;
+    if(p.control & 0x80u) {
+        p.color=static_cast<uint32_t>(io_read(0x04000358,4));
+        p.offset=static_cast<uint32_t>(io_read(0x0400035c,2)) & 0x7fffu;
+        for(unsigned i=0;i<32;++i)p.density[i]=static_cast<uint32_t>(io_read(0x04000360+i,1)) & 127u;
+    }
+    return p;
+}
 void gx_read_toon_table(uint32_t colors[32],bool &highlight) {
     highlight=(io_read(0x04000060,2)&2)!=0;
     for(unsigned i=0;i<32;++i)colors[i]=bgr555_to_argb(static_cast<uint16_t>(io_read(0x04000380+i*2,2)));
 }
 
 void gx_render(Framebuffer &fb) {
-    static float depth[SCREEN_H][SCREEN_W];
+    static float depth[SCREEN_H][SCREEN_W], fog_depth[SCREEN_H][SCREEN_W];
+    static uint8_t fog_flags[SCREEN_H][SCREEN_W];
+    const uint32_t fog_control=static_cast<uint32_t>(io_read(0x04000060,2));
+    // Alpha-only fog needs the 3D/2D compositor's alpha channel. Leave it
+    // unchanged until that path supports it.
+    const bool rgb_fog=(fog_control & 0xc0u)==0x80u;
+    const uint32_t fog_color=rgb_fog?static_cast<uint32_t>(io_read(0x04000358,4)):0;
+    const uint16_t fog_offset=rgb_fog?static_cast<uint16_t>(io_read(0x0400035c,2)):0;
+    uint8_t fog_table[32]{};
+    if(rgb_fog) for(unsigned i=0;i<32;++i)
+        fog_table[i]=static_cast<uint8_t>(io_read(0x04000360+i,1));
     static uint8_t polygon_id[SCREEN_H][SCREEN_W],shadow_mask[SCREEN_H][SCREEN_W],translucent_id[SCREEN_H][SCREEN_W];
     std::memset(polygon_id,0,sizeof(polygon_id));
     std::memset(shadow_mask,0,sizeof(shadow_mask));
     std::memset(translucent_id,0xff,sizeof(translucent_id));
     for (int y = 0; y < SCREEN_H; ++y)
         for (int x = 0; x < SCREEN_W; ++x) depth[y][x] = 1e30f;
+    if(rgb_fog) {
+        const uint32_t clear=static_cast<uint32_t>(io_read(0x04000350,4));
+        // The opaque rear plane is already present in the input framebuffer.
+        // Mark it as drawn so its fog flag is honored even without polygons.
+        // Translucent rear planes need separate 3D/2D alpha compositing.
+        const bool clear_fog=(clear&0x8000u) && ((clear>>16)&31u)==31u;
+        std::memset(fog_flags,clear_fog?3:0,sizeof(fog_flags));
+        const float clear_depth=float(io_read(0x04000354,2)&0x7fff);
+        for(auto &row:fog_depth) for(auto &value:row) value=clear_depth;
+    }
 
     // Standalone model probes may rasterize before issuing their first swap.
     // Once the real game swaps, display only its last completed frame.
@@ -1106,12 +1157,38 @@ void gx_render(Framebuffer &fb) {
                     return pixel_alpha==31?color:
                         (color*(pixel_alpha+1)+((fb.px[y][x]>>sh)&255)*(31-pixel_alpha)+16)/32;
                 };
-                if(!shadow && (pixel_alpha==31 || (source.attributes&(1u<<11)))) depth[y][x] = z;
+                if(!shadow && (pixel_alpha==31 || (source.attributes&(1u<<11)))) {
+                    depth[y][x] = z;
+                    if(rgb_fog) {
+                        const float reciprocal=l0/a.w+l1/b.w+l2/c.w;
+                        fog_depth[y][x]=g.presented_w_buffer && reciprocal>0
+                            ? 8.0f/reciprocal : std::clamp(z,0.0f,1.0f)*32767.0f;
+                    }
+                }
+                if(rgb_fog && !shadow) {
+                    const uint8_t enabled=(source.attributes & 0x8000u)!=0;
+                    // Bit 1 records a drawn pixel, bit 0 its accumulated fog flag.
+                    const uint8_t old=fog_flags[y][x];
+                    fog_flags[y][x]=2u | (pixel_alpha==31?enabled:(enabled && (old & 1u)));
+                }
+                if(rgb_fog && shadow) {
+                    // A rendered shadow can suppress the receiver's fog flag.
+                    // Mask-only and rejected shadow pixels already continued.
+                    if(!(source.attributes & 0x8000u)) fog_flags[y][x]&=~uint8_t(1);
+                }
                 if(!shadow)translucent_id[y][x]=pixel_alpha<31?static_cast<uint8_t>(id):0xff;
                 polygon_id[y][x]=static_cast<uint8_t>(id);
                 fb.px[y][x] = 0xFF000000u | (ch(16) << 16) | (ch(8) << 8) | ch(0);
             }
         }
+        }
+    }
+    if(rgb_fog) {
+        const uint32_t target=bgr555_to_argb(static_cast<uint16_t>(fog_color));
+        for(int y=0;y<SCREEN_H;++y) for(int x=0;x<SCREEN_W;++x) {
+            if(fog_flags[y][x]!=3) continue;
+            const float d=fog_density(fog_depth[y][x],fog_offset,(fog_control>>8)&15,fog_table);
+            fb.px[y][x]=fog_rgb(fb.px[y][x],target,d);
         }
     }
 }

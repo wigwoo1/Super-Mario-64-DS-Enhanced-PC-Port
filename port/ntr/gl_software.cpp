@@ -40,7 +40,7 @@ constexpr GLenum MAX_ANISO=0x84ff,TEXTURE_ANISO=0x84fe;
  X(void,GetProgramiv,(GLuint,GLenum,GLint *)) X(void,GetProgramInfoLog,(GLuint,GLsizei,GLsizei *,char *)) \
  X(void,DeleteShader,(GLuint)) X(void,DeleteProgram,(GLuint)) X(void,UseProgram,(GLuint)) \
  X(GLint,GetUniformLocation,(GLuint,const char *)) X(void,Uniform1i,(GLint,GLint)) \
- X(void,Uniform3fv,(GLint,GLsizei,const GLfloat *)) \
+ X(void,Uniform3fv,(GLint,GLsizei,const GLfloat *)) X(void,Uniform1fv,(GLint,GLsizei,const GLfloat *)) \
  X(void,GenFramebuffers,(GLsizei,GLuint *)) X(void,BindFramebuffer,(GLenum,GLuint)) \
  X(void,FramebufferTexture2D,(GLenum,GLenum,GLenum,GLuint,GLint)) \
  X(GLenum,CheckFramebufferStatus,(GLenum)) X(void,DeleteFramebuffers,(GLsizei,const GLuint *)) \
@@ -73,6 +73,7 @@ unsigned packed_map_width=0,packed_map_height=0;
 GLuint gameplay_image=0,gameplay_framebuffer=0;
 unsigned gameplay_width=0,gameplay_height=0;
 GLint u_polygon=-1,u_alpha=-1,u_pass=-1,u_mode=-1,u_toon=-1,u_highlight=-1;
+GLint u_fog_control=-1,u_fog_color=-1,u_fog_offset=-1,u_fog_w=-1,u_fog_table=-1;
 unsigned target_width=0,target_height=0,triangle_count=0;
 bool menu_scene=false,letter_overlay=false,force_scan=false,readback_ready=false;
 float max_aniso=1;uint8_t anisotropic=0;
@@ -90,8 +91,8 @@ bool ok(const char *operation) {
     if(error==GL_NO_ERROR)return true;
     std::fprintf(stderr,"[OpenGL CPU] %s: GL error %04x\n",operation,error);return false;
 }
-void parameters(unsigned alpha=31,unsigned pass=0,bool polygon=false,unsigned mode=0) {
-    gl.Uniform1i(u_polygon,polygon?1:0);gl.Uniform1i(u_alpha,alpha);
+void parameters(unsigned alpha=31,unsigned pass=0,bool polygon=false,unsigned mode=0,bool fog=false) {
+    gl.Uniform1i(u_polygon,polygon?(fog?3:1):0);gl.Uniform1i(u_alpha,alpha);
     gl.Uniform1i(u_pass,pass);gl.Uniform1i(u_mode,mode);
 }
 void sample(GLuint image,bool smooth=false,uint8_t address=0,bool filter_geometry=false) {
@@ -170,6 +171,13 @@ bool geometry(bool dual,const GxCameraPrediction &prediction) {
     uint32_t toon[32]={};bool highlight=false;gx_read_toon_table(toon,highlight);
     float colors[96];for(unsigned i=0;i<32;++i)for(unsigned j=0;j<3;++j)colors[i*3+j]=float((toon[i]>>(16-j*8))&255)/255;
     gl.Uniform3fv(u_toon,32,colors);gl.Uniform1i(u_highlight,highlight?1:0);
+    const auto fog=gx_read_fog_parameters();
+    if(fog.control&0x80u) {
+        gl.Uniform1i(u_fog_control,fog.control);gl.Uniform1i(u_fog_color,fog.color);
+        gl.Uniform1i(u_fog_offset,fog.offset);gl.Uniform1i(u_fog_w,fog.w_buffer);
+        float density[32];for(unsigned i=0;i<32;++i)density[i]=float(fog.density[i]);
+        gl.Uniform1fv(u_fog_table,32,density);
+    } else gl.Uniform1i(u_fog_control,0);
     for(size_t i=0;i<count;++i) {
         auto t=source[i];GxVertex clipped[12];
         if(gx_apply_camera_prediction(t,prediction))++stats.camera_predicted_triangles;
@@ -206,7 +214,7 @@ bool geometry(bool dual,const GxCameraPrediction &prediction) {
         auto *tex=resolve(*d.material);if(!tex)return false;
         d.material->partial_alpha=tex->partial;
         bool partial=mode!=1&&tex->partial;
-        parameters(alpha?alpha:31,shadow?0:partial&&!translucent?(pass?2:1):0,true,mode);
+        parameters(alpha?alpha:31,shadow?0:partial&&!translucent?(pass?2:1):0,true,mode,!shadow && (d.attributes&0x8000u));
         sample(tex->id,false,d.address,true);
         gl.PolygonMode(GL_FRONT_AND_BACK,alpha?GL_FILL:GL_LINE);
         auto emit=[&] {
@@ -281,6 +289,17 @@ void main(){gl_Position=gl_Vertex;color=gl_Color;uv=gl_MultiTexCoord0.xy;}
 uniform sampler2D image;
 uniform int polygon,alpha_value,pixel_pass,texture_mode,highlight;
 uniform vec3 toon[32];
+uniform int fog_control,fog_color,fog_offset,fog_w;
+uniform float fog_table[32];
+float fog_entry(int i) { return fog_table[i]==127.0?128.0:fog_table[i]; }
+float fog_amount(float depth) {
+    int step=1024 >> ((fog_control>>8)&15);
+    float relative=depth-float(fog_offset);
+    if(step==0)return relative<=0.0?fog_entry(0):fog_entry(31);
+    float at=clamp(relative/float(step)-1.0,0.0,31.0);
+    int index=int(at);
+    return mix(fog_entry(index),fog_entry(min(index+1,31)),at-float(index));
+}
 noperspective in vec4 color;
 in vec2 uv;
 out vec4 output_color;
@@ -294,6 +313,13 @@ void main(){
         int intensity=min(511,int(floor(clamp(color.r,0.0,1.0)*511.0+0.0001)));
         vec3 shade=toon[intensity>>4];
         c=highlight!=0?clamp(t.rgb*(float(intensity>>3)/63.0)+shade,0.0,1.0):t.rgb*shade;
+    }
+    if(polygon==3 && a>=30.5 && (fog_control&192)==128) {
+        float depth=fog_w!=0?8.0/gl_FragCoord.w:clamp(gl_FragCoord.z,0.0,1.0)*32767.0;
+        float amount=fog_amount(depth)/128.0;
+        ivec3 rgb=ivec3(fog_color&31,(fog_color>>5)&31,(fog_color>>10)&31);
+        vec3 target=vec3((rgb<<3)|(rgb>>2))/255.0;
+        c=mix(c,target,amount);
     }
     output_color=vec4(c,(a+1.0)/32.0);
 }
@@ -315,6 +341,9 @@ void main(){
     u_polygon=gl.GetUniformLocation(program,"polygon");u_alpha=gl.GetUniformLocation(program,"alpha_value");
     u_pass=gl.GetUniformLocation(program,"pixel_pass");u_mode=gl.GetUniformLocation(program,"texture_mode");
     u_toon=gl.GetUniformLocation(program,"toon[0]");u_highlight=gl.GetUniformLocation(program,"highlight");
+    u_fog_control=gl.GetUniformLocation(program,"fog_control");u_fog_color=gl.GetUniformLocation(program,"fog_color");
+    u_fog_offset=gl.GetUniformLocation(program,"fog_offset");u_fog_w=gl.GetUniformLocation(program,"fog_w");
+    u_fog_table=gl.GetUniformLocation(program,"fog_table[0]");
     return ok("shaders");
 }
 }

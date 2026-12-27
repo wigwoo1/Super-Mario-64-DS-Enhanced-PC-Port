@@ -11,7 +11,11 @@
 
 extern "C" void *_ZN7fBase_cnwEj(unsigned size);
 
+#if defined(SM64DS_PLATFORM_PC) && defined(_MSC_VER)
+struct __single_inheritance daJgm_c;
+#else
 struct daJgm_c;
+#endif
 
 typedef s32 (daJgm_c::*DaJgmStateHandler)();
 
@@ -91,7 +95,11 @@ struct daJgm_c : dActor_c {
         return _ZN7fBase_cnwEj((unsigned)size);
     }
 
+#if defined(SM64DS_PLATFORM_PC)
+public:
+#else
 private:
+#endif
     void EnterState();
     void UpdateState();
     void SetState(int state);
@@ -122,3 +130,4 @@ typedef char daJgm_c_size_must_be_0x420[
 #endif
 
 #endif /* DAJGM_C_H */
+

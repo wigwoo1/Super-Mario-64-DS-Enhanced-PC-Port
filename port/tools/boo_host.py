@@ -100,6 +100,11 @@ def transform_fireball(text, name):
                     .replace(signature, signature.replace('void ', 'dActor_c *'))
                     .replace(body, '        static_cast<daFPknBall_c *>(a)->mTargetSpeed = unk35c;\n    }\n    return a;\n}'))
 
+    # The recovered Obj table uses the cartridge's two destructor slots.
+    # MSVC has one, so dispatch through the named native virtual instead.
+    old = "((Obj*)this)->m29()"
+    assert text.count(old) == 1
+    text = text.replace(old, "static_cast<dActor_c *>(this)->OnAimedAtWithEgg()")
     anchor = 'int daFPknBall_c::Behavior() {'
     assert text.count(anchor) == 1
     default_range = '    mMaxDistance = 0x5dc000;'

@@ -21,6 +21,10 @@
 #include "daObjTtFuta_c.h"
 #include "SharedFilePtr.h"
 #include "Sound.h"
+#if defined(SM64DS_PLATFORM_PC)
+#include <cstdio>
+#include <cstdlib>
+#endif
 
 /* 8-byte file handles. The model uses func_02017acc / func_02017ab4 and the
  * collision file func_02017b4c / SharedFilePtr_Destruct_Clsn. The spellings
@@ -73,6 +77,10 @@ daObjTtFuta_c::~daObjTtFuta_c()
  * independent field loads -- member-access syntax compiled differently. */
 void daObjTtFuta_c::OnGroundPounded(dActor_c &other)
 {
+#if defined(SM64DS_PLATFORM_PC)
+    if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_TINY_LID_ENTRANCE"))
+        std::fprintf(stderr, "[tiny lid ground pound callback] uid=%u\n", unsigned(uniqueID));
+#endif
     int *v = (int *)(((char *)&other) + 0x5c);
     _ZN8Particle6System9NewSimpleEj5Fix12IiES2_S2_(0x28, v[0], v[1], v[2]);
     Sound::PlayBank3(0xf, *(const Vector3 *)&mCamSpacePosX);

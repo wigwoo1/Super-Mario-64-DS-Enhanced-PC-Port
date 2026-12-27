@@ -179,6 +179,19 @@ def verify(case: Path) -> None:
     require(len(spawned_ids) == 5,
             f"expected five reward coin actors at tick {payout_tick}, found {len(spawned_ids)}")
 
+    # The payout flag can remain set for more than one frame. A second
+    # allocation batch during that window would duplicate the reward even if
+    # the player only collected the first five coins.
+    payout_window = {int(row["tick"]) for row in egg_rows
+                     if row["id"] == payout_egg_id and int(row["payout_bits"]) & 1}
+    first_seen = {}
+    for row in actors:
+        if row["kind"] == "288" and row["param"] == "2":
+            first_seen.setdefault(row["id"], row)
+    payout_batches = {row["id"] for row in first_seen.values()
+                      if int(row["tick"]) in payout_window
+                      and row["x"] == payout["x"] and row["z"] == payout["z"]}
+
     # A coincident unrelated coin must not satisfy the payout check. The
     # original SpawnCoins creates all five at the egg's horizontal position.
     first_coins = {}
@@ -191,6 +204,8 @@ def verify(case: Path) -> None:
                 and row["course_coins"] == payout["course_coins"]
                 for row in first_coins.values()),
             "reward coins did not originate together at the payout egg")
+    require(payout_batches == spawned_ids,
+            "the Moneybags egg allocated additional coins while its payout flag was set")
     require(len({row["y"] for row in first_coins.values()}) == 1,
             "reward coins did not share a spawn height")
 

@@ -125,7 +125,7 @@ extern "C" int pc_chomp_release_target(int *position) {
     elif name == 'daObjPile_c.cpp':
         # MSVC does not reuse dBgActor_c's two bytes of tail padding. These
         # fields are only accessed by their native C++ names, including Chomp.
-        suffix += ['static_assert(sizeof(daObjPile_c)==0x334 && offsetof(daObjPile_c,mStepsLeft)==0x320 && offsetof(daObjPile_c,mBusy)==0x322,"native stump tail padding");']
+        suffix += ['static_assert(sizeof(daObjPile_c)==0x334 && offsetof(daObjPile_c,mStepsLeft)==0x320 && offsetof(daObjPile_c,mBusy)==0x322 && offsetof(daObjPile_c,mLinkedTag)==0x330,"native stump tail padding");']
     else:
         suffix += ['static_assert(sizeof(daObjWanwanShutter_c)==0x324 && offsetof(daObjWanwanShutter_c,mDisabled)==0x320,"native fence tail padding");']
     return '#include <stddef.h>\n' + text + '\n' + '\n'.join(suffix) + '\n'

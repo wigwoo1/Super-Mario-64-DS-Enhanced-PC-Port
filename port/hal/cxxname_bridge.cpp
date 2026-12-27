@@ -480,7 +480,6 @@ int _ZN7fBase_c7ProcessEMS_FivEMS_FbvEMS_FvjE(
     };
     observe_arena("before", reinterpret_cast<const void *>(before_fn));
     int result = before_fn(self);
-    observe_y("before");
     if (tracing) {
         const unsigned char *bytes = static_cast<const unsigned char *>(self);
         const int direct_before = static_cast<fBase_c *>(self)->fBase_c::BeforeBehavior();

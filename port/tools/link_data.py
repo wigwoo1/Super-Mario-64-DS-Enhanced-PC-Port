@@ -219,6 +219,32 @@ def records(root: pathlib.Path):
                 row["size"] = 12
             if module == "ov025" and row["address"] in (0x02112c08,0x02112c88,0x02112ca8,0x02112cc8,0x02112d48):
                 row["size"] = 16
+            if module == "ov016" and row["address"] == 0x02113bec:
+                overlay = (root / "extracted/overlays/overlay_0016.bin").read_bytes()
+                magic, stride, count = struct.unpack_from("<4sHH", overlay, row["address"] - row["segment_start"])
+                if (magic, stride, count) != (b"CLPS", 8, 1):
+                    raise ValueError("unexpected JRB board collision surface")
+                row["size"] = 8 + stride * count
+            if module == "ov015" and row["address"] in (0x021135b4, 0x02113634):
+                overlay = (root / "extracted/overlays/overlay_0015.bin").read_bytes()
+                magic, stride, count = struct.unpack_from("<4sHH", overlay, row["address"] - row["segment_start"])
+                if (magic, stride, count) != (b"CLPS", 8, 1):
+                    raise ValueError("unexpected moving bar collision surface header")
+                row["size"] = 8 + stride * count
+            if module == "ov015" and row["address"] == 0x02113574:
+                overlay = (root / "extracted/overlays/overlay_0015.bin").read_bytes()
+                magic, stride, count = struct.unpack_from(
+                    "<4sHH", overlay, row["address"] - row["segment_start"])
+                if (magic, stride, count) != (b"CLPS", 8, 1):
+                    raise ValueError("unexpected knock-down plank collision surface header")
+                row["size"] = 8 + stride * count
+            if module == "ov025" and row["address"] == 0x02112c28:
+                overlay = (root / "extracted/overlays/overlay_0025.bin").read_bytes()
+                magic, stride, count = struct.unpack_from(
+                    "<4sHH", overlay, row["address"] - row["segment_start"])
+                if (magic, stride, count) != (b"CLPS", 8, 1):
+                    raise ValueError("unexpected Spindel collision surface header")
+                row["size"] = 8 + stride * count
             if module == "ov025" and row["address"] == 0x02112d08:
                 row["size"] = 16
             if module == "ov024" and row["address"] == 0x021129f0:
@@ -393,7 +419,7 @@ def main() -> int:
     # font/control data even when the historical link log predates them.
     external_names = {'_' + name: name for name in (
         'data_0208ee64', 'data_0208ee6c', 'data_0209d688', 'data_0209d6e4',
-        'data_ov014_02114578','data_ov014_02114598')}
+        'data_ov014_02114578','data_ov014_02114598','data_ov021_02113a00','data_ov032_02112f98','data_ov032_02112f64','data_ov032_02112fb8','data_ov033_02111bc8','data_ov033_02111bfc','data_ov033_02111c1c')}
     external_names.update({'_'+name:name for name in NATIVE_CPP_DATA})
     # Native cap factories now make these indirect resource tables reachable.
     external_names.update({'_' + name: name for name in (
@@ -451,6 +477,12 @@ def main() -> int:
     # Thwomp's original collision-property block, used by the native resource table.
     external_names['_data_ov091_02135100'] = 'data_ov091_02135100'
     external_names['_data_ov025_02112d28'] = 'data_ov025_02112d28'
+    external_names['_data_ov025_02112c28'] = 'data_ov025_02112c28'
+    external_names['_data_ov015_02113574'] = 'data_ov015_02113574'
+    for name in ('data_ov015_021135b4', 'data_ov015_02113634'):
+        external_names['_' + name] = name
+
+    external_names['_data_ov016_02113bec'] = 'data_ov016_02113bec'
 
     # Original clock cog angle, dwell and collision tables.
     for name in ('data_ov035_02111ef0', 'data_ov035_02111ef4', 'data_ov035_021121d8'):
@@ -630,6 +662,44 @@ def main() -> int:
                 if struct.unpack_from('<I',data,offset)[0]!=target:
                     raise ValueError('Water-ring embedded BTA pointer changed')
             material_relocations[key]=fields
+
+    # Tiny-Huge water's BTA headers span several symbol boundaries. Rebind
+    # their native pointers and the material-name entry instead of passing
+    # cartridge addresses to TextureTransformer::Prepare.
+    for module, header, targets, entry, name in (
+        ('ov033', 0x02111bc8, (0x021116d0, 0x021116c8, 0x0211187c, 0x021116d8),
+         0x021116d8, 0x02111b14),
+        ('ov032', 0x02112f64, (0x021128fc, 0x021128f0, 0x02112aa4, 0x0211291c),
+         0x0211291c, 0x02112edc),
+    ):
+        key=(module,header)
+        if key not in selected:
+            continue
+        row=next(r for r in available if r['module']==module and r['address']==header)
+        selected[key]['row']=dict(row,size=24)
+        expected={header:dict(zip((4,8,12,20),targets)),entry:{4:name}}
+        for address in set(expected)|{p for fields in expected.values() for p in fields.values()}:
+            row=next(r for r in available if r['module']==module and r['address']==address)
+            item=selected.setdefault((module,address),{'row':row,'linker_names':[]})
+            item['linker_names'].append('_'+row['name'])
+        for address,fields in expected.items():
+            k=(module,address)
+            data=source_bytes(root,selected[k]['row'])
+            for offset,target in fields.items():
+                if struct.unpack_from('<I',data,offset)[0]!=target:
+                    raise ValueError('Tiny-Huge water animation pointer changed')
+            material_relocations[k]=fields
+
+    # The tiny-water CLPS symbol names only the magic word. The collision
+    # reader also needs the header and its one surface entry.
+    clps_key=('ov033',0x02111c1c)
+    if clps_key in selected:
+        row=selected[clps_key]['row']
+        data=source_bytes(root,dict(row,size=16))
+        magic,entry_size,count=struct.unpack_from('<4sHH',data)
+        if (magic,entry_size,count)!=(b'CLPS',8,1):
+            raise ValueError('Tiny water collision surface header changed')
+        selected[clps_key]['row']=dict(row,size=8+entry_size*count)
 
     lines = ["// Generated from local ROM symbols and unresolved linker names.",
              "// Do not edit or commit; source bytes remain in the user's ROM.",

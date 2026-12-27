@@ -124,6 +124,21 @@ int main() {
     NTR_MMIO(uint32_t,0x04000350)=0x3f1f7c00;
     ntr::ppu_scanout(ntr::ENGINE_A,frame);
     if(frame.px[0][0]!=0xff0000ff)return 27;
+    // GPU scanout pre-fogs only the rear plane, and only when requested.
+    NTR_MMIO(uint32_t,0x04000350)=0x3f1f801f; // red, opaque, fog enabled
+    word(0x04000060,0x0380);
+    word(0x04000354,0x7fff);
+    word(0x04000358,0x7c00);word(0x0400035c,0);
+    for(unsigned i=0;i<32;++i)*reinterpret_cast<uint8_t *>(0x04000360+i)=127;
+    ntr::ppu_scanout(ntr::ENGINE_A,frame,false,0x0f,nullptr,true);
+    if(frame.px[0][0]!=0xff0000ff)return 35;
+    ntr::ppu_scanout(ntr::ENGINE_A,frame);
+    if(frame.px[0][0]!=0xffff0000)return 36;
+    word(0x04000060,0x03c0); // alpha-only remains unmodified
+    ntr::ppu_scanout(ntr::ENGINE_A,frame,false,0x0f,nullptr,true);
+    if(frame.px[0][0]!=0xffff0000)return 37;
+    word(0x04000060,0);
+    NTR_MMIO(uint32_t,0x04000350)=0x3f1f7c00; // restore blue rear plane for window checks
     ntr::ppu_scanout(ntr::ENGINE_B,frame);
     if(frame.px[0][0]!=0xffff0000)return 31;
     NTR_MMIO(uint32_t,0x04000000)=0x10008; // BG0 disabled

@@ -60,6 +60,12 @@ void gx_write_fifo(uint32_t word);
 
 // Reset the command stream, matrix stacks and polygon list.
 void gx_reset();
+struct GxFogParameters {
+    uint32_t control=0,color=0,offset=0,w_buffer=0;
+    uint32_t density[32]{};
+};
+static_assert(sizeof(GxFogParameters)==144);
+GxFogParameters gx_read_fog_parameters();
 // Frame-global shading table uploaded by the original game into mapped I/O.
 void gx_read_toon_table(uint32_t colors[32],bool &highlight);
 

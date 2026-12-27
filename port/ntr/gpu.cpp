@@ -70,6 +70,7 @@ ComPtr<ID3D11PixelShader> motion_shader;
 ComPtr<ID3D11InputLayout> layout;
 ComPtr<ID3D11Buffer> vertex_buffer;
 ComPtr<ID3D11Buffer> toon_params;
+ComPtr<ID3D11Buffer> fog_params;
 ComPtr<ID3D11Buffer> draw_params;
 ComPtr<ID3D11Buffer> motion_params;
 ComPtr<ID3D11Query> retirement_query;
@@ -226,8 +227,8 @@ void bind_texture(ID3D11ShaderResourceView *view,ID3D11SamplerState *sampler) {
     context->PSSetShaderResources(0,1,&view);
     context->PSSetSamplers(0,1,&sampler);
 }
-void parameters(unsigned alpha=31,unsigned filter=0,bool polygon=false,unsigned mode=0) {
-    const unsigned values[4]={alpha,filter,polygon?1u:0u,mode};
+void parameters(unsigned alpha=31,unsigned filter=0,bool polygon=false,unsigned mode=0,bool fog=false) {
+    const unsigned values[4]={alpha,filter,polygon?(fog?3u:1u):0u,mode};
     context->UpdateSubresource(draw_params.Get(),0,nullptr,values,0,0);
     ID3D11Buffer *buffer=draw_params.Get();context->PSSetConstantBuffers(0,1,&buffer);
 }
@@ -1240,6 +1241,10 @@ bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture
                 previous_for_draw[now.triangle_index]=found->second;
         }
     }
+    const auto fog=gx_read_fog_parameters();
+    // Upload even when disabled so a previous frame cannot leave fog enabled.
+    context->UpdateSubresource(fog_params.Get(),0,nullptr,&fog,0,0);
+    ID3D11Buffer *fog_buffer=fog_params.Get();context->PSSetConstantBuffers(2,1,&fog_buffer);
     for(size_t i=0;i<count;++i)if(((source[i].attributes>>4)&3)==2) {
         uint32_t values[36]={};bool highlight=false;
         gx_read_toon_table(values,highlight);values[32]=highlight?1:0;
@@ -1348,7 +1353,7 @@ bool geometry(bool dual_screen,const GxCameraPrediction &prediction,bool capture
             const bool partial=mode!=1 && group.partial_alpha;
             auto *view=resolved->view.Get();
             context->RSSetState(alpha? rasterizer.Get():wireframe.Get());
-            parameters(alpha?alpha:31,shadow?0:partial&&!translucent?(pass?2:1):0,true,mode);
+            parameters(alpha?alpha:31,shadow?0:partial&&!translucent?(pass?2:1):0,true,mode, !shadow && (group.attributes&0x8000u));
             const unsigned aniso_index=anisotropic_level==2?0:anisotropic_level==4?1:anisotropic_level==8?2:anisotropic_level==16?3:4;
             auto sampler_state=aniso_index<4?anisotropic_samplers[aniso_index][group.texture_address&15].Get():texture_samplers[group.texture_address&15].Get();
             bind_texture(view,sampler_state);
@@ -1457,6 +1462,19 @@ static bool gpu_open_renderer(void *window,bool warp,VideoRenderer renderer,bool
 Texture2D image : register(t0); SamplerState sample_image : register(s0);
 cbuffer DrawParameters : register(b0) { uint polygon_alpha; uint pixel_pass; uint is_polygon; uint texture_mode; };
 cbuffer ToonParameters : register(b1) { uint4 toon_colors[8]; uint highlight; uint3 toon_padding; };
+cbuffer FogParameters : register(b2) { uint fog_control; uint fog_color; uint fog_offset; uint fog_w; uint4 fog_table[8]; };
+float fog_entry(uint index) {
+    uint v=fog_table[index/4][index%4];
+    return v==127?128.0:float(v);
+}
+float fog_amount(float depth) {
+    uint step=1024u >> ((fog_control>>8)&15u);
+    float relative=depth-float(fog_offset);
+    if(step==0)return relative<=0?fog_entry(0):fog_entry(31);
+    float at=clamp(relative/float(step)-1.0,0.0,31.0);
+    uint index=(uint)at;
+    return lerp(fog_entry(index),fog_entry(min(index+1,31u)),at-float(index));
+}
 struct Input { float4 p:POSITION; float4 color:COLOR; float2 uv:TEXCOORD; float4 prev:TEXCOORD1; };
 struct Output { float4 p:SV_POSITION; noperspective float4 color:COLOR; float2 uv:TEXCOORD; float4 prev:TEXCOORD1; };
 Output vs_main(Input i) { Output o; o.p=i.p; o.color=i.color; o.uv=i.uv; o.prev=i.prev; return o; }
@@ -1477,6 +1495,15 @@ float4 ps_main(Output i):SV_TARGET {
         uint packed=toon_colors[index/4][index%4];
         float3 shade=float3((packed>>16)&255,(packed>>8)&255,packed&255)/255.0;
         color=highlight?saturate(t.rgb*((intensity>>3)/63.0)+shade):t.rgb*shade;
+    }
+    // Opaque color fog. Translucent and alpha-only fog require a separate
+    // final attribute-buffer pass and are deliberately left unchanged here.
+    if(is_polygon==3 && alpha>=30.5 && (fog_control&0xc0u)==0x80u) {
+        float depth=fog_w!=0?8.0/max(i.p.w,0.000001):saturate(i.p.z)*32767.0;
+        float amount=fog_amount(depth)/128.0;
+        uint3 rgb=uint3(fog_color&31u,(fog_color>>5)&31u,(fog_color>>10)&31u);
+        float3 target=float3((rgb<<3)|(rgb>>2))/255.0;
+        color=lerp(color,target,amount);
     }
     // DS blending uses (alpha+1)/32; opaque alpha31 remains exactly one.
     return float4(color,(alpha+1)/32);
@@ -1522,6 +1549,8 @@ ReactiveOutput ps_scene_reactive(Output i) {
     if(FAILED(device->CreateBuffer(&constants,nullptr,&draw_params))) { gpu_close();return false; }
     constants.ByteWidth=36*sizeof(uint32_t);
     if(FAILED(device->CreateBuffer(&constants,nullptr,&toon_params))) {gpu_close();return false;}
+    constants.ByteWidth=sizeof(GxFogParameters);
+    if(FAILED(device->CreateBuffer(&constants,nullptr,&fog_params))) {gpu_close();return false;}
     D3D11_SAMPLER_DESC sampler{};
     sampler.Filter=D3D11_FILTER_MIN_MAG_MIP_POINT;
     sampler.AddressU=sampler.AddressV=sampler.AddressW=D3D11_TEXTURE_ADDRESS_WRAP;
@@ -1652,7 +1681,7 @@ void gpu_close() {
     motion_source={};motion_history={};scene_camera_history={};scene_depth_history={};motion_shader.Reset();motion_params.Reset();motion_failed=false;
     reset_scene_capture_targets();scene_motion_shader.Reset();scene_reactive_shader.Reset();blend_reactive.Reset();
     for(auto &shader:scene_input_shaders)shader.Reset();
-    retirement_query.Reset();vertex_shader.Reset();pixel_shader.Reset();layout.Reset();vertex_buffer.Reset();draw_params.Reset();toon_params.Reset();
+    retirement_query.Reset();vertex_shader.Reset();pixel_shader.Reset();layout.Reset();vertex_buffer.Reset();draw_params.Reset();toon_params.Reset();fog_params.Reset();
     for(auto &sampler:texture_samplers)sampler.Reset();
     for(auto &level:anisotropic_samplers) for(auto &sampler:level) sampler.Reset();
     anisotropic_level=0;

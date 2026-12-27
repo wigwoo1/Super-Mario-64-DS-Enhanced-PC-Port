@@ -1,9 +1,11 @@
 #include "ntr/gpu.h"
 #include "ntr/gx.h"
 #include "ntr/mmio.h"
+#include "ntr/ppu.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 #include <utility>
@@ -48,7 +50,7 @@ int main(int argc,char **argv) {
     ntr::gpu_set_anisotropic_filtering(0);
     CHECK(ntr::gpu_anisotropic_filtering()==0);
     std::printf("GPU smoke adapter: %s\n",ntr::gpu_adapter());
-    ntr::Framebuffer base;
+    static ntr::Framebuffer base;
     for(auto &row:base.px) for(auto &p:row) p=0xff101820;
     ntr::VideoSettings s;s.width=256;s.height=192;s.upscale_2d=true;s.minimap=false;
     std::vector<uint32_t> pixels;unsigned width=0,height=0;
@@ -80,10 +82,48 @@ int main(int argc,char **argv) {
         CHECK(width==1024 && height==768 && pixels[384*1024+320]==0xffb040e0 &&
               pixels[384*1024+640]==0xff3070d0 && pixels[0]==0xff101820);
     }
+    // Exercise the actual GPU base upload with the same rear-plane scanout
+    // used by video.cpp. Unfogged geometry must still cover the fogged plane.
+    ntr::io_write(0x04000000,0x10108,4);
+    ntr::io_write(0x04000008,0,2);
+    ntr::io_write(0x04000060,0x0380,2);
+    ntr::io_write(0x04000350,0x3f1f801f,4);
+    ntr::io_write(0x04000354,0x7fff,2);
+    ntr::io_write(0x04000358,0x7c00,4);
+    ntr::io_write(0x0400035c,0,2);
+    for(unsigned i=0;i<32;++i)ntr::io_write(0x04000360+i,127,1);
+    static ntr::Framebuffer rear_plane;
+    ntr::ppu_scanout(ntr::ENGINE_A,rear_plane,false,0x0f,nullptr,true);
+    CHECK(rear_plane.px[0][0]==0xff0000ff);
+    setup();triangle();
+    CHECK(ntr::gpu_render(rear_plane,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(pixels[0]==0xff0000ff && pixels[100*width+128]==0xffffffff);
+    ntr::io_write(0x04000350,0x3f1f001f,4);
+    ntr::ppu_scanout(ntr::ENGINE_A,rear_plane,false,0x0f,nullptr,true);
+    CHECK(ntr::gpu_render(rear_plane,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(pixels[0]==0xffff0000 && pixels[100*width+128]==0xffffffff);
+    // Opaque fog is evaluated at the same depth as the software reference.
+    ntr::io_write(0x04000060,0x0380,2);
+    ntr::io_write(0x04000358,0x7c00,4);
+    ntr::io_write(0x0400035c,0,2);
+    for(unsigned i=0;i<32;++i)ntr::io_write(0x04000360+i,127,1);
+    setup(0x001f90c0);triangle();
+    CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(pixels[100*width+128]==0xff0000ff);
+    static ntr::Framebuffer fog_reference;fog_reference=base;ntr::gx_render(fog_reference);
+    CHECK(fog_reference.px[100][128]==0xff0000ff);
+    for(unsigned i=0;i<32;++i)ntr::io_write(0x04000360+i,i?127:0,1);
+    setup(0x001f90c0);ntr::gx_write_port(0x04000540,2);triangle();ntr::gx_write_port(0x04000540,0);
+    CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(pixels[100*width+128]==0xffffffff); // W=2 is nearer than the first fog interval.
+    ntr::io_write(0x04000060,0,2);
+    setup(0x001f90c0);triangle();
+    CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(pixels[100*width+128]==0xffffffff); // Disabling fog clears prior frame state.
     setup();triangle();
     CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
     CHECK(width==256 && height==192 && ntr::gpu_triangle_count()==1);
-    auto reference=base;ntr::gx_render(reference);
+    static ntr::Framebuffer reference;reference=base;ntr::gx_render(reference);
     unsigned differences=0;
     for(unsigned i=0;i<pixels.size();++i) differences+=pixels[i]!=(&reference.px[0][0])[i];
     CHECK(differences<30); // Hardware top-left edge coverage differs at shared boundaries.
@@ -168,7 +208,7 @@ int main(int argc,char **argv) {
     auto read=[&](){
         CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
         if(s.width==256 && s.height==192) {
-            auto software=base;ntr::gx_render(software);
+            static ntr::Framebuffer software;software=base;ntr::gx_render(software);
             // Independent scalar implementation agrees away from raster edges.
             for(int x:{76,128,179}) for(int y:{70,96,120})
                 for(unsigned shift:{0u,8u,16u}) {
@@ -188,6 +228,29 @@ int main(int argc,char **argv) {
         rectangle(-.6f,-.6f,.6f,.6f,-4,mask,0);
         rectangle(-.6f,-.6f,.6f,.6f,-1.5f,(shade&0x00ffffff)|(id<<24),0);
     };
+    // Shadow polygons can clear the receiver's fog flag. Check the software
+    // attribute pass independently until GPU shadow fog is implemented.
+    ntr::io_write(0x04000060,0x0380,2);
+    ntr::io_write(0x04000358,0x7c00,4);
+    ntr::io_write(0x0400035c,0,2);
+    for(unsigned i=0;i<32;++i)ntr::io_write(0x04000360+i,127,1);
+    for(unsigned shadow_fog=0;shadow_fog<2;++shadow_fog) {
+        setup();rectangle(-.9f,-.9f,.9f,.9f,-3,ground|0x8000u,0x7fff);
+        rectangle(-.6f,-.6f,.6f,.6f,-4,mask,0);
+        rectangle(-.6f,-.6f,.6f,.6f,-1.5f,shade|(shadow_fog?0x8000u:0),0);
+        static ntr::Framebuffer shadow_reference;shadow_reference=base;ntr::gx_render(shadow_reference);
+        CHECK(shadow_reference.px[96][179]==(shadow_fog?0xff0000ffu:0xff808080u));
+        CHECK(shadow_reference.px[96][230]==0xff0000ffu);
+        // Opt-in until GPU shadow fog attributes are implemented. This checks
+        // the real GPU result against the software reference and may fail.
+        if(std::getenv("SM64DS_TEST_SHADOW_FOG_GPU")) {
+            CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+            const auto actual=pixels[96*width+179], expected=shadow_reference.px[96][179];
+            std::fprintf(stderr,"shadow fog=%u GPU=%08x reference=%08x\n",shadow_fog,actual,expected);
+            CHECK(actual==expected);
+        }
+    }
+    ntr::io_write(0x04000060,0,2);
     setup();floor();rectangle(-.6f,-.6f,.6f,.6f,-4,mask,0);read();
     CHECK(sample(.4f)==0xffffffff); // Mask does not write black color.
     setup();floor();volume();player();read(); // Opaque caster submitted after the shadow.
@@ -260,7 +323,7 @@ int main(int argc,char **argv) {
         ntr::gx_write_port(0x04000504,0);
         const int sx=!(flags&1)?0:flags&4?2:1,sy=!(flags&2)?0:flags&8?2:1;
         const auto wanted=address_pixels[expected[sy][7-i]*2+expected[sx][i]];
-        auto cpu=base;ntr::gx_render(cpu);
+        static ntr::Framebuffer cpu;cpu=base;ntr::gx_render(cpu);
         CHECK(cpu.px[100][128]==wanted);
         CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
         CHECK(pixels[100*256+128]==wanted);
@@ -275,7 +338,7 @@ int main(int argc,char **argv) {
         ntr::gx_bind_texture(&gray,1,1);
         ntr::gx_write_port(0x04000480,red?0x001f:0x03e0);triangle();
         const uint32_t wanted=hi?(red?0xff4040ff:0xffff0000):(red?0xff000040:0xff400000);
-        auto cpu=base;ntr::gx_render(cpu);CHECK(cpu.px[100][128]==wanted);
+        static ntr::Framebuffer cpu;cpu=base;ntr::gx_render(cpu);CHECK(cpu.px[100][128]==wanted);
         CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
         CHECK(pixels[100*256+128]==wanted);
     }
@@ -312,7 +375,7 @@ int main(int argc,char **argv) {
     CHECK(ntr::gpu_render(base,nullptr,s,false,&reference.px[0][0]));
     CHECK(ntr::gpu_readback(pixels,width,height));CHECK(pixels[96*256+70]==0xff101820);
     // Pause suppresses 3D. Map alpha/layout is independent of rendering size.
-    uint32_t map[256*192];std::fill(map,map+256*192,0x80ff0000);
+    static uint32_t map[256*192];std::fill(map,map+256*192,0x80ff0000);
     s.minimap=true;s.minimap_scale=250;s.minimap_x=500;s.minimap_y=500;
     CHECK(ntr::gpu_render(base,map,s,false));CHECK(ntr::gpu_readback(pixels,width,height));
     CHECK(ntr::gpu_triangle_count()==0 && pixels[100*256+140]!=0xff101820 && pixels[10]==0xff101820);

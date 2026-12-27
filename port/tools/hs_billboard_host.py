@@ -38,6 +38,7 @@ static SharedFilePtr *data_ov031_02111424[] = {
     }""")
     replace("int daObjHsBillboard_c::Render()\n{", """int daObjHsBillboard_c::Render()
 {
+    pc_render_probe::Scope probe(this,0,&mModel.mat4x3);
     if (std::getenv("SM64DS_PC_TEST_HS_BILLBOARD_FIXTURE")) {
         static unsigned seen=0;
         const unsigned bit=1u << mVariant;
@@ -47,4 +48,4 @@ static SharedFilePtr *data_ov031_02111424[] = {
                 unsigned(actorID), unsigned(mVariant));
         }
     }""")
-    return "#include <cstdio>\n#include <cstdlib>\n" + text
+    return '#include "hal/actor_render_probe.h"\n' + "#include <cstdio>\n#include <cstdlib>\n" + text

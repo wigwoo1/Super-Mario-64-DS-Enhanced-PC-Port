@@ -43,6 +43,14 @@
 
 #include "common.h"
 #include "daHyuhyu_c.h"
+#ifdef SM64DS_PLATFORM_PC
+#include <cstdio>
+#include <cstdlib>
+#include "hal/actor_render_probe.h"
+#include "ntr/rt.h"
+#include <cmath>
+extern "C" short GetAngleToCamera(int);
+#endif
 #include "Player.h"
 #include "SaveData.h"
 #include "SharedFilePtr.h"
@@ -93,13 +101,23 @@ int _ZN8Particle6System3NewEjj5Fix12IiES2_S2_PK11Vector3_16fPNS_8CallbackE(
  * points. */
 struct HyuhyuModelFilePtr : SharedFilePtr {
     u32 words[2];
+#ifdef SM64DS_PLATFORM_PC
+    HyuhyuModelFilePtr(u32) {}
+    ~HyuhyuModelFilePtr() {}
+#else
     HyuhyuModelFilePtr(u32 fileID);
     ~HyuhyuModelFilePtr();
+#endif
 };
 struct HyuhyuAnimationFileHandle : SharedFilePtr {
     u32 words[2];
+#ifdef SM64DS_PLATFORM_PC
+    HyuhyuAnimationFileHandle(u32) {}
+    ~HyuhyuAnimationFileHandle() {}
+#else
     HyuhyuAnimationFileHandle(u32 fileID);
     ~HyuhyuAnimationFileHandle();
+#endif
 };
 extern HyuhyuModelFilePtr data_ov091_02135674;    /* BMD */
 extern HyuhyuAnimationFileHandle data_ov091_0213567c;  /* BCA: blow */
@@ -115,6 +133,19 @@ typedef int (daHyuhyu_c::*HyuhyuStateFn)();
 /* The six state member-pointer records live in .data
  * (0x0213533c..0x0213536c); the static initializer copies them into the
  * three state records below, one {enter, execute} pair each. */
+#ifdef SM64DS_PLATFORM_PC
+// Member pointers in the cartridge data use the ARM ABI. Bind the
+// original state handlers with the host compiler's member-pointer ABI.
+daHyuhyu_c_State data_ov091_021356d0 = {
+    &daHyuhyu_c::func_ov091_0213400c, &daHyuhyu_c::func_ov091_02133f60
+};
+daHyuhyu_c_State data_ov091_021356b0 = {
+    &daHyuhyu_c::func_ov091_02133f24, &daHyuhyu_c::func_ov091_02133d30
+};
+daHyuhyu_c_State data_ov091_021356c0 = {
+    &daHyuhyu_c::func_ov091_02133d1c, &daHyuhyu_c::func_ov091_02133c6c
+};
+#else
 extern "C" HyuhyuStateFn data_ov091_02135364;    /* func_ov091_0213400c */
 extern "C" HyuhyuStateFn data_ov091_0213535c;    /* func_ov091_02133f60 */
 extern "C" HyuhyuStateFn data_ov091_0213534c;    /* func_ov091_02133f24 */
@@ -125,6 +156,8 @@ extern "C" HyuhyuStateFn data_ov091_0213533c;    /* func_ov091_02133c6c */
 daHyuhyu_c_State data_ov091_021356d0 = { data_ov091_02135364, data_ov091_0213535c }; /* cloud: waiting */
 daHyuhyu_c_State data_ov091_021356b0 = { data_ov091_0213534c, data_ov091_02135354 }; /* cloud: blowing */
 daHyuhyu_c_State data_ov091_021356c0 = { data_ov091_02135344, data_ov091_0213533c }; /* gust: flying */
+
+#endif
 
 // @symbol daHyuhyu_c_classInit
 /* The dEnemyBase_c C2, the vptr store and the dCcAc_c / dBgCh_Actr /
@@ -155,6 +188,12 @@ int daHyuhyu_c::OnAimedAtWithEgg()
 // @symbol _ZN10daHyuhyu_c13InitResourcesEv
 int daHyuhyu_c::InitResources()
 {
+#ifdef SM64DS_PLATFORM_PC
+    if (std::getenv("CODEX_FWOOSH_TRACE"))
+        std::fprintf(stderr, "[native fwoosh] init uid=%u param=%u pos=%d,%d,%d\n",
+            unsigned(uniqueID), unsigned(param1), mPosX, mPosY, mPosZ);
+#endif
+
     mVariant = param1 & 0xff;
     mTerminalVelocity = -0x1e000;
     if (mVariant == 0xff)
@@ -168,6 +207,17 @@ int daHyuhyu_c::InitResources()
     }
     _ZN7dCcAc_c4InitEP8dActor_c5Fix12IiES3_jj(&mdCcAc_c, this, 0x64000, 0x64000, 0x200002, 0x4a010);
     mFlags = 0x10000000;
+#ifdef SM64DS_PLATFORM_PC
+    // Cartridge overlay constructors run on entry. Host static initialization
+    // precedes the game's handle-table initialization, so resolve these lazily.
+    static bool resourcesReady = false;
+    if (!resourcesReady) {
+        data_ov091_02135674.Construct(0x32f);
+        data_ov091_0213567c.Construct(0x330);
+        data_ov091_02135684.Construct(0x331);
+        resourcesReady = true;
+    }
+#endif
     Model::LoadFile(data_ov002_0210da40);
     Model::LoadFile(data_ov002_0210d9a0);
     Model::LoadFile(data_ov002_0210d9c0);
@@ -182,6 +232,23 @@ int daHyuhyu_c::InitResources()
 // @symbol _ZN10daHyuhyu_c8BehaviorEv
 int daHyuhyu_c::Behavior()
 {
+#ifdef SM64DS_PLATFORM_PC
+    // Opt-in isolated QA fixture. Normal placements and gameplay are untouched.
+    static bool fixturePlaced = false;
+    if (!fixturePlaced && mVariant == 0 && ntr::rt_frame() >= 2000 &&
+        std::getenv("CODEX_FWOOSH_FIXTURE")) {
+        if (Player *player = ClosestPlayer()) {
+            const double yaw = GetAngleToCamera(0) * 6.283185307179586 / 65536.0;
+            mPosX = player->mPosX + int(std::sin(yaw) * 350 * 4096);
+            mPosY = player->mPosY + 120 * 4096;
+            mPosZ = player->mPosZ + int(std::cos(yaw) * 350 * 4096);
+            mPrevAngleY = Vec3_HorzAngle((Vector3 *)&mPosX, (Vector3 *)&player->mPosX);
+            fixturePlaced = true;
+            std::fprintf(stderr, "[native fwoosh] fixture placed uid=%u\n", unsigned(uniqueID));
+        }
+    }
+#endif
+
     if (UpdateYoshiEat(mWithMeshClsn) != 0) {
         mdCcAc_c.Clear();
         if (mEatenByYoshi != 0 && unk_104 == 0)
@@ -234,6 +301,9 @@ int daHyuhyu_c::Render()
     int hidden = (mFlags & 0x40000) != 0;
     if (hidden)
         return 1;
+#ifdef SM64DS_PLATFORM_PC
+    pc_render_probe::Scope probe(this, 0, &mModelAnim.mat4x3);
+#endif
     mModelAnim.Render(0);
     return 1;
 }
@@ -274,6 +344,13 @@ void daHyuhyu_c::func_ov091_02134094()
 int daHyuhyu_c::func_ov091_02134044(daHyuhyu_c_State *state)
 {
     this->mState = state;
+#ifdef SM64DS_PLATFORM_PC
+    if (std::getenv("CODEX_FWOOSH_TRACE"))
+        std::fprintf(stderr, "[native fwoosh] state uid=%u state=%s\n", unsigned(uniqueID),
+            state == &data_ov091_021356d0 ? "wait" :
+            state == &data_ov091_021356b0 ? "blow" : "gust");
+#endif
+
     daHyuhyu_c_State *cur = this->mState;
     if (cur->enter == 0)
         return 1;
@@ -442,6 +519,10 @@ void daHyuhyu_c::func_ov091_021339fc()
     if (id == 0)
         return;
     player = (Player *)dActor_c::FindWithID(id);
+#ifdef SM64DS_PLATFORM_PC
+    // The collision owner may have despawned before this actor updates.
+    if (!player) return;
+#endif
     if (this->mVariant == 0) {
         hitFlags = this->mdCcAc_c.hitFlags;
         if ((hitFlags & 0x40000) != 0) {
@@ -485,6 +566,11 @@ void daHyuhyu_c::func_ov091_021339fc()
         return;
     if (player->IsCollectingCap() != 0)
         return;
+#ifdef SM64DS_PLATFORM_PC
+    if (std::getenv("CODEX_FWOOSH_TRACE"))
+        std::fprintf(stderr, "[native fwoosh] blowaway gust=%u player=%u heading=%d\n",
+            unsigned(uniqueID), unsigned(id), int(mPrevAngleY));
+#endif
     player->BlowAway(this->mPrevAngleY);
     {
         u8 hasWings = player->mHasWings;
