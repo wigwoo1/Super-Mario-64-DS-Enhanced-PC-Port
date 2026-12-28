@@ -20737,6 +20737,24 @@ static bool replay_lakitu_near() {
                     last_mouth=mouth_id;
                 }
                 if(mouth && mouth->actorID==265) {
+                    // QA-only ground anchor after a staged catch. The
+                    // surveyed slope otherwise drops the player into the
+                    // void before the native mouth timer can expire.
+                    if(std::getenv("CODEX_QA_LAKITU_HOLD_GROUND")) {
+                        static bool anchored=false;
+                        static int x=0,y=0,z=0;
+                        if(!anchored) {
+                            x=player->mPosX;y=player->mPosY;z=player->mPosZ;
+                            anchored=true;
+                            std::fprintf(stderr,"[staged Lakitu ground hold] tick=%llu\n",
+                                static_cast<unsigned long long>(tick));
+                        }
+                        player->mPosX=player->mPrevPosX=player->mPreClsnPosX=x;
+                        player->mPosY=player->mPrevPosY=player->mPreClsnPosY=y;
+                        player->mPosZ=player->mPrevPosZ=player->mPreClsnPosZ=z;
+                        player->mHorzSpeed=player->mVertSpeed=0;
+                        player->mIsAirborne=0;
+                    }
                     // Re-pressing attack spits the actor out. Let the native
                     // mouth timer finish, as in the Moneybags replay.
                     ntr::input_test_controls(true,0,0,0);return true;

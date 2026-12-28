@@ -8485,8 +8485,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "dbc0ecc32432b2712a4a78555a453945dacb3586e34f573a16a2db71d1b163d1",
-      "bytes": 1332444
+      "sha256": "5310be29f759722768809c4ea49b55523b7ebc993291f72f483e9b62de55bc47",
+      "bytes": 1333551
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9854,6 +9854,21 @@
       "bytes": 10646
     },
     {
+      "path": "port/tools/check_lakitu_natural.py",
+      "sha256": "2c23179eac21261ba9b9c4b1a7fb59d1eefaaae0d52ee33569f0bd65cc3ceb89",
+      "bytes": 2075
+    },
+    {
+      "path": "port/tools/check_lakitu_yoshi_staged.py",
+      "sha256": "7141352cc68971b343f8dd5c5c23a03767a84fd6372f41cf9ba903ea4bed5897",
+      "bytes": 3762
+    },
+    {
+      "path": "port/tools/check_lakitu_yoshi_swallow.py",
+      "sha256": "96a124d4ab0e623d309d6ef8e0dae750e37c7aed00ff790fa5ce4c09af94a86c",
+      "bytes": 2226
+    },
+    {
       "path": "port/tools/check_large_goomba_blue_replay.py",
       "sha256": "9215d5bb4043c4fc4f33889ab768b3d224c4fbf54f5f5a7c4130cd3c96576b11",
       "bytes": 4392
@@ -10040,8 +10055,8 @@
     },
     {
       "path": "port/tools/check_replay_motion.py",
-      "sha256": "b9db436b3b017b7e5f1e165d8588da523ff0425e2e320be564a858f2cec25434",
-      "bytes": 2116
+      "sha256": "8d1c23680392dde36c62afc933a17556845230af59cb9e5f2ca927cd533b4114",
+      "bytes": 2141
     },
     {
       "path": "port/tools/check_reward_native_data.py",

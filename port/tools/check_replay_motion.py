@@ -15,8 +15,8 @@ def route_progress_ticks(log):
     return sorted(int(tick) for pattern in patterns for tick in re.findall(pattern, log))
 
 
-def find_loops(rows, progress_ticks=()):
-    window = deque(maxlen=25)  # state samples normally arrive every five frames
+def find_loops(rows, progress_ticks=(), window_samples=25):
+    window = deque(maxlen=window_samples)  # samples normally arrive every five frames
     for row in rows:
         # Attacks and hurt animations interrupt walking during an orbit.
         # Door and scene transitions can move the player without input.
