@@ -14,6 +14,7 @@
 
 #include "fBase_c.h"
 #if defined(SM64DS_GAME_TARGET)
+#include "Heap.h"
 #include "hal/dsmt_scene.h"
 #include "ntr/video.h"
 #include "daStar_c.h"
@@ -276,6 +277,8 @@ extern "C" void *dScMiniGm_c_classInit(void);
 static PcActorProfile pc_minigame_menu_profile = {(void *)&dScMiniGm_c_classInit,5,8};
 extern "C" void *dScMgLuigi_c_classInit(void);
 static PcActorProfile pc_wanted_profile = {(void *)&dScMgLuigi_c_classInit,366,366};
+extern "C" void *dScMgFlower_c_classInit(void);
+static PcActorProfile pc_flower_minigame_profile = {(void *)&dScMgFlower_c_classInit,390,390};
 extern "C" void pc_demo_init_jugem_resources(void);
 // local extern: these profile POD types are private to daCoin_c.cpp. Keep
 // their canonical native factory/metadata records instead of duplicating them.
@@ -1800,6 +1803,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[1] = &pc_dsmt_profile;
     data_020a4bb8_storage[5] = &pc_minigame_menu_profile;
     data_020a4bb8_storage[366] = &pc_wanted_profile;
+    data_020a4bb8_storage[390] = &pc_flower_minigame_profile;
     data_020a4bb8_storage[0x120] = g_profile_COIN;
     data_020a4bb8_storage[0x121] = g_profile_RED_COIN;
     data_020a4bb8_storage[0x122] = g_profile_BLUE_COIN;
@@ -2098,17 +2102,32 @@ void func_02052820(int *m, int s, int c)
 }
 }
 
-// Cleanup-path heap wrappers: unnamed on the DS side here; the semantics
-// are the gate-3a Memory layer's. Destroy is never reached in the gate
-// (the smoke does not tear its heap-owning actor down), so it traps.
+// Actor teardown must release its child heap through the native Heap::Destroy
+// implementation. The game supplies the C-spelled bridge in dsmt_scene.cpp.
 extern "C" {
 void Memory_Deallocate(void *p);
+#if defined(SM64DS_GAME_TARGET)
+void Heap_Destroy(void *h)
+{
+    if (!h) return;
+    auto *heap=static_cast<Heap *>(h);
+    heap->VDestroy();
+    Heap *parent=heap->parentHeap;
+    // The parent may immediately reuse this storage. Clear the fields first.
+    heap->heapStart=nullptr;
+    heap->heapSize=0;
+    heap->parentHeap=nullptr;
+    if (parent) parent->Deallocate(heap);
+}
+#else
+// The small actor smoke fixture does not link the heap-destruction closure.
 void Heap_Destroy(void *h)
 {
     (void)h;
     fprintf(stderr, "FATAL: Heap_Destroy reached (unwired)\n");
     abort();
 }
+#endif
 }
 
 extern "C" {

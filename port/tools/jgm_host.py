@@ -14,12 +14,25 @@ def transform(text):
         std::fprintf(stderr, "[native Lakitu factory] called\\n");
     return new daJgm_c();""")
     anchor = "s32 daJgm_c::Behavior()\n{"
+    replace_once("void daJgm_c::OnTurnIntoEgg(Player &player)\n{", """void daJgm_c::OnTurnIntoEgg(Player &player)
+{
+    if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_LAKITU_TRACE"))
+        std::fprintf(stderr, "[native Lakitu swallowed] uid=%u character=%u\\n",
+                     unsigned(uniqueID), unsigned(player.mCharacter));""")
     replace_once(anchor, anchor + """
     if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_LAKITU_TRACE")) {
         static unsigned calls = 0;
-        if (calls++ < 12)
+        if (calls == 0) {
+            dActor_c *actor = this;
+            const int eat = actor->OnYoshiTryEat();
+            const int aim = actor->OnAimedAtWithEgg();
+            std::fprintf(stderr, "[native Lakitu interaction probe] uid=%u eat=%d aim=%d\\n",
+                         unsigned(uniqueID), eat, aim);
+        }
+        if (calls++ < 12) {
             std::fprintf(stderr, "[native Lakitu behavior] uid=%u pos=%d,%d,%d\\n",
                          unsigned(uniqueID), int(mPosX), int(mPosY), int(mPosZ));
+        }
     }
 """)
     replace_once("""if (_ZN8dActor_c22IsTooFarAwayFromPlayerE5Fix12IiE(

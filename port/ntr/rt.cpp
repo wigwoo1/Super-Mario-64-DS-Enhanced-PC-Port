@@ -262,13 +262,10 @@ uint64_t rt_run(void (*game)(), FrameHook hook, uint64_t max_frames, void (*befo
             if (cost > extra_draw_cost) extra_draw_cost = cost;
         }
 
-        // A slightly late extra draw can still fit as long as it completes
-        // before simulation resumes: the recent draw cost and a wait margin
-        // are reserved in draw_budget, so the tick deadline is the real
-        // guarantee. A fixed lateness allowance rejected recoverable slots
-        // under ordinary CPU contention (the 5ms-delayed-first-draw fixture
-        // lost its 0.25-phase catch-up draws), while the deadline reservation
-        // already prevents a draw from overlapping the next simulation tick.
+        // Recover a slightly late draw only while it is still closer to its
+        // scheduled slot than to the next one. This preserves the 5ms delayed
+        // first draw recovery without presenting a stale phase after a 15ms
+        // stall. Reserve enough time for the draw before simulation resumes.
         const unsigned slot_step = 240 / g.target_fps;
         const auto tick_deadline = game_tick_start + game_tick_period;
         const auto draw_budget = (extra_draw_cost > minimum_draw_budget
@@ -278,6 +275,7 @@ uint64_t rt_run(void (*game)(), FrameHook hook, uint64_t max_frames, void (*befo
             const auto planned_start = game_tick_start + game_tick_period * next_slot / 4;
             if (planned_start + draw_budget > tick_deadline) continue;
             wait_until(now,planned_start);
+            if (now.QuadPart - planned_start > game_tick_period * slot_step / 8) continue;
             if (now.QuadPart + draw_budget <= tick_deadline) break;
         }
         if (next_slot == 4) wait_until(now,tick_deadline);

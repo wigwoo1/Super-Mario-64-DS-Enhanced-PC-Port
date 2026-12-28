@@ -41,8 +41,34 @@ def transform(text):
     if 'int Player::St_YoshiPower_Main()' in text and egg_call in text:
         text,count=re.subn(r'struct Obj \{[\s\S]*?\n\};','using Obj = dActor_c;',text,count=1)
         if count!=1: raise ValueError('Yoshi target virtual layout changed')
-        return text.replace(egg_call,'(*(Obj**)(&mObjInMouth))->OnTurnIntoEgg(*this);').replace(
+        text = text.replace(egg_call,'(*(Obj**)(&mObjInMouth))->OnTurnIntoEgg(*this);').replace(
             '->v18()', '->OnYoshiTryEat()')
+        entry = 'int Player::St_YoshiPower_Main()\n{'
+        if text.count(entry) != 1:
+            raise ValueError('Yoshi power state entry changed')
+        return ('#include <cstdio>\n#include <cstdlib>\n' + text.replace(entry, entry + """
+    if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") && std::getenv("SM64DS_YOSHI_POWER_TRACE")) {
+        auto *mouth = reinterpret_cast<dActor_c *>(mObjInMouth);
+        static unsigned lastStep=~0u, lastId=~0u, lastFlags=~0u;
+        unsigned step=unsigned(mStateStep), id=mouth ? unsigned(mouth->uniqueID) : 0;
+        unsigned flags=mouth ? unsigned(mouth->mFlags) : 0;
+        if (step!=lastStep || id!=lastId || flags!=lastFlags) {
+            std::fprintf(stderr,"[native Yoshi power] step=%u timer=%u mouth=%u flags=%x\\n",
+                step,unsigned(mStateTimer),id,flags);
+            lastStep=step; lastId=id; lastFlags=flags;
+        }
+        if (step==1 && mouth) {
+            static unsigned samples=0;
+            if (samples++<160) {
+                unsigned bodyId=GetBodyModelID(param1&0xff, false);
+                char *body=reinterpret_cast<char **>(reinterpret_cast<char *>(this)+0xdc)[bodyId];
+                if (body) std::fprintf(stderr,"[native Yoshi frame] count_flags=%x frame=%d speed=%d\\n",
+                    *reinterpret_cast<unsigned *>(body+0x54),
+                    *reinterpret_cast<int *>(body+0x58), *reinterpret_cast<int *>(body+0x5c));
+            }
+        }
+    }
+""", 1))
     for veneer, method in (
             ('func_02038414','UpdateDiscreteNoLava_2'),
             ('dBgCh_Actr_UpdateDiscreteNoLava_veneer','UpdateDiscreteNoLava')):

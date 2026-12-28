@@ -105,7 +105,50 @@ extern "C" void *func_0201a458(){
     if(!data_0209d524)data_0209d524=Heap::CreateRootHeap(arena,sizeof(arena));
     return data_0209d524;
 }
-extern "C" void _ZN4Heap7DestroyEv(Heap *self){self->Destroy();}
+extern "C" void Heap_Destroy(void *);
+// Observe the child immediately before its storage is returned to the parent.
+// This catches writes to the child after the parent has released it.
+struct HeapReleaseProbe final : Heap {
+    Heap *backing;
+    bool cleared=false,called=false;
+    explicit HeapReleaseProbe(Heap *root):Heap(nullptr,0,nullptr),backing(root) {}
+    void VDestroy() override {}
+    void *VAllocate(u32,int) override { return nullptr; }
+    void VDeallocate(void *p) override {
+        auto *child=static_cast<Heap *>(p);
+        called=true;
+        cleared=child->parentHeap==nullptr && child->heapStart==nullptr && child->heapSize==0;
+        backing->Deallocate(p);
+    }
+    void VDeallocateAll() override {}
+    bool VIntact() override { return true; }
+    void VRescue() override {}
+    u32 VReallocate(void *,u32) override { return 0; }
+    u32 VSizeof(void *) override { return 0; }
+    u32 VMaxAllocationUnitSize() override { return 0; }
+    u32 VMaxAllocatableSize() override { return 0; }
+    u32 VMemoryLeft() override { return 0; }
+    u32 VSetNodeID(u32) override { return 0; }
+    u32 VGetNodeID() override { return 0; }
+    u32 VResizeToFit() override { return 0; }
+};
+extern "C" int pc_test_heap_destroy() {
+    alignas(32) static unsigned char arena[65536];
+    auto *root=Heap::CreateRootHeap(arena,sizeof(arena));
+    if(!root) return 1;
+    const u32 before=root->VMemoryLeft();
+    for(unsigned i=0;i<3;++i) {
+        auto *child=Heap::CreateExpandingHeap(4096,root,4);
+        if(!child || !child->Allocate(64+i*32)) return 2;
+        HeapReleaseProbe probe(root);
+        child->parentHeap=&probe;
+        Heap_Destroy(child);
+        if(!probe.called || !probe.cleared || root->VMemoryLeft()!=before) return 3;
+    }
+    std::fprintf(stderr,"[native heap destroy test] PASS\n");
+    return 0;
+}
+extern "C" void _ZN4Heap7DestroyEv(Heap *self){Heap_Destroy(self);}
 extern "C" void _ZN15dExtFrameCtrl_c17UpdateFileOffsetsER8BCA_File(BCA_File *file){dExtFrameCtrl_c::UpdateFileOffsets(*file);}
 extern "C" void _ZN15TextureSequence17UpdateFileOffsetsER8BTP_File(BTP_File *file){TextureSequence::UpdateFileOffsets(*file);}
 extern "C" void _ZN5Model13LoadTexAndPalER8BMD_File(BMD_File *file){Model::LoadTexAndPal(*file);}

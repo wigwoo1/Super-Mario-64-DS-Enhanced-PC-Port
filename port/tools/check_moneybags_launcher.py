@@ -16,17 +16,20 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def verify_install(launcher, config):
+def verify_install(launcher, config, replay):
     launcher = launcher.resolve(strict=True)
     if not config.get("launch_script"):
         raise ValueError("Replay did not record a launcher")
     if Path(config["launch_script"]).resolve(strict=True) != launcher:
         raise ValueError("Replay used a different launcher")
-    if not config.get("output_muted"):
+    if config.get("output_muted") is not True:
         raise ValueError("Replay was not muted")
     executable = launcher.parent / "sm64ds_pc.exe"
-    if digest(executable).lower() != config["exe_sha256"].lower():
+    expected = config["exe_sha256"].lower()
+    if digest(executable).lower() != expected:
         raise ValueError("Installed executable differs from the tested build")
+    if digest(replay / "sm64ds_pc.exe").lower() != expected:
+        raise ValueError("Replay executable differs from the installed build")
     text = launcher.read_text(encoding="utf-8-sig").lower().replace("/", "\\")
     for required in (
         "sm64ds_pc_save_directory=%~dp0saves",
@@ -48,7 +51,7 @@ def main():
     args = parser.parse_args()
     try:
         config = json.loads((args.replay / "test-config.json").read_text(encoding="utf-8-sig"))
-        executable = verify_install(args.launcher, config)
+        executable = verify_install(args.launcher, config, args.replay)
         subprocess.run(
             [sys.executable, str(Path(__file__).with_name("check_moneybags_yoshi_replay.py")),
              str(args.replay)], check=True)

@@ -714,6 +714,13 @@ target_include_directories(smoke_scene_clock PRIVATE "${CMAKE_CURRENT_SOURCE_DIR
 target_compile_definitions(smoke_scene_clock PRIVATE SM64DS_PLATFORM_PC)
 target_link_libraries(smoke_scene_clock PRIVATE ntr)
 add_test(NAME smoke_scene_clock COMMAND smoke_scene_clock)
+# These tests measure wall-clock presentation cadence. Concurrent test work
+# can consume their render deadlines even when the scheduler is correct.
+set_tests_properties(smoke_scene_clock PROPERTIES RUN_SERIAL TRUE)
+
+add_executable(smoke_replay_motion_guard tests/smoke_replay_motion_guard.cpp)
+target_include_directories(smoke_replay_motion_guard PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME smoke_replay_motion_guard COMMAND smoke_replay_motion_guard)
 
 add_executable(smoke_frames tests/smoke_frames.cpp
     hal/heap_globals.cpp hal/os_arena.cpp hal/heap_vtable.cpp hal/fs.cpp
@@ -1256,6 +1263,9 @@ foreach(source IN LISTS PC_BOOT_SOURCE_INPUTS PC_GAME_OVER_INPUTS)
     endif()
 endforeach()
 if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/hostgen.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/flower_minigame_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/news_lift_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/lava_firebar_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/rainbow_disc_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1395,6 +1405,7 @@ OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/knockdown_plank_host.py" IS_NEWER_THAN "${
     OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/camera_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/hostgen.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/minigame_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/flower_minigame_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/intro_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/goomba_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/nknk_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1447,6 +1458,9 @@ OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/knockdown_plank_host.py" IS_NEWER_THAN "${
     endif()
 endif()
 include("${BOOT_CLOSURE_CMAKE}")
+add_test(NAME smoke_boot_override_consistency
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_boot_override_consistency.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" "${CMAKE_BINARY_DIR}/pc-boot-audit.json")
 add_executable(smoke_distance tests/smoke_distance.cpp
     "${CMAKE_BINARY_DIR}/pc-boot-src/src/unnamed/arm9/0205/func_02053274.cpp")
 target_link_libraries(smoke_distance PRIVATE ntr)
@@ -1815,6 +1829,7 @@ if(BUILD_TESTING)
         set_tests_properties(${smoke_target} PROPERTIES
             WORKING_DIRECTORY "${PORT_REPO_ROOT_ABS}")
     endforeach()
+    set_tests_properties(smoke_frames PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 
@@ -1848,3 +1863,18 @@ add_test(NAME smoke_software_fog COMMAND smoke_software_fog)
 
 add_test(NAME smoke_moneybags_launcher_evidence
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_launcher.py")
+add_test(NAME smoke_replay_motion
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_replay_motion.py")
+add_test(NAME smoke_moneybags_both_visits
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_both_visits.py")
+add_test(NAME smoke_snufit_replay_evidence
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_snufit_replay.py")
+add_test(NAME smoke_spiny_natural_evidence
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_spiny_natural_evidence.py")
+
+# The game is an optional build target. Skip this check when it has not been
+# built, and reject an older executable that lacks the regression entry point.
+add_test(NAME smoke_native_heap_destroy
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_native_heap_destroy.py"
+        "$<TARGET_FILE:sm64ds_pc>")
+set_tests_properties(smoke_native_heap_destroy PROPERTIES SKIP_RETURN_CODE 77)

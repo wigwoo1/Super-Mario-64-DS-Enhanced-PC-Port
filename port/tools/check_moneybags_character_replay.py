@@ -34,12 +34,20 @@ def verify(case, character="0"):
             "audio shutdown reported errors")
     require("press-egg-attack" not in log, "non-Yoshi replay used the egg attack")
     require("reset after course re-entry" in log, "course re-entry not confirmed")
+    exit_event = re.search(r"exit-request tick=(\d+) level=19", log)
+    castle_event = re.search(r"castle-return tick=(\d+) level=2", log)
+    reentry = re.search(r"original-course-reentry tick=(\d+) level=19", log)
+    require(exit_event and castle_event and reentry and
+            int(exit_event[1]) < int(castle_event[1]) < int(reentry[1]),
+            "original course exit and re-entry were not completed in order")
     with (case / "moneybags.csv").open(newline="", encoding="utf-8-sig") as f:
         events = list(csv.DictReader(f))
     spawns = {r["uid"]: r for r in events if r["event"] == "spawn"}
     payouts = [r for r in events if r["event"] == "coins"]
     require(len(payouts) == 2 and payouts[0]["uid"] != payouts[1]["uid"],
             "expected two distinct native Moneybags coin payouts")
+    require(int(payouts[0]["tick"]) < int(reentry[1]) < int(payouts[1]["tick"]),
+            "payouts must occur on opposite sides of course re-entry")
     for payout in payouts:
         require(payout["uid"] in spawns, "payout lacks a native spawn")
     for field in ("x", "y", "z", "state", "phase", "amount", "timer"):
@@ -47,6 +55,17 @@ def verify(case, character="0"):
                 "Moneybags did not reset " + field)
     with (case / "state.csv").open(newline="", encoding="utf-8-sig") as f:
         states = list(csv.DictReader(f))
+    require(states and states[-1]["level"] == "19" and
+            states[-1]["player_character"] == character and
+            states[-1]["player_state"] == "St_Wait_Main" and
+            states[-1]["player_no_control"] == "0" and states[-1]["player_disabled"] == "0",
+            "normal character control was not restored")
+    seed = Path(config["save_seed"])
+    for name in ("slot1.sav", "slot1.sav.bak", "minigames.sav", "minigames.sav.bak"):
+        with (seed / name).open("rb") as original, (case / "saves" / name).open("rb") as saved:
+            require(hashlib.file_digest(original, "sha256").digest() ==
+                    hashlib.file_digest(saved, "sha256").digest(),
+                    "unexpected save change: " + name)
     for payout in payouts:
         tick = int(payout["tick"])
         nearby = [r for r in states if 0 <= tick - int(r["tick"]) <= 5]

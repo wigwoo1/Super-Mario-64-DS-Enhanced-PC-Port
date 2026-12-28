@@ -51,6 +51,18 @@ inline uint32_t bgr555(uint16_t c) {
            | (b << 3 | b >> 2);
 }
 
+// OBJ blending uses 1/16 coefficients in the DS's five-bit color space.
+uint32_t blend_obj(uint32_t source,uint32_t destination,unsigned eva,unsigned evb) {
+    uint16_t result=0;
+    for(unsigned channel=0;channel<3;++channel) {
+        const unsigned shift=16-8*channel;
+        const unsigned a=(source>>(shift+3))&31u, b=(destination>>(shift+3))&31u;
+        const unsigned value=std::min(31u,(a*eva+b*evb)>>4);
+        result|=static_cast<uint16_t>(value<<(5*channel));
+    }
+    return bgr555(result);
+}
+
 // Text-mode screen sizes, in tiles.
 void text_size(unsigned sz, int &tw, int &th) {
     tw = (sz & 1) ? 64 : 32;
@@ -225,6 +237,9 @@ uint8_t window_mask(const WindowState &w,int x,int y,bool object_window) {
 struct ObjPlane {
     uint32_t color[SCREEN_H][SCREEN_W];
     uint8_t priority[SCREEN_H][SCREEN_W];
+    // Zero denotes a normal OBJ, one a semi-transparent OBJ, and 2..16
+    // the bitmap OBJ's per-object alpha coefficient.
+    uint8_t bitmap_alpha[SCREEN_H][SCREEN_W];
     bool window[SCREEN_H][SCREEN_W];
 };
 void raster_objects(Engine eng,ObjPlane &out);
@@ -497,6 +512,7 @@ void raster_objects(Engine eng, ObjPlane &out) {
     const uint32_t boundary = 32u << ((dispcnt >> 20) & 3);
     unsigned onscreen_objects = 0;
     unsigned drawn_pixels = 0;
+    unsigned bitmap_objects = 0, bitmap_pixels = 0;
     uint32_t oam_signature = 2166136261u;
     for (unsigned byte = 0; byte < 0x400; ++byte) {
         oam_signature = (oam_signature ^ *reinterpret_cast<volatile uint8_t *>(oam_base + byte)) * 16777619u;
@@ -509,7 +525,9 @@ void raster_objects(Engine eng, ObjPlane &out) {
         const bool affine = a0 & 0x100;
         if (!affine && (a0 & 0x200)) continue;             // disabled
         const unsigned mode=(a0>>10)&3;
-        if(mode==3) continue; // Bitmap OBJ format is not implemented.
+        const unsigned bitmap_alpha=mode==3 ? ((a2>>12)&15u) : 0;
+        const unsigned bitmap_mapping=(dispcnt>>5)&3u;
+        if(mode==3 && (!bitmap_alpha || bitmap_mapping==3))continue;
         const bool is_window=mode==2;
         if(is_window && !(dispcnt&0x8000)) continue;
         const unsigned priority=(a2>>10)&3;
@@ -522,8 +540,10 @@ void raster_objects(Engine eng, ObjPlane &out) {
         int x = a1 & 0x1FF, y = a0 & 0xFF;
         if (x >= 256) x -= 512;
         if (y >= 192 && y >= 256 - bh) y -= 256;
-        if (x < SCREEN_W && x + bw > 0 && y < SCREEN_H && y + bh > 0)
+        if (x < SCREEN_W && x + bw > 0 && y < SCREEN_H && y + bh > 0) {
             ++onscreen_objects;
+            if(mode==3)++bitmap_objects;
+        }
         const bool c256 = a0 & 0x2000;
         const bool hflip = !affine && (a1 & 0x1000);
         const bool vflip = !affine && (a1 & 0x2000);
@@ -557,6 +577,28 @@ void raster_objects(Engine eng, ObjPlane &out) {
                     tx = hflip ? w - 1 - sx : sx;
                     ty = vflip ? h - 1 - sy : sy;
                 }
+                if(mode==3) {
+                    uint32_t address, stride;
+                    if(bitmap_mapping==2) {
+                        address=tile << (7+((dispcnt>>22)&1u));
+                        stride=unsigned(w)*2;
+                    } else {
+                        const uint32_t low_mask=bitmap_mapping==1 ? 31u : 15u;
+                        address=((tile&low_mask)<<4)+((tile&~low_mask)<<7);
+                        stride=bitmap_mapping==1 ? 512u : 256u;
+                    }
+                    const uint32_t mask=eng==ENGINE_A ? 0x3ffffu : 0x1ffffu;
+                    const uint16_t pixel=rd16(obj_vram+((address+unsigned(ty)*stride+unsigned(tx)*2)&mask));
+                    if(!(pixel&0x8000u))continue;
+                    if(!out.color[py][px] || priority<=out.priority[py][px]) {
+                        out.color[py][px]=bgr555(pixel);
+                        out.priority[py][px]=static_cast<uint8_t>(priority);
+                        out.bitmap_alpha[py][px]=static_cast<uint8_t>(bitmap_alpha+1);
+                        ++drawn_pixels;
+                        ++bitmap_pixels;
+                    }
+                    continue;
+                }
                 const int tcol = tx >> 3, trow = ty >> 3;
                 const int fx = tx & 7, fy = ty & 7;
                 // 1D mapping: tiles of one sprite are consecutive.
@@ -577,6 +619,7 @@ void raster_objects(Engine eng, ObjPlane &out) {
                             ? 0x068a0000u + pal * 512u : obj_pltt;
                         out.color[py][px]=bgr555(rd16(palette_base+index*2u));
                         out.priority[py][px]=static_cast<uint8_t>(priority);
+                        out.bitmap_alpha[py][px]=mode==1 ? 1 : 0;
                         ++drawn_pixels;
                     }
                 } else {
@@ -591,6 +634,7 @@ void raster_objects(Engine eng, ObjPlane &out) {
                     else if(!out.color[py][px] || priority<=out.priority[py][px]) {
                         out.color[py][px]=bgr555(rd16(obj_pltt+(pal*16u+index)*2u));
                         out.priority[py][px]=static_cast<uint8_t>(priority);
+                        out.bitmap_alpha[py][px]=mode==1 ? 1 : 0;
                         ++drawn_pixels;
                     }
                 }
@@ -599,6 +643,18 @@ void raster_objects(Engine eng, ObjPlane &out) {
     }
 
 #if defined(_WIN32)
+    // Optional diagnostics for locating scenes that actually use bitmap OBJ.
+    if(const char *trace=std::getenv("CODEX_BITMAP_OBJ_TRACE");
+       trace && trace[0] && trace[0]!='0') {
+        static uint64_t scans[2]{};
+        static bool seen_bitmap[2]{};
+        const auto scan=++scans[eng];
+        if((bitmap_objects && !seen_bitmap[eng]) || scan%300==0) {
+            std::fprintf(stderr,"[bitmap OBJ] engine=%u scan=%llu objects=%u pixels=%u\n",
+                unsigned(eng),static_cast<unsigned long long>(scan),bitmap_objects,bitmap_pixels);
+        }
+        seen_bitmap[eng]|=bitmap_objects!=0;
+    }
     if (eng == ENGINE_B) {
         static uint64_t scans = 0;
         ++scans;
@@ -682,8 +738,30 @@ void ppu_scanout_obj(Engine eng,Framebuffer &fb,uint8_t *visible_bg3,
                    sample_bg(em,bgs[bg],x,y,ignored)) { covered=true;break; }
             }
             if(!covered) {
-                fb.px[y][x]=objects.color[y][x];
-                if(visible_objects)visible_objects->px[y][x]=objects.color[y][x];
+                uint32_t color=objects.color[y][x];
+                const unsigned alpha=objects.bitmap_alpha[y][x];
+                if(alpha && alpha<16) {
+                    // Only the nearest visible background can be the second
+                    // target. An unselected layer must block layers behind it.
+                    int nearest=-1, priority=4;
+                    for(int bg=0;bg<4;++bg) {
+                        uint32_t ignored;
+                        if((layers&(1u<<bg)) && bgs[bg].enabled &&
+                           bgs[bg].priority<priority && sample_bg(em,bgs[bg],x,y,ignored)) {
+                            nearest=bg;priority=bgs[bg].priority;
+                        }
+                    }
+                    const uint16_t blend_control=rd16(em.reg_base+0x50);
+                    const unsigned target=nearest<0 ? 13u : 8u+unsigned(nearest);
+                    if(blend_control&(1u<<target)) {
+                        const uint16_t coefficients=rd16(em.reg_base+0x52);
+                        const unsigned eva=alpha==1 ? std::min(16u,unsigned(coefficients&31u)) : alpha;
+                        const unsigned evb=alpha==1 ? std::min(16u,unsigned((coefficients>>8)&31u)) : 16-alpha;
+                        color=blend_obj(color,fb.px[y][x],eva,evb);
+                    }
+                }
+                fb.px[y][x]=color;
+                if(visible_objects)visible_objects->px[y][x]=color;
                 if(visible_bg3)visible_bg3[y*SCREEN_W+x]=0;
             }
         }

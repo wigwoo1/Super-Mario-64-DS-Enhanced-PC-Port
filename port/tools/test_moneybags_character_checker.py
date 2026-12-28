@@ -20,6 +20,8 @@ class CharacterReplayTests(unittest.TestCase):
         (root / "exit-code.txt").write_text("0")
         (root / "run.log").write_text(
             "reset after course re-entry\n[native mission selection] confirmed mission=6 level=19\n"
+            "exit-request tick=11 level=19\ncastle-return tick=12 level=2\n"
+            "original-course-reentry tick=14 level=19\n"
             "[native audio] shutdown errors=0\n[native audio] submission output_muted=1 nonzero_samples=0")
 
         def write(name, fields, rows):
@@ -33,8 +35,19 @@ class CharacterReplayTests(unittest.TestCase):
               [dict(event=event, uid=str(uid), tick=str(tick), **spawn)
                for event, uid, tick in (("spawn", 1, 5), ("coins", 1, 10),
                                        ("spawn", 2, 15), ("coins", 2, 20))])
-        write("state.csv", ["tick", "level", "player_character"],
-              [dict(tick=str(t), level="19", player_character=character) for t in (10, 20)])
+        write("state.csv", ["tick", "level", "player_character", "player_state", "player_no_control", "player_disabled"],
+              [dict(tick=str(t), level="19", player_character=character, player_state="St_Wait_Main",
+                    player_no_control="0", player_disabled="0") for t in (10, 20)])
+        seed = root / "seed"
+        seed.mkdir(exist_ok=True)
+        (root / "saves").mkdir(exist_ok=True)
+        for name in ("slot1.sav", "slot1.sav.bak", "minigames.sav", "minigames.sav.bak"):
+            (seed / name).write_bytes(b"fixture save")
+            (root / "saves" / name).write_bytes(b"fixture save")
+        config_path = root / "test-config.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        config["save_seed"] = str(seed)
+        config_path.write_text(json.dumps(config), encoding="utf-8")
         write("rewards.csv", ["tick", "kind", "param", "id", "alive", "coin_timer", "course_coins", "x", "y", "z"],
             [dict(tick=str(t + stage), kind="288", param="2", id=str(t * 10 + i),
                     x="1", y="2", z="3",

@@ -3,6 +3,7 @@
 #include "ntr/video.h"
 #include "ntr/input.h"
 #include "ntr/gpu.h"
+#include "ntr/gx.h"
 #include "ntr/rt.h"
 #include "ntr/audio.h"
 #include <cstdio>
@@ -17,6 +18,7 @@
 #include "hal/touch_menu_navigation.h"
 #include "hal/pc_pause_settings_state.h"
 #include "dScMgLuigi_c.h"
+#include "dScMgFlower_c.h"
 #include "Player.h"
 extern "C" dScMgBase_c::graphCallback_c data_ov004_020beb74;
 extern "C" int pc_pause_settings_page();
@@ -31,6 +33,7 @@ extern "C" {
 PcStageGraphState data_0209f3c4 = {};
 extern void *data_0209d4a8;
 extern unsigned char data_0209f2c4;
+extern unsigned char data_0208ee00;
 #if defined(SM64DS_GAME_TARGET)
 extern void *data_0209f394[];
 extern unsigned char data_0209f294,data_0209f20c;
@@ -183,6 +186,25 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 390 && std::getenv("SM64DS_PC_FLOWER_RENDER_TRACE") &&
+            ntr::rt_frame()%120==0) {
+            const auto *flower=static_cast<const dScMgFlower_c *>(scene);
+            std::fprintf(stderr,"[native Flower state] tick=%llu state=%d petals=%d held=%d cursor=%d,%d scroll=%u score=%d engine3d=%u swap_serial=%llu\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),flower->mState,flower->mPetalsLeft,
+                flower->mHeldPetal,flower->mCursorX>>12,flower->mCursorY>>12,
+                unsigned(flower->mBgScrollPhase),flower->mScore,unsigned(data_0208ee00),
+                static_cast<unsigned long long>(ntr::gx_display_camera().serial));
+        }
+        if (std::getenv("SM64DS_PC_FLOWER_RENDER_TRACE")) {
+            static const void *previous=nullptr;
+            if (scene != previous) {
+                std::fprintf(stderr,"[native minigame scene] tick=%llu ptr=%p id=%d state=%d menu=%d\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),static_cast<void *>(scene),
+                    scene ? int(scene->actorID) : -1,scene ? scene->mStateController.mState : -1,
+                    scene ? scene->mMenuOpen : -1);
+                previous=scene;
+            }
+        }
         ntr_input_set_menu_navigation(scene && (scene->mMenuOpen || scene->mStateController.mState==18) ? 1 : 0);
         if (scene && scene->actorID == 366 &&
             (std::getenv("SM64DS_PC_TRACE") || std::getenv("SM64DS_PC_WANTED_TRACE")) && ntr::rt_frame()%120==0) {

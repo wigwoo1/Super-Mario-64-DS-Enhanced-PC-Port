@@ -40,9 +40,14 @@ def check_natural(case):
     attack=re.search(r"\[natural Spiny punch\] tick=(\d+) uid=(\d+)",log)
     assert landing and attack and landing.start()<attack.start(), "no carpet landing and approach"
     assert "[lakitu near QA]" not in log and "[spiny attack QA]" not in log, "staged encounter"
+    uid=attack[2]
+    throws=list(re.finditer(r"\[native Lakitu throw\] uid=\d+",log[:attack.start()]))
+    assert throws, "no native Lakitu throw before the approach"
+    spin=re.search(r"\[native Spiny state\] uid="+uid+r" state=0\b",
+                   log[throws[-1].end():attack.start()])
+    assert spin, "target Spiny did not enter its thrown state after the native throw"
     tail=log[attack.start():]
     assert re.search(r"\[native player transition\] tick=\d+ old=St_Walk_Main new=St_PunchKick_Main",tail), "player never punched"
-    uid=attack[2]
     states=[int(m[1]) for m in re.finditer(r"\[native Spiny state\] uid="+uid+r" state=(\d+)",tail)]
     assert 2 in states and 1 in states[states.index(2)+1:], "Spiny did not chase and recover"
     print(f"PASS: input-only carpet approach, native player punch and Spiny {uid} chase/recovery.")

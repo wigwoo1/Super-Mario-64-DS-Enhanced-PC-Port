@@ -12,6 +12,8 @@ import struct
 import sys
 import zlib
 from pathlib import Path
+from check_replay_motion import find_loops, route_progress_ticks
+from check_moneybags_both_visits import reward_counter_advanced
 
 CHARACTER_YOSHI = "3"  # Original character ID in d_a_pg_mthr.cpp.
 
@@ -23,6 +25,20 @@ def read_csv(path: Path):
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise ValueError(message)
+
+
+def verify_castle_corner_progress(log: str) -> None:
+    """Reject a replay that circles between the two castle corner markers."""
+    markers = re.findall(
+        r"\[native course route\] reached waypoint=\d+ level=5 "
+        r"target=(-850|-975),1175,-2600 tick=(\d+)", log)
+    require(len(markers) == 4, "both castle visits must record the corner markers")
+    for start, end in zip(markers[::2], markers[1::2]):
+        require(start[0] == "-850" and end[0] == "-975",
+                "castle corner markers were recorded out of order")
+        elapsed = int(end[1]) - int(start[1])
+        require(0 <= elapsed <= 300,
+                f"castle corner took {elapsed} ticks; the test may be circling")
 
 
 def valid_capture(path: Path) -> bool:
@@ -86,6 +102,7 @@ def verify(case: Path) -> None:
             "replay executable does not match the recorded build hash")
 
     log = (case / "run.log").read_text(encoding="utf-8", errors="replace")
+    verify_castle_corner_progress(log)
     reset = re.search(r"reset after course re-entry tick=(\d+)", log)
     require(reset is not None, "Moneybags pilot did not reset after course re-entry")
     require("press-egg-attack" in log and "release-egg-attack" in log,
@@ -121,6 +138,8 @@ def verify(case: Path) -> None:
                 f"Moneybags did not reset its initial {field}")
 
     player_rows = read_csv(case / "state.csv")
+    loop = next(find_loops(player_rows, route_progress_ticks(log)), None)
+    require(loop is None, f"Yoshi may be running in a circle: {loop}")
     levels = [(level, list(rows)) for level, rows in
               itertools.groupby(player_rows, key=lambda row: row["level"])]
     # The replay may use a prepared save, but it must walk through the
@@ -213,16 +232,18 @@ def verify(case: Path) -> None:
     for row in actors:
         if row["id"] in spawned_ids and int(row["tick"]) >= payout_tick:
             coins_by_id[row["id"]].append(row)
-    final_counts = set()
+    collected = []
     for uid, rows in coins_by_id.items():
         rows.sort(key=lambda row: int(row["tick"]))
         last = rows[-1]
         require(last["alive"] == "2", f"reward coin {uid} was not collected")
         require(last["coin_grounded"] == "1", f"reward coin {uid} was not collected from the course floor")
         require(last["coin_timer"] == "0", f"reward coin {uid} timed out instead of being collected")
-        final_counts.add(int(last["course_coins"]))
-    require(final_counts == {1, 2, 3, 4, 5},
-            f"coin counter did not advance once per reward coin: {sorted(final_counts)}")
+        collected.append((rows[0], last))
+    # The trace samples every few ticks. Multiple pickups can occur between
+    # samples, so require five distinct collected actors and a total of five.
+    require(reward_counter_advanced(collected, 0),
+            "coin counter did not advance for all five reward coins")
 
     last_pickup_tick = max(int(rows[-1]["tick"]) for rows in coins_by_id.values())
     post_pickup_counts = [int(row["course_coins"]) for row in actors

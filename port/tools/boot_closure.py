@@ -150,7 +150,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "func_ov002_020e1c20", "_ZN9dCamera_cD1Ev",
                  "_ZN10dScStage_c14GraphCallback2Ev", "__sinit_ov002_0210804c",
                  "dScDSMT_c_classInit","func_ov007_020c3e4c","func_ov007_020c3e64",
-                 "dScMiniGm_c_classInit", "dScMgLuigi_c_classInit",
+                 "dScMiniGm_c_classInit", "dScMgLuigi_c_classInit", "dScMgFlower_c_classInit",
                  "dScStarSel_c_classInit", "_ZN12dScStarSel_c13InitResourcesEv",
                  "_ZN12dScStarSel_c16CleanupResourcesEv", "_ZN12dScStarSel_c8BehaviorEv",
                  "_ZN12dScStarSel_c6RenderEv", "dScGameOver_c_classInit")
@@ -688,6 +688,10 @@ def main() -> int:
                 if path.name == 'dBgActor_c.cpp':
                     import item_block_host
                     transformed=item_block_host.trace_ceiling(transformed)
+                    rewrites+=1
+                if path.name == 'd_s_mg_flower.cpp':
+                    import flower_minigame_host
+                    transformed=flower_minigame_host.transform(transformed)
                     rewrites+=1
                 if path.name == 'daObjPowerUpItem_c.cpp':
                     import power_flower_host

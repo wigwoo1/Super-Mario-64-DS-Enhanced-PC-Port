@@ -54,7 +54,8 @@ class MoneybagsEvidenceTests(unittest.TestCase):
                      "19" if tick < 15 or tick >= 35 else "2" if tick < 25 else "5")
             self.states.append(dict(tick=str(tick), level=level, player_character="3",
                                     script_active="0", player_disabled="0", player_no_control="0",
-                                    player_airborne="0", pause_active="0", player_state="St_Wait_Main"))
+                                    player_airborne="0", pause_active="0", player_state="St_Wait_Main",
+                                    player_x="0", player_z="0"))
         self.actors = [dict(tick="45", kind="9", param="336", payload="21", payout_bits="1",
                             id="50", x="100", y="200", z="300", course_coins="0",
                             alive="1", coin_grounded="0", coin_timer="0")]
@@ -67,6 +68,10 @@ class MoneybagsEvidenceTests(unittest.TestCase):
                                     alive="2", coin_grounded="1"))
         self.actors.append(dict(self.actors[0], tick="70", id="99", course_coins="5", payout_bits="0"))
         self.log = ("[native mission context] menu_level=19 save_course=9 collected_stars=5 visible_plates=6\n"
+                    "[native course route] reached waypoint=19 level=5 target=-850,1175,-2600 tick=10\n"
+                    "[native course route] reached waypoint=20 level=5 target=-975,1175,-2600 tick=16\n"
+                    "[native course route] reached waypoint=17 level=5 target=-850,1175,-2600 tick=25\n"
+                    "[native course route] reached waypoint=18 level=5 target=-975,1175,-2600 tick=69\n"
                     "[native mission selection] confirmed mission=6 level=19\n"
                     "reset after course re-entry tick=35\npress-egg-attack\nrelease-egg-attack\n"
                     "[native audio] shutdown rendered=100 errors=0\n"
@@ -96,6 +101,16 @@ class MoneybagsEvidenceTests(unittest.TestCase):
 
     def test_valid(self):
         self.verify()
+
+    def test_circling_corner_rejected(self):
+        self.log = self.log.replace("tick=16\n", "tick=3890\n")
+        with self.assertRaisesRegex(ValueError, "may be circling"):
+            self.verify()
+
+    def test_missing_corner_marker_rejected(self):
+        self.log = self.log.replace("target=-975,1175,-2600 tick=16", "target=0 tick=16")
+        with self.assertRaisesRegex(ValueError, "corner markers"):
+            self.verify()
 
     def test_disabled_explicit_payout(self):
         self.config["moneybags_payout"] = False

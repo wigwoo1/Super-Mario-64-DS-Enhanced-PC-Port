@@ -138,7 +138,25 @@ def replace_bare_returns(text, class_name, method_name):
 def transform(text):
     """Return (new_text, n_rewrites)."""
     import minigame_host
+    import flower_minigame_host
+    if 'void func_02019028(void)' in text and 'data_0208ee00 = 0;' in text:
+        text = text.replace('void func_02019028(void){', '''void func_02019028(void){
+    if (data_0208ee00 && getenv("SM64DS_PC_FLOWER_RENDER_TRACE")) {
+        static unsigned count=0;
+        if (++count<=64) fprintf(stderr,"[native 3D disable] caller_rva=%p count=%u\\n",(void *)((uintptr_t)_ReturnAddress()-(uintptr_t)GetModuleHandleW(nullptr)),count);
+    }
+''')
+        text = 'extern "C++" {\n#include <cstdio>\n#include <cstdlib>\n#include <cstdint>\n#include <windows.h>\n#include <intrin.h>\n}\n' + text
+    # ARM recovered initializers spell the callback object as an array.
+    # On the host the active graph must hold its address, not its vptr.
+    text = text.replace('data_0209d4a8 = (void **)data_ov004_020beb74;',
+                        'data_0209d4a8 = (void **)&data_ov004_020beb74;')
+    text = text.replace('data_0209d4a8 = (void *)data_ov004_020beb74;',
+                        'data_0209d4a8 = (void *)&data_ov004_020beb74;')
+    if 's32 dScMgFlower_c::Render()' in text:
+        text = flower_minigame_host.trace_render(text)
     original = text
+    text = flower_minigame_host.relocate_callbacks(text)
     import dialogue_host
     text = dialogue_host.transform(text)
     import goomba_host

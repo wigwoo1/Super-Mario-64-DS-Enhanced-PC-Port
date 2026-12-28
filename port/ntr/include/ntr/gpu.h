@@ -33,6 +33,8 @@ struct GpuFrameStats {
     uint64_t hash_texels=0,upload_bytes=0,uploads=0,identity_uses=0,cache_hits=0,cpu_us=0;
     uint64_t cache_bytes=0,cache_budget=0,evictions=0,replacement_attempts=0,replacement_uploads=0,staging_peak_bytes=0;
     bool motion_blur_applied=false;
+    bool fog_reference=false;
+    uint64_t fog_reference_us=0;
     float camera_prediction=0;
     unsigned camera_predicted_triangles=0;
 };

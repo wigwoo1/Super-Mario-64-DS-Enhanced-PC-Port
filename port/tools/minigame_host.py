@@ -102,9 +102,31 @@ def write_sources(root, directory):
 
 
 def transform(text):
+    if 'int dScMgBase_c::OnAimedAtWithEgg()' in text:
+        anchor = 'int dScMgBase_c::OnAimedAtWithEgg()\n{'
+        if anchor not in text:
+            raise ValueError('Minigame aim callback definition changed')
+        text = text.replace(anchor, anchor + '''
+    if (getenv("SM64DS_PC_FLOWER_RENDER_TRACE")) {
+        static unsigned count = 0;
+        if (++count <= 16) fprintf(stderr, "[native minigame aim] caller_rva=%p count=%u\\n",
+            (void *)((uintptr_t)_ReturnAddress() - (uintptr_t)GetModuleHandleW(nullptr)), count);
+    }
+''')
+        text = '#include <cstdio>\n#include <cstdlib>\n#include <cstdint>\n#include <windows.h>\n#include <intrin.h>\n' + text
     marker = '// Native minigame ABI adapted.\n'
     if marker in text: return text
     original = text
+    # The recovered high-score helper calls the ARM routine without its
+    # scene argument. On ARM a register happened to carry it, while on x86
+    # the missing stack argument is null/garbage. Pass the active scene.
+    bad_score_call = 'func_02013580(func_ov004_020adc3c(),0)'
+    if bad_score_call in text:
+        assert text.count(bad_score_call) == 1
+        text = text.replace('extern int func_ov004_020adc3c(void);',
+                            'extern int func_ov004_020adc3c(void *);')
+        text = text.replace(bad_score_call,
+                            'func_02013580(func_ov004_020adc3c((void*)data_ov004_020beb68),0)')
     # Adapt only the actual C dispatcher definitions, not unrelated callers.
     dispatchers = {
         'void func_02019404(void)': ('  ((void(*)(void*))vt[1])(o);',

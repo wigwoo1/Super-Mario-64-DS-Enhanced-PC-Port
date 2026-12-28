@@ -388,6 +388,29 @@ void capture_framebuffer_if_requested() {
         char additional[1024];
         if (const char *sub = std::getenv("SM64DS_PC_SUB_CAPTURE"))
             if (const char *name=capture_name(sub,shot_tick,additional,slot)) ppu_write_bmp(name, g_bottom);
+        // Diagnostic layers before the GPU composites the 3D scene.
+        if (const char *base = std::getenv("SM64DS_PC_BASE_CAPTURE"))
+            if (const char *name=capture_name(base,shot_tick,additional,slot)) ppu_write_bmp(name, g_top);
+        if (const char *foreground = std::getenv("SM64DS_PC_FOREGROUND_CAPTURE"))
+            if (const char *name=capture_name(foreground,shot_tick,additional,slot)) ppu_write_bmp(name, g_foreground);
+        // Inspect the displayed 3D geometry independently of the 2D layers.
+        // This is opt-in and runs only when a scheduled screenshot is taken.
+        if (const char *geometry = std::getenv("SM64DS_PC_GEOMETRY_CAPTURE")) {
+            if (const char *name=capture_name(geometry,shot_tick,additional,slot)) {
+                Framebuffer layer{};
+                for(auto &row:layer.px) for(auto &pixel:row) pixel=0xff000000u;
+                gx_render(layer);
+                ppu_write_bmp(name,layer);
+            }
+        }
+        if (const char *geometry = std::getenv("SM64DS_PC_PENDING_GEOMETRY_CAPTURE")) {
+            if (const char *name=capture_name(geometry,shot_tick,additional,slot)) {
+                Framebuffer layer{};
+                for(auto &row:layer.px) for(auto &pixel:row) pixel=0xff000000u;
+                gx_render_pending(layer);
+                ppu_write_bmp(name,layer);
+            }
+        }
         if (const char *map = std::getenv("SM64DS_PC_MAP_CAPTURE"))
             if (const char *name=capture_name(map,shot_tick,additional,slot))
                 ppu_write_bmp(name, g_settings.minimap && !g_pause_screen && g_minimap_gameplay &&
@@ -1495,12 +1518,12 @@ bool video_present_frame() {
             static FILE *profile=nullptr;
             if(!profile) {
                 profile=std::fopen(profile_path,"wb");
-                if(profile)std::fputs("tick,render_cpu_us,render_present_us,hashed_texels,upload_bytes,uploads,identity_uses,cache_hits,metadata_calls,metadata_texels,cache_bytes,cache_budget,evictions,replacement_attempts,replacement_uploads,staging_peak_bytes,gx_cache_bytes,motion_blur_applied,presentation_phase,camera_prediction,camera_predicted_triangles,video_pre_submit_us,scanout_prepare_us,scanout_reused,video_start_monotonic_us\n",profile);
+                if(profile)std::fputs("tick,render_cpu_us,render_present_us,hashed_texels,upload_bytes,uploads,identity_uses,cache_hits,metadata_calls,metadata_texels,cache_bytes,cache_budget,evictions,replacement_attempts,replacement_uploads,staging_peak_bytes,gx_cache_bytes,motion_blur_applied,presentation_phase,camera_prediction,camera_predicted_triangles,video_pre_submit_us,scanout_prepare_us,scanout_reused,video_start_monotonic_us,fog_reference,fog_reference_us\n",profile);
             }
             if(profile) {
                 const auto stats=gpu_frame_stats();const auto work=texture_pixel_work_reset();
                 const auto total=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-submit_start).count();
-                std::fprintf(profile,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%.4f,%.4f,%u,%llu,%llu,%u,%lld\n",
+                std::fprintf(profile,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%.4f,%.4f,%u,%llu,%llu,%u,%lld,%u,%llu\n",
                     static_cast<unsigned long long>(rt_frame()),stats.cpu_us,static_cast<unsigned long long>(total),
                     stats.hash_texels,stats.upload_bytes,stats.uploads,stats.identity_uses,stats.cache_hits,work.calls,work.texels,stats.cache_bytes,stats.cache_budget,stats.evictions,
                     stats.replacement_attempts,stats.replacement_uploads,stats.staging_peak_bytes,gx_texture_cache_bytes(),
@@ -1509,7 +1532,8 @@ bool video_present_frame() {
                     static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::microseconds>(submit_start-video_start).count()),
                     static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::microseconds>(submit_start-prepare_start).count()),
                     unsigned(reuse),
-                    static_cast<long long>(std::chrono::duration_cast<std::chrono::microseconds>(video_start.time_since_epoch()).count()));
+                    static_cast<long long>(std::chrono::duration_cast<std::chrono::microseconds>(video_start.time_since_epoch()).count()),
+                    unsigned(stats.fog_reference),static_cast<unsigned long long>(stats.fog_reference_us));
                 if(rt_frame()%120==0)std::fflush(profile);
             }
         }

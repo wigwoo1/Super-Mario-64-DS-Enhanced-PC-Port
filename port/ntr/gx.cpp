@@ -1006,7 +1006,7 @@ void gx_read_toon_table(uint32_t colors[32],bool &highlight) {
     for(unsigned i=0;i<32;++i)colors[i]=bgr555_to_argb(static_cast<uint16_t>(io_read(0x04000380+i*2,2)));
 }
 
-void gx_render(Framebuffer &fb) {
+static void gx_render_layer(Framebuffer &fb, bool pending) {
     static float depth[SCREEN_H][SCREEN_W], fog_depth[SCREEN_H][SCREEN_W];
     static uint8_t fog_flags[SCREEN_H][SCREEN_W];
     const uint32_t fog_control=static_cast<uint32_t>(io_read(0x04000060,2));
@@ -1037,7 +1037,7 @@ void gx_render(Framebuffer &fb) {
 
     // Standalone model probes may rasterize before issuing their first swap.
     // Once the real game swaps, display only its last completed frame.
-    const auto &triangles = g.has_presented_frame ? g.presented_tris : g.tris;
+    const auto &triangles = !pending && g.has_presented_frame ? g.presented_tris : g.tris;
     std::map<std::tuple<const uint32_t *,int,int>,bool> alpha_cache;
     bool rendered_shadow=false;
     bool toon_loaded=false,highlight=false;uint32_t toon[32]={};
@@ -1192,5 +1192,8 @@ void gx_render(Framebuffer &fb) {
         }
     }
 }
+
+void gx_render(Framebuffer &fb) { gx_render_layer(fb,false); }
+void gx_render_pending(Framebuffer &fb) { gx_render_layer(fb,true); }
 
 }  // namespace ntr

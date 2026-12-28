@@ -107,7 +107,7 @@ int main() {
         return 5;
     }
 
-    const unsigned invisible_modes[]={2,3};
+    const unsigned invisible_modes[]={2};
     for(unsigned mode:invisible_modes) {
         std::memset(&frame,0x11,sizeof(frame));
         set_obj(static_cast<uint16_t>(8 | (mode<<10)),
@@ -115,6 +115,89 @@ int main() {
         ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
         if(frame.px[8][8]!=0x11111111u) return 6;
     }
+
+    // Bitmap OBJ pixels use direct RGB555 with bit 15 as the opacity flag.
+    // Exercise both 2D widths and both 1D boundaries with a nonzero tile index.
+    auto *bitmap=reinterpret_cast<volatile uint16_t *>(kSubObj);
+    const unsigned tile=0x12;
+    const unsigned bases[]={((tile&15)<<4)+((tile&~15)<<7),
+                            ((tile&31)<<4)+((tile&~31)<<7),
+                            tile<<7,tile<<8};
+    const unsigned strides[]={256,512,32,32};
+    const unsigned mappings[]={0,1u<<5,1u<<6,(1u<<6)|(1u<<22)};
+    for(unsigned i=0;i<4;++i) {
+        const unsigned base=bases[i]/2, stride=strides[i]/2;
+        bitmap[base]=0x801f;
+        bitmap[base+8*stride+8]=0x83e0;
+        bitmap[base+1]=0x001f; // color without bit 15 is transparent
+        NTR_MMIO(uint32_t,0x04001000)=0x1000|mappings[i];
+        NTR_MMIO(uint16_t,0x04001050)=0;
+        set_obj(8|(3u<<10),8|(1u<<14),tile|(15u<<12));
+        std::memset(&frame,0x11,sizeof(frame));
+        ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+        if(frame.px[8][8]!=0xffff0000u || frame.px[16][16]!=0xff00ff00u ||
+           frame.px[8][9]!=0x11111111u) return 20;
+        // A bitmap OBJ blends only when the next layer is a second target.
+        NTR_MMIO(uint16_t,0x04001050)=1u<<13;
+        set_obj(8|(3u<<10),8|(1u<<14),tile|(7u<<12));
+        for(auto &row:frame.px)for(auto &pixel:row)pixel=0xff0000ffu;
+        ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+        if(frame.px[8][8]!=0xff7b007bu) return 21;
+        set_obj(8|(3u<<10),8|(1u<<14),tile);
+        ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+        if(frame.px[8][8]!=0xff7b007bu) return 22; // zero alpha draws nothing
+    }
+    // The nearest background must be selected as the second target. Selecting
+    // only the backdrop must not blend through an opaque background.
+    auto *bgtiles=reinterpret_cast<volatile uint8_t *>(0x06204000u);
+    auto *bgmap=reinterpret_cast<volatile uint16_t *>(0x06200000u);
+    for(unsigned i=0;i<32;++i)bgtiles[32+i]=0x11;
+    for(unsigned i=0;i<32*32;++i)bgmap[i]=1;
+    NTR_MMIO(uint16_t,0x05000402)=0x03e0; // green BG palette entry 1
+    NTR_MMIO(uint16_t,0x04001008)=4; // BG0, character base 1
+    NTR_MMIO(uint32_t,0x04001000)=0x11100;
+    bitmap[bases[0]/2]=0x801f;
+    set_obj(8|(3u<<10),8|(1u<<14),tile|(7u<<12));
+    NTR_MMIO(uint16_t,0x04001050)=1u<<8;
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xff7b7b00u) {
+        std::fprintf(stderr,"bitmap over BG0 got %08x\n",frame.px[8][8]);return 23;
+    }
+    NTR_MMIO(uint16_t,0x04001050)=1u<<13;
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xffff0000u) return 24;
+    // Semi-transparent tiled OBJ uses BLDALPHA, even when the general
+    // color-effect mode is off. It still requires a selected second target.
+    fill_4bpp_tile(4,1);
+    set_obj(8|(1u<<10),8,4);
+    NTR_MMIO(uint16_t,0x04001050)=1u<<8;
+    NTR_MMIO(uint16_t,0x04001052)=8|(8u<<8);
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xff7b7b00u) return 25;
+    NTR_MMIO(uint16_t,0x04001052)=31|(31u<<8); // coefficients clamp to 16
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xffffff00u) return 26;
+    NTR_MMIO(uint16_t,0x04001050)=1u<<13;
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xffff0000u) return 27;
+    fill_8bpp_tile(4,1);
+    set_obj(8|(1u<<10)|(1u<<13),8,4);
+    NTR_MMIO(uint16_t,0x04001050)=1u<<8;
+    NTR_MMIO(uint16_t,0x04001052)=8|(8u<<8);
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xff7b7b00u) return 28;
+    set_obj(8|(1u<<13),8,4); // normal OBJ remains opaque
+    ntr::ppu_scanout(ntr::ENGINE_B,frame,false);
+    ntr::ppu_scanout_obj(ntr::ENGINE_B,frame);
+    if(frame.px[8][8]!=0xffff0000u) return 29;
+    NTR_MMIO(uint16_t,0x04001052)=0;
+    NTR_MMIO(uint16_t,0x04001050)=0;
 #if defined(_WIN32)
     // A 128-square affine BG3, one transparent tile, and a live OBJ marker.
     // The source key stays stable while the hardware reference matrix rotates.
@@ -187,6 +270,6 @@ int main() {
     fs::remove_all(temp);
     if(result)return result;
 #endif
-    std::puts("PASS: OBJ tile mapping and non-color window/unsupported bitmap modes");
+    std::puts("PASS: OBJ tile and bitmap mapping, transparency and window modes");
     return 0;
 }

@@ -250,6 +250,35 @@ int main(int argc,char **argv) {
             CHECK(actual==expected);
         }
     }
+    // Global fog alone cannot affect an unfogged receiver. Keep this shadow
+    // on the GPU, while preserving the reference composition.
+    ntr::io_write(0x04000350,0,4);
+    setup();rectangle(-.9f,-.9f,.9f,.9f,-3,ground,0x7fff);
+    rectangle(-.6f,-.6f,.6f,.6f,-4,mask,0);
+    rectangle(-.6f,-.6f,.6f,.6f,-1.5f,shade,0);
+    static ntr::Framebuffer unfogged_shadow;unfogged_shadow=base;ntr::gx_render(unfogged_shadow);
+    CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(!ntr::gpu_frame_stats().fog_reference);
+    CHECK(pixels[96*width+179]==unfogged_shadow.px[96][179]);
+    // A fog-enabled receiver still requires the compositing path.
+    setup();rectangle(-.9f,-.9f,.9f,.9f,-3,ground|0x8000u,0x7fff);
+    rectangle(-.6f,-.6f,.6f,.6f,-4,mask,0);
+    rectangle(-.6f,-.6f,.6f,.6f,-1.5f,shade,0);
+    CHECK(ntr::gpu_render(base,nullptr,s,true));
+    CHECK(ntr::gpu_frame_stats().fog_reference);
+    // Optional diagnostic for the deferred fog work. The normal GPU path
+    // currently fogs opaque surfaces before translucent polygons are blended.
+    if(std::getenv("SM64DS_TEST_TRANSLUCENT_FOG_GPU")) {
+        for(unsigned update=0;update<2;++update)for(unsigned enabled=0;enabled<2;++enabled) {
+            setup();rectangle(-.9f,-.9f,.9f,.9f,-3,ground|0x8000u,0x7fff);
+            rectangle(-.6f,-.6f,.6f,.6f,-2,0x030f10c0u|(update<<11)|(enabled?0x8000u:0),0x001f);
+            static ntr::Framebuffer reference;reference=base;ntr::gx_render(reference);
+            CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+            const auto actual=pixels[96*width+128],expected=reference.px[96][128];
+            std::fprintf(stderr,"translucent depth=%u fog=%u GPU=%08x reference=%08x\n",update,enabled,actual,expected);
+            CHECK(actual==expected);
+        }
+    }
     ntr::io_write(0x04000060,0,2);
     setup();floor();rectangle(-.6f,-.6f,.6f,.6f,-4,mask,0);read();
     CHECK(sample(.4f)==0xffffffff); // Mask does not write black color.
@@ -303,6 +332,39 @@ int main(int argc,char **argv) {
     const auto half_once=sample(.4f);
     rectangle(-.6f,-.6f,.6f,.6f,-1.5f,0x031f10c0,0x7fff);read();
     CHECK(sample(.4f)==half_once); // Texel alpha also participates in ID rejection.
+    // Partial-alpha texels also require fog after blending, even when the
+    // polygon itself has opaque alpha.
+    ntr::io_write(0x04000060,0x0380,2);
+    ntr::io_write(0x04000358,0x7c00,4);
+    ntr::io_write(0x0400035c,0,2);
+    for(unsigned i=0;i<32;++i)ntr::io_write(0x04000360+i,64,1);
+    setup();rectangle(-.9f,-.9f,.9f,.9f,-3,ground|0x8000u,0x7fff);
+    ntr::gx_bind_texture(&half_red,1,1);
+    rectangle(-.6f,-.6f,.6f,.6f,-2,0x031f90c0,0x7fff);
+    static ntr::Framebuffer textured_fog;textured_fog=base;ntr::gx_render(textured_fog);
+    CHECK(ntr::gpu_render(base,nullptr,s,true));CHECK(ntr::gpu_readback(pixels,width,height));
+    CHECK(pixels[96*width+128]==textured_fog.px[96][128]);
+    CHECK(ntr::gpu_frame_stats().fog_reference);
+    // Pause/transition screens reuse the last gameplay image. A fog-composed
+    // frame must refresh that cache just like a hardware-rasterized frame.
+    CHECK(ntr::gpu_render(base,nullptr,s,true,nullptr,nullptr,nullptr,true,true));
+    std::vector<uint32_t> cached_gameplay;unsigned cached_width=0,cached_height=0;
+    CHECK(ntr::gpu_readback_gameplay(cached_gameplay,cached_width,cached_height));
+    CHECK(cached_width==256 && cached_height==192 &&
+          cached_gameplay[96*cached_width+128]==textured_fog.px[96][128]);
+    // An all-zero density table cannot change any RGB pixel. Keep this
+    // common disabled-effect case on the native rasterizer.
+    for(unsigned i=0;i<32;++i)ntr::io_write(0x04000360+i,0,1);
+    CHECK(ntr::gpu_render(base,nullptr,s,true));
+    CHECK(!ntr::gpu_frame_stats().fog_reference);
+    CHECK(ntr::gpu_readback(pixels,width,height));
+    static ntr::Framebuffer zero_fog;zero_fog=base;ntr::gx_render(zero_fog);
+    for(unsigned shift:{0u,8u,16u})
+        CHECK(std::abs(int((pixels[96*width+128]>>shift)&255)-
+                       int((zero_fog.px[96][128]>>shift)&255))<=2);
+    ntr::gx_bind_texture(nullptr,0,0);ntr::io_write(0x04000060,0,2);
+    CHECK(ntr::gpu_render(base,nullptr,s,false));
+    CHECK(!ntr::gpu_frame_stats().fog_reference && ntr::gpu_frame_stats().fog_reference_us==0);
     // The same volume rules must work at actual native 4K resolution.
     s.width=3840;s.height=2160;setup();floor();volume();player();read();
     CHECK(sample(0)==0xffff0000 && sample(.4f)==0xff808080);

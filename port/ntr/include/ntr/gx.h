@@ -161,6 +161,8 @@ unsigned gx_clip_polygon(const GxTriangle &triangle, GxVertex *out,
 // Rasterise them into fb with a depth buffer. Does not clear fb -- the 3D layer
 // composites over whatever the 2D engine already drew.
 void gx_render(Framebuffer &fb);
+// Diagnostic capture of geometry still awaiting a buffer swap.
+void gx_render_pending(Framebuffer &fb);
 
 }  // namespace ntr
 

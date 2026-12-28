@@ -193,6 +193,15 @@ int main(void)
         submit_via_game(m);
         ntr::gx_polygons(pending);
         CHECK(pending == game_n);  // 492 triangles, rather than growing each frame.
+        // Diagnostic rendering must inspect the pending buffer without
+        // publishing it or changing the displayed buffer.
+        static ntr::Framebuffer pending_frame, displayed_frame;
+        for (int y=0;y<ntr::SCREEN_H;++y) for (int x=0;x<ntr::SCREEN_W;++x)
+            pending_frame.px[y][x]=displayed_frame.px[y][x]=0xFF101820u;
+        ntr::gx_render_pending(pending_frame);
+        ntr::gx_render(displayed_frame);
+        CHECK(memcmp(pending_frame.px,frame.data(),frame.size()*sizeof(uint32_t))==0);
+        CHECK(memcmp(displayed_frame.px,frame.data(),frame.size()*sizeof(uint32_t))==0);
         fifo_port(0x04000540, 0);
         ntr::gx_polygons(pending);
         CHECK(pending == 0);

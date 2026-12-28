@@ -8,6 +8,7 @@ extern "C" void *data_0209f314;
 #include "ntr/audio.h"
 #include "ntr/input.h"
 #include "hal/course_replay_clock.h"
+#include "hal/replay_motion_guard.h"
 #include "hal/klepto_pillar_gate.h"
 #include "daTor_c.h"
 #include "daOnms_c.h"
@@ -22,6 +23,7 @@ extern "C" unsigned char data_ov066_0211ae04;
 #include "daTrs_c.h"
 #include "dBgPi.h"
 #include "dBgCh_Gnd.h"
+#include "dBgCh_Lin.h"
 #include "daObjFm_Battan_c.h"
 #include "daObjFloatBoard_c.h"
 #include "daObjBk_Botaosi_c.h"
@@ -286,6 +288,7 @@ extern "C" bool pc_ironball_consume_player_hurt() {
     return pending;
 }
 static bool replay_lava_bridge_reentered;
+static bool replay_snufit_first_payout=false;
 static uint64_t replay_lava_mesh_clock_shift;
 static uint64_t replay_blizzard_route_clock_shift;
 #include "hal/ironball_replay.h"
@@ -1457,14 +1460,15 @@ static bool replay_carpet_reboard() {
             phase=10; event("natural-approach-ended");
             ntr::input_test_controls(true,0,0,0); return true;
         }
+        const bool eat_lakitu = p->mCharacter==3 && std::getenv("CODEX_QA_LAKITU_EAT");
         dActor_c *target=nullptr;
         double best=1200;
-        for(auto *a=dActor_c::FindWithActorID(260,nullptr);a;a=dActor_c::FindWithActorID(260,a)) {
+        for(auto *a=dActor_c::FindWithActorID(eat_lakitu?265:260,nullptr);a;a=dActor_c::FindWithActorID(eat_lakitu?265:260,a)) {
             if(a->aliveState!=1)continue;
             const double d=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ)/4096.0;
-            if(d<best && std::abs(int64_t(a->mPosY)-p->mPosY)<350*4096LL){best=d;target=a;}
+            if(d<best && (eat_lakitu || std::abs(int64_t(a->mPosY)-p->mPosY)<350*4096LL)){best=d;target=a;}
         }
-        if(!target) {
+        if(!target && !eat_lakitu) {
             best=3500;
             for(auto *a=dActor_c::FindWithActorID(265,nullptr);a;a=dActor_c::FindWithActorID(265,a)) {
                 if(a->aliveState!=1)continue;
@@ -1477,10 +1481,11 @@ static bool replay_carpet_reboard() {
             const double input=a-GetAngleToCamera(0)*6.283185307179586/65536.0;
             // Start the punch before contact. At full walking speed the
             // player otherwise reaches the spikes during the punch wind-up.
-            const bool punch=target->actorID==260 && best<210 &&
+            const bool punch=((eat_lakitu && target->actorID==265 && best<350) ||
+                (!eat_lakitu && target->actorID==260 && best<210)) &&
                 !p->mIsNoControl && !p->mIsControlDisabled &&
                 (!last_punch || tick-last_punch>45);
-            if(punch){last_punch=tick;std::fprintf(stderr,"[natural Spiny punch] tick=%llu uid=%u distance=%.1f\n",
+            if(punch){last_punch=tick;std::fprintf(stderr,eat_lakitu?"[natural Lakitu tongue] tick=%llu uid=%u distance=%.1f\n":"[natural Spiny punch] tick=%llu uid=%u distance=%.1f\n",
                 static_cast<unsigned long long>(tick),unsigned(target->uniqueID),best);}
             const double mag=best<65?0:best<180?10000:22000;
             if(tick%30==0)event("natural-sample");
@@ -1542,6 +1547,28 @@ static bool replay_rainbow_castle_entry(bool reset=false) {
     if(phase==3){phase=0;began=launch=rimJump=0;} // Fresh original entrance after Exit Course.
     if(!began){began=tick;event("approach-ready");}
     auto aim=[&](double x,double z,int magnitude){const double a=std::atan2(x-p->mPosX/4096.0,z-p->mPosZ/4096.0)-GetAngleToCamera(0)*6.283185307179586/65536.0;sx=static_cast<int16_t>(std::sin(a)*magnitude);sy=static_cast<int16_t>(-std::cos(a)*magnitude);};
+    // The r314 trace reaches the wall at x=-2384. Request the jump
+    // from the last grounded sample before contact, then hold for flutter.
+    if(phase==0 && p->mCharacter==3 && std::getenv("CODEX_QA_LAKITU_YOSHI_RUNUP")) {
+        phase=20;event("yoshi-runup");
+    }
+    if(phase==20) {
+        // r315 jumped immediately while facing +Z. Yoshi retained that
+        // heading in flight. Turn on the ground before pressing jump.
+        const int heading=static_cast<int>(std::atan2(-2900-p->mPosX/4096.0,
+            1850-p->mPosZ/4096.0)*65536.0/6.283185307179586);
+        const int error=std::abs(static_cast<int16_t>(p->mAngleY-heading));
+        aim(-2900,1850,error>0x1000?9000:24000);
+        if(error<=0x1000 && !p->mIsAirborne && std::strcmp(state,"St_OnWall_Main")) {
+            phase=21;launch=tick;event("yoshi-jump");buttons=2;
+        }
+    } else if(phase==21) {
+        aim(-2900,1850,18000);buttons=2;
+        if(tick-launch>20 && !p->mIsAirborne) {
+            phase=p->mGroundY>2800*4096?2:4;buttons=0;sx=sy=0;
+            event(phase==2?"yoshi-ledge-landed":"yoshi-ledge-missed");
+        }
+    }
     // Wario cannot use Luigi's higher backflip. This opt-in pilot uses only
     // ordinary jump edges and steering; the retail combo rules decide the move.
     if(phase==0 && p->mCharacter==2 && std::getenv("SM64DS_PC_TEST_RAINBOW_WARIO_TRIPLE")){
@@ -6443,6 +6470,24 @@ static uint16_t replay_battlefield_hazard_jump(Player *player, unsigned waypoint
 }
 
 static bool replay_course_route(const char *route_override=nullptr) {
+    // Scripted encounter tests must stop driving a pilot that circles without
+    // advancing. This never runs for ordinary player input.
+    if (!route_override && (std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT") ||
+                            std::getenv("SM64DS_PC_TEST_REPLAY_MOTION_GUARD"))) {
+        static ReplayMotionGuard motion_guard;
+        static bool stalled=false;
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        const bool controlled=p && p->aliveState==1 && !p->mIsNoControl &&
+            !p->mIsControlDisabled && data_0209f2f8!=0;
+        if (!stalled && motion_guard.observe(ntr::rt_frame(),unsigned(data_0209f2f8),
+                replay_course_route_waypoint, p?p->mPosX/4096.0:0,
+                p?p->mPosZ/4096.0:0,controlled)) {
+            stalled=true;
+            std::fprintf(stderr,"[native replay motion] stalled tick=%llu level=%d waypoint=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),int(data_0209f2f8),replay_course_route_waypoint);
+        }
+        if(stalled) { ntr::input_test_controls(true,0,0,0); return true; }
+    }
     // QA only. Approach the authored rotating platform without moving it.
     if(std::getenv("CODEX_RAINBOW_ARM_ORIGINAL") &&
        std::getenv("SM64DS_PC_AUTOMATION_ONLY") && data_0209f2f8==28) {
@@ -6814,7 +6859,19 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const auto tick=ntr::rt_frame();
         const char *state=player?pc_player_state_name(player):"none";
         // Opt-in input-only Snufit stomp pilot. Never changes actor state.
-        if (level==13 && player && std::getenv("SM64DS_PC_TEST_SNUFIT_STOMP")) {
+        static bool snufit_route_released=false, snufit_release_reentry_seen=false;
+        const bool snufit_handoff=std::getenv("SM64DS_PC_TEST_SNUFIT_ROUTE_HANDOFF")!=nullptr;
+        if(snufit_handoff && replay_lava_bridge_reentered && !snufit_release_reentry_seen) {
+            snufit_route_released=false;
+            snufit_release_reentry_seen=true;
+        }
+        if(snufit_handoff && snufit_route_released && snufit_release_reentry_seen &&
+           replay_course_route_waypoint>=126) {
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
+        if (level==13 && player && std::getenv("SM64DS_PC_TEST_SNUFIT_STOMP") &&
+            !(snufit_handoff && snufit_route_released)) {
             static unsigned uid=0;
             static uint64_t held_until=0, retry_at=0;
             static bool ended=false, second_visit=false;
@@ -6858,6 +6915,12 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     if(std::getenv("SM64DS_PC_TEST_SNUFIT_COINS")) {
                         const int collected=int(data_0209f358[0])-coin_baseline;
                         if(collected>=2) {
+                            if(snufit_handoff) {
+                                if(!second_visit)replay_snufit_first_payout=true;
+                                snufit_route_released=true;
+                                std::fprintf(stderr,"[native Snufit pilot] route handoff tick=%llu\n",
+                                    static_cast<unsigned long long>(tick));
+                            }
                             static uint64_t last_report=0;
                             if(last_report!=inactive_at) {
                                 last_report=inactive_at;
@@ -7798,6 +7861,48 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const char *next=std::strchr(segment,',');segment=next?next+1:nullptr;
     }
     if(!segment) {
+        // QA only: approach the cupboard from its authored front. Its native
+        // cylinders and StartTalk still decide whether dialogue opens.
+        if (data_0209f2f8==50 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+            std::getenv("CODEX_RECROOM_CLOSET_TALK")) {
+            auto *p=static_cast<Player *>(data_0209f394[0]);
+            auto *closet=dActor_c::FindWithActorID(182,nullptr);
+            static bool cupboard_selected=false;
+            if (p && closet) {
+                if (cupboard_selected && std::getenv("CODEX_RECROOM_CLOSET_MENU")) {
+                    // Do not reopen the cupboard after leaving the selector.
+                    // Scheduled menu buttons still pass through the QA input.
+                    ntr::input_test_controls(true,0,0,0);
+                    return true;
+                }
+                const double yaw=double(closet->mAngleY)*6.283185307179586/65536.0;
+                const double tx=closet->mPosX/4096.0+80*std::sin(yaw);
+                const double tz=closet->mPosZ/4096.0+80*std::cos(yaw);
+                const double dx=tx-p->mPosX/4096.0,dz=tz-p->mPosZ/4096.0;
+                const double distance=std::hypot(dx,dz);
+                const auto tick=ntr::rt_frame();
+                if (p->mIsNoControl || p->mIsControlDisabled) {
+                    if (std::getenv("CODEX_RECROOM_CLOSET_MENU") && data_0209d660) {
+                        if (data_0209d684==2 && !cupboard_selected) {
+                            cupboard_selected=true;
+                            std::fprintf(stderr,"[recroom cupboard menu] save-and-play selected tick=%llu\n",
+                                static_cast<unsigned long long>(tick));
+                        }
+                        const uint16_t button=data_0209d6bc==5 && !data_0209d684
+                            ? (tick%20==0 ? (data_0209d68c==0 ? 0x80 : 1) : 0) : 0;
+                        ntr::input_test_controls(true,button,0,0);
+                    } else ntr::input_test_controls(true,0,0,0);
+                } else if (distance<25) {
+                    ntr::input_test_controls(true, (p->mHorzSpeed<0x8000 && tick%20==0)?1:0,0,0);
+                } else {
+                    const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                    const int magnitude=distance<80?12000:24000;
+                    ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*magnitude),
+                        static_cast<int16_t>(-std::cos(angle)*magnitude));
+                }
+                return true;
+            }
+        }
         if(!route_override && replay_onimasu_ground_hit(static_cast<Player *>(data_0209f394[0])))return true;
         if(replay_bay_switch_star(static_cast<Player *>(data_0209f394[0])))return true;
         replay_course_route_complete=true;
@@ -8255,6 +8360,87 @@ static bool replay_course_route(const char *route_override=nullptr) {
     }
     auto *player=static_cast<Player *>(data_0209f394[0]);
     if(!player || player->aliveState!=1)return false;
+    // QA only: resume beyond a door after a verified crossing and restored
+    // control. A marker in the doorway otherwise steers the pilot back.
+    if (!route_override && level==50 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        std::getenv("CODEX_RECROOM_DOOR_HANDOFF")) {
+        static bool pending=false;
+        static unsigned door_uid=0, saved_waypoint=0;
+        static double initial_side=0;
+        static bool trace_door_active=false;
+        const bool door_active=player->mIsNoControl && player->mNoCtrlKind==7;
+        if (door_active && !trace_door_active)
+            std::fprintf(stderr,"[recroom door trace] enter tick=%llu waypoint=%u pos=%.1f,%.1f target=%d,%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),waypoint,
+                player->mPosX/4096.0,player->mPosZ/4096.0,x,z);
+        trace_door_active=door_active;
+        auto side=[](const dActor_c *door,double px,double pz) {
+            const double a=double(door->mAngleY)*6.283185307179586/65536.0;
+            return (px-door->mPosX/4096.0)*std::sin(a)+(pz-door->mPosZ/4096.0)*std::cos(a);
+        };
+        if (player->mIsNoControl && player->mNoCtrlKind==7 && !pending) {
+            dActor_c *closest=nullptr;
+            double best=180;
+            for (auto *door=dActor_c::FindWithActorID(353,nullptr);door;
+                 door=dActor_c::FindWithActorID(353,door)) {
+                const double d=std::hypot((player->mPosX-door->mPosX)/4096.0,
+                                          (player->mPosZ-door->mPosZ)/4096.0);
+                if (d<best && std::abs(player->mPosY-door->mPosY)<100*4096) {
+                    closest=door;best=d;
+                }
+            }
+            if (closest) {
+                initial_side=side(closest,player->mPosX/4096.0,player->mPosZ/4096.0);
+                std::fprintf(stderr,"[recroom door trace] closest=%u side=%.1f waypoint=%u\n",
+                    closest->uniqueID,initial_side,waypoint);
+                if (std::abs(initial_side)>40) {
+                    pending=true;door_uid=closest->uniqueID;saved_waypoint=waypoint;
+                }
+            }
+        } else if (pending && !player->mIsNoControl && !player->mIsControlDisabled) {
+            pending=false;
+            auto *door=dActor_c::FindWithID(door_uid);
+            if (door && door->actorID==353 && waypoint==saved_waypoint) {
+                const double px=player->mPosX/4096.0,pz=player->mPosZ/4096.0;
+                const double exit_side=side(door,px,pz);
+                std::fprintf(stderr,"[recroom door trace] exit tick=%llu door=%u side=%.1f->%.1f waypoint=%u targetside=%.1f pos=%.1f,%.1f\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),door_uid,initial_side,exit_side,
+                    waypoint,side(door,x,z),px,pz);
+                // The trigger can activate before the pilot reaches a marker
+                // on the approach side. Accept that nearby marker too, or
+                // steering back to it immediately reopens the same door.
+                if (initial_side*exit_side<0 && std::abs(exit_side)>90 &&
+                    std::abs(side(door,x,z))<180 &&
+                    std::hypot(x-door->mPosX/4096.0,z-door->mPosZ/4096.0)<220) {
+                    const char *candidate=segment;
+                    unsigned skip=0;
+                    while ((candidate=std::strchr(candidate,',')) && skip<4) {
+                        ++candidate;++skip;
+                        int l=0,tx=0,ty=0,tz=0,tr=0,tj=0;bool hy=false;
+                        if (!replay_parse_route_target(candidate,l,tx,ty,tz,tr,tj,hy) || l!=level) break;
+                        const double ts=side(door,tx,tz);
+                        if (ts*exit_side<=0 || std::abs(ts)<150 ||
+                            std::hypot(tx-px,tz-pz)>350) continue;
+                        bool clear=true;
+                        for (int height : {40,90}) {
+                            Vector3 a{player->mPosX,player->mPosY+height*4096,player->mPosZ};
+                            Vector3 b{tx*4096,player->mPosY+height*4096,tz*4096};
+                            dBgCh_Lin ray;ray.SetObjAndLine(a,b,player);
+                            if (ray.DetectClsn()) {clear=false;break;}
+                        }
+                        if (clear) {
+                            std::fprintf(stderr,"[recroom door handoff] tick=%llu door=%u waypoint=%u->%u\n",
+                                static_cast<unsigned long long>(ntr::rt_frame()),door_uid,waypoint,waypoint+skip);
+                            waypoint+=skip;
+                            ntr::input_test_controls(true,0,0,0);
+                            return true;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
     // Explicit QA input handoff after the verified ramp-braking epoch.
     // Only retarget the old pilot waypoint; never write player state/velocity.
     if(!route_override && level==32 && has_y && waypoint==1 &&
@@ -8833,6 +9019,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const auto now=ntr::rt_frame();
         const bool payout_enabled=player->mCharacter==3 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_PAYOUT");
         static bool saw_course_reentry=false;
+        const bool payout_this_visit=payout_enabled &&
+            (saw_course_reentry || std::getenv("SM64DS_PC_TEST_MONEYBAGS_BOTH_VISITS"));
         if(replay_lava_bridge_reentered && !saw_course_reentry) {
             uid=0;existing_coins.clear();reward_x=reward_y=reward_z=0;
             press_until=retry_at=cleared_at=0;press=0;saw_course_reentry=true;
@@ -8857,6 +9045,19 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const bool enemy=target && target->aliveState==1;
         if (enemy) {
             reward_x=target->mPosX;reward_y=target->mPosY;reward_z=target->mPosZ;
+            // The native mouth timer converts the held actor into an egg.
+            // Retrying attack while it is held spits it out before that timer
+            // expires, which made the QA pilot chase the same actor again.
+            if (player->mCharacter==3 &&
+                reinterpret_cast<dActor_c *>(player->mObjInMouth)==target) {
+                static unsigned held_uid=0;
+                if (held_uid!=uid) {
+                    held_uid=uid;
+                    std::fprintf(stderr,"[native Moneybags replay] holding target tick=%llu uid=%u\n",
+                        static_cast<unsigned long long>(now),uid);
+                }
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
         } else if (uid) {
             target=nullptr;
             double best=3000*4096.0;
@@ -8869,7 +9070,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 if (distance<best) {target=a;best=distance;}
             }
             if (!target) {
-                const bool payout_phase=saw_course_reentry && payout_enabled;
+                const bool payout_phase=payout_this_visit;
                 // The egg is carried after swallowing. Absence of floor coins
                 // cannot finish this QA waypoint until the ordinary spit input
                 // has been sent and the reward has had time to land.
@@ -8889,8 +9090,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
         // Optional follow-up acceptance: use the same ordinary Yoshi attack
         // input as the verified crate egg test to spit the Moneybags reward
         // egg after re-entry. Never write actor, player, reward or save data.
-        if (!enemy && saw_course_reentry && uid &&
-            payout_enabled && !egg_attack_done) {
+        if (!enemy && uid && payout_this_visit && !egg_attack_done) {
             if (!moneybags_gone_at) moneybags_gone_at=now;
             auto *reward_egg=static_cast<daYegg_c *>(dActor_c::FindWithActorID(9,nullptr));
             if (!egg_attack_started && now-moneybags_gone_at>=180 &&
@@ -8932,18 +9132,71 @@ static bool replay_course_route(const char *route_override=nullptr) {
             (!std::strcmp(state,"St_Walk_Main") || !std::strcmp(state,"St_Wait_Main"));
         const bool yoshi=player->mCharacter==3;
         const double attack_range=yoshi ? 180.0 : 350.0;
+        // Bound unsuccessful QA attacks so a failed replay cannot keep driving
+        // the player around the same enemy indefinitely.
+        static unsigned attack_uid=0, attack_attempts=0;
+        static bool attack_limit_logged=false;
+        if (attack_uid!=uid) { attack_uid=uid; attack_attempts=0; attack_limit_logged=false; }
+        if (enemy && yoshi && attack_attempts>=16 && now>=retry_at) {
+            if (!attack_limit_logged) {
+                attack_limit_logged=true;
+                std::fprintf(stderr,"[native replay motion] stalled tick=%llu level=%d waypoint=%u reason=moneybags-attack-limit\n",
+                    static_cast<unsigned long long>(now),int(data_0209f2f8),waypoint);
+            }
+            ntr::input_test_controls(true,0,0,0);return true;
+        }
         if (enemy && ready && aligned && now>=retry_at && distance<attack_range) {
+            if (yoshi) ++attack_attempts;
             press=yoshi ? 1 : (distance<200 && std::abs(target->mPosY-player->mPosY)<100*4096 ? 1 : 2);
             press_until=now+(yoshi ? 8 : press==2 ? 15 : 1);retry_at=now+45;
             std::fprintf(stderr,"[native Moneybags replay] input tick=%llu uid=%u button=%u distance=%.1f\n",
                 static_cast<unsigned long long>(now),uid,unsigned(press),distance);
         }
         const double heading=bearing-GetAngleToCamera(0)*unit;
+        if (enemy && yoshi && now%15==0 && std::getenv("SM64DS_PC_TEST_MONEYBAGS_MOTION_TRACE")) {
+            std::fprintf(stderr,"[native Moneybags motion] tick=%llu uid=%u player=%.1f,%.1f target=%.1f,%.1f distance=%.1f yaw=%d bearing=%d camera=%d aligned=%u speed=%d state=%s\n",
+                static_cast<unsigned long long>(now),uid,player->mPosX/4096.0,player->mPosZ/4096.0,
+                target->mPosX/4096.0,target->mPosZ/4096.0,distance,int(player->mAngleY),
+                int(static_cast<s16>(int(bearing/unit))),int(GetAngleToCamera(0)),unsigned(aligned),
+                int(player->mHorzSpeed),state);
+        }
+        // QA pilot only. An orbit can alternate walk, attack and hurt states,
+        // so a walk-only loop detector misses it. Brake if we travel around
+        // the same target without making meaningful distance progress.
+        static unsigned orbit_uid=0;
+        static uint64_t orbit_since=0, orbit_brake_until=0, orbit_slow_until=0;
+        static int orbit_x=0, orbit_z=0;
+        static double orbit_best=0, orbit_travel=0;
+        if (orbit_uid!=target->uniqueID || !orbit_since) {
+            orbit_uid=target->uniqueID; orbit_since=now;
+            orbit_x=player->mPosX; orbit_z=player->mPosZ;
+            orbit_best=distance; orbit_travel=0;
+            orbit_brake_until=orbit_slow_until=0;
+        } else {
+            orbit_travel+=std::hypot(double(player->mPosX)-orbit_x,
+                                    double(player->mPosZ)-orbit_z)/4096.0;
+            orbit_x=player->mPosX; orbit_z=player->mPosZ;
+            if (distance<orbit_best-50) {
+                orbit_best=distance; orbit_since=now; orbit_travel=0;
+            } else if (now-orbit_since>=120) {
+                if (orbit_travel>350) {
+                    orbit_brake_until=now+18; orbit_slow_until=now+65;
+                    std::fprintf(stderr,"[native Moneybags replay] orbit recovery tick=%llu target=%u travel=%.1f distance=%.1f\n",
+                        static_cast<unsigned long long>(now),orbit_uid,orbit_travel,distance);
+                }
+                orbit_since=now; orbit_best=distance; orbit_travel=0;
+            }
+        }
+        if (now<orbit_brake_until) {
+            ntr::input_test_controls(true,0,0,0);
+            return true;
+        }
         // The native input layer's deadzone drops the previous 7000-unit
         // near-target correction to zero (confirmed in game_held at runtime),
         // leaving Yoshi stationary while the payout coins time out. Keep a
         // small but live stick value until the coin is within pickup range.
         const int strength=(player->mIsAirborne && distance<45) || distance<75 ? 0 :
+            now<orbit_slow_until ? 12000 :
             distance<(yoshi ? 280.0 : 45.0) ? 14000 : 26000;
         ntr::input_test_controls(true,now<press_until?press:0,
             static_cast<int16_t>(std::sin(heading)*strength),static_cast<int16_t>(-std::cos(heading)*strength));
@@ -14843,6 +15096,8 @@ static bool replay_lava_bridge_lifecycle() {
                 initial_route_ready = false;
         }
         if(!initial_route_ready)return false;
+        if(course_level==13 && std::getenv("SM64DS_PC_TEST_SNUFIT_ROUTE_HANDOFF") &&
+           (!replay_snufit_first_payout || replay_course_route_waypoint<126))return false;
         if(course_level==21 && Event::GetBit(0))return false;
         if(course_level==35 && !replay_dark_world_extending_cross_settled)return false;
         if(std::getenv("SM64DS_PC_TEST_UDLIFT_RETURN") && !replay_udlift_return_complete)return false;
@@ -15020,6 +15275,13 @@ static bool replay_lava_bridge_lifecycle() {
             shelf&&shelf->aliveState==1?unsigned(shelf->mBookFlags):0u,
             shelf&&shelf->aliveState==1?int(shelf->mIndex):-1);
         std::fflush(stderr);
+    }
+    // The Snufit handoff replay intentionally stops at the healing heart on
+    // the second visit rather than traversing the rest of the course route.
+    if(phase==3 && course_level==13 &&
+       std::getenv("SM64DS_PC_TEST_SNUFIT_ROUTE_HANDOFF") &&
+       replay_course_route_waypoint>=126) {
+        phase=4;event("done");
     }
     if(phase==3 && replay_course_route_complete){phase=4;event("done");}
     return false;
@@ -20458,6 +20720,64 @@ static bool replay_lakitu_near() {
                     return true;
                 }
             }
+            if (start && player->mCharacter==3 && std::getenv("CODEX_QA_LAKITU_EAT_STAGED")) {
+                // Diagnostic encounter only: the existing scout positions the
+                // player near Lakitu. From here use ordinary stick/tongue input.
+                static uint64_t tongue_at=0;
+                auto *mouth=reinterpret_cast<dActor_c *>(player->mObjInMouth);
+                static unsigned last_mouth=0;
+                static bool captured=false;
+                const unsigned mouth_id=mouth?unsigned(mouth->uniqueID):0;
+                if(mouth && mouth->actorID==265) captured=true;
+                if(mouth_id!=last_mouth || (mouth && tick%15==0)) {
+                    std::fprintf(stderr,"[staged Lakitu mouth] tick=%llu uid=%u actor=%u timer=%u step=%u flags=%x state=%s\n",
+                        static_cast<unsigned long long>(tick),mouth_id,mouth?unsigned(mouth->actorID):0,
+                        unsigned(player->mMouthHoldTimer),unsigned(player->mStateStep),mouth?unsigned(mouth->mFlags):0,
+                        pc_player_state_name(player));
+                    last_mouth=mouth_id;
+                }
+                if(mouth && mouth->actorID==265) {
+                    // Re-pressing attack spits the actor out. Let the native
+                    // mouth timer finish, as in the Moneybags replay.
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                if(captured) {
+                    // The staged interaction is complete. Do not chase the
+                    // released actor again with a moving camera-relative aim.
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                if(tick>=start+180) {
+                    static bool reported=false;
+                    if(!reported) {
+                        std::fprintf(stderr,"[staged Lakitu pursuit] timed-out tick=%llu\n",
+                            static_cast<unsigned long long>(tick));
+                        reported=true;
+                    }
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                dActor_c *target=nullptr;
+                double best=1000;
+                for(auto *a=dActor_c::FindWithActorID(265,nullptr);a;a=dActor_c::FindWithActorID(265,a)) {
+                    if(a->aliveState!=1)continue;
+                    double d=std::hypot(double(a->mPosX)-player->mPosX,double(a->mPosZ)-player->mPosZ)/4096.0;
+                    if(d<best){best=d;target=a;}
+                }
+                int16_t sx=0,sy=0;uint16_t buttons=0;
+                if(target) {
+                    double a=std::atan2(double(target->mPosX)-player->mPosX,double(target->mPosZ)-player->mPosZ)
+                        -GetAngleToCamera(0)*6.283185307179586/65536.0;
+                    int mag=best<70?0:18000;
+                    sx=static_cast<int16_t>(std::sin(a)*mag);sy=static_cast<int16_t>(-std::cos(a)*mag);
+                    if(best<300 && (!tongue_at || tick-tongue_at>45)) {
+                        tongue_at=tick;
+                        std::fprintf(stderr,"[staged Lakitu tongue] tick=%llu uid=%u distance=%.1f dy=%d\n",
+                            static_cast<unsigned long long>(tick),unsigned(target->uniqueID),best,
+                            int((int64_t(target->mPosY)-player->mPosY)/4096));
+                    }
+                    if(tongue_at && tick-tongue_at<6)buttons=1;
+                }
+                ntr::input_test_controls(true,buttons,sx,sy);return true;
+            }
             if (start && tick<start+620) {
                 // QA-only hold: idle slope drift otherwise drops the player before the throw.
                 player->mPosX=player->mPrevPosX=player->mPreClsnPosX=4500*4096;
@@ -20475,6 +20795,19 @@ static bool replay_lakitu_near() {
 
 static bool trace_script_progress(uint64_t)
 {
+    if (std::getenv("SM64DS_PC_TEST_HEALTH_TRACE") && std::getenv("SM64DS_PC_AUTOMATION_ONLY")) {
+        static int previous_health=-1,previous_level=-1;
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(p && p->aliveState==1) {
+            const int health=int(p->GetHealth()),level=int(data_0209f2f8);
+            if(health!=previous_health || level!=previous_level) {
+                std::fprintf(stderr,"[native QA health] tick=%llu level=%d health=%d pos=%d,%d,%d state=%s\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),level,health,
+                    p->mPosX,p->mPosY,p->mPosZ,pc_player_state_name(p));
+                previous_health=health;previous_level=level;
+            }
+        }
+    }
     // Opt-in read-only ownership trace: preserve driver order and return values.
     auto dispatch_probe=[](const char *driver,bool handled) {
         const char *path=std::getenv("SM64DS_PC_REPLAY_DISPATCH_TRACE");
@@ -21140,6 +21473,29 @@ static bool trace_script_progress(uint64_t)
             std::fflush(file);
         }
     }
+    // Read-only QA trace of the native Moneybags tongue collision.
+    if (const char *path = std::getenv("SM64DS_PC_MONEYBAGS_TONGUE_TRACE")) {
+        static FILE *file=std::fopen(path,"w");
+        static uint64_t previous=~uint64_t(0);
+        const auto tick=ntr::rt_frame();
+        auto *p=static_cast<Player *>(data_0209f394[0]);
+        if(file && p && tick!=previous && data_0209f2f8==19 && p->mCharacter==3) {
+            if(previous==~uint64_t(0))
+                std::fputs("tick,state,step,px,py,pz,yaw,mouth,attack_flags,attack_vuln,attack_hit,attack_other,ax,ay,az,radius,height,uid,tx,ty,tz,target_flags,target_vuln,target_hit,target_other\n",file);
+            previous=tick;
+            auto &c=p->mAttackClsn;
+            for(auto *a=dActor_c::FindWithActorID(261,nullptr);a;a=dActor_c::FindWithActorID(261,a)) {
+                const auto &b=static_cast<daGmch_c *>(a)->mdCcAc_c;
+                std::fprintf(file,"%llu,%s,%u,%d,%d,%d,%d,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%u,%d,%d,%d,%u,%u,%u,%u\n",
+                    static_cast<unsigned long long>(tick),pc_player_state_name(p),unsigned(p->mStateStep),
+                    p->mPosX,p->mPosY,p->mPosZ,int(p->mAngleY),unsigned(p->mObjInMouth),
+                    c.flags,c.vulnFlags,c.hitFlags,c.otherOwner,int(c.pos.x),int(c.pos.y),int(c.pos.z),
+                    int(c.radius),int(c.height),a->uniqueID,a->mPosX,a->mPosY,a->mPosZ,
+                    b.flags,b.vulnFlags,b.hitFlags,b.otherOwner);
+            }
+            std::fflush(file);
+        }
+    }
     // Optional per-frame observation of real tongue contacts; never changes game state.
     if (const char *path = std::getenv("SM64DS_PC_YOSHI_CAPTURE")) {
         static FILE *file = std::fopen(path, "w");
@@ -21335,6 +21691,71 @@ static bool trace_script_progress(uint64_t)
                     settings.minimap?1u:0u,settings.minimap_opacity,settings.minimap_scale,
                     settings.minimap_x,settings.minimap_y);
                 const auto *full=static_cast<const Player *>(player);
+                // Opt-in, read-only collision survey for the Rec Room QA route.
+                if (const char *path=std::getenv("CODEX_RECROOM_NAV_GRID")) {
+                    static bool surveyed=false;
+                    if (!surveyed && data_0209f2f8==50 && tick>=3500 && player) {
+                        surveyed=true;
+                        if (FILE *grid=std::fopen(path,"w")) {
+                            std::fputs("x,z,floor,east,north\n",grid);
+                            auto floor_at=[&](int x,int z,int &y) {
+                                Vector3 origin{x*4096,800*4096,z*4096};
+                                dBgCh_Gnd ground; ground.SetObjAndPos(origin,player);
+                                if (!ground.DetectClsn()) return false;
+                                y=int(ground.clsnY)/4096;
+                                return y>=550 && y<=650;
+                            };
+                            auto clear=[&](int x,int z,int nx,int nz,int y) {
+                                int ny=0;
+                                if (!floor_at(nx,nz,ny) || std::abs(ny-y)>35) return false;
+                                for (int height: {40,90}) {
+                                    for (int side: {-30,0,30}) {
+                                        int ox=(nz!=z)?side:0, oz=(nx!=x)?side:0;
+                                        Vector3 a{(x+ox)*4096,(y+height)*4096,(z+oz)*4096};
+                                        Vector3 b{(nx+ox)*4096,(ny+height)*4096,(nz+oz)*4096};
+                                        dBgCh_Lin line; line.SetObjAndLine(a,b,player);
+                                        if (line.DetectClsn()) return false;
+                                    }
+                                }
+                                return true;
+                            };
+                            for (int z=-4350;z<=-2150;z+=50)
+                                for (int x=2200;x<=3600;x+=50) {
+                                    int y=0;
+                                    if (floor_at(x,z,y))
+                                        std::fprintf(grid,"%d,%d,%d,%d,%d\n",x,z,y,
+                                            clear(x,z,x+50,z,y),clear(x,z,x,z+50,y));
+                                }
+                            std::fclose(grid);
+                            std::fprintf(stderr,"[recroom navigation survey] complete\n");
+                        }
+                    }
+                }
+
+#if defined(SM64DS_PLATFORM_PC)
+                // Opt-in diagnostic only. Resolve the talk pointer against the
+                // live actor list before reading any actor fields.
+                if (std::getenv("CODEX_CONTROL_OWNER_TRACE")) {
+                    static int last_kind=-1, last_step=-1, last_arg=-1;
+                    static const void *last_owner=nullptr;
+                    if (!full || !full->mIsNoControl) {
+                        last_kind=last_step=last_arg=-1; last_owner=nullptr;
+                    } else {
+                        const void *talk=nullptr;
+                        std::memcpy(&talk,&full->mTalkActor,sizeof(talk));
+                        const int kind=full->mNoCtrlKind, step=full->mStateStep, arg=full->mAttachOffsetY;
+                        if (kind!=last_kind || step!=last_step || arg!=last_arg || talk!=last_owner) {
+                            dActor_c *owner=dActor_c::Next(nullptr);
+                            while (owner && static_cast<fBase_c *>(owner)!=talk) owner=dActor_c::Next(owner);
+                            std::fprintf(stderr,"[control owner] tick=%llu kind=%d step=%d arg=%d actor=%d uid=%d pos=%d,%d,%d\n",
+                                static_cast<unsigned long long>(tick),kind,step,arg,
+                                owner?int(owner->actorID):-1,owner?int(owner->uniqueID):-1,
+                                owner?owner->mPosX:0,owner?owner->mPosY:0,owner?owner->mPosZ:0);
+                            last_kind=kind;last_step=step;last_arg=arg;last_owner=talk;
+                        }
+                    }
+                }
+#endif
                 if(full && std::getenv("SM64DS_PC_TEST_BLOCK_REWARD_ACTOR") && tick%10==0) {
                         std::fprintf(stderr,"[native mega player] tick=%llu mega=%u scale=%d,%d,%d timer=%u state=%s step=%u no_control=%u\n",
                             static_cast<unsigned long long>(tick),full->mIsMega,
@@ -21789,8 +22210,13 @@ static bool find_rom_path(int argc, char **argv, char *rom_path,
 }
 
 
+extern "C" int pc_test_heap_destroy();
 int main(int argc, char **argv)
 {
+    // A standalone native regression, before loading a ROM or starting video.
+    if (std::getenv("SM64DS_PC_TEST_HEAP_DESTROY")) {
+        return pc_test_heap_destroy();
+    }
     // Reserve the DS address ranges before reading the ROM. The ROM buffer's
     // host allocation can otherwise occupy 0x02000000, where ARM9 data objects
     // from the native game's fixed-address tables are expected to live.

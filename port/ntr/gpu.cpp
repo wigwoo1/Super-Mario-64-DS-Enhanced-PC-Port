@@ -4,6 +4,7 @@
 #include "ntr/gpu.h"
 #include "ntr/gl_software.h"
 #include "ntr/gx.h"
+#include "ntr/mmio.h"
 #include "fsr_bridge.h"
 #include <chrono>
 #include "ntr/rt.h"
@@ -131,6 +132,8 @@ std::set<CacheKey> unavailable_replacements;
 uint64_t cache_bytes=0,cache_budget=256ull*1024*1024,use_counter=0;
 uint32_t cache_epoch=0;
 GpuFrameStats frame_stats;
+static bool last_fog_reference=false;
+static uint64_t last_fog_reference_us=0;
 bool force_texture_scan=false;
 bool using_gl_software=false;
 uint8_t anisotropic_level=0;
@@ -1712,7 +1715,72 @@ bool gpu_render(const Framebuffer &base,const uint32_t *map,const VideoSettings 
                 const DualScreenLayout *screens,const Framebuffer *sub,bool engine_a_on_top,bool cache_gameplay,
                 const uint32_t *hud,unsigned hud_width,unsigned hud_height,uint64_t hud_revision,bool motion_gameplay,
                 unsigned map_width,unsigned map_height) {
+    last_fog_reference=false;
+    last_fog_reference_us=0;
     if(map && (!map_width || !map_height || map_width>s.width || map_height>s.height))return false;
+    // The reference applies RGB fog after shadow/translucent composition.
+    // Until the GPU has a per-pixel fog attribute buffer, preserve that order
+    // for affected frames using the reference rasterizer. Screen overlays and
+    // presentation still use the selected backend.
+    const auto fog=draw_geometry?gx_read_fog_parameters():GxFogParameters{};
+    const bool active_rgb_fog=(fog.control & 0xc0u)==0x80u &&
+        std::any_of(std::begin(fog.density),std::end(fog.density),
+                    [](uint32_t value){return (value&127u)!=0;});
+    if(active_rgb_fog) {
+        size_t count=0;
+        const auto *triangles=gx_display_polygons(count);
+        // Global fog can remain enabled while every visible polygon and the
+        // opaque rear plane have their fog bit cleared. In that case the
+        // reference pass cannot change a pixel, even with shadows/translucency.
+        const auto clear=static_cast<uint32_t>(io_read(0x04000350,4));
+        bool fog_possible=(clear&0x8000u) && ((clear>>16)&31u)==31u;
+        for(size_t i=0;i<count && !fog_possible;++i)
+            fog_possible=(triangles[i].attributes&0x8000u)!=0;
+        bool needs_reference=false;
+        // Mutable test/runtime bindings have no persistent pixel metadata.
+        // Inspect each distinct binding once for this frame only.
+        std::map<std::tuple<const uint32_t *,int,int>,bool> partial_textures;
+        for(size_t i=0;fog_possible && i<count;++i) {
+            const auto &tri=triangles[i];
+            const auto attr=tri.attributes;
+            const unsigned alpha=(attr>>16)&31;
+            if(((attr>>4)&3)==3 || (alpha>0 && alpha<31)) {needs_reference=true;break;}
+            if(((attr>>4)&3)!=1 && tri.tex && tri.tw>0 && tri.th>0) {
+                bool partial=tri.pixels_info.partial_alpha;
+                if(!tri.pixels_info.immutable) {
+                    const auto key=std::make_tuple(tri.tex,tri.tw,tri.th);
+                    auto found=partial_textures.find(key);
+                    if(found==partial_textures.end()) {
+                        partial=false;
+                        for(size_t p=0;p<size_t(tri.tw)*tri.th;++p) {
+                            const unsigned a=tri.tex[p]>>24;
+                            if(a>0 && a<255) {partial=true;break;}
+                        }
+                        found=partial_textures.emplace(key,partial).first;
+                    }
+                    partial=found->second;
+                }
+                if(partial) {needs_reference=true;break;}
+            }
+        }
+        if(needs_reference) {
+            const auto start=std::chrono::steady_clock::now();
+            static Framebuffer composed;
+            composed=base;
+            gx_render(composed);
+            if(foreground) for(unsigned y=0;y<SCREEN_H;++y) for(unsigned x=0;x<SCREEN_W;++x) {
+                const auto pixel=foreground[y*SCREEN_W+x];
+                if(pixel>>24)composed.px[y][x]=pixel;
+            }
+            const auto elapsed=std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now()-start).count();
+            const bool result=gpu_render(composed,map,s,false,nullptr,screens,sub,engine_a_on_top,cache_gameplay,
+                                         hud,hud_width,hud_height,hud_revision,false,map_width,map_height);
+            last_fog_reference=true;
+            last_fog_reference_us=static_cast<uint64_t>(elapsed);
+            return result;
+        }
+    }
     const bool gameplay_camera=motion_gameplay && draw_geometry && !screens && !menu_scene && !letter_overlay;
     const auto prediction=gameplay_camera && s.target_fps>60?gx_camera_prediction():GxCameraPrediction{};
     if(using_gl_software)return glsw_render(base,map,s,draw_geometry,foreground,screens,sub,
@@ -1914,7 +1982,12 @@ bool gpu_readback_gameplay(std::vector<uint32_t> &pixels,unsigned &width,unsigne
 }
 const char *gpu_adapter() { return using_gl_software?glsw_adapter():adapter_name; }
 unsigned gpu_triangle_count() { return using_gl_software?glsw_triangle_count():triangles_drawn; }
-GpuFrameStats gpu_frame_stats() {return using_gl_software?glsw_frame_stats():frame_stats;}
+GpuFrameStats gpu_frame_stats() {
+    auto stats=using_gl_software?glsw_frame_stats():frame_stats;
+    stats.fog_reference=last_fog_reference;
+    stats.fog_reference_us=last_fog_reference_us;
+    return stats;
+}
 void gpu_force_texture_scan(bool force) {force_texture_scan=force;glsw_force_texture_scan(force);}
 void gpu_set_texture_budget_bytes(uint64_t bytes) {cache_budget=std::max<uint64_t>(64ull*1024*1024,bytes);glsw_set_texture_budget_bytes(bytes);}
 }
