@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "f8c414da3ffbdcac8fc3824d75ddf88c0c7e83ffaa74ada50fd5d327b1abbeae",
-      "bytes": 115736
+      "sha256": "6435242aad08b885415ea903fb4150adbb4d8a49b7f2a26e2b7983a778cec5c4",
+      "bytes": 116507
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -8485,8 +8485,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "dbd2aee13186e276360244ca5a4a06c39ded5e721f6ab1984ab648a0ee9559da",
-      "bytes": 1333903
+      "sha256": "91803a02adc0025e45faa620ea0bb790d211d39ad2826245802e81bc482f1410",
+      "bytes": 1334982
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -9082,6 +9082,11 @@
       "path": "port/tests/smoke_moneybags_contact_contract.cpp",
       "sha256": "a5dc34df54a0265ab73d6f3a6f349c95b14db6ee058a80f85df0e5971bb421ae",
       "bytes": 3715
+    },
+    {
+      "path": "port/tests/smoke_moneybags_pursuit_guard.cpp",
+      "sha256": "94c26f6f75447cd8176787736896db0a7b408a1abbe2bb420abe4cc0d896383d",
+      "bytes": 850
     },
     {
       "path": "port/tests/smoke_native_save.cpp",
@@ -10347,6 +10352,11 @@
       "path": "port/tools/extract_moneybags_contact_contract.py",
       "sha256": "1e230d20f8a13c5e2268bdf92100caa36e31d798ec53c00eebe2232be8dcfc70",
       "bytes": 344
+    },
+    {
+      "path": "port/tools/extract_moneybags_pursuit_guard.py",
+      "sha256": "b86d6b8ef951d53f433f58eb30a327c6a7210e082983477b5bb7426e8dbf47cc",
+      "bytes": 884
     },
     {
       "path": "port/tools/extract_nitrofs.py",

@@ -9052,6 +9052,27 @@ static bool replay_course_route(const char *route_override=nullptr) {
             }
         }
         const bool enemy=target && target->aliveState==1;
+        // A pilot can circle forever without ever aligning for an attack.
+        // Bound the entire pursuit, including time spent in hurt or mouth
+        // states, independently of the shorter orbit-recovery windows.
+        static unsigned pursuit_uid=0;
+        static uint64_t pursuit_started=0;
+        static bool pursuit_timed_out=false;
+        if (!enemy) {
+            pursuit_uid=0; pursuit_started=0; pursuit_timed_out=false;
+        } else {
+            if (pursuit_uid!=uid) {
+                pursuit_uid=uid; pursuit_started=now; pursuit_timed_out=false;
+            }
+            if (pursuit_timed_out || now-pursuit_started>=1200) {
+                if (!pursuit_timed_out) {
+                    pursuit_timed_out=true;
+                    std::fprintf(stderr,"[native replay motion] stalled tick=%llu level=%d waypoint=%u reason=moneybags-pursuit-timeout\n",
+                        static_cast<unsigned long long>(now),int(data_0209f2f8),waypoint);
+                }
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+        }
         if (enemy) {
             reward_x=target->mPosX;reward_y=target->mPosY;reward_z=target->mPosZ;
             // The native mouth timer converts the held actor into an egg.

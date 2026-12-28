@@ -1908,3 +1908,15 @@ add_test(NAME smoke_moneybags_contact_contract COMMAND smoke_moneybags_contact_c
 
 add_test(NAME smoke_moneybags_stomp_evidence
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_stomp_replay.py")
+
+# Compile the actual QA pursuit guard with recording input controls.
+set(MONEYBAGS_PURSUIT_HEADER "${CMAKE_CURRENT_BINARY_DIR}/moneybags_pursuit_guard.h")
+add_custom_command(OUTPUT "${MONEYBAGS_PURSUIT_HEADER}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/extract_moneybags_pursuit_guard.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp" "${MONEYBAGS_PURSUIT_HEADER}"
+    DEPENDS main.cpp tools/extract_moneybags_pursuit_guard.py
+    VERBATIM)
+add_executable(smoke_moneybags_pursuit_guard tests/smoke_moneybags_pursuit_guard.cpp
+    "${MONEYBAGS_PURSUIT_HEADER}")
+target_include_directories(smoke_moneybags_pursuit_guard PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME smoke_moneybags_pursuit_guard COMMAND smoke_moneybags_pursuit_guard)
