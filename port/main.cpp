@@ -1552,6 +1552,15 @@ static bool replay_rainbow_castle_entry(bool reset=false) {
     if(phase==0 && p->mCharacter==3 && std::getenv("CODEX_QA_LAKITU_YOSHI_RUNUP")) {
         phase=20;event("yoshi-runup");
     }
+    // Bound an unreachable run-up so the pilot cannot circle indefinitely.
+    static uint64_t runupStart=0;
+    if(phase==20) {
+        if(!runupStart)runupStart=tick;
+        if(tick-runupStart>=240) {
+            phase=4;buttons=0;sx=sy=0;event("yoshi-runup-timeout");
+            runupStart=0;return controls();
+        }
+    } else runupStart=0;
     if(phase==20) {
         // r315 jumped immediately while facing +Z. Yoshi retained that
         // heading in flight. Turn on the ground before pressing jump.

@@ -1867,6 +1867,20 @@ add_test(NAME smoke_replay_motion
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_replay_motion.py")
 add_test(NAME smoke_moneybags_both_visits
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_both_visits.py")
+
+# Compile the original reward decision against recording substitutes.
+set(MONEYBAGS_CONTRACT_HEADER "${CMAKE_CURRENT_BINARY_DIR}/moneybags_cap_contract_methods.h")
+add_custom_command(OUTPUT "${MONEYBAGS_CONTRACT_HEADER}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/extract_moneybags_cap_contract.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/Player.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daGmch_c.cpp" "${MONEYBAGS_CONTRACT_HEADER}"
+    DEPENDS tools/extract_moneybags_cap_contract.py
+        ../src/actors/Player.cpp ../src/actors/daGmch_c.cpp
+    VERBATIM)
+add_executable(smoke_moneybags_cap_contract tests/smoke_moneybags_cap_contract.cpp
+    "${MONEYBAGS_CONTRACT_HEADER}")
+target_include_directories(smoke_moneybags_cap_contract PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME smoke_moneybags_cap_contract COMMAND smoke_moneybags_cap_contract)
 add_test(NAME smoke_snufit_replay_evidence
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_snufit_replay.py")
 add_test(NAME smoke_spiny_natural_evidence
@@ -1878,3 +1892,16 @@ add_test(NAME smoke_native_heap_destroy
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_native_heap_destroy.py"
         "$<TARGET_FILE:sm64ds_pc>")
 set_tests_properties(smoke_native_heap_destroy PROPERTIES SKIP_RETURN_CODE 77)
+
+# Exercise the original Moneybags collision decisions with recording substitutes.
+set(MONEYBAGS_CONTACT_HEADER "${CMAKE_CURRENT_BINARY_DIR}/moneybags_contact_contract_methods.h")
+add_custom_command(OUTPUT ${MONEYBAGS_CONTACT_HEADER}
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/extract_moneybags_contact_contract.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daGmch_c.cpp" "${MONEYBAGS_CONTACT_HEADER}"
+    DEPENDS tools/extract_moneybags_contact_contract.py tools/extract_moneybags_cap_contract.py
+        ../src/actors/daGmch_c.cpp
+    VERBATIM)
+add_executable(smoke_moneybags_contact_contract tests/smoke_moneybags_contact_contract.cpp
+    "${MONEYBAGS_CONTACT_HEADER}")
+target_include_directories(smoke_moneybags_contact_contract PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME smoke_moneybags_contact_contract COMMAND smoke_moneybags_contact_contract)
