@@ -41,6 +41,9 @@ static void pc_moneybags_trace(daGmch_c *a, const char *event) {
     std::fflush(file);
 }
 ''')
+    replace('    if (JumpedOnByPlayer(mdCcAc_c, *player) != 0) {' + chr(10),
+            '    if (JumpedOnByPlayer(mdCcAc_c, *player) != 0) {' + chr(10) +
+            '        pc_moneybags_trace(this, "stomp");' + chr(10))
     for signature, event in (('int daGmch_c::Behavior()', 'tick'),
                              ('void daGmch_c::SpawnCoinsAndDie()', 'coins'),
                              ('void daGmch_c::OnTurnIntoEgg(Player &player)', 'egg')):

@@ -1905,3 +1905,6 @@ add_executable(smoke_moneybags_contact_contract tests/smoke_moneybags_contact_co
     "${MONEYBAGS_CONTACT_HEADER}")
 target_include_directories(smoke_moneybags_contact_contract PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 add_test(NAME smoke_moneybags_contact_contract COMMAND smoke_moneybags_contact_contract)
+
+add_test(NAME smoke_moneybags_stomp_evidence
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_stomp_replay.py")

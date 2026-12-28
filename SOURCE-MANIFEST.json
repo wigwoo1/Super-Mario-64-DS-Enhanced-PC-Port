@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "46af8bb9b8d07ff44b62c39533ddce84ca2ff889e83b6a143ec7d4df98182ff1",
-      "bytes": 115586
+      "sha256": "f8c414da3ffbdcac8fc3824d75ddf88c0c7e83ffaa74ada50fd5d327b1abbeae",
+      "bytes": 115736
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -9939,6 +9939,11 @@
       "bytes": 1631
     },
     {
+      "path": "port/tools/check_moneybags_stomp_replay.py",
+      "sha256": "89f7fdaa1c69dcd2715fceade0e6dae936e00fe0d626c2bd79608ac2f2414ede",
+      "bytes": 1572
+    },
+    {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
       "sha256": "589a04343b790bfe9bce6fcbd6be2c89d0e1123436167af4736126fc62fd0c9f",
       "bytes": 15484
@@ -10625,8 +10630,8 @@
     },
     {
       "path": "port/tools/moneybags_host.py",
-      "sha256": "e67112ef19ba0b4d6f41bc8654f96cf803e184c94120b5d176a2f0ed8a891e6b",
-      "bytes": 4792
+      "sha256": "83c0bbefdc6f11e9528722c97d4462897790d6197c458461add1f4825b01b61f",
+      "bytes": 5015
     },
     {
       "path": "port/tools/monty_mole_host.py",
@@ -11057,6 +11062,11 @@
       "path": "port/tools/test_moneybags_seed.py",
       "sha256": "1fd975f5a540d7447643d17e5a964fac95ecdf62feb3281a9eead60c9e124677",
       "bytes": 1708
+    },
+    {
+      "path": "port/tools/test_moneybags_stomp_replay.py",
+      "sha256": "4cc7912b2e1df825df0c104b8d8d04b59cd86bcd9c00ac9d6711ee2dd58250d6",
+      "bytes": 1096
     },
     {
       "path": "port/tools/test_monty_mole_host.py",
