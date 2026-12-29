@@ -300,6 +300,7 @@ static bool replay_book_puzzle_complete;
 static bool replay_udlift_return_complete;
 static bool replay_rainbow_lift_return_complete;
 static uint64_t replay_rainbow_course_ready;
+static bool replay_lakitu_reward_complete;
 // Preserve the accepted picker replay's timing, relative to normal player
 // control at course entry. This clock is used only by the opt-in entry replay.
 static uint64_t replay_rainbow_course_tick() {
@@ -1427,7 +1428,11 @@ static bool replay_carpet_reboard() {
     if(!p || !carpet)return false;
     static unsigned phase=0;static uint64_t began=0,launch=0;
     static unsigned carpetUid=0;
-    if(carpetUid!=carpet->uniqueID){carpetUid=carpet->uniqueID;phase=0;began=launch=0;}
+    static bool yoshiExitBraking=false, yoshiExitCoasting=false;
+    if(carpetUid!=carpet->uniqueID){
+        carpetUid=carpet->uniqueID;phase=0;began=launch=0;
+        yoshiExitBraking=yoshiExitCoasting=false;
+    }
     const auto tick=ntr::rt_frame();const char *state=pc_player_state_name(p);
     if(!began)began=tick;
     uint16_t buttons=0;int16_t sx=0,sy=0;
@@ -1506,6 +1511,29 @@ static bool replay_carpet_reboard() {
         const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
         sx=static_cast<int16_t>(std::sin(angle)*32700);sy=static_cast<int16_t>(-std::cos(angle)*32700);
     }
+    if(phase==8 && p->mCharacter==3 && p->mIsAirborne) {
+        // Opposite stick reduces long-jump speed by 1.5 world units per
+        // game update. Brake before crossing the safe landing, then coast.
+        const double speed=(std::max)(0.0,p->mHorzSpeed/4096.0);
+        const double remaining=p->mPosX/4096.0-3100.0;
+        const double stoppingDistance=speed*speed/3.0;
+        if(!yoshiExitBraking && remaining<=stoppingDistance+speed) {
+            yoshiExitBraking=true;event("yoshi-exit-brake");
+        }
+        if(yoshiExitBraking) {
+            if(!yoshiExitCoasting && p->mHorzSpeed<=0x1800) {
+                yoshiExitCoasting=true;event("yoshi-exit-coast");
+            }
+            if(yoshiExitCoasting) {
+                sx=sy=0;
+            } else {
+                const double reverse=(static_cast<int16_t>(p->mPrevAngleY+0x8000)-
+                    GetAngleToCamera(0))*6.283185307179586/65536.0;
+                sx=static_cast<int16_t>(std::sin(reverse)*32767);
+                sy=static_cast<int16_t>(-std::cos(reverse)*32767);
+            }
+        }
+    }
     if(tick%20==0)event("sample");
     ntr::input_test_controls(true,buttons,sx,sy);return true;
 }
@@ -1578,6 +1606,71 @@ static bool replay_rainbow_castle_entry(bool reset=false) {
             event(phase==2?"yoshi-ledge-landed":"yoshi-ledge-missed");
         }
     }
+    // Input-only Yoshi triple jump from the open hallway. Wait for the
+    // original jump and landing states before sending each new jump edge.
+    static unsigned yoshiCombo=0;
+    static uint64_t yoshiComboSince=0;
+    if(phase==0 && p->mCharacter==3 && std::getenv("CODEX_QA_LAKITU_YOSHI_TRIPLE")) {
+        phase=30;yoshiCombo=0;yoshiComboSince=tick;event("yoshi-combo-ready");
+    }
+    if(phase>=30 && phase<=34) {
+        aim(-3900,1850,32767);
+        if(tick-yoshiComboSince>1000) {
+            phase=4; buttons=0;sx=sy=0;event("yoshi-combo-timeout");
+        } else if(phase==30) {
+            const int headingError=std::abs(static_cast<int16_t>(p->mAngleY+0x4000));
+            if(p->mPosX<-400*4096 && headingError<0x1000 &&
+                !p->mIsAirborne && p->mHorzSpeed>=20*4096) {
+                phase=31;buttons=2;event("yoshi-combo-first-request");
+            }
+        } else if(phase==31) {
+            buttons=2;
+            if(p->mIsAirborne) {
+                ++yoshiCombo;
+                if(p->mJumpComboStage!=yoshiCombo-1) {
+                    phase=4;buttons=0;sx=sy=0;event("yoshi-combo-rejected");
+                } else {
+                    phase=32;event("yoshi-combo-airborne");
+                    std::fprintf(stderr,"[yoshi triple] step=%u combo=%u speed=%d vertical=%d\n",
+                        yoshiCombo,unsigned(p->mJumpComboStage),p->mHorzSpeed,p->mVertSpeed);
+                }
+            }
+        } else if(phase==32) {
+            // Release as descent begins so the landing can consume a new edge.
+            buttons=p->mVertSpeed>0?2:0;
+            if(!p->mIsAirborne) {
+                event("yoshi-combo-landed");
+                if(yoshiCombo==3) {
+                    const bool hanging=!std::strcmp(state,"St_LedgeHang_Main") ||
+                        !std::strcmp(state,"St_LedgeGrab_Main");
+                    phase=hanging?34:p->mGroundY>2800*4096?2:4;
+                    buttons=0;sx=sy=0;
+                    event(hanging?"yoshi-combo-ledge-grab":
+                        phase==2?"yoshi-combo-ledge-landed":"yoshi-combo-ledge-missed");
+                } else {
+                    phase=33;launch=tick;buttons=0;
+                }
+            }
+        } else if(phase==33 && tick-launch>=4) {
+            phase=31;buttons=2;event("yoshi-combo-next-request");
+        } else if(phase==34) {
+            sx=sy=0;
+            if(!std::strcmp(state,"St_LedgeHang_Main")) {
+                buttons=tick%12<6?2:0;
+            } else if(!std::strcmp(state,"St_LedgeGrab_Main")) {
+                // Let the original climb animation complete.
+                buttons=0;
+            } else if(!p->mIsAirborne && p->mPosY>2800*4096 &&
+                (!std::strcmp(state,"St_Wait_Main") || !std::strcmp(state,"St_Walk_Main"))) {
+                // The original climb ends at the wall plane. Resume walking
+                // inward before requiring a position beyond that plane.
+                phase=2;event("yoshi-combo-ledge-landed");
+            } else if(p->mPosY<2750*4096) {
+                phase=4;event("yoshi-combo-climb-missed");
+            }
+        }
+        if(phase>=30 || phase==4)return controls();
+    }
     // Wario cannot use Luigi's higher backflip. This opt-in pilot uses only
     // ordinary jump edges and steering; the retail combo rules decide the move.
     if(phase==0 && p->mCharacter==2 && std::getenv("SM64DS_PC_TEST_RAINBOW_WARIO_TRIPLE")){
@@ -1649,7 +1742,16 @@ static bool replay_rainbow_disc() {
     for(auto *a=dActor_c::FindWithActorID(129,nullptr);a;a=dActor_c::FindWithActorID(129,a))
         if(a->mPosX>1500*4096 && a->mPosX<2000*4096 && std::abs(a->mPosZ)<100*4096){disc=a;break;}
     if(!p || !disc)return false;
-    struct ReplayState { unsigned uid=0; unsigned phase=0; bool westTransfer=false; uint64_t began=0; uint64_t launch=0; uint64_t transfer=0; uint64_t poleJump=0; uint64_t poleAttach=0; uint64_t fenceJump=0; bool reported=false; uint64_t donutReturnStart=0; uint64_t donutReturnFlip=0; bool shelfFacing=false; int tier3Leg=0; uint64_t nextShelfLaunch=0; bool shelfScanDone=false; uint64_t upperRampLaunch=0; uint64_t mazeTopLaunch=0; uint64_t bottomReady=0; uint64_t offJump=0; unsigned bankBrake=0; uint64_t bankReady=0; uint64_t backJump=0; };
+    struct ReplayState { unsigned uid=0; unsigned phase=0; bool westTransfer=false; uint64_t began=0; uint64_t launch=0; uint64_t transfer=0; uint64_t poleJump=0; uint64_t poleAttach=0; uint64_t fenceJump=0; bool reported=false; uint64_t donutReturnStart=0; uint64_t donutReturnFlip=0; bool shelfFacing=false; int tier3Leg=0; uint64_t nextShelfLaunch=0; bool shelfScanDone=false; uint64_t upperRampLaunch=0; uint64_t mazeTopLaunch=0; uint64_t bottomReady=0; uint64_t offJump=0; unsigned bankBrake=0; uint64_t bankReady=0; uint64_t backJump=0;
+        bool lakituDiscBraking=false, lakituDiscCoasting=false, lakituCaptured=false;
+        uint64_t lakituReady=0, lakituJump=0, lakituTongue=0;
+        uint64_t lakituEggAttack=0, lakituRecoveryAt=0;
+        unsigned lakituRewardEgg=0, lakituCaughtUid=0;
+        uint64_t lakituMouthAt=0;
+        int lakituCoinBaseline=0;
+        std::vector<unsigned> lakituExistingCoins, lakituNewCoins;
+        bool lakituRewardComplete=false, lakituRecoveryStopped=false;
+    };
     static ReplayState replay;
     if(replay.uid!=disc->uniqueID){replay=ReplayState{};replay.uid=disc->uniqueID;replay_rainbow_lift_return_complete=false;}
     auto &phase=replay.phase;
@@ -1698,7 +1800,188 @@ static bool replay_rainbow_disc() {
         if(!std::strcmp(state,"St_LongJump_Main")){phase=4;event("long-jump");}
         else if(tick-launch>24){phase=6;event("failed-launch");}
     }
+    const bool yoshiLakitu=p->mCharacter==3 && std::getenv("CODEX_QA_LAKITU_NATURAL") &&
+        std::getenv("CODEX_QA_LAKITU_EAT");
     if(phase==4 && !p->mIsAirborne && p->mPosX<2200*4096){phase=5;event("landed-candidate");}
+    if(phase==5 && yoshiLakitu) {
+        if(!replay.lakituReady){replay.lakituReady=tick;event("lakitu-disc-ready");}
+        auto *mouth=reinterpret_cast<dActor_c *>(p->mObjInMouth);
+        if(mouth && mouth->actorID==265) {
+            if(!replay.lakituCaptured) {
+                replay.lakituMouthAt=tick;replay.lakituCaughtUid=mouth->uniqueID;
+                event("lakitu-mouth-caught");
+            }
+            replay.lakituCaptured=true;
+        }
+        const bool rewardTest=std::getenv("CODEX_QA_LAKITU_REWARD")!=nullptr;
+        if((!replay.lakituCaptured || (rewardTest && !replay.lakituRewardComplete)) &&
+           (tick-replay.lakituReady>2400 || p->mPosY<-2000*4096)) {
+            phase=6;event("lakitu-disc-ended");
+            ntr::input_test_controls(true,0,0,0);return true;
+        }
+        // Let the original Lakitu throw a Spiny onto this disc before eating
+        // him. The egg can then hit a live enemy over a walkable surface.
+        dActor_c *spiny=nullptr;
+        double spinyDistance=2000;
+        if(rewardTest)for(auto *a=dActor_c::FindWithActorID(260,nullptr);a;a=dActor_c::FindWithActorID(260,a)) {
+            const double radial=std::hypot(double(a->mPosX)-disc->mPosX,double(a->mPosZ)-disc->mPosZ)/4096.0;
+            const double dist=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ)/4096.0;
+            if(a->aliveState==1 && radial<550 && std::abs(int64_t(a->mPosY)-p->mPosY)<300*4096LL && dist<spinyDistance){
+                spiny=a;spinyDistance=dist;
+            }
+        }
+        if(replay.lakituCaptured && rewardTest && !mouth && !replay.lakituRewardEgg &&
+            tick-replay.lakituMouthAt>30 && !std::strcmp(state,"St_Wait_Main")){
+            auto *caught=dActor_c::FindWithID(replay.lakituCaughtUid);
+            if(caught && caught->aliveState==1){
+                replay.lakituCaptured=false;event("lakitu-mouth-interrupted");
+            }
+        }
+        if(replay.lakituCaptured) {
+            if(!rewardTest) {
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            if(replay.lakituRewardComplete) {
+                // A collected coin on the outer edge can leave running
+                // momentum on this rotating disc. Walk inward before ending
+                // the replay, then let the original standing state settle.
+                const double dx=double(disc->mPosX)-p->mPosX;
+                const double dz=double(disc->mPosZ)-p->mPosZ;
+                const double radius=std::hypot(dx,dz)/4096.0;
+                if(replay_lakitu_reward_complete) {
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                if(tick-replay.lakituRecoveryAt>300) {
+                    phase=6;event("lakitu-reward-recovery-timeout");
+                    ntr::input_test_controls(true,0,0,0);return true;
+                }
+                if(radius<250)replay.lakituRecoveryStopped=true;
+                if(replay.lakituRecoveryStopped && !p->mIsAirborne &&
+                   p->mHorzSpeed==0 && !std::strcmp(state,"St_Wait_Main")) {
+                    if(radius<350) {
+                        replay_lakitu_reward_complete=true;event("lakitu-reward-recovered");
+                        ntr::input_test_controls(true,0,0,0);return true;
+                    }
+                    replay.lakituRecoveryStopped=false;
+                }
+                const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                const int mag=replay.lakituRecoveryStopped?0:radius<350?14000:22000;
+                ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*mag),
+                    static_cast<int16_t>(-std::cos(angle)*mag));return true;
+            }
+            if(mouth) {
+                // Preserve the held actor while avoiding the approaching
+                // Spiny. Stay within the center of the actual rotating disc.
+                if(spiny && spinyDistance<260 && !p->mIsAirborne){
+                    double dx=double(p->mPosX)-spiny->mPosX;
+                    double dz=double(p->mPosZ)-spiny->mPosZ;
+                    const double d=std::hypot(dx,dz);
+                    if(d>1){
+                        double tx=(p->mPosX-disc->mPosX)/4096.0+dx/d*280;
+                        double tz=(p->mPosZ-disc->mPosZ)/4096.0+dz/d*280;
+                        const double radius=std::hypot(tx,tz);
+                        if(radius>390){tx*=390/radius;tz*=390/radius;}
+                        dx=disc->mPosX/4096.0+tx-p->mPosX/4096.0;
+                        dz=disc->mPosZ/4096.0+tz-p->mPosZ/4096.0;
+                        const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
+                        const int mag=std::hypot(dx,dz)>20?22000:0;
+                        ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*mag),
+                            static_cast<int16_t>(-std::cos(angle)*mag));
+                        return true;
+                    }
+                }
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            daYegg_c *egg=nullptr;
+            for(auto *a=dActor_c::FindWithActorID(9,nullptr);a;a=dActor_c::FindWithActorID(9,a)){
+                auto *candidate=static_cast<daYegg_c *>(a);
+                if(candidate->aliveState==1 && candidate->mPlayer==p && candidate->func_ov002_020ec640()==5) {
+                    egg=candidate;break;
+                }
+            }
+            if(egg && !replay.lakituRewardEgg) {
+                replay.lakituRewardEgg=egg->uniqueID;event("lakitu-reward-egg");
+            }
+            if(!replay.lakituEggAttack && egg && spiny && !p->mIsAirborne &&
+               !std::strcmp(state,"St_Wait_Main")) {
+                replay.lakituEggAttack=tick;
+                replay.lakituCoinBaseline=int(data_0209f358[0]);
+                for(auto *a=dActor_c::FindWithActorID(288,nullptr);a;a=dActor_c::FindWithActorID(288,a))
+                    replay.lakituExistingCoins.push_back(a->uniqueID);
+                event("lakitu-reward-attack");
+            }
+            if(replay.lakituEggAttack && tick-replay.lakituEggAttack<8) {
+                ntr::input_test_controls(true,1,0,0);return true;
+            }
+            dActor_c *coin=nullptr;
+            double nearest=1200;
+            unsigned remainingCoins=0;
+            if(replay.lakituEggAttack)for(auto *a=dActor_c::FindWithActorID(288,nullptr);a;a=dActor_c::FindWithActorID(288,a)) {
+                if(a->aliveState!=1 || std::find(replay.lakituExistingCoins.begin(),replay.lakituExistingCoins.end(),a->uniqueID)!=replay.lakituExistingCoins.end())continue;
+                const double radial=std::hypot(double(a->mPosX)-disc->mPosX,double(a->mPosZ)-disc->mPosZ)/4096.0;
+                const double dist=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ)/4096.0;
+                if(radial<900) {
+                    if(std::find(replay.lakituNewCoins.begin(),replay.lakituNewCoins.end(),a->uniqueID)==replay.lakituNewCoins.end())
+                        replay.lakituNewCoins.push_back(a->uniqueID);
+                    ++remainingCoins;
+                }
+                if(radial<610 && std::abs(int64_t(a->mPosY)-p->mPosY)<300*4096LL && dist<nearest){
+                    coin=a;nearest=dist;
+                }
+            }
+            if(replay.lakituEggAttack && !remainingCoins && replay.lakituNewCoins.size()>=5 &&
+               int(data_0209f358[0])-replay.lakituCoinBaseline>=int(replay.lakituNewCoins.size())){
+                replay.lakituRewardComplete=true;replay.lakituRecoveryAt=tick;
+                event("lakitu-reward-collected");
+                // The following input update performs safe recovery on the disc.
+                ntr::input_test_controls(true,0,0,0);return true;
+            }
+            if(coin) {
+                const double angle=std::atan2(double(coin->mPosX)-p->mPosX,double(coin->mPosZ)-p->mPosZ)-
+                    GetAngleToCamera(0)*6.283185307179586/65536.0;
+                const double playerRadius=std::hypot(double(p->mPosX)-disc->mPosX,double(p->mPosZ)-disc->mPosZ)/4096.0;
+                const int magnitude=nearest<22?0:(nearest<120 || playerRadius>420)?12000:20000;
+                ntr::input_test_controls(true,0,static_cast<int16_t>(std::sin(angle)*magnitude),
+                    static_cast<int16_t>(-std::cos(angle)*magnitude));return true;
+            }
+            ntr::input_test_controls(true,0,0,0);return true;
+        }
+        dActor_c *target=nullptr;
+        double best=1600;
+        for(auto *a=dActor_c::FindWithActorID(265,nullptr);a;a=dActor_c::FindWithActorID(265,a)){
+            if(a->aliveState!=1 || std::abs(int64_t(a->mPosY)-p->mPosY)>1000*4096LL)continue;
+            const double d=std::hypot(double(a->mPosX)-p->mPosX,double(a->mPosZ)-p->mPosZ)/4096.0;
+            if(d<best){best=d;target=a;}
+        }
+        const double radial=std::hypot(double(disc->mPosX)-p->mPosX,double(disc->mPosZ)-p->mPosZ)/4096.0;
+        double worldAim=std::atan2(double(disc->mPosX)-p->mPosX,double(disc->mPosZ)-p->mPosZ);
+        int magnitude=radial>290?16000:0;
+        if(target && radial<=290) {
+            worldAim=std::atan2(double(target->mPosX)-p->mPosX,double(target->mPosZ)-p->mPosZ);
+            const int error=std::abs(static_cast<int16_t>(int(worldAim*65536.0/6.283185307179586)-p->mAngleY));
+            const double dy=(double(target->mPosY)-p->mPosY)/4096.0;
+            const bool ready=!p->mIsNoControl && !p->mIsControlDisabled;
+            if(best<600 && (best>200 || error>3600))magnitude=10000;
+            if(ready && !p->mIsAirborne && best<340 && dy>160 && error<5000 &&
+               tick-replay.lakituJump>65) {
+                replay.lakituJump=tick;event("lakitu-disc-jump");
+            }
+            if(replay.lakituJump && tick-replay.lakituJump<12)buttons=2;
+            if(ready && (!rewardTest || spiny) && best<260 && dy>-100 && dy<190 && error<4500 &&
+                tick-replay.lakituTongue>45) {
+                replay.lakituTongue=tick;
+                std::fprintf(stderr,"[natural Lakitu tongue] tick=%llu uid=%u distance=%.1f dy=%.1f\n",
+                    static_cast<unsigned long long>(tick),target->uniqueID,best,dy);
+            }
+            if(replay.lakituTongue && tick-replay.lakituTongue<6)buttons=1;
+            if(tick%30==0)
+                std::fprintf(stderr,"[natural Lakitu disc] tick=%llu uid=%u distance=%.1f dy=%.1f radius=%.1f angle=%d state=%s\n",
+                    static_cast<unsigned long long>(tick),target->uniqueID,best,dy,radial,error,state);
+        }
+        const double angle=worldAim-GetAngleToCamera(0)*6.283185307179586/65536.0;
+        ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(angle)*magnitude),
+            static_cast<int16_t>(-std::cos(angle)*magnitude));return true;
+    }
     if(phase==5 && nextDisc && courseTick>=4200){phase=7;transfer=tick;event("transfer-runway");}
     if(phase==10 && !westTransfer && courseTick>=5000 && std::getenv("SM64DS_PC_TEST_RAINBOW_DISC_WEST")){
         westTransfer=true;phase=7;transfer=tick;event("west-transfer-runway");
@@ -2465,6 +2748,23 @@ static bool replay_rainbow_disc() {
         const double angle=std::atan2(dx,dz)-GetAngleToCamera(0)*6.283185307179586/65536.0;
         const double mag=phase==0?20000:32700;
         sx=static_cast<int16_t>(std::sin(angle)*mag);sy=static_cast<int16_t>(-std::cos(angle)*mag);
+    }
+    if(phase==4 && yoshiLakitu && p->mIsAirborne) {
+        const double speed=(std::max)(0.0,p->mHorzSpeed/4096.0);
+        const double remaining=(p->mPosX-disc->mPosX)/4096.0-150.0;
+        if(!replay.lakituDiscBraking && remaining<=speed*speed/3.0+speed){
+            replay.lakituDiscBraking=true;event("lakitu-disc-brake");
+        }
+        if(replay.lakituDiscBraking){
+            if(p->mHorzSpeed<=0x1800)replay.lakituDiscCoasting=true;
+            if(replay.lakituDiscCoasting)sx=sy=0;
+            else {
+                const double reverse=(static_cast<int16_t>(p->mPrevAngleY+0x8000)-
+                    GetAngleToCamera(0))*6.283185307179586/65536.0;
+                sx=static_cast<int16_t>(std::sin(reverse)*32767);
+                sy=static_cast<int16_t>(-std::cos(reverse)*32767);
+            }
+        }
     }
     if(tick%20==0)event("sample");
     ntr::input_test_controls(true,buttons,sx,sy);return true;
@@ -15130,6 +15430,8 @@ static bool replay_lava_bridge_lifecycle() {
                 initial_route_ready = false;
         }
         if(!initial_route_ready)return false;
+        if(course_level==28 && std::getenv("CODEX_QA_LAKITU_CYCLE") &&
+           (!replay_lakitu_reward_complete || data_0209f2f8!=28))return false;
         if(course_level==13 && std::getenv("SM64DS_PC_TEST_SNUFIT_ROUTE_HANDOFF") &&
            (!replay_snufit_first_payout || replay_course_route_waypoint<126))return false;
         if(course_level==21 && Event::GetBit(0))return false;
@@ -15155,8 +15457,14 @@ static bool replay_lava_bridge_lifecycle() {
     if(phase==1) {
         if((data_0209f2f8==2 || data_0209f2f8==4 || (course_level==21 && data_0209f2f8==5)) && ready) {
             phase=2;event("castle-return");
-            if (course_level==28 && std::getenv("CODEX_QA_SPINY_CYCLE"))
+            if (course_level==28 && (std::getenv("CODEX_QA_SPINY_CYCLE") ||
+                std::getenv("CODEX_QA_LAKITU_CYCLE"))) {
                 replay_rainbow_castle_entry(true);
+                if(std::getenv("CODEX_QA_LAKITU_CYCLE")) {
+                    replay_lakitu_reward_complete=false;
+                    replay_rainbow_course_ready=0;
+                }
+            }
             const char *crate_mode=std::getenv("SM64DS_PC_TEST_CRATE");
             if(crate_mode && !std::strcmp(crate_mode,"pound-reentry"))++pc_crate_reentry_epoch;
             replay_course_route_waypoint=0;replay_course_route_complete=false;
