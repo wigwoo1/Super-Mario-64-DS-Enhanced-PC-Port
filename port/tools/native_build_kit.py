@@ -311,6 +311,10 @@ def main():
         'three-point scoring, timeout, wrong-pen explosion, retry, Quit and preserved '
         'high score after a fresh process. Forty-same-color transport, long sessions '
         'and listening remain unverified. '
+        'Shuffle Shell has selected prepared-save source tests for five native shell '
+        'launches, collisions, score800, Retry with a new target, Quit, and a fresh reload '
+        'with the same high score. Longer sessions, target scoring variety and the separate '
+        'Curling2 scene remain unverified. '
         'Exact-kit reconstruction and runtime scope are recorded in BUILD-VERIFICATION.txt.'
     )
     validate_manifest(metadata)

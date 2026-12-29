@@ -528,6 +528,14 @@ compatible ROM and remains an incomplete diagnostic preview.
   control. A fresh process displays the saved high score of 3 and a
   zero-point wrong-pen result preserves that record. The forty-same-color
   transport threshold, long sessions and listening accuracy remain unverified.
+- Shuffle Shell launches through the original Rec Room selector with an
+  isolated prepared save. The native source build verifies the two-screen
+  ice board, five ordinary touch flicks, shell movement and collisions,
+  an 800-point round, result acknowledgement, retry with a relocated target,
+  Quit and normal Rec Room control. A fresh process reloads the saved high
+  score of 800, launches another shell, and preserves the record through Quit.
+  Later target scoring variety, longer sessions, listening accuracy and the
+  separate Curling2 scene remain unverified.
 - Original particle rendering has selected brick-debris and opening sleep-bubble
   pop checks. Mario breaks a red brick and collects its three coins; Yoshi's
   original character restriction is preserved. A fresh-file intro shows the

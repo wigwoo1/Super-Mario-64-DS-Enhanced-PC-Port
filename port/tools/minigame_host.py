@@ -144,6 +144,42 @@ def bomroom_callbacks(root):
     return entries, method_slots
 
 
+def curling_tables(root):
+    source = (root / 'src/actors/dScMgCurling_c.cpp').read_text()
+    result = {}
+    for _, name, count, body in re.findall(r'^(PMF0?|Entry) (data_ov006_\w+)\[(\d+)\] = \{(.*?)\};', source, re.M | re.S):
+        constants = re.findall(r'data_ov006_\w+', body)
+        if len(constants) != int(count):
+            raise ValueError('Curling callback table length changed')
+        result[name] = dict(enumerate(constants))
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_021418b0': 2, 'data_ov006_021418c0': 3,
+        'data_ov006_021418d8': 3, 'data_ov006_021418f0': 4,
+        'data_ov006_02141910': 4, 'data_ov006_02141930': 4,
+        'data_ov006_02141950': 5,
+    }:
+        raise ValueError('Curling callback table roster changed')
+    return result
+
+
+def curling_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    result = {}
+    for table, slots in curling_tables(root).items():
+        indexed = table not in ('data_ov006_021418b0', 'data_ov006_02141950')
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(r'_ZN14dScMgCurling_c\d+(\w+)E([vi])', methods.get(target, ''))
+            if adjustment or not match or (match[2] == 'i') != indexed:
+                raise ValueError(f'Unsupported Curling callback {address:x}')
+            result[constant] = ('dScMgCurling_c', match[1], indexed)
+    return result
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -168,6 +204,7 @@ def descriptors(root):
     result.update(panel_callbacks(root)[0])
     result.update(cup_callbacks(root))
     result.update(bomroom_callbacks(root)[0])
+    result.update(curling_callbacks(root))
     return result
 
 
@@ -182,6 +219,7 @@ def tables(root):
     result.update(panel_tables(root))
     result.update(cup_tables(root))
     result.update(bomroom_tables(root))
+    result.update(curling_tables(root))
     return result
 
 
@@ -212,7 +250,7 @@ def write_sources(root, directory):
     coin_method_slots = coin_callbacks(root)[1]
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
-    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"',
+    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"',
            '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
@@ -232,6 +270,10 @@ def write_sources(root, directory):
            'static_assert(sizeof(dScMgBomroom_Bomb) == 0x40, "Bomroom bomb stride");',
            'static_assert(offsetof(dScMgBomroom_c, mBombs) == 0x4660, "Bomroom bomb offset");',
            'static_assert(offsetof(dScMgBomroom_c, mSceneState) == 0x62d0, "Bomroom state offset");',
+           'static_assert(sizeof(dScMgCurling_c) == 0x4eec, "Curling scene layout");',
+           'static_assert(sizeof(dScMgCurling_stone) == 0x2c, "Curling stone stride");',
+           'static_assert(offsetof(dScMgCurling_c, mStone) == 0x4660, "Curling stone offset");',
+           'static_assert(offsetof(dScMgCurling_c, mState) == 0x4eac, "Curling scene state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }']
     extents=pause_extents(root)
@@ -387,6 +429,29 @@ def transform(text):
                              '    data_ov006_021416a0[idx](this);', text)
         if count != 1:
             raise ValueError('Bomroom round callback site changed')
+    if 's32 dScMgCurling_c::Behavior()' in text:
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        text = text.replace('typedef void (C::*PMF)(int);', 'using PMF = PcMinigameCallback<int>;')
+        text = text.replace('typedef void (C::*PMF0)();', 'using PMF0 = PcMinigameCallback<>;')
+        replacements = {
+            '(self->*data_ov006_02141930[state])(index);': 'data_ov006_02141930[state](this, index);',
+            '(self->*data_ov006_021418d8[state2])(index);': 'data_ov006_021418d8[state2](this, index);',
+            '(((C*)this)->*data_ov006_021418f0[state].pmf)(idx);': 'data_ov006_021418f0[state].pmf(this, idx);',
+            '(((C *)this)->*data_ov006_021418c0[kind])(i);': 'data_ov006_021418c0[kind](this, i);',
+            '(((C *)c)->*data_ov006_021418b0[mStylusHeld])();': 'data_ov006_021418b0[mStylusHeld](this);',
+            '(((C *)c)->*data_ov006_02141910[*(u8 *)(p + 0x4688)])(i);': 'data_ov006_02141910[*(u8 *)(p + 0x4688)](this, i);',
+            '(c->*data_ov006_02141950[j])();': 'data_ov006_02141950[j](this);',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError(f'Curling callback site changed: {old}')
+            text = text.replace(old, new)
+        text, count = re.subn(r'^(?:PMF0?|Entry) data_ov006_\w+\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 7:
+            raise ValueError('Curling callback table definition roster changed')
+        text, count = re.subn(r'^extern PMF0? data_ov006_0213c\w+;\n', '', text, flags=re.M)
+        if count != 25:
+            raise ValueError('Curling callback constant roster changed')
     if 's32 dScMgCup_c::Behavior()' in text:
         text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
         text = text.replace('typedef void (dScMgCup_c::*PMF)();', 'using PMF = PcMinigameCallback<>;')
