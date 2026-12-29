@@ -5,6 +5,43 @@ import struct
 STATE_START, STATE_END = 0x020bc8bc, 0x020bca44
 
 
+def coin_tables(root):
+    source = (root / 'src/unnamed/ov006/__sinit_ov006_0213014c.c').read_text()
+    result = {}
+    for name, slot, constant in re.findall(r'(data_ov006_\w+)\[(\d+)\] = (data_ov006_\w+);', source):
+        result.setdefault(name, {})[int(slot)] = constant
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_021417b0': 3, 'data_ov006_021417c8': 4,
+        'data_ov006_021417e8': 5, 'data_ov006_02141810': 6,
+        'data_ov006_02141840': 6,
+    }:
+        raise ValueError('Coincentration callback table roster changed')
+    return result
+
+
+def coin_callbacks(root):
+    """Resolve the supplied scene's table copies to typed native callbacks."""
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    entries, method_slots = {}, {}
+    for table, slots in coin_tables(root).items():
+        # The behavior table calls no-argument handlers. The other tables
+        # supply a slot; some of their original methods ignore it.
+        table_slot = table != 'data_ov006_02141810'
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(r'_ZN11dScMgCoin_c\d+(\w+)E([vi])', methods.get(target, ''))
+            if adjustment or not match or (not table_slot and match[2] != 'v'):
+                raise ValueError(f'Unsupported Coincentration callback {address:x}')
+            method = match[1]
+            entries[constant] = ('dScMgCoin_c', method, table_slot)
+            method_slots[method] = match[2] == 'i'
+    return entries, method_slots
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -25,6 +62,7 @@ def descriptors(root):
             if adjustment or not match:
                 raise ValueError(f'Unsupported minigame callback {address:x}: {method}, {adjustment}')
             result[f'data_ov{ov:03}_{address:08x}'] = (cls, match[1], match[2] == 'i')
+    result.update(coin_callbacks(root)[0])
     return result
 
 
@@ -35,6 +73,7 @@ def tables(root):
         result.setdefault(name, {})[int(slot)] = constant
     if sorted(map(len, result.values())) != [3, 3, 3, 4, 10]:
         raise ValueError('Wanted callback table roster changed')
+    result.update(coin_tables(root))
     return result
 
 
@@ -62,7 +101,8 @@ def pause_extents(root):
 
 def write_sources(root, directory):
     entries = descriptors(root)
-    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"',
+    coin_method_slots = coin_callbacks(root)[1]
+    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"',
            '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
@@ -71,6 +111,8 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgBase_c, mSceneKind) == 0x465e, "scene kind offset");',
            'static_assert(sizeof(dScMgLuigi_c) == 0x545c, "Wanted layout");',
            'static_assert(offsetof(dScMgLuigi_c, mState) == 0x4f78, "Wanted state offset");',
+           'static_assert(sizeof(dScMgCoin_c) == 0x51e0, "Coincentration layout");',
+           'static_assert(offsetof(dScMgCoin_c, unk_51c8) == 0x51c8, "Coincentration state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }']
     extents=pause_extents(root)
@@ -81,6 +123,8 @@ def write_sources(root, directory):
     cpp.append('}')
     for cls, method, slot in sorted(set(entries.values())):
         arg, call = (', int slot', 'slot') if slot else ('', '')
+        if cls == 'dScMgCoin_c' and not coin_method_slots[method]:
+            call = ''
         cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ static_cast<{cls} *>(self)->{method}({call}); }}')
     for name, (cls, method, slot) in entries.items():
         typ = 'int' if slot else ''
@@ -177,6 +221,29 @@ def transform(text):
         text, count = re.subn(r'\(this->\*\(?(data_ov006_\w+\[[^;]+?\])\)?\)\(([^;]*)\);',
                              lambda m: m[1] + '(this' + (', ' + m[2] if m[2] else '') + ');', text)
         if count != 6: raise ValueError(f'Wanted callback call roster changed: {count}')
+    if 'typedef void (dScMgCoin_c::*CoinPmf)(int);' in text:
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        text = text.replace('typedef void (dScMgCoin_c::*CoinPmf)(int);',
+                            'using CoinPmf = PcMinigameCallback<int>;')
+        text = text.replace('typedef void (dScMgCoin_c::*PMF_Behavior)();',
+                            'using PMF_Behavior = PcMinigameCallback<>;')
+        text = text.replace('extern Entry_Behavior data_ov006_02141810[];',
+                            'extern "C" Entry_Behavior data_ov006_02141810[];')
+        text, count = re.subn(r'\(this->\*(data_ov006_\w+\[[^;]+?\]\.pmf)\)\(([^;]*)\);',
+                             lambda m: m[1] + '(this' + (', ' + m[2] if m[2] else '') + ');', text)
+        if count != 7:
+            raise ValueError(f'Coincentration callback call roster changed: {count}')
+    if 'void* dScMgCoin_c_classInit(void)' in text:
+        text, count = re.subn(r'void\* dScMgCoin_c_classInit\(void\)\{[\s\S]*?\n\}', '''void* dScMgCoin_c_classInit(void) {
+    void *storage = _ZN7fBase_cnwEj(sizeof(dScMgCoin_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgCoin_c;
+    func_0203b9b4(reinterpret_cast<int *>(static_cast<char *>(storage) + 0x51c4), 1);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Coincentration scene factory changed')
+        text = '#include <new>\n#include "dScMgCoin_c.h"\n' + text
     if 'dMgPsOpt_c::dMgPsOpt_c()\n{' in text:
         text='extern "C" void pc_minigame_init_pause_extents();\n'+text.replace(
             'dMgPsOpt_c::dMgPsOpt_c()\n{',

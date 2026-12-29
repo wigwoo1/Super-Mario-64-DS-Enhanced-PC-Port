@@ -501,6 +501,10 @@ compatible ROM and remains an incomplete diagnostic preview.
   Other characters and broader course-reload coverage remain unverified.
 - Native original title/file flow, selected courses and actors, Power Star
   rewards, course-clear behavior, Wanted, and portions of the Rec Room work.
+- Coincentration launches through the original Rec Room selector on an isolated
+  prepared save. Selected correct and empty block taps, score display, retry,
+  Quit and return to the Rec Room pass. A fresh-process reload displays the
+  saved high score. Other minigames and full visual/audio coverage remain open.
 - Original particle rendering has selected brick-debris and opening sleep-bubble
   pop checks. Mario breaks a red brick and collects its three coins; Yoshi's
   original character restriction is preserved. A fresh-file intro shows the

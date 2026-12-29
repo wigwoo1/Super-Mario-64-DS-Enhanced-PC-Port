@@ -19,6 +19,7 @@
 #include "hal/pc_pause_settings_state.h"
 #include "dScMgLuigi_c.h"
 #include "dScMgFlower_c.h"
+#include "dScMgCoin_c.h"
 #include "Player.h"
 extern "C" dScMgBase_c::graphCallback_c data_ov004_020beb74;
 extern "C" int pc_pause_settings_page();
@@ -186,6 +187,20 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 378 && std::getenv("CODEX_COINCENTRATION_TRACE") &&
+            ntr::rt_frame()%120==0) {
+            const auto *coin=static_cast<const dScMgCoin_c *>(scene);
+            unsigned settled=0, collected=0, valued_mask=0;
+            for (unsigned i=0; i<24; ++i) {
+                const auto &item = coin->mCoins[i];
+                settled += item.value && item.state==2;
+                collected += item.value && item.collected;
+                if(item.value) valued_mask |= 1u<<i;
+            }
+            std::fprintf(stderr,"[native Coincentration] tick=%llu phase=%d countdown=%d settled=%u collected=%u score=%u total=%u menu=%d valued=%06x\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),coin->unk_51c8,coin->mCountdown,
+                settled,collected,unsigned(coin->mScore.shown),unsigned(coin->mScore.total),scene->mMenuOpen,valued_mask);
+        }
         if (scene && scene->actorID == 390 && std::getenv("SM64DS_PC_FLOWER_RENDER_TRACE") &&
             ntr::rt_frame()%120==0) {
             const auto *flower=static_cast<const dScMgFlower_c *>(scene);

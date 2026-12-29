@@ -277,6 +277,8 @@ extern "C" void *dScMiniGm_c_classInit(void);
 static PcActorProfile pc_minigame_menu_profile = {(void *)&dScMiniGm_c_classInit,5,8};
 extern "C" void *dScMgLuigi_c_classInit(void);
 static PcActorProfile pc_wanted_profile = {(void *)&dScMgLuigi_c_classInit,366,366};
+extern "C" void *dScMgCoin_c_classInit(void);
+static PcActorProfile pc_coin_minigame_profile = {(void *)&dScMgCoin_c_classInit,378,378};
 extern "C" void *dScMgFlower_c_classInit(void);
 static PcActorProfile pc_flower_minigame_profile = {(void *)&dScMgFlower_c_classInit,390,390};
 extern "C" void pc_demo_init_jugem_resources(void);
@@ -1803,6 +1805,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[1] = &pc_dsmt_profile;
     data_020a4bb8_storage[5] = &pc_minigame_menu_profile;
     data_020a4bb8_storage[366] = &pc_wanted_profile;
+    data_020a4bb8_storage[378] = &pc_coin_minigame_profile;
     data_020a4bb8_storage[390] = &pc_flower_minigame_profile;
     data_020a4bb8_storage[0x120] = g_profile_COIN;
     data_020a4bb8_storage[0x121] = g_profile_RED_COIN;

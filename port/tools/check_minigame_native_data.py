@@ -49,8 +49,11 @@ def main():
             size+=high-low
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
     if profile!=(named('dScMgLuigi_c_classInit'),366,366): raise ValueError('Wrong Wanted profile')
-    print(f'PASS: {len(entries)} callbacks, 23 table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profile366')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_coin_minigame_profile'),8))
+    if profile!=(named('dScMgCoin_c_classInit'),378,378): raise ValueError('Wrong Coincentration profile')
+    table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
+    print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles366/378')
 
 
 if __name__=='__main__': main()

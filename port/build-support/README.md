@@ -4,6 +4,12 @@ These files contain symbol names, aliases and compiler declarations, without
 ROM payload bytes. They seed the indirect data link closure on a fresh source
 checkout. CMake retains an existing local history/cache when one is present.
 
+December 29 update: the linked development build has 5,456 symbol aliases
+and 3,337 compiler declarations. Eight symbol-name mappings have been added
+since the preceding export; all existing mappings and declarations match.
+The Coincentration callback descriptors and resource tables are generated
+locally from the supplied ROM using the existing minigame data recipes.
+
 December 23 update: 5,448 aliases and 3,337 declarations match the linked
 development build. Eight additional aliases identify native clock and actor
 table dependencies. Existing aliases and compiler declarations are unchanged.
