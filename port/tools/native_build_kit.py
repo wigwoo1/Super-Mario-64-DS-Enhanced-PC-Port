@@ -307,6 +307,10 @@ def main():
         'contact damage/recovery and a backflip/ground-pound dropped blue-coin pickup '
         'for exactly five coins. Alternate attacks and broader character coverage remain open. '
         'Full campaign, other character routes and audiovisual fidelity remain open. '
+        'Sort or Splode has selected prepared-save source tests for both correct pens, '
+        'three-point scoring, timeout, wrong-pen explosion, retry, Quit and preserved '
+        'high score after a fresh process. Forty-same-color transport, long sessions '
+        'and listening remain unverified. '
         'Exact-kit reconstruction and runtime scope are recorded in BUILD-VERIFICATION.txt.'
     )
     validate_manifest(metadata)

@@ -520,6 +520,14 @@ compatible ROM and remains an incomplete diagnostic preview.
   choices, game over, high-score acknowledgement, retry, Quit and normal
   Rec Room control. A fresh process restores the saved high score of 1.
   Later difficulty levels, long sessions and listening remain unverified.
+- Sort or 'Splode launches through the original Rec Room selector on a prepared
+  isolated save. Background alpha blending restores the upper factory scene.
+  Selected source-build tests cover touch dragging into both correct pens,
+  two black and one red Bob-omb yielding score 3, timeout and wrong-pen
+  explosions, result acknowledgement, retry, Quit and restored Rec Room
+  control. A fresh process displays the saved high score of 3 and a
+  zero-point wrong-pen result preserves that record. The forty-same-color
+  transport threshold, long sessions and listening accuracy remain unverified.
 - Original particle rendering has selected brick-debris and opening sleep-bubble
   pop checks. Mario breaks a red brick and collects its three coins; Yoshi's
   original character restriction is preserved. A fresh-file intro shows the

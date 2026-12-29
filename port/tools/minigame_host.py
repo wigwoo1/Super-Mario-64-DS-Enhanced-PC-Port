@@ -108,6 +108,42 @@ def cup_callbacks(root):
     return result
 
 
+def bomroom_tables(root):
+    source = (root / 'src/unnamed/ov006/__sinit_ov006_0212fd48.c').read_text()
+    result = {}
+    for name, slot, constant in re.findall(r'(data_ov006_\w+)\.p(\d+) = (data_ov006_\w+);', source):
+        result.setdefault(name, {})[int(slot)] = constant
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_02141660': 4, 'data_ov006_02141680': 4,
+        'data_ov006_021416a0': 4, 'data_ov006_021416c0': 4,
+        'data_ov006_021416e0': 5, 'data_ov006_02141708': 5,
+        'data_ov006_02141730': 7,
+    }:
+        raise ValueError('Bomroom callback table roster changed')
+    return result
+
+
+def bomroom_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    entries, method_slots = {}, {}
+    for table, slots in bomroom_tables(root).items():
+        # The two round controllers supply no arguments. A few indexed
+        # bomb/slot handlers ignore the index on the original ABI.
+        table_slot = table not in ('data_ov006_021416a0', 'data_ov006_021416e0')
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(r'_ZN14dScMgBomroom_c\d+(\w+)E([vi])', methods.get(target, ''))
+            if adjustment or not match or (match[2] == 'i' and not table_slot):
+                raise ValueError(f'Unsupported Bomroom callback {address:x}')
+            entries[constant] = ('dScMgBomroom_c', match[1], table_slot)
+            method_slots[match[1]] = match[2] == 'i'
+    return entries, method_slots
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -131,6 +167,7 @@ def descriptors(root):
     result.update(coin_callbacks(root)[0])
     result.update(panel_callbacks(root)[0])
     result.update(cup_callbacks(root))
+    result.update(bomroom_callbacks(root)[0])
     return result
 
 
@@ -144,6 +181,7 @@ def tables(root):
     result.update(coin_tables(root))
     result.update(panel_tables(root))
     result.update(cup_tables(root))
+    result.update(bomroom_tables(root))
     return result
 
 
@@ -173,7 +211,8 @@ def write_sources(root, directory):
     entries = descriptors(root)
     coin_method_slots = coin_callbacks(root)[1]
     panel_method_slots = panel_callbacks(root)[1]
-    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"',
+    bomroom_method_slots = bomroom_callbacks(root)[1]
+    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"',
            '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
@@ -189,6 +228,10 @@ def write_sources(root, directory):
            'static_assert(sizeof(dScMgCup_c) == 0x5470, "Cup scene layout");',
            'static_assert(offsetof(dScMgCup_c, mModel) == 0x4f38, "Cup model offset");',
            'static_assert(offsetof(dScMgCup_c, mState) == 0x5418, "Cup state offset");',
+           'static_assert(sizeof(dScMgBomroom_c) == 0x6300, "Bomroom scene layout");',
+           'static_assert(sizeof(dScMgBomroom_Bomb) == 0x40, "Bomroom bomb stride");',
+           'static_assert(offsetof(dScMgBomroom_c, mBombs) == 0x4660, "Bomroom bomb offset");',
+           'static_assert(offsetof(dScMgBomroom_c, mSceneState) == 0x62d0, "Bomroom state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }']
     extents=pause_extents(root)
@@ -201,6 +244,8 @@ def write_sources(root, directory):
     for cls, method, slot in sorted(set(entries.values())):
         arg, call = (', int slot', 'slot') if slot else ('', '')
         if cls == 'dScMgCoin_c' and not coin_method_slots[method]:
+            call = ''
+        if cls == 'dScMgBomroom_c' and not bomroom_method_slots[method]:
             call = ''
         if cls == 'dScMgPanel_c' and panel_method_slots[method] is None:
             cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ {method}(); }}')
@@ -324,6 +369,24 @@ def transform(text):
         if count != 1:
             raise ValueError('Coincentration scene factory changed')
         text = '#include <new>\n#include "dScMgCoin_c.h"\n' + text
+    if 's32 dScMgBomroom_c::Behavior()' in text:
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        text = text.replace('extern int data_ov006_021416a0[];',
+                            'extern PcMinigameCallback<> data_ov006_021416a0[];')
+        text = text.replace('typedef void (dScMgBomroom_c::*PMF)(int);',
+                            'using PMF = PcMinigameCallback<int>;')
+        text = text.replace('typedef void (dScMgBomroom_c::*PMFv)();',
+                            'using PMFv = PcMinigameCallback<>;')
+        text = text.replace('extern PMF data_ov006_02141730[];',
+                            'extern "C" PMF data_ov006_02141730[];')
+        text, count = re.subn(r'\(this->\*\(?(data_ov006_\w+\[[^;]+?\](?:\.pmf)?)\)?\)\(([^;]*)\);',
+                             lambda m: m[1]+'(this'+(', '+m[2] if m[2] else '')+');', text)
+        if count != 6:
+            raise ValueError(f'Bomroom callback call roster changed: {count}')
+        text, count = re.subn(r'    int \*e = &data_ov006_021416a0\[idx \* 2\];[\s\S]*?    f\(obj\);',
+                             '    data_ov006_021416a0[idx](this);', text)
+        if count != 1:
+            raise ValueError('Bomroom round callback site changed')
     if 's32 dScMgCup_c::Behavior()' in text:
         text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
         text = text.replace('typedef void (dScMgCup_c::*PMF)();', 'using PMF = PcMinigameCallback<>;')

@@ -71,6 +71,20 @@ int main() {
         wr16(reg+0x40,0x1010);
         ntr::ppu_scanout(engine,frame);
         if(!pixel(16,0,black,"equal bounds empty"))return 6;
+        // BG0 and BG1 blend only where effects are permitted and both targets match.
+        wr32(reg,0x13310);wr16(reg+0x40,0x1020);wr16(reg+0x44,0x1020);
+        wr16(reg+0x48,0x23);wr16(reg+0x4a,0x03);
+        wr16(reg+0x50,0x0241);wr16(reg+0x52,0x0808);
+        ntr::ppu_scanout(engine,frame);
+        if(!pixel(16,16,0xff7b7b00,"BG alpha in window") ||
+           !pixel(32,16,red,"BG alpha disabled outside"))return 14;
+        wr16(reg+0x50,0x2041); // the visible BG1 blocks the selected backdrop
+        ntr::ppu_scanout(engine,frame);
+        if(!pixel(16,16,red,"BG alpha nearest target"))return 15;
+        wr16(reg+0x48,0x21); // BG1 is hidden so the backdrop is eligible
+        ntr::ppu_scanout(engine,frame);
+        if(!pixel(16,16,0xff7b0000,"BG alpha backdrop"))return 16;
+        wr16(reg+0x50,0);wr16(reg+0x52,0);
         // A mode2 sprite contributes coverage from nonzero texels, never color.
         wr32(reg,0x19310);wr16(reg+0x4a,0x0201);
         wr16(oam,0x808);wr16(oam+2,8);wr16(oam+4,0);

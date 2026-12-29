@@ -51,8 +51,8 @@ inline uint32_t bgr555(uint16_t c) {
            | (b << 3 | b >> 2);
 }
 
-// OBJ blending uses 1/16 coefficients in the DS's five-bit color space.
-uint32_t blend_obj(uint32_t source,uint32_t destination,unsigned eva,unsigned evb) {
+// Alpha blending uses 1/16 coefficients in the DS's five-bit color space.
+uint32_t blend_rgb555(uint32_t source,uint32_t destination,unsigned eva,unsigned evb) {
     uint16_t result=0;
     for(unsigned channel=0;channel<3;++channel) {
         const unsigned shift=16-8*channel;
@@ -429,6 +429,11 @@ void ppu_scanout(Engine eng, Framebuffer &fb, bool transparent_backdrop,
     last_bg_mask[eng]=background_mask;
     const uint32_t backdrop = bgr555(rd16(em.pltt_base));
     const uint32_t uncovered = transparent_backdrop ? (backdrop & 0x00FFFFFFu) : backdrop;
+    const uint16_t blend_control=rd16(em.reg_base+0x50);
+    const bool alpha_blend=(blend_control&0xc0u)==0x40u;
+    const uint16_t coefficients=rd16(em.reg_base+0x52);
+    const unsigned eva=std::min(16u,unsigned(coefficients&31u));
+    const unsigned evb=std::min(16u,unsigned((coefficients>>8)&31u));
 
     for(int y=0;y<SCREEN_H;++y) {
         if(!layer_count) {
@@ -439,18 +444,33 @@ void ppu_scanout(Engine eng, Framebuffer &fb, bool transparent_backdrop,
         for(int x=0;x<SCREEN_W;++x) {
             const auto visible=window_mask(windows,x,y,has_obj_window && objects.window[y][x]);
             uint32_t color=uncovered;
+            int first=-1;
+            bool blend_first=false;
             for(int i=0;i<layer_count;++i) {
                 const int bg=ordered[i];
                 if(!(visible&(1u<<bg)))continue;
+                uint32_t pixel;
                 if(bg==0 && opaque_rear_plane) {
                     if(((x+rear_scroll)&511u)>=SCREEN_W)continue;
-                    color=rear_color;
-                } else if(!sample_bg(em,bgs[bg],x,y,color)) {
+                    pixel=rear_color;
+                } else if(!sample_bg(em,bgs[bg],x,y,pixel)) {
                     continue;
                 }
-                if(visible_bg3)visible_bg3[y*SCREEN_W+x]=bg==3;
+                if(first<0) {
+                    color=pixel;
+                    first=bg;
+                    if(visible_bg3)visible_bg3[y*SCREEN_W+x]=bg==3;
+                    blend_first=alpha_blend && (visible&0x20u) && (blend_control&(1u<<bg));
+                    if(!blend_first)break;
+                    continue;
+                }
+                // Only the next visible background can supply the second target.
+                if(blend_control&(1u<<(8+bg)))color=blend_rgb555(color,pixel,eva,evb);
+                blend_first=false;
                 break;
             }
+            if(blend_first && !transparent_backdrop && (blend_control&(1u<<13)))
+                color=blend_rgb555(color,backdrop,eva,evb);
             fb.px[y][x]=color;
         }
     }
@@ -757,7 +777,7 @@ void ppu_scanout_obj(Engine eng,Framebuffer &fb,uint8_t *visible_bg3,
                         const uint16_t coefficients=rd16(em.reg_base+0x52);
                         const unsigned eva=alpha==1 ? std::min(16u,unsigned(coefficients&31u)) : alpha;
                         const unsigned evb=alpha==1 ? std::min(16u,unsigned((coefficients>>8)&31u)) : 16-alpha;
-                        color=blend_obj(color,fb.px[y][x],eva,evb);
+                        color=blend_rgb555(color,fb.px[y][x],eva,evb);
                     }
                 }
                 fb.px[y][x]=color;

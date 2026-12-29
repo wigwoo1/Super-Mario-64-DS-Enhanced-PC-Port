@@ -22,10 +22,12 @@
 #include "dScMgCoin_c.h"
 #include "dScMgPanel_c.h"
 #include "dScMgCup_c.h"
+#include "dScMgBomroom_c.h"
 #include "Player.h"
 extern "C" dScMgBase_c::graphCallback_c data_ov004_020beb74;
 extern "C" int pc_pause_settings_page();
 extern "C" int pc_pause_settings_row();
+extern "C" int func_ov004_020adbc0();
 #endif
 
 #if defined(SM64DS_GAME_TARGET)
@@ -189,6 +191,23 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 370 && std::getenv("CODEX_BOMROOM_TRACE") && ntr::rt_frame()%120==0) {
+            const auto *room = static_cast<const dScMgBomroom_c *>(scene);
+            unsigned active=0, sorted[2]={};
+            for (const auto &bomb : room->mBombs) {
+                active += bomb.active != 0;
+                if (bomb.active && bomb.state == 5 && bomb.color < 2) ++sorted[bomb.color];
+            }
+            std::fprintf(stderr,"[native Bomroom] tick=%llu state=%d sub=%d spawned=%d active=%u sorted=%u,%u held=%u blast=%u score=%d bombs=",
+                static_cast<unsigned long long>(ntr::rt_frame()),room->mSceneState,room->mSubState,
+                room->mSpawnCount,active,sorted[0],sorted[1],unsigned(room->mHeldColor),
+                unsigned(room->mBlastPen),func_ov004_020adbc0());
+            for (unsigned i=0;i<0x70;++i) {
+                const auto &bomb=room->mBombs[i];
+                if (bomb.active) std::fprintf(stderr,"%u:%d:%d:%u:%u,",i,bomb.x>>12,bomb.y>>12,unsigned(bomb.color),unsigned(bomb.state));
+            }
+            std::fputc('\n',stderr);
+        }
         if (scene && scene->actorID == 361 && std::getenv("CODEX_CUP_TRACE") && ntr::rt_frame()%120==0) {
             const auto *cup = static_cast<const dScMgCup_c *>(scene);
             std::fprintf(stderr,"[native Cup] tick=%llu state=%d timer=%d swaps=%u target=%u correct=%u score=%d lives=%d positions=",

@@ -152,6 +152,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "dScDSMT_c_classInit","func_ov007_020c3e4c","func_ov007_020c3e64",
                  "dScMiniGm_c_classInit", "dScMgLuigi_c_classInit", "dScMgFlower_c_classInit", "dScMgCoin_c_classInit",
                  "_ZN11dScMgCoin_c13InitResourcesEv", "_ZN11dScMgCoin_c8BehaviorEv", "_ZN11dScMgCoin_c6RenderEv",
+                 "dScMgBomroom_c_classInit", "_ZN14dScMgBomroom_c13InitResourcesEv", "_ZN14dScMgBomroom_c8BehaviorEv", "_ZN14dScMgBomroom_c6RenderEv",
                  "dScMgCup_c_classInit", "_ZN10dScMgCup_c13InitResourcesEv", "_ZN10dScMgCup_c8BehaviorEv", "_ZN10dScMgCup_c6RenderEv",
                  "dScMgPanel_c_classInit", "_ZN12dScMgPanel_c13InitResourcesEv", "_ZN12dScMgPanel_c8BehaviorEv", "_ZN12dScMgPanel_c6RenderEv",
                  "dScStarSel_c_classInit", "_ZN12dScStarSel_c13InitResourcesEv",
