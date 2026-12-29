@@ -1057,6 +1057,7 @@ struct PreparedScanout {
     const uint32_t *hud=nullptr;
     unsigned hud_width=0,hud_height=0;
     uint64_t hud_revision=0;
+    bool dual_capture=false;
 };
 
 PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenLayout &screens) {
@@ -1108,8 +1109,31 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     const auto map_view=map_gameplay?ppu_minimap_view():PpuMinimapView{};
     static std::array<uint8_t,SCREEN_W*SCREEN_H> live_bg3;
     auto *full_visible_bg3=map_view.key?live_bg3.data():nullptr;
-    ppu_scanout(ENGINE_B,g_bottom,true,0x0f,full_visible_bg3);
-    if(video_bottom_objects_visible())ppu_scanout_obj(ENGINE_B,g_bottom,full_visible_bg3);
+    const uint32_t capture_control=static_cast<uint32_t>(io_read(0x04000064,4));
+    const uint16_t capture_banks=static_cast<uint16_t>(io_read(0x04000242,2));
+    const uint32_t sub_display=static_cast<uint32_t>(io_read(0x04001000,4));
+    const bool dual_capture=dual && g_minigame_active && !g_star_select_active &&
+        screen_dual_capture_active(capture_control,capture_banks,sub_display,engine_a_on_top);
+    if(dual_capture) {
+        // The sub engine displays the captured camera through BG2 or a
+        // full-screen grid of bitmap OBJs. Scan only layers in front of that
+        // opaque priority-zero image so it can be cached at native resolution.
+        uint8_t front_mask=0;
+        if(engine_a_on_top) for(unsigned bg=0;bg<2;++bg)
+            if((io_read(0x04001008+bg*2,2)&3u)==0)front_mask|=uint8_t(1u<<bg);
+        ppu_scanout(ENGINE_B,g_bottom,true,front_mask);
+        if(engine_a_on_top && video_bottom_objects_visible())ppu_scanout_obj(ENGINE_B,g_bottom,nullptr,nullptr,0);
+    } else {
+        ppu_scanout(ENGINE_B,g_bottom,true,0x0f,full_visible_bg3);
+        if(video_bottom_objects_visible())ppu_scanout_obj(ENGINE_B,g_bottom,full_visible_bg3);
+    }
+    if(const char *trace=std::getenv("CODEX_TRAMPOLINE_TRACE")) {
+        static unsigned samples=0;
+        if(trace[0] && dual && (capture_control&0x80000000u) && (++samples<=8 || samples%120==0))
+            std::fprintf(stderr,"[native dual capture] tick=%llu active=%u top=%u control=%08x banks=%04x sub=%08x\n",
+                static_cast<unsigned long long>(rt_frame()),unsigned(dual_capture),unsigned(engine_a_on_top),
+                capture_control,capture_banks,sub_display);
+    }
     if(dual && g_minigame_active && rt_frame()<g_minigame_notice_until)
         draw_minigame_unavailable(engine_a_on_top?g_top:g_bottom);
     if(g_focus_left>=0) {
@@ -1123,6 +1147,20 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     if(g_star_select_active) {
         star_select_overlay(g_bottom,g_foreground);foreground_mask|=1;
         if(!g_gpu)star_select_overlay(g_bottom,g_top);
+    }
+    // The software fallback uses the same physical-display history at the
+    // reference raster size. GPU backends keep their own full-size textures.
+    static Framebuffer captured[2];
+    static bool captured_valid[2]={false,false};
+    if(dual_capture && !g_gpu) {
+        const unsigned active=engine_a_on_top?0u:1u, other=active^1u;
+        captured[active]=g_top;captured_valid[active]=true;
+        for(unsigned y=0;y<SCREEN_H;++y)for(unsigned x=0;x<SCREEN_W;++x) {
+            const uint32_t previous=captured_valid[other]?captured[other].px[y][x]:0xff000000u;
+            g_bottom.px[y][x]=dialogue_card_color(previous,g_bottom.px[y][x]);
+        }
+    } else {
+        captured_valid[0]=captured_valid[1]=false;
     }
     const Framebuffer &main_view = g_pause_screen && !dual ? g_bottom : g_top;
     g_output.assign(&main_view.px[0][0], &main_view.px[0][0] + SCREEN_W * SCREEN_H);
@@ -1278,7 +1316,7 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
 
     return {geometry_visible,cache_gameplay,(foreground_mask || minigame_front_sprites)?&g_foreground.px[0][0]:nullptr,
         map_pixels,map_width,map_height,map_settings,
-        overlay_visible?gpu_hud_pixels.data():nullptr,hud_width,hud_height,hud_revision};
+        overlay_visible?gpu_hud_pixels.data():nullptr,hud_width,hud_height,hud_revision,dual_capture};
 }
 }  // namespace
 #endif
@@ -1511,7 +1549,7 @@ bool video_present_frame() {
         if (!gpu_render(main_view,prepared.map,prepared.map_settings,prepared.geometry_visible,prepared.foreground,
                         dual?&screens:nullptr,dual?&g_bottom:nullptr,engine_a_on_top,prepared.cache_gameplay && !reuse,
                         prepared.hud,prepared.hud_width,prepared.hud_height,prepared.hud_revision,motion_gameplay,
-                        prepared.map_width,prepared.map_height) ||
+                        prepared.map_width,prepared.map_height,prepared.dual_capture) ||
             !gpu_present(width,height,dual)) {
             g_gpu=gpu_recover_presentation(g_window);
             ++g_scanout_revision;

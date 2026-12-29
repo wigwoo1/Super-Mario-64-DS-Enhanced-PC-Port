@@ -72,6 +72,8 @@ GLuint packed_map_image=0;
 unsigned packed_map_width=0,packed_map_height=0;
 GLuint gameplay_image=0,gameplay_framebuffer=0;
 unsigned gameplay_width=0,gameplay_height=0;
+struct DualCaptureImage {GLuint image=0;unsigned width=0,height=0;};
+DualCaptureImage dual_capture_images[2];
 GLint u_polygon=-1,u_alpha=-1,u_pass=-1,u_mode=-1,u_toon=-1,u_highlight=-1;
 GLint u_fog_control=-1,u_fog_color=-1,u_fog_offset=-1,u_fog_w=-1,u_fog_table=-1;
 unsigned target_width=0,target_height=0,triangle_count=0;
@@ -405,6 +407,7 @@ void close_worker() {
         if(white_image)gl.DeleteTextures(1,&white_image);if(color_target)gl.DeleteTextures(1,&color_target);
         if(framebuffer&&gl.DeleteFramebuffers)gl.DeleteFramebuffers(1,&framebuffer);
         if(gameplay_image)gl.DeleteTextures(1,&gameplay_image);
+        for(auto &saved:dual_capture_images)if(saved.image)gl.DeleteTextures(1,&saved.image);
         if(gameplay_framebuffer&&gl.DeleteFramebuffers)gl.DeleteFramebuffers(1,&gameplay_framebuffer);
         if(depth_target&&gl.DeleteRenderbuffers)gl.DeleteRenderbuffers(1,&depth_target);
         if(program&&gl.DeleteProgram)gl.DeleteProgram(program);
@@ -418,6 +421,7 @@ void close_worker() {
     packed_map_image=0;packed_map_width=packed_map_height=0;
     hud_image_width=hud_image_height=0;hud_image_revision=~uint64_t(0);
     gameplay_image=gameplay_framebuffer=0;gameplay_width=gameplay_height=0;
+    dual_capture_images[0]={};dual_capture_images[1]={};
     target_width=target_height=triangle_count=0;adapter_name[0]=0;cache.clear();missing.clear();cache_bytes=use_counter=0;
     readback_pixels.clear();raw_pixels.clear();readback_ready=false;anisotropic=0;stats={};
 }
@@ -450,7 +454,7 @@ bool render_worker(const Framebuffer &base,const uint32_t *map,const VideoSettin
                    const uint32_t *foreground,const DualScreenLayout *screens,const Framebuffer *sub,
                    bool engine_a_on_top,bool cache_gameplay,const uint32_t *hud,
                    unsigned hud_width,unsigned hud_height,uint64_t hud_revision,unsigned map_width,unsigned map_height,
-                   const GxCameraPrediction &prediction) {
+                   const GxCameraPrediction &prediction,bool dual_capture) {
     stats={};auto start=std::chrono::steady_clock::now();
     stats.camera_prediction=prediction.fraction;
     if(!context||s.width<256||s.height<192||s.width>3840||s.height>2160||!resize(s.width,s.height))return false;
@@ -475,12 +479,41 @@ bool render_worker(const Framebuffer &base,const uint32_t *map,const VideoSettin
             ? float(SCREEN_W)*s.height/(float(SCREEN_H)*s.width) : 1.0f;
         overlay_state(true);quad(base_image,false,-aspect,1,aspect,-1);
     }
+    if(dual_capture && screens) {
+        const auto &r=engine_a_on_top?screens->top:screens->bottom;
+        auto &saved=dual_capture_images[engine_a_on_top?0:1];
+        if(r.width>0 && r.height>0) {
+            if(r.x<0 || r.y<0 || r.x+r.width>int(target_width) || r.y+r.height>int(target_height))return false;
+            if(!saved.image)gl.GenTextures(1,&saved.image);
+            gl.BindTexture(GL_TEXTURE_2D,saved.image);
+            if(saved.width!=unsigned(r.width) || saved.height!=unsigned(r.height)) {
+                gl.TexImage2D(GL_TEXTURE_2D,0,RGBA16F,r.width,r.height,0,BGRA,GL_UNSIGNED_BYTE,nullptr);
+                saved.width=r.width;saved.height=r.height;
+            }
+            gl.CopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,r.x,int(target_height)-r.y-r.height,r.width,r.height);
+        }
+    } else {
+        for(auto &saved:dual_capture_images) {
+            if(saved.image)gl.DeleteTextures(1,&saved.image);
+            saved={};
+        }
+    }
     if(screens && (engine_a_on_top?screens->bottom:screens->top).width>0 && (engine_a_on_top?screens->bottom:screens->top).height>0){
         if(!sub)return false;
         viewport(engine_a_on_top?screens->bottom:screens->top);
-        for(unsigned y=0;y<SCREEN_H;++y)for(unsigned x=0;x<SCREEN_W;++x)opaque.px[y][x]=sub->px[y][x]|0xff000000u;
-        gl.BindTexture(GL_TEXTURE_2D,map_image);gl.TexSubImage2D(GL_TEXTURE_2D,0,0,0,SCREEN_W,SCREEN_H,BGRA,GL_UNSIGNED_BYTE,opaque.px);
-        overlay_state(false);quad(map_image,!s.upscale_2d);
+        if(dual_capture) {
+            const auto &previous=dual_capture_images[engine_a_on_top?1:0];
+            overlay_state(false);
+            // GL framebuffer copies store the bottom scanline first, unlike
+            // the CPU-authored textures drawn through the ordinary quad.
+            if(previous.image)quad(previous.image,true,-1,-1,1,1);
+            gl.BindTexture(GL_TEXTURE_2D,map_image);gl.TexSubImage2D(GL_TEXTURE_2D,0,0,0,SCREEN_W,SCREEN_H,BGRA,GL_UNSIGNED_BYTE,sub->px);
+            overlay_state(true);quad(map_image,!s.upscale_2d);
+        } else {
+            for(unsigned y=0;y<SCREEN_H;++y)for(unsigned x=0;x<SCREEN_W;++x)opaque.px[y][x]=sub->px[y][x]|0xff000000u;
+            gl.BindTexture(GL_TEXTURE_2D,map_image);gl.TexSubImage2D(GL_TEXTURE_2D,0,0,0,SCREEN_W,SCREEN_H,BGRA,GL_UNSIGNED_BYTE,opaque.px);
+            overlay_state(false);quad(map_image,!s.upscale_2d);
+        }
     }
     if(cache_gameplay && !screens) {
         if(!gameplay_image)gl.GenTextures(1,&gameplay_image);
@@ -591,9 +624,9 @@ bool glsw_render(const Framebuffer &base,const uint32_t *map,const VideoSettings
                  const uint32_t *foreground,const DualScreenLayout *screens,const Framebuffer *sub,
                  bool top,bool cache_gameplay,const uint32_t *hud,unsigned hud_width,
                  unsigned hud_height,uint64_t hud_revision,unsigned map_width,unsigned map_height,
-                 const GxCameraPrediction &prediction) {
+                 const GxCameraPrediction &prediction,bool dual_capture) {
     bool result=false;return submit([&]{result=render_worker(base,map,s,geometry,foreground,screens,sub,
-        top,cache_gameplay,hud,hud_width,hud_height,hud_revision,map_width,map_height,prediction);})&&result;
+        top,cache_gameplay,hud,hud_width,hud_height,hud_revision,map_width,map_height,prediction,dual_capture);})&&result;
 }
 bool glsw_present(unsigned width,unsigned height,bool aspect) {
     bool result=false;return submit([&]{result=present_worker(width,height,aspect);})&&result;

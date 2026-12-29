@@ -64,6 +64,12 @@ int main() {
     video_set_game_over_active(false);
     CHECK(!video_dual_screen_active());
     video_set_minimap_gameplay(false);
+    CHECK(screen_dual_capture_active(0x80330010,0x8084,0x0405,true));
+    CHECK(screen_dual_capture_active(0x80360010,0x8480,0x1005,false));
+    CHECK(!screen_dual_capture_active(0x00330010,0x8084,0x0405,true));
+    CHECK(!screen_dual_capture_active(0x80330010,0x8080,0x0405,true));
+    CHECK(!screen_dual_capture_active(0x80360010,0x8480,0x0005,false));
+    CHECK(!screen_dual_capture_active(0x80360010,0x8480,0x1005,true));
     for(unsigned mode=0;mode<minigame_layout_count;++mode) {
         VideoSettings s;s.minigame_layout=static_cast<MinigameLayout>(mode);video_set_settings(s);
         CHECK(video_save_settings("screen-layout-smoke.ini"));

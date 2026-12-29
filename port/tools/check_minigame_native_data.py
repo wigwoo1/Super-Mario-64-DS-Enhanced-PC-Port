@@ -59,6 +59,8 @@ def main():
     if profile!=(named('dScMgMCarlo_c_classInit'),381,381): raise ValueError('Wrong Pair-a-Gone profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_mcarlo2_minigame_profile'),8))
     if profile!=(named('dScMgMCarlo2_c_classInit'),382,382): raise ValueError('Wrong Pair-a-Gone and On profile')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_trampoline_minigame_profile'),8))
+    if profile!=(named('dScMgTrampoline_c_classInit'),384,384): raise ValueError('Wrong Trampoline Time profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_bsc_minigame_profile'),8))
     if profile!=(named('dScMgBSC_c_classInit'),388,388): raise ValueError('Wrong Lucky Stars profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
@@ -99,7 +101,7 @@ def main():
             raise ValueError('Wrong Pair-a-Gone and On sprite pointer')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/381/382/388')
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/381/382/384/388')
 
 
 if __name__=='__main__': main()

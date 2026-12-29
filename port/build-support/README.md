@@ -4,6 +4,12 @@ These files contain symbol names, aliases and compiler declarations, without
 ROM payload bytes. They seed the indirect data link closure on a fresh source
 checkout. CMake retains an existing local history/cache when one is present.
 
+December 29 Trampoline Time update: all 5,456 symbol aliases and 3,337
+compiler declarations were compared with the current linked development build
+and remain identical. The additional supplied initializer functions and the
+native resource relocation recipes provide the added storage and callbacks.
+The generated data objects remain local and regenerate from the supported ROM.
+
 December 29 update: the linked development build has 5,456 symbol aliases
 and 3,337 compiler declarations. Eight symbol-name mappings have been added
 since the preceding export; all existing mappings and declarations match.

@@ -747,6 +747,70 @@ def transform(text):
         text, count = re.subn(r'^Carlo2SpriteWords data_ov006_021425a8 = \{[\s\S]*?\};', '', text, flags=re.M)
         if count != 1:
             raise ValueError('Pair-a-Gone and On sprite table definition changed')
+    if 's32 dScMgTrampoline_c::Behavior()' in text:
+        # Keep the supplied scene and raw element constructors. Install the
+        # host's C++ vtables and call its already-linked C state thunks.
+        text = ('#include <cstddef>\n#include <new>\n#include "dFader_c.h"\n'
+                '#include "ntr/minigame_callback.h"\n') + text
+        text = text.replace('#include "dScMgTrampoline_c.h"',
+            '#include "dScMgTrampoline_c.h"\n'
+            'static_assert(sizeof(dScMgD3DBase_c) == 0x5004, "3D minigame base layout");\n'
+            'static_assert(sizeof(dScMgTrampoline_c) == 0x5dc8, "Trampoline Time scene layout");\n'
+            'static_assert(offsetof(dScMgTrampoline_c, mState) == 0x5004, "Trampoline state offset");\n'
+            'static_assert(offsetof(dScMgTrampoline_c, mArray1) == 0x500c, "Trampoline player array");\n'
+            'static_assert(offsetof(dScMgTrampoline_c, mArray2) == 0x534c, "Trampoline line array");\n'
+            'static_assert(offsetof(dScMgTrampoline_c, mArray3) == 0x5cd0, "Trampoline score array");\n'
+            'static_assert(offsetof(dScMgTrampoline_c, mDoorMark) == 0x5d84, "Trampoline door mark");')
+        text, count = re.subn(r'extern "C" void \*dScMgTrampoline_c_classInit\(void\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void *dScMgTrampoline_c_classInit(void)
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgTrampoline_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgTrampoline_c;
+    scene->unk_4664 = 0;
+    __cxa_vec_ctor(scene->mArray1, 4, 0xd0,
+                  (void *)func_ov006_020cd12c, (void *)func_ov006_020ccfc8);
+    __cxa_vec_ctor(scene->mArray2, 3, 0x32c,
+                  (void *)func_ov006_020d100c, (void *)func_ov006_020d1008);
+    __cxa_vec_ctor(scene->mArray3, 5, 0x24,
+                  (void *)func_ov006_021225a8, (void *)func_ov006_02120938);
+    scene->mDoorMark.Init();
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Trampoline Time scene factory changed')
+        # The DS overlay loader ran these supplied initializers before scene
+        # entry. On the native host retain their storage and register their
+        # destructor nodes only once, after the file system is available.
+        anchor = 's32 dScMgTrampoline_c::InitResources()\n{'
+        if text.count(anchor) != 1:
+            raise ValueError('Trampoline Time resource initialization changed')
+        text = text.replace(anchor,
+            'extern "C" void __sinit_ov006_0212f660();\n'
+            'extern "C" void __sinit_ov006_0212f6b4();\n'
+            'extern "C" void __sinit_ov006_0212fc7c();\n'
+            + anchor + '\n'
+            '    static bool initialized = false;\n'
+            '    if (!initialized) {\n'
+            '        __sinit_ov006_0212f660();\n'
+            '        __sinit_ov006_0212f6b4();\n'
+            '        __sinit_ov006_0212fc7c();\n'
+            '        initialized = true;\n'
+            '    }\n')
+        replacements = {
+            '(this->*(*(State *)mState))();':
+                'PcMinigameCallback<>(reinterpret_cast<PcMinigameCallback<>::Function>(mState[0]),\n'
+                '                         static_cast<int>(mState[1]))(this);',
+            'extern UnkObj* data_0209f5bc;': 'extern dFader_c *data_0209f5bc;',
+            'data_0209f5bc->vt[5](data_0209f5bc)': 'data_0209f5bc->IsAtStart()',
+            'data_0209f5bc->vt[7](data_0209f5bc)': 'data_0209f5bc->IsBetweenStartAndEnd()',
+            'extern "C" void func_ov004_020ad90c(void *scene);': 'extern "C" void func_ov004_020ad90c();',
+            'func_ov004_020ad90c(this);': 'func_ov004_020ad90c();',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Trampoline Time host adapter changed: ' + old)
+            text = text.replace(old, new)
     if 's32 dScMgCard_c::Behavior()' in text:
         # The original factory installs ARM vtables by hand. Construct the
         # existing typed scene and both card arrays with the host compiler.
@@ -909,6 +973,25 @@ def transform(text):
             '            func_02012790(0xe);\n'
             '            return;\n'
             '        }\n'+anchor)
+    if 'void func_ov006_020cb838(char *c)' in text:
+        # This TU's shadow declaration used the ARM int-return convention.
+        # Use the native bool-returning member so MSVC passes the receiver in
+        # ECX, through its actual thiscall implementation.
+        declaration = 'struct dExtFrameCtrl_c { void Advance(); int WillHitFrame(int) const; };'
+        if text.count(declaration) != 1:
+            raise ValueError('Trampoline animation frame declaration changed')
+        text = text.replace(declaration,
+            'struct dExtFrameCtrl_c { void Advance(); bool WillHitFrame(int) const; };')
+    if 'void func_ov006_020cf758(C *c)' in text:
+        declaration = 'typedef void (C::*PMF)();'
+        invocations = {'(c->*(c->pmf))();': 'c->pmf(c);',
+                       '(((C *)c)->**pp)();': '(*pp)(c);'}
+        if text.count(declaration) != 2 or any(text.count(old) != 1 for old in invocations):
+            raise ValueError('Trampoline object state dispatcher changed')
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        text = text.replace(declaration, 'using PMF = PcMinigameCallback<>;')
+        for old, new in invocations.items():
+            text = text.replace(old, new)
     if 'typedef void (C31b4::*PMF31b4)();' in text or 'void func_ov004_020b52fc(C *c)' in text:
         text = '#include "ntr/minigame_callback.h"\n' + text
         text = re.sub(r'typedef void \((?:C31b4|C321c|Base|C)::\*(PMF\w*)\)\(\);',

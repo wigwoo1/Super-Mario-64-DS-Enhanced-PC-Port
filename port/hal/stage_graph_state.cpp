@@ -28,6 +28,7 @@
 #include "dScMgBSC_c.h"
 #include "dScMgMCarlo_c.h"
 #include "dScMgMCarlo2_c.h"
+#include "dScMgTrampoline_c.h"
 extern "C" dMgMCarlo2CardObj_c *data_ov006_0214257c;
 extern "C" s16 data_ov006_0213d6f8;
 extern "C" int data_ov006_0213d700;
@@ -234,6 +235,14 @@ void pc_stage_graph_prepare()
                     std::fprintf(stderr, "%d:%d:%d:%u:%u,", card->mSlot, card->mX>>12, card->mY>>12,
                         unsigned(card->mFace), unsigned(card->mState));
             std::fputc('\n', stderr);
+        }
+        if (scene && scene->actorID == 384 && std::getenv("CODEX_TRAMPOLINE_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *trampoline = static_cast<const dScMgTrampoline_c *>(scene);
+            std::fprintf(stderr, "[native Trampoline Time] tick=%llu state=%08x timer=%d scroll=%d target=%d enabled=%d round_over=%d touch=%d:%d:%d:%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()), trampoline->mState[0],
+                trampoline->mTimer, trampoline->mScrollY, trampoline->mScrollTargetY,
+                trampoline->mInputEnabled, trampoline->mRoundOver,
+                trampoline->mTouchX, trampoline->mTouchY, trampoline->mTouching, trampoline->mTouchReleased);
         }
         if (scene && scene->actorID == 388 && std::getenv("CODEX_BSC_TRACE") && ntr::rt_frame()%30==0) {
             const auto *lucky = static_cast<const dScMgBSC_c *>(scene);

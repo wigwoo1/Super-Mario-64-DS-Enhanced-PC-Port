@@ -15,6 +15,20 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The latest December 29 source checkpoint connects the existing Trampoline Time
+scene and its object and resource initialization to the native host. It adds
+native-resolution capture of the alternating camera views for the two
+physical screens, with a reference-renderer fallback. Muted isolated source
+tests verify both screens, two accepted drawn trampoline strokes, natural
+Game Over, a saved score of 1, synthetic controller Play Again, pause,
+Continue, Quit, Rec Room return and a fresh-process reload retaining that score.
+All 114 automated source tests passed. Native D3D11 and OpenGL software tests
+also cover the capture history, foreground composition and changing screen
+layout during capture. The prepared-access tests leave natural unlocks,
+increased score from deliberate strokes, physical controller testing, other
+hardware and the remaining 15 minigame scenes open. This is a development
+checkpoint; see each kit's own verification record for reconstruction coverage.
+
 The December 29 checkpoint connects the existing Pair-a-Gone and On scene
 to the native host resources and fixes the minigame score and Rules display
 over the 3D scene. Muted isolated tests with prepared saves verify 74 matching

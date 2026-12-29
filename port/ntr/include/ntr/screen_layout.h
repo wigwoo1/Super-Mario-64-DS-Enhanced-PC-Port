@@ -18,6 +18,10 @@ bool screen_touch(const ScreenRect &, int x, int y, uint16_t &ds_x, uint16_t &ds
 void screen_compose(const Framebuffer &top, const Framebuffer &bottom,
                     const DualScreenLayout &, unsigned width, unsigned height,
                     std::vector<uint32_t> &output);
+// Engine A alternates between physical displays while the other display
+// scans the previous capture out of VRAM C or D.
+bool screen_dual_capture_active(uint32_t capture_control, uint16_t banks_cd,
+                                uint32_t sub_display_control, bool engine_a_on_top);
 // Original mission selector: one4:3 canvas with the lower controls inset.
 DualScreenLayout star_select_layout(unsigned width,unsigned height);
 bool star_select_touch(const ScreenRect &canvas,int x,int y,uint16_t &,uint16_t &);

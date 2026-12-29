@@ -1,7 +1,7 @@
 """Canonical minigame graphics/configuration storage and pointer relocation.
 
-Only resource/state regions and reviewed plain helper callbacks are included.
-Original vtables and scene member-function records remain outside these ranges.
+Only resource/state regions and reviewed plain C callbacks are included.
+Native C++ scene vtables and member-function records are handled separately.
 """
 import re
 import struct
@@ -12,7 +12,16 @@ RANGES = {
         (0x020bc150,0x020bc8bc),(0x020bcaa0,0x020beb74),
         (0x020bf3e8,0x020bf428),(0x020bf9e4,0x020bfec0)],
     6: [(0x0212b890,0x0212b8ac),(0x0212b8ac,0x0212c9e4),(0x0212e2c0,0x0212e308),(0x0212e308,0x0212e450),(0x0212e450,0x0212e4f4),(0x0212e4f4,0x0212e574),(0x0212e848,0x0212e8e0),(0x0212e8e8,0x0212e954),(0x0212e954,0x0212eb0c),(0x0212ecec,0x0212ed14),
+        (0x0212dff8,0x0212e02c),(0x0212e054,0x0212e058),(0x0212e05c,0x0212e060),
+        (0x0212e094,0x0212e0b0),(0x0212e130,0x0212e1a8),
         (0x02133600,0x0213ac48),(0x0213ac48,0x0213adb8),(0x0213adb8,0x0213aec0),
+        (0x0213b0d8,0x0213b0ec),(0x0213b0f4,0x0213b19c),(0x0213b1a4,0x0213b22c),(0x0213b22c,0x0213b238),
+        (0x0213b2c4,0x0213b2d8),(0x0213b2e0,0x0213b2f4),
+        (0x0213b314,0x0213b31c),(0x0213b31c,0x0213b3a4),(0x0213b3a4,0x0213b3bc),
+        (0x0213b3c4,0x0213b3d8),(0x0213b3e0,0x0213b3f4),
+        (0x021404c4,0x02140538),(0x02140538,0x02140808),(0x021408cc,0x021408d8),
+        (0x0214092c,0x02140938),(0x02140944,0x0214095c),
+        (0x02140990,0x02141640),
         (0x0213b9ac,0x0213b9ec),(0x0213bb08,0x0213bb38),(0x0213bb4c,0x0213bbac),
         (0x0213bc44,0x0213bc48),(0x0213bcb0,0x0213bcc4),(0x0213bcd8,0x0213bcec),
         (0x0213bd18,0x0213bdac),(0x02141768,0x02141774),
@@ -21,6 +30,7 @@ RANGES = {
         (0x0213c038,0x0213c040),(0x0213c064,0x0213c150),
         (0x0213c264,0x0213c26c),(0x0213c2ac,0x0213c2b4),(0x0213c2e4,0x0213c300),(0x0213c394,0x0213c3d4),
         (0x0213c3fc,0x0213c404),(0x0213c44c,0x0213c45c),(0x0213c4dc,0x0213c50c),(0x0213c5a0,0x0213c5c8),
+        (0x0213c5e8,0x0213c5fc),
         (0x0213cdec,0x0213cdf4),(0x0213ce70,0x0213cf08),
         (0x0213cfa0,0x0213cfc0),(0x0213d09c,0x0213d0b4),(0x0213d0c4,0x0213d1b0),
         (0x0213d338,0x0213d350),(0x0213d370,0x0213d4cc),
@@ -75,6 +85,74 @@ def inventory(root):
     if len(shared_callbacks) != 15 or any(struct.unpack_from('<I', image, address-0x020bfec0+4)[0]
                                           for address in shared_callbacks):
         raise ValueError('Shared 3D model callback layout changed')
+    # Trampoline Time's original raw object constructors install these
+    # five-slot C callback tables. The following ARM RTTI headers are separate
+    # and must not be interpreted as callable entries.
+    trampoline_tables = {
+        0x0213b2c4: ('func_ov006_020cafac', 'func_ov006_020cafa4',
+                     'func_ov006_020caf44', 'func_ov006_020caf4c',
+                     'func_ov006_020cd720'),
+        0x0213b3c4: (None, None, None, None, 'func_ov006_020cd720'),
+        0x0213b2e0: ('func_ov006_020c8e88', 'func_ov006_020c8e80',
+                     'func_ov006_020c8dd4', 'func_ov006_020c8ddc',
+                     'func_ov006_020cd6d8'),
+        0x0213b3e0: (None, None, None, None, 'func_ov006_020cd6d8'),
+    }
+    for table, slots in trampoline_tables.items():
+        for index, expected in enumerate(slots):
+            address = table + index * 4
+            entry = relocations.get((6, address))
+            if expected is None:
+                if entry is not None or struct.unpack_from('<I', image, address-0x020bfec0)[0]:
+                    raise ValueError(f'Trampoline Time null callback changed: {address:x}')
+            elif not entry or entry[:2] != ('function', expected):
+                raise ValueError(f'Trampoline Time callback changed: {address:x}')
+    # The animation selector dereferences pointers to mutable file handles.
+    # Keep their storage shared with the original resource load routine.
+    for index, target in enumerate((0x02140590, 0x02140560, 0x02140580)):
+        address = 0x0213b22c + index * 4
+        entry = relocations.get((6, address))
+        if not entry or entry[0] != 'data' or entry[2] != target:
+            raise ValueError(f'Trampoline animation handle changed: {address:x}')
+    # Object state records are copied as two words by the supplied routines.
+    # All reviewed handlers are ordinary C functions with zero adjustment.
+    for start, end in ((0x0213b0f4, 0x0213b19c), (0x0213b1a4, 0x0213b22c),
+                       (0x0213b31c, 0x0213b3a4)):
+        for address in range(start, end, 8):
+            entry = relocations.get((6, address))
+            if (not entry or entry[0] != 'function'
+                    or struct.unpack_from('<I', image, address-0x020bfec0+4)[0]):
+                raise ValueError(f'Trampoline object state callback changed: {address:x}')
+    # Four contiguous objects share interior labels used by the scene. The
+    # generic symbol storage would allocate each label independently.
+    initializer = (root/'src/unnamed/ov006/__sinit_ov006_0212fc7c.c').read_text()
+    extent = re.search(r'__cxa_vec_ctor\(data_ov006_02140990,\s*(\d+),\s*(0x[0-9a-f]+),',
+                       initializer)
+    if not extent or int(extent[1]) * int(extent[2], 16) != 0x02141640 - 0x02140990:
+        raise ValueError('Trampoline object array layout changed')
+    sprite_initializer = (root/'src/unnamed/ov006/__sinit_ov006_0212f660.c').read_text()
+    sprite_extent = re.search(r'__cxa_vec_ctor\(&data_ov006_021404d8,\s*(\d+),\s*(0x[0-9a-f]+),',
+                              sprite_initializer)
+    if not sprite_extent or int(sprite_extent[1]) * int(sprite_extent[2], 16) != 0x02140538 - 0x021404d8:
+        raise ValueError('3D minigame sprite pool extent changed')
+    # Static texture transform descriptor uses native pointers to its tables,
+    # material name and mutable entry, accessed by the supplied engine code.
+    texture_fields = {0x0213b3a8: 0x0212e05c, 0x0213b3ac: 0x0212e054,
+                      0x0213b3b0: 0x0212e130, 0x0213b3b8: 0x0212e094,
+                      0x0212e098: 0x0213b314}
+    for address, target in texture_fields.items():
+        entry = relocations.get((6, address))
+        if not entry or entry[0] != 'data' or entry[2] != target:
+            raise ValueError(f'Trampoline texture transform pointer changed: {address:x}')
+    if (struct.unpack_from('<H', image, 0x0213b3a4-0x020bfec0)[0] != 30
+            or struct.unpack_from('<H', image, 0x0213b3b4-0x020bfec0)[0] != 1):
+        raise ValueError('Trampoline texture transform extent changed')
+    # The shared 3D base decompresses the selected language's local sprite
+    # resource through this table, so all five pointers must be native.
+    for address in range(0x0213c5e8, 0x0213c5fc, 4):
+        entry = relocations.get((6, address))
+        if not entry or entry[0] != 'data' or entry[1][0] != 4:
+            raise ValueError(f'3D minigame language sprite pointer changed: {address:x}')
     return labels,relocations
 
 

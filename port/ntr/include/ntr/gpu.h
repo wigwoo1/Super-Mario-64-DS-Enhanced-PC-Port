@@ -19,7 +19,8 @@ bool gpu_render(const Framebuffer &base, const uint32_t *minimap,
                 bool engine_a_on_top = true, bool cache_gameplay = false,
                 const uint32_t *minimap_hud = nullptr, unsigned hud_width = 0,
                 unsigned hud_height = 0, uint64_t hud_revision = 0, bool motion_gameplay = false,
-                unsigned map_width=SCREEN_W,unsigned map_height=SCREEN_H);
+                unsigned map_width=SCREEN_W,unsigned map_height=SCREEN_H,
+                bool dual_capture=false);
 // Screen-authored menus use their original full-frame projection.
 void gpu_set_menu_scene(bool active);
 void gpu_set_letter_overlay(bool active);

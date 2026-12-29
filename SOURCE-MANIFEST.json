@@ -6260,8 +6260,8 @@
     },
     {
       "path": "port/build-support/README.md",
-      "sha256": "3cecaf2938b4303ee47dfd78cc5ae8a83aaab55e34ac2f12f46b75d59e3c8b80",
-      "bytes": 2895
+      "sha256": "e2e4042a4e62c2d7f8de917b1dafdb7979c173462228f347ffe6b6c294aa2e70",
+      "bytes": 3276
     },
     {
       "path": "port/CMakeLists.txt",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "18adc0fe4d7da0d319bcabe00fb6481ef50e5bba2a63523abb18733df4d295b6",
-      "bytes": 60549
+      "sha256": "0c6b3ef7eebccc01257d9b3311d5bd276b4adf2c112755c85cb1b4714182c45a",
+      "bytes": 61533
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "372dac703a38a6d70a595293d705ea49b7797dc8551733e54a5eef66e3d1290d",
-      "bytes": 113173
+      "sha256": "43a119b757fea124a14d0e943cddfcb5641aaba3dcb1fc73dd3e83a6bae14ba7",
+      "bytes": 113394
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8405,8 +8405,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "15c318d0f232739ff372341302742020c2a6b263bd0a880c6e2b95b38713b20d",
-      "bytes": 24512
+      "sha256": "8f19e804f898a11fc090dac25318805881b8d366dfb85bc5b397313225857b27",
+      "bytes": 25257
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -8520,13 +8520,13 @@
     },
     {
       "path": "port/ntr/gl_software.cpp",
-      "sha256": "d51eab413a33498ba19901891a894357ce0f10d0784eb248708dc1061a707e76",
-      "bytes": 36728
+      "sha256": "16905c4645dc83ac86f235b4a7022a9e94571e120c5969f093538d1aa2874ae2",
+      "bytes": 38603
     },
     {
       "path": "port/ntr/gpu.cpp",
-      "sha256": "40642e38562b777361280693c23c42184f39b8f874ebe24b06d1006e418b43ec",
-      "bytes": 110732
+      "sha256": "d4c50d9851fb6a6bec5ad3063f5f45a80f4bd69a98e95cacca345ff1083e0f4b",
+      "bytes": 112354
     },
     {
       "path": "port/ntr/gx.cpp",
@@ -8585,13 +8585,13 @@
     },
     {
       "path": "port/ntr/include/ntr/gl_software.h",
-      "sha256": "f655d256815f997c5ea91012f585edcfc54291c0f528810f4619ad2d65f8f137",
-      "bytes": 983
+      "sha256": "c341dba92571bb7f9fd58ad19a40712a11fea67c88bafbe4cc348c418b717408",
+      "bytes": 988
     },
     {
       "path": "port/ntr/include/ntr/gpu.h",
-      "sha256": "591be95b9b9368024c80c5a6fc0d79cd9e6eb15990c416b5f1a5f3be34ae7566",
-      "bytes": 2422
+      "sha256": "87748683f10724c988881c88f173b9d06829d182ec8d3b353bbdc784decf57a0",
+      "bytes": 2463
     },
     {
       "path": "port/ntr/include/ntr/gx.h",
@@ -8675,8 +8675,8 @@
     },
     {
       "path": "port/ntr/include/ntr/screen_layout.h",
-      "sha256": "e993ae8dc7a286fd179a0d1499978789befabe8daa5a6d089075e4744749a8e0",
-      "bytes": 1403
+      "sha256": "2784586edd52758a15df53d04763a39d42d288ebc822d6e62147419cc2d60afa",
+      "bytes": 1688
     },
     {
       "path": "port/ntr/include/ntr/sdat.h",
@@ -8750,8 +8750,8 @@
     },
     {
       "path": "port/ntr/screen_layout.cpp",
-      "sha256": "e2a0ac4c84a39f453ff052e8b08a98c97ad5a2edf3c434519538d9e00bdb29ce",
-      "bytes": 4323
+      "sha256": "8a00d1a8ae02375dfef93d42d9e47333268884a5927d94d87388a50d78765054",
+      "bytes": 4930
     },
     {
       "path": "port/ntr/sdat.cpp",
@@ -8790,8 +8790,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "96a69fd9a2fbeb0ae845e57fc92071adc5167be64b3d018189a56705d63addfc",
-      "bytes": 85665
+      "sha256": "d763d68bc7c3a7c0a017d80fdfcfeebe9dba16f3d353da642a890ae475f8f47c",
+      "bytes": 87985
     },
     {
       "path": "port/README.md",
@@ -8995,8 +8995,8 @@
     },
     {
       "path": "port/tests/smoke_gpu.cpp",
-      "sha256": "f5c663a827dde0cf98c9585ee1e0c2e8db59a683cb89533b93850d1b8ac138f3",
-      "bytes": 30571
+      "sha256": "74ed72d39d748318a0efaf7f3cf723359c48cff1f4f1354ab79a26957e2d826e",
+      "bytes": 32939
     },
     {
       "path": "port/tests/smoke_gx.cpp",
@@ -9185,8 +9185,8 @@
     },
     {
       "path": "port/tests/smoke_screen_layout.cpp",
-      "sha256": "f5ce23ddb74ae36d8f76e0d69757e86ee9e19c16e1836050007a8011276be525",
-      "bytes": 6383
+      "sha256": "54b103bd7402125b0b32fc32dfa20b372c15749c87cb2a9788632d3e719f84f2",
+      "bytes": 6809
     },
     {
       "path": "port/tests/smoke_sdat.cpp",
@@ -9615,8 +9615,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "bf48b11f4e45ec8115845c096d954d382ffa90a83bd1452b1361c4332ee33ac1",
-      "bytes": 103468
+      "sha256": "4f83cf7a04354483c2425723441ad03ada31b02f416a676bbb0d43ad1934cff4",
+      "bytes": 103563
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9910,8 +9910,8 @@
     },
     {
       "path": "port/tools/check_minigame_native_data.py",
-      "sha256": "06e428f49eea1c492e9ec5d3ae1d0623f5f013fdbe28807271e8f05a6f8a5225",
-      "bytes": 7011
+      "sha256": "7c6744a72a8d442158d8b695bfab37273e06c39a2675075d9e2a7363db5a86ad",
+      "bytes": 7219
     },
     {
       "path": "port/tools/check_minimap_sprite_data.py",
@@ -10625,13 +10625,13 @@
     },
     {
       "path": "port/tools/minigame_data.py",
-      "sha256": "992ac12f7b250e6e778f123633ed5865ae86637ee80f16aef80f965b36c80cc9",
-      "bytes": 10826
+      "sha256": "2a16709f42ef5381f11bd8ad2ff346e489963c946fecd2ffea55835fb9ea19d5",
+      "bytes": 15943
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "176a60199c74f225bfca7ec5baf1d7f00e12e43e1954988a478022990b100da0",
-      "bytes": 58136
+      "sha256": "2f800bbcaaf106eb8ae0485de43f0faf86332b058972b9bf166baff591fa4b4d",
+      "bytes": 63243
     },
     {
       "path": "port/tools/minigame_menu_data.py",

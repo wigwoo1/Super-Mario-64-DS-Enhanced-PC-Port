@@ -82,6 +82,50 @@ int main(int argc,char **argv) {
         CHECK(width==1024 && height==768 && pixels[384*1024+320]==0xffb040e0 &&
               pixels[384*1024+640]==0xff3070d0 && pixels[0]==0xff101820);
     }
+    // The alternating 3D capture keeps each physical screen at its own
+    // viewport resolution, including its orientation and foreground pixels.
+    {
+        auto capture_settings=s;capture_settings.width=512;capture_settings.height=384;
+        auto screens=ntr::screen_layout(ntr::MinigameLayout::TopBottomEven,512,384);
+        static ntr::Framebuffer active,overlay;
+        for(unsigned y=0;y<ntr::SCREEN_H;++y)
+            for(auto &pixel:active.px[y])pixel=y<96?0xffff0000u:0xffff8000u;
+        overlay={};
+        auto capture=[&](bool top) {
+            return ntr::gpu_render(active,nullptr,capture_settings,false,nullptr,&screens,&overlay,top,false,
+                nullptr,0,0,0,false,ntr::SCREEN_W,ntr::SCREEN_H,true) &&
+                ntr::gpu_readback(pixels,width,height);
+        };
+        auto pixel_at=[&](const ntr::ScreenRect &r,unsigned x,unsigned y) {
+            return pixels[size_t(r.y+y)*width+r.x+x];
+        };
+        CHECK(capture(true));
+        CHECK(pixel_at(screens.top,10,10)==0xffff0000u);
+        CHECK(pixel_at(screens.bottom,10,10)==0xff000000u);
+        for(auto &row:active.px)for(auto &pixel:row)pixel=0xff0000ffu;
+        overlay.px[96][128]=0xff00ff00u;
+        CHECK(capture(false));
+        CHECK(pixel_at(screens.top,10,10)==0xffff0000u);
+        CHECK(pixel_at(screens.top,10,180)==0xffff8000u);
+        CHECK(pixel_at(screens.top,128,96)==0xff00ff00u);
+        CHECK(pixel_at(screens.bottom,10,10)==0xff0000ffu);
+        for(auto &row:active.px)for(auto &pixel:row)pixel=0xff800080u;
+        overlay={};
+        CHECK(capture(true));
+        CHECK(pixel_at(screens.top,10,10)==0xff800080u);
+        CHECK(pixel_at(screens.bottom,10,10)==0xff0000ffu);
+        // Move/resize the internal layout during an active capture. The
+        // opposite camera must retain its image until its next live frame.
+        capture_settings.width=1024;capture_settings.height=768;
+        screens=ntr::screen_layout(ntr::MinigameLayout::RightLeft,1024,768);
+        for(auto &row:active.px)for(auto &pixel:row)pixel=0xff008000u;
+        CHECK(capture(false));
+        CHECK(pixel_at(screens.top,10,10)==0xff800080u);
+        CHECK(pixel_at(screens.bottom,10,10)==0xff008000u);
+        CHECK(ntr::gpu_render(base,nullptr,s,false));
+        CHECK(capture(true));
+        CHECK(pixel_at(screens.bottom,10,10)==0xff000000u);
+    }
     // Exercise the actual GPU base upload with the same rear-plane scanout
     // used by video.cpp. Unfogged geometry must still cover the fogged plane.
     ntr::io_write(0x04000000,0x10108,4);

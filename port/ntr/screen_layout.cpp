@@ -2,6 +2,17 @@
 #include <algorithm>
 
 namespace ntr {
+bool screen_dual_capture_active(uint32_t capture_control, uint16_t banks_cd,
+                                uint32_t sub_display_control, bool engine_a_on_top) {
+    // These routes capture the entire engine A image. The blend coefficients
+    // are irrelevant because source B is not selected.
+    const uint32_t capture_route=capture_control&0xe3ff0000u;
+    if(engine_a_on_top)
+        return capture_route==0x80330000u && banks_cd==0x8084u &&
+               (sub_display_control&0x0400u)!=0;
+    return capture_route==0x80360000u && banks_cd==0x8480u &&
+           (sub_display_control&0x1000u)!=0;
+}
 namespace {
 constexpr int course_caption_top=160;
 constexpr ScreenRect star_controls{80,88,96,72};

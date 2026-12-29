@@ -81,6 +81,9 @@ ComPtr<ID3D11DepthStencilState> normal_depth[2][2],translucent_depth[2][2],shado
 ComPtr<ID3D11BlendState> blend_on,blend_off,color_off,blend_reactive;
 ComPtr<ID3D11RasterizerState> rasterizer,wireframe;
 Texture base_texture,map_texture,packed_map_texture,white_texture,hud_texture;
+// Each physical display retains its most recent native-resolution engine A
+// frame while the game renders the opposite camera.
+Texture dual_capture_image[2];
 Texture motion_source;
 struct MotionHistory {
     GxCameraFrame current{},previous{};
@@ -1680,7 +1683,8 @@ void gpu_close() {
     fsr_device_close();live_fsr={};gx_set_temporal_motion(false);
     texture_cache.clear();cache_bytes=0;use_counter=0;cache_epoch=0;unavailable_replacements.clear();
     base_texture={};map_texture={};packed_map_texture={};white_texture={};hud_texture={};hud_texture_revision=~uint64_t(0);
-    gameplay_cache.Reset();staging.Reset();output_raster={};upscale_raster={};raster=&output_raster;
+    gameplay_cache.Reset();dual_capture_image[0]={};dual_capture_image[1]={};
+    staging.Reset();output_raster={};upscale_raster={};raster=&output_raster;
     motion_source={};motion_history={};scene_camera_history={};scene_depth_history={};motion_shader.Reset();motion_params.Reset();motion_failed=false;
     reset_scene_capture_targets();scene_motion_shader.Reset();scene_reactive_shader.Reset();blend_reactive.Reset();
     for(auto &shader:scene_input_shaders)shader.Reset();
@@ -1714,7 +1718,7 @@ uint8_t gpu_anisotropic_filtering() {return using_gl_software?glsw_anisotropic_f
 bool gpu_render(const Framebuffer &base,const uint32_t *map,const VideoSettings &s,bool draw_geometry,const uint32_t *foreground,
                 const DualScreenLayout *screens,const Framebuffer *sub,bool engine_a_on_top,bool cache_gameplay,
                 const uint32_t *hud,unsigned hud_width,unsigned hud_height,uint64_t hud_revision,bool motion_gameplay,
-                unsigned map_width,unsigned map_height) {
+                unsigned map_width,unsigned map_height,bool dual_capture) {
     last_fog_reference=false;
     last_fog_reference_us=0;
     if(map && (!map_width || !map_height || map_width>s.width || map_height>s.height))return false;
@@ -1775,7 +1779,7 @@ bool gpu_render(const Framebuffer &base,const uint32_t *map,const VideoSettings 
             const auto elapsed=std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::steady_clock::now()-start).count();
             const bool result=gpu_render(composed,map,s,false,nullptr,screens,sub,engine_a_on_top,cache_gameplay,
-                                         hud,hud_width,hud_height,hud_revision,false,map_width,map_height);
+                                         hud,hud_width,hud_height,hud_revision,false,map_width,map_height,dual_capture);
             last_fog_reference=true;
             last_fog_reference_us=static_cast<uint64_t>(elapsed);
             return result;
@@ -1784,7 +1788,7 @@ bool gpu_render(const Framebuffer &base,const uint32_t *map,const VideoSettings 
     const bool gameplay_camera=motion_gameplay && draw_geometry && !screens && !menu_scene && !letter_overlay;
     const auto prediction=gameplay_camera && s.target_fps>60?gx_camera_prediction():GxCameraPrediction{};
     if(using_gl_software)return glsw_render(base,map,s,draw_geometry,foreground,screens,sub,
-        engine_a_on_top,cache_gameplay,hud,hud_width,hud_height,hud_revision,map_width,map_height,prediction);
+        engine_a_on_top,cache_gameplay,hud,hud_width,hud_height,hud_revision,map_width,map_height,prediction,dual_capture);
     frame_stats={};
     frame_stats.camera_prediction=prediction.fraction;
     struct Timer {
@@ -1863,14 +1867,38 @@ bool gpu_render(const Framebuffer &base,const uint32_t *map,const VideoSettings 
             ? float(SCREEN_W)*s.height/(float(SCREEN_H)*s.width) : 1.0f;
         if(!quad(base_texture.view.Get(),nearest_clamp.Get(),-aspect,1,aspect,-1)) return false;
     }
+    if(dual_capture && screens) {
+        const auto &r=engine_a_on_top?screens->top:screens->bottom;
+        auto &saved=dual_capture_image[engine_a_on_top?0:1];
+        if(r.width>0 && r.height>0) {
+            if(r.x<0 || r.y<0 || r.x+r.width>int(raster->width) || r.y+r.height>int(raster->height))return false;
+            if(!saved.resource || saved.width!=unsigned(r.width) || saved.height!=unsigned(r.height)) {
+                saved={};
+                if(!texture(saved,nullptr,r.width,r.height))return false;
+            }
+            const D3D11_BOX box{UINT(r.x),UINT(r.y),0,UINT(r.x+r.width),UINT(r.y+r.height),1};
+            context->CopySubresourceRegion(saved.resource.Get(),0,0,0,0,raster->color.Get(),0,&box);
+        }
+    } else {
+        dual_capture_image[0]={};dual_capture_image[1]={};
+    }
     if(screens && (engine_a_on_top?screens->bottom:screens->top).width>0 && (engine_a_on_top?screens->bottom:screens->top).height>0) {
         const auto &r=engine_a_on_top?screens->bottom:screens->top;
         D3D11_VIEWPORT sub_view{float(r.x),float(r.y),float(r.width),float(r.height),0,1};
         context->RSSetViewports(1,&sub_view);
         context->OMSetDepthStencilState(depth_off.Get(),0);context->OMSetBlendState(blend_off.Get(),nullptr,~0u);
-        for(unsigned y=0;y<SCREEN_H;++y) for(unsigned x=0;x<SCREEN_W;++x)
-            opaque_base.px[y][x]=sub->px[y][x]|0xff000000u;
-        context->UpdateSubresource(map_texture.resource.Get(),0,nullptr,opaque_base.px,SCREEN_W*4,0);
+        if(dual_capture) {
+            const auto &previous=dual_capture_image[engine_a_on_top?1:0];
+            if(previous.view && !quad(previous.view.Get(),linear_clamp.Get()))return false;
+            // Engine B layers in front of the full-screen capture retain
+            // their original transparent scanout and sprite opacity.
+            context->OMSetBlendState(blend_on.Get(),nullptr,~0u);
+            context->UpdateSubresource(map_texture.resource.Get(),0,nullptr,sub->px,SCREEN_W*4,0);
+        } else {
+            for(unsigned y=0;y<SCREEN_H;++y) for(unsigned x=0;x<SCREEN_W;++x)
+                opaque_base.px[y][x]=sub->px[y][x]|0xff000000u;
+            context->UpdateSubresource(map_texture.resource.Get(),0,nullptr,opaque_base.px,SCREEN_W*4,0);
+        }
         if(!quad(map_texture.view.Get(),s.upscale_2d?nearest_clamp.Get():linear_clamp.Get())) return false;
     }
     if(cache_gameplay && !screens) {
@@ -2001,7 +2029,7 @@ void gpu_set_anisotropic_filtering(uint8_t) {}
 uint8_t gpu_anisotropic_filtering() { return 0; }
 bool gpu_render(const Framebuffer &,const uint32_t *,const VideoSettings &,bool,const uint32_t *,
                 const DualScreenLayout *,const Framebuffer *,bool,bool,const uint32_t *,unsigned,unsigned,uint64_t,bool,
-                unsigned,unsigned) { return false; }
+                unsigned,unsigned,bool) { return false; }
 void gpu_set_menu_scene(bool) {}
 void gpu_set_letter_overlay(bool) {}
 bool gpu_present(unsigned,unsigned,bool) { return false; }
