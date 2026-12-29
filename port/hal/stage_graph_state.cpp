@@ -26,6 +26,11 @@
 #include "dScMgMemory2_c.h"
 #include "dScMgCard_c.h"
 #include "dScMgBSC_c.h"
+#include "dScMgMCarlo_c.h"
+extern "C" dMgMCarloCardObj_c *data_ov006_02142500;
+extern "C" int data_ov006_0213d570;
+extern "C" int data_ov006_0213d574;
+extern "C" int data_ov006_0213d564;
 #include "dScMgBomroom_c.h"
 #include "dScMgCurling_c.h"
 #include "dScMgCurling2_c.h"
@@ -198,6 +203,18 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 381 && std::getenv("CODEX_MCARLO_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *pairGame = static_cast<const dScMgMCarlo_c *>(scene);
+            std::fprintf(stderr, "[native Pair-a-Gone] tick=%llu state=%d remaining=%d shown=%d ready=%d score=%d cards=",
+                static_cast<unsigned long long>(ntr::rt_frame()), pairGame->unk_60a8,
+                data_ov006_0213d570, data_ov006_0213d574>>12, data_ov006_0213d564, pairGame->mHudScore);
+            const auto *card = data_ov006_02142500;
+            for (int i=0; card && i<80; ++i, card=card->mNext)
+                if (card->mVisible)
+                    std::fprintf(stderr, "%d:%d:%d:%u:%u,", card->mSlot, card->mX>>12, card->mY>>12,
+                        unsigned(card->mFace), unsigned(card->mState));
+            std::fputc('\n', stderr);
+        }
         if (scene && scene->actorID == 388 && std::getenv("CODEX_BSC_TRACE") && ntr::rt_frame()%30==0) {
             const auto *lucky = static_cast<const dScMgBSC_c *>(scene);
             std::fprintf(stderr, "[native BSC] tick=%llu state=%d timer=%d dealt=%d chosen=%d other=%d balance=%d rank=%d cards=",

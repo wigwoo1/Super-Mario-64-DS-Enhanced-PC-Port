@@ -327,7 +327,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -374,6 +374,11 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgBSC_c, mShared) == 0x4f38, "Lucky Stars shared offset");',
            'static_assert(offsetof(dScMgBSC_c, mCardPos) == 0x51a8, "Lucky Stars card position offset");',
            'static_assert(offsetof(dScMgBSC_c, mState) == 0x51b8, "Lucky Stars state offset");',
+           'static_assert(sizeof(dScMgMCarlo_c) == 0x60b0, "Pair-a-Gone scene layout");',
+           'static_assert(sizeof(dMgMCarloCardObj_c) == 0x30, "Pair-a-Gone card stride");',
+           'static_assert(offsetof(dScMgMCarlo_c, mShared) == 0x4f38, "Pair-a-Gone shared offset");',
+           'static_assert(offsetof(dScMgMCarlo_c, mArray) == 0x51a8, "Pair-a-Gone array offset");',
+           'static_assert(offsetof(dScMgMCarlo_c, unk_60a8) == 0x60a8, "Pair-a-Gone state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
@@ -699,6 +704,25 @@ def transform(text):
 }''', text)
         if count != 1:
             raise ValueError('Lucky Stars scene factory changed')
+    if 's32 dScMgMCarlo_c::Behavior()' in text:
+        # Use the typed existing scene and card array with the host vtables.
+        text = '#include <new>\n' + text
+        text, count = re.subn(r'extern "C" void\* dScMgMCarlo_c_classInit\(\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void* dScMgMCarlo_c_classInit()
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgMCarlo_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgMCarlo_c;
+    func_ov006_020c1d80(reinterpret_cast<char *>(&scene->mShared));
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Pair-a-Gone scene factory changed')
+        text = text.replace('void func_ov004_020b66d4(char* p);', 'void func_ov004_020b66d4();')
+        text = text.replace('func_ov004_020b66d4((char *)&mArray[76].mTargetY);', 'func_ov004_020b66d4();')
+        text, count = re.subn(r'^int data_ov006_0214250c\[19\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 1:
+            raise ValueError('Pair-a-Gone sprite table definition changed')
     if 's32 dScMgCard_c::Behavior()' in text:
         # The original factory installs ARM vtables by hand. Construct the
         # existing typed scene and both card arrays with the host compiler.
