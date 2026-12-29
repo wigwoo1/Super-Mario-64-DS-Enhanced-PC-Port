@@ -20,6 +20,7 @@
 #include "dScMgLuigi_c.h"
 #include "dScMgFlower_c.h"
 #include "dScMgCoin_c.h"
+#include "dScMgPanel_c.h"
 #include "Player.h"
 extern "C" dScMgBase_c::graphCallback_c data_ov004_020beb74;
 extern "C" int pc_pause_settings_page();
@@ -187,6 +188,20 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if(scene && scene->actorID==380 && std::getenv("CODEX_PUZZLE_PANEL_TRACE") && ntr::rt_frame()%120==0) {
+            const auto *panel=static_cast<const dScMgPanel_c *>(scene);
+            unsigned mismatch=0;
+            const int count=std::clamp(panel->mCount,0,36);
+            for(int i=0;i<count;++i)mismatch+=panel->mFace[i]!=panel->mGoal[i];
+            std::fprintf(stderr,"[native Puzzle Panel] tick=%llu state=%d width=%d mismatch=%u flips=%u lives=%u score=%d busy=%u deal=",
+                static_cast<unsigned long long>(ntr::rt_frame()),panel->mState,panel->mWidth,mismatch,
+                unsigned(panel->mFlipCount),unsigned(panel->mLives),panel->mHudScore,unsigned(panel->mBusy));
+            for(unsigned i=0;i<std::min<unsigned>(panel->mFlipCount,48);++i) {
+                const unsigned index=panel->mFlipAt[i];
+                if(index<static_cast<unsigned>(count))std::fprintf(stderr,"%u:%d:%d,",index,panel->mX[index]>>12,panel->mY[index]>>12);
+            }
+            std::fputc('\n',stderr);
+        }
         if (scene && scene->actorID == 378 && std::getenv("CODEX_COINCENTRATION_TRACE") &&
             ntr::rt_frame()%120==0) {
             const auto *coin=static_cast<const dScMgCoin_c *>(scene);

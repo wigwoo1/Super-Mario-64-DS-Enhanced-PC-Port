@@ -162,6 +162,7 @@ struct EventStaticHostProxy {
 };
 #pragma comment(linker, "/alternatename:?GetBit@Event@@SAHI@Z=?GetBit@EventStaticHostProxy@@SAHI@Z")
 #pragma comment(linker, "/alternatename:?GetBG3CharPtr@G2S@@YAPAXXZ=?GetBG3CharPtr@G2S@@YAIXZ")
+#pragma comment(linker, "/alternatename:?GetBG3CharPtr@G2S@@YAPADXZ=?GetBG3CharPtr@G2S@@YAIXZ")
 
 namespace Sound {
 void LoadGroupAndSetBank(int, int);

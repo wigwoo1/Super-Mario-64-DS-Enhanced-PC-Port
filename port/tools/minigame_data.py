@@ -11,10 +11,13 @@ RANGES = {
         (0x020bbf94,0x020bc038),(0x020bc070,0x020bc0bc),
         (0x020bc150,0x020bc8bc),(0x020bcaa0,0x020beb74),
         (0x020bf3e8,0x020bf428),(0x020bf9e4,0x020bfec0)],
-    6: [(0x0212e308,0x0212e450),(0x0212e848,0x0212e8e0),(0x02133600,0x0213ac48),
+    6: [(0x0212e308,0x0212e450),(0x0212e848,0x0212e8e0),(0x0212ecec,0x0212ed14),
+        (0x02133600,0x0213ac48),
         (0x0213bf0c,0x0213bf18),(0x0213bf34,0x0213bf48),
         (0x0213cdec,0x0213cdf4),(0x0213ce70,0x0213cf08),
-        (0x0213cfa0,0x0213cfc0)],
+        (0x0213cfa0,0x0213cfc0),
+        (0x0213dc94,0x0213dc9c),(0x0213dd34,0x0213dd40),(0x0213dd4c,0x0213dd84),
+        (0x0213dd94,0x0213e244),(0x021427ac,0x021427bc),(0x02142804,0x02142820)],
 }
 
 
@@ -48,12 +51,23 @@ def inventory(root):
 
 
 def owned_names(root):
-    return set(inventory(root)[0]) | {'data_ov004_' + a for a in (
+    return set(inventory(root)[0]) | {'data_ov006_021427d4'} | {'data_ov004_' + a for a in (
         '020bf428','020bf490','020bf4f8','020bf560','020bf5d4','020bf648')}
 
 
 def function_targets(root):
     return {v[1] for v in inventory(root)[1].values() if v[0]=='function'}
+
+
+def panel_sprite_references(root):
+    source = (root / 'src/unnamed/ov006/__sinit_ov006_02131fa4.c').read_text()
+    references = {}
+    for row, index, name, source_index in re.findall(
+            r'data_ov006_021427d4\.([xy])\[(\d+)\] = (data_ov006_\w+)\[(\d+)\];', source):
+        references[(0 if row == 'x' else 3) + int(index)] = (name, int(source_index))
+    if set(references) != set(range(6)):
+        raise ValueError('Puzzle Panel sprite table roster changed')
+    return [references[i] for i in range(6)]
 
 
 def write_sources(root,directory):
@@ -88,6 +102,16 @@ def write_sources(root,directory):
                     values=values.ljust(count,b'\0')
                     lines.append('DB '+','.join(f'0{v:02x}h' for v in values))
                     address+=count
+    # Its initializer copies six already relocated sprite pointers. Generate
+    # the destination storage from those same local relocation records.
+    lines += ['ALIGN 4','PUBLIC _data_ov006_021427d4','_data_ov006_021427d4 LABEL BYTE']
+    for name,index in panel_sprite_references(root):
+        ov,address=labels[name]
+        kind,target_region,target=relocations[ov,address+index*4]
+        if kind != 'data':
+            raise ValueError('Puzzle Panel sprite pointer is not a data relocation')
+        module,low,_=target_region
+        lines.append(f'DD OFFSET _pc_mg_data_{module}_{low:x} + {target-low}')
     lines.append('END')
     directory.mkdir(parents=True,exist_ok=True)
     output=directory/'minigame_resources.asm'

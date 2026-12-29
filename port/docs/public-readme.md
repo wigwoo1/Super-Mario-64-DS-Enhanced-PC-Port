@@ -505,6 +505,12 @@ compatible ROM and remains an incomplete diagnostic preview.
   prepared save. Selected correct and empty block taps, score display, retry,
   Quit and return to the Rec Room pass. A fresh-process reload displays the
   saved high score. Other minigames and full visual/audio coverage remain open.
+- Puzzle Panel launches through the original Rec Room selector on an isolated
+  prepared save. Two consecutive board solves, three incorrect moves and
+  life exhaustion, game-over notice, retry, Quit and normal Rec Room control
+  pass source-build tests. A new process restores the saved high score of 2;
+  a zero-score result preserves that record and writes a valid backup. Other
+  puzzle sizes, long sessions and listening accuracy remain unverified.
 - Original particle rendering has selected brick-debris and opening sleep-bubble
   pop checks. Mario breaks a red brick and collects its three coins; Yoshi's
   original character restriction is preserved. A fresh-file intro shows the

@@ -42,6 +42,45 @@ def coin_callbacks(root):
     return entries, method_slots
 
 
+def panel_tables(root):
+    source = (root / 'src/unnamed/ov006/__sinit_ov006_02131fa4.c').read_text()
+    result = {}
+    for name, slot, constant in re.findall(r'(data_ov006_\w+)\.p(\d+) = (data_ov006_\w+);', source):
+        result.setdefault(name, {})[int(slot)] = constant
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_021427bc': 3, 'data_ov006_021427ec': 3,
+        'data_ov006_02142820': 4, 'data_ov006_02142840': 4,
+        'data_ov006_02142860': 5, 'data_ov006_02142888': 8,
+    }:
+        raise ValueError('Puzzle Panel callback table roster changed')
+    return result
+
+
+def panel_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    entries, method_slots = {}, {}
+    # The recovered shake and per-panel handlers take an index. The other
+    # tables have no caller arguments; three entries are existing free helpers.
+    indexed = {'data_ov006_021427bc', 'data_ov006_02142840'}
+    free_helpers = {'func_ov006_02104ac0', 'func_ov006_02104bac', 'func_ov006_02104ec8'}
+    for table, slots in panel_tables(root).items():
+        table_slot = table in indexed
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            symbol = methods.get(target, '')
+            match = re.fullmatch(r'_ZN12dScMgPanel_c\d+(\w+)E([vi])', symbol)
+            if adjustment or (not match and symbol not in free_helpers) or (match and (match[2] == 'i') != table_slot):
+                raise ValueError(f'Unsupported Puzzle Panel callback {address:x}: {symbol}')
+            method = match[1] if match else symbol
+            entries[constant] = ('dScMgPanel_c', method, table_slot)
+            method_slots[method] = (match[2] == 'i') if match else None
+    return entries, method_slots
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -63,6 +102,7 @@ def descriptors(root):
                 raise ValueError(f'Unsupported minigame callback {address:x}: {method}, {adjustment}')
             result[f'data_ov{ov:03}_{address:08x}'] = (cls, match[1], match[2] == 'i')
     result.update(coin_callbacks(root)[0])
+    result.update(panel_callbacks(root)[0])
     return result
 
 
@@ -74,6 +114,7 @@ def tables(root):
     if sorted(map(len, result.values())) != [3, 3, 3, 4, 10]:
         raise ValueError('Wanted callback table roster changed')
     result.update(coin_tables(root))
+    result.update(panel_tables(root))
     return result
 
 
@@ -102,7 +143,8 @@ def pause_extents(root):
 def write_sources(root, directory):
     entries = descriptors(root)
     coin_method_slots = coin_callbacks(root)[1]
-    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"',
+    panel_method_slots = panel_callbacks(root)[1]
+    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"',
            '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
@@ -113,6 +155,8 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgLuigi_c, mState) == 0x4f78, "Wanted state offset");',
            'static_assert(sizeof(dScMgCoin_c) == 0x51e0, "Coincentration layout");',
            'static_assert(offsetof(dScMgCoin_c, unk_51c8) == 0x51c8, "Coincentration state offset");',
+           'static_assert(sizeof(dScMgPanel_c) == 0x4fec, "Puzzle Panel layout");',
+           'static_assert(offsetof(dScMgPanel_c, mState) == 0x4ca8, "Puzzle Panel state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }']
     extents=pause_extents(root)
@@ -121,11 +165,15 @@ def write_sources(root, directory):
     for address,(width,height) in extents.items():
         cpp.append(f'    data_ov004_{address:08x}[0]={width}; data_ov004_{address:08x}[1]={height};')
     cpp.append('}')
+    cpp.extend(f'void {method}(void);' for method, slot in sorted(panel_method_slots.items()) if slot is None)
     for cls, method, slot in sorted(set(entries.values())):
         arg, call = (', int slot', 'slot') if slot else ('', '')
         if cls == 'dScMgCoin_c' and not coin_method_slots[method]:
             call = ''
-        cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ static_cast<{cls} *>(self)->{method}({call}); }}')
+        if cls == 'dScMgPanel_c' and panel_method_slots[method] is None:
+            cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ {method}(); }}')
+        else:
+            cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ static_cast<{cls} *>(self)->{method}({call}); }}')
     for name, (cls, method, slot) in entries.items():
         typ = 'int' if slot else ''
         cpp.append(f'PcMinigameCallback<{typ}> {name}{{pc_mg_{cls}_{method}, 0}};')
@@ -244,6 +292,46 @@ def transform(text):
         if count != 1:
             raise ValueError('Coincentration scene factory changed')
         text = '#include <new>\n#include "dScMgCoin_c.h"\n' + text
+    if 's32 dScMgPanel_c::Behavior()' in text:
+        text = '#include "ntr/minigame_callback.h"\n' + ''.join(
+            f'extern "C" PcMinigameCallback<{kind}> {name}[];\n'
+            for name, kind in (
+                ('data_ov006_021427bc', 'int'), ('data_ov006_021427ec', ''),
+                ('data_ov006_02142820', ''), ('data_ov006_02142840', 'int'),
+                ('data_ov006_02142860', ''), ('data_ov006_02142888', ''),
+            )
+        ) + text
+        # The original helpers use several shadow receiver types to match
+        # the ARM compiler. Every receiver is the same native scene object.
+        text, count = re.subn(r'    extern (?:PanelEntry_\w+|PanelPmf_\w+|struct PanelPmfRec_bc0|Ent_358) data_ov006_\w+\[\];\n', '', text)
+        if count != 11:
+            raise ValueError(f'Puzzle Panel callback declaration roster changed: {count}')
+        replacements = {
+            '(c->*data_ov006_021427bc[j].pmf[0])(0);': 'data_ov006_021427bc[j](this, 0);',
+            '(cc->*data_ov006_021427ec[*(u8 *)(scene + 0x4000 + 0x686)])();': 'data_ov006_021427ec[*(u8 *)(scene + 0x4000 + 0x686)](this);',
+            '(c->*(data_ov006_02142860[c->idx].pmf))();': 'data_ov006_02142860[c->idx](this);',
+            '(c->*data_ov006_02142820[c->idx])();': 'data_ov006_02142820[c->idx](this);',
+            '(((PanelC_ca4 *)scene)->*data_ov006_02142840[*p])(i);': 'data_ov006_02142840[*p](this, i);',
+            '(((PanelC_eb8 *)scene)->*data_ov006_02142840[index])(i);': 'data_ov006_02142840[index](this, i);',
+            '(((PanelC_f44 *)scene)->*data_ov006_02142840[index])(i);': 'data_ov006_02142840[index](this, i);',
+            '(scene->*data_ov006_02142840[index])(i);': 'data_ov006_02142840[index](this, i);',
+            'c->m()': 'Virtual8C()',
+            'scene->m8c()': 'Virtual8C()',
+            '((PanelO_3a0 *)scene)->m8c()': 'Virtual8C()',
+        }
+        for old, new in replacements.items():
+            expected = 2 if old == '(scene->*data_ov006_02142840[index])(i);' else 1
+            if text.count(old) != expected:
+                raise ValueError(f'Puzzle Panel native callback site changed: {old}')
+            text = text.replace(old, new)
+        text, count = re.subn(r'        struct PanelPmfRec_bc0 \*e = &data_ov006_02142840\[index\];[\s\S]*?        fn\(thisp, i\);',
+                             '        data_ov006_02142840[index](this, i);', text)
+        if count != 1:
+            raise ValueError('Puzzle Panel per-panel dispatcher changed')
+        text, count = re.subn(r'    char \*c = \(char \*\)this;\n    int idx = mState;\n    Ent_358 \*e = &data_ov006_02142888\[idx\];[\s\S]*?    \(\(void \(\*\)\(void \*\)\)fn\)\(obj\);',
+                             '    data_ov006_02142888[mState](this);', text)
+        if count != 1:
+            raise ValueError('Puzzle Panel scene dispatcher changed')
     if 'dMgPsOpt_c::dMgPsOpt_c()\n{' in text:
         text='extern "C" void pc_minigame_init_pause_extents();\n'+text.replace(
             'dMgPsOpt_c::dMgPsOpt_c()\n{',
