@@ -9016,7 +9016,11 @@ static bool replay_course_route(const char *route_override=nullptr) {
     }
     // Opt-in QA: pursue the original Moneybags using ordinary controller input.
     // After its real defeat, gather the live nearby coin actors; no state writes.
-    if (!route_override && level==19 && x==2100 && y==1000 && z==5600 &&
+    const bool moneybags_second = std::getenv("SM64DS_PC_TEST_MONEYBAGS_SECOND") != nullptr;
+    const bool moneybags_waypoint = moneybags_second
+        ? (x==-2400 && y==1142 && z==-4000)
+        : (x==2100 && y==1000 && z==5600);
+    if (!route_override && level==19 && moneybags_waypoint &&
         std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT")) {
         static unsigned uid=0;
         static std::vector<unsigned> existing_coins;
