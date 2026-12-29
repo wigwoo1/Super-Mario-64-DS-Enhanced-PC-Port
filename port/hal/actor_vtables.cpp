@@ -279,6 +279,8 @@ extern "C" void *dScMgLuigi_c_classInit(void);
 static PcActorProfile pc_wanted_profile = {(void *)&dScMgLuigi_c_classInit,366,366};
 extern "C" void *dScMgCoin_c_classInit(void);
 static PcActorProfile pc_coin_minigame_profile = {(void *)&dScMgCoin_c_classInit,378,378};
+extern "C" void *dScMgCup_c_classInit(void);
+static PcActorProfile pc_cup_minigame_profile = {(void *)&dScMgCup_c_classInit,361,361};
 extern "C" void *dScMgPanel_c_classInit(void);
 static PcActorProfile pc_panel_minigame_profile = {(void *)&dScMgPanel_c_classInit,380,380};
 extern "C" void *dScMgFlower_c_classInit(void);
@@ -1806,6 +1808,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     // the boot scene still independently chooses the startup destination.
     data_020a4bb8_storage[1] = &pc_dsmt_profile;
     data_020a4bb8_storage[5] = &pc_minigame_menu_profile;
+    data_020a4bb8_storage[361] = &pc_cup_minigame_profile;
     data_020a4bb8_storage[366] = &pc_wanted_profile;
     data_020a4bb8_storage[378] = &pc_coin_minigame_profile;
     data_020a4bb8_storage[380] = &pc_panel_minigame_profile;

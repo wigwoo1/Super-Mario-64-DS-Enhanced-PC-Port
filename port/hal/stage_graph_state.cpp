@@ -21,6 +21,7 @@
 #include "dScMgFlower_c.h"
 #include "dScMgCoin_c.h"
 #include "dScMgPanel_c.h"
+#include "dScMgCup_c.h"
 #include "Player.h"
 extern "C" dScMgBase_c::graphCallback_c data_ov004_020beb74;
 extern "C" int pc_pause_settings_page();
@@ -188,6 +189,16 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 361 && std::getenv("CODEX_CUP_TRACE") && ntr::rt_frame()%120==0) {
+            const auto *cup = static_cast<const dScMgCup_c *>(scene);
+            std::fprintf(stderr,"[native Cup] tick=%llu state=%d timer=%d swaps=%u target=%u correct=%u score=%d lives=%d positions=",
+                static_cast<unsigned long long>(ntr::rt_frame()),cup->mState,cup->mTimer,
+                unsigned(cup->mSwapsRemaining),unsigned(cup->mTargetContent),unsigned(cup->mCorrect),cup->mHudScore,cup->unk_0a8);
+            for (int i=0;i<3;++i) {
+                std::fprintf(stderr,"%d:%d:%d:%u,",i,cup->mCup[i].x>>12,cup->mCup[i].y>>12,unsigned(cup->mCupContents[i]));
+            }
+            std::fputc('\n',stderr);
+        }
         if(scene && scene->actorID==380 && std::getenv("CODEX_PUZZLE_PANEL_TRACE") && ntr::rt_frame()%120==0) {
             const auto *panel=static_cast<const dScMgPanel_c *>(scene);
             unsigned mismatch=0;

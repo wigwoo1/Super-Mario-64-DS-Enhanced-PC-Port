@@ -47,6 +47,8 @@ def main():
                 if module==ov and low<=address<high and named(label)!=block+address-low:
                     raise ValueError('Broken interior alias: '+label)
             size+=high-low
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_cup_minigame_profile'),8))
+    if profile!=(named('dScMgCup_c_classInit'),361,361): raise ValueError('Wrong Cup profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
     if profile!=(named('dScMgLuigi_c_classInit'),366,366): raise ValueError('Wrong Wanted profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_coin_minigame_profile'),8))
@@ -59,7 +61,7 @@ def main():
             raise ValueError('Wrong Puzzle Panel sprite pointer')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles366/378/380')
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/366/378/380')
 
 
 if __name__=='__main__': main()

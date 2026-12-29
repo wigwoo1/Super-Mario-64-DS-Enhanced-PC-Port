@@ -847,6 +847,9 @@ extern "C" int _Z15ApproachLinear2Riii(int *value, int target, int step)
 // functions return addresses as unsigned integers on the original ABI.
 #pragma comment(linker,"/alternatename:?GetBG2CharPtr@G2S@@YAPAXXZ=?GetBG2CharPtr@G2S@@YAIXZ")
 #pragma comment(linker,"/alternatename:?GetBG2ScrPtr@G2S@@YAPADXZ=?GetBG2ScrPtr@G2S@@YAIXZ")
+#pragma comment(linker,"/alternatename:?GetBG0ScrPtr@G2S@@YAHXZ=?GetBG0ScrPtr@G2S@@YAIXZ")
+#pragma comment(linker,"/alternatename:?GetBG2CharPtr@G2S@@YAHXZ=?GetBG2CharPtr@G2S@@YAIXZ")
+#pragma comment(linker,"/alternatename:?GetBG2ScrPtr@G2S@@YAHXZ=?GetBG2ScrPtr@G2S@@YAIXZ")
 
 // Literal ARM ABI names used by the recovered iron-ball actor.
 extern "C" void _ZN8dActor_c8PoofDustEv(dActor_c *self) { self->PoofDust(); }

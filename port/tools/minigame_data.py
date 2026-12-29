@@ -1,7 +1,7 @@
 """Canonical minigame graphics/configuration storage and pointer relocation.
 
-Only resource/state regions are included. Original vtables and member-function
-records are deliberately outside these ranges; native C++ owns those instead.
+Only resource/state regions and reviewed plain helper callbacks are included.
+Original vtables and scene member-function records remain outside these ranges.
 """
 import re
 import struct
@@ -11,9 +11,11 @@ RANGES = {
         (0x020bbf94,0x020bc038),(0x020bc070,0x020bc0bc),
         (0x020bc150,0x020bc8bc),(0x020bcaa0,0x020beb74),
         (0x020bf3e8,0x020bf428),(0x020bf9e4,0x020bfec0)],
-    6: [(0x0212e308,0x0212e450),(0x0212e848,0x0212e8e0),(0x0212ecec,0x0212ed14),
-        (0x02133600,0x0213ac48),
+    6: [(0x0212b8ac,0x0212c9e4),(0x0212e308,0x0212e450),(0x0212e848,0x0212e8e0),(0x0212ecec,0x0212ed14),
+        (0x02133600,0x0213ac48),(0x0213adb8,0x0213aec0),
         (0x0213bf0c,0x0213bf18),(0x0213bf34,0x0213bf48),
+        (0x0213bfe0,0x0213bfe8),(0x0213bff0,0x0213bff8),(0x0213c018,0x0213c020),
+        (0x0213c038,0x0213c040),(0x0213c064,0x0213c150),
         (0x0213cdec,0x0213cdf4),(0x0213ce70,0x0213cf08),
         (0x0213cfa0,0x0213cfc0),
         (0x0213dc94,0x0213dc9c),(0x0213dd34,0x0213dd40),(0x0213dd4c,0x0213dd84),
@@ -47,6 +49,15 @@ def inventory(root):
             elif candidates==[ov] and target in functions[ov] and functions[ov][target].startswith('func_'):
                 relocations[ov,source]=('function',functions[ov][target],target)
             else: raise ValueError('Unresolved minigame resource relocation: '+line)
+    # Cup's shared model helper uses plain C functions with an unadjusted
+    # receiver. Treat the second word as required zero, not an ARM PMF tag.
+    model_callbacks = [address for (ov,address), item in relocations.items()
+                       if ov == 6 and 0x0213adb8 <= address < 0x0213ae00
+                       and item[0] == 'function']
+    image = (root/'extracted/overlays/overlay_0006.bin').read_bytes()
+    if len(model_callbacks) != 7 or any(struct.unpack_from('<I', image, address-0x020bfec0+4)[0]
+                                        for address in model_callbacks):
+        raise ValueError('Cup model callback layout changed')
     return labels,relocations
 
 

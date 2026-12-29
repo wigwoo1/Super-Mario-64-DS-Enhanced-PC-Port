@@ -81,6 +81,33 @@ def panel_callbacks(root):
     return entries, method_slots
 
 
+def cup_tables(root):
+    source = (root / 'src/actors/dScMgCup_c.cpp').read_text()
+    match = re.search(r'PMF data_ov006_02141870\[8\] = \{(.*?)\};', source, re.S)
+    if not match:
+        raise ValueError('Cup callback table changed')
+    constants = re.findall(r'data_ov006_[0-9a-f]+', match[1])
+    if len(constants) != 8:
+        raise ValueError('Cup callback table roster changed')
+    return {'data_ov006_02141870': dict(enumerate(constants))}
+
+
+def cup_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    result = {}
+    for constant in cup_tables(root)['data_ov006_02141870'].values():
+        address = int(constant.rsplit('_', 1)[1], 16)
+        target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+        match = re.fullmatch(r'_ZN10dScMgCup_c\d+(State\w+)Ev', methods.get(target, ''))
+        if adjustment or not match:
+            raise ValueError(f'Unsupported Cup callback {address:x}')
+        result[constant] = ('dScMgCup_c', match[1], False)
+    return result
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -103,6 +130,7 @@ def descriptors(root):
             result[f'data_ov{ov:03}_{address:08x}'] = (cls, match[1], match[2] == 'i')
     result.update(coin_callbacks(root)[0])
     result.update(panel_callbacks(root)[0])
+    result.update(cup_callbacks(root))
     return result
 
 
@@ -115,6 +143,7 @@ def tables(root):
         raise ValueError('Wanted callback table roster changed')
     result.update(coin_tables(root))
     result.update(panel_tables(root))
+    result.update(cup_tables(root))
     return result
 
 
@@ -144,7 +173,7 @@ def write_sources(root, directory):
     entries = descriptors(root)
     coin_method_slots = coin_callbacks(root)[1]
     panel_method_slots = panel_callbacks(root)[1]
-    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"',
+    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"',
            '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
@@ -157,6 +186,9 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgCoin_c, unk_51c8) == 0x51c8, "Coincentration state offset");',
            'static_assert(sizeof(dScMgPanel_c) == 0x4fec, "Puzzle Panel layout");',
            'static_assert(offsetof(dScMgPanel_c, mState) == 0x4ca8, "Puzzle Panel state offset");',
+           'static_assert(sizeof(dScMgCup_c) == 0x5470, "Cup scene layout");',
+           'static_assert(offsetof(dScMgCup_c, mModel) == 0x4f38, "Cup model offset");',
+           'static_assert(offsetof(dScMgCup_c, mState) == 0x5418, "Cup state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }']
     extents=pause_extents(root)
@@ -292,6 +324,41 @@ def transform(text):
         if count != 1:
             raise ValueError('Coincentration scene factory changed')
         text = '#include <new>\n#include "dScMgCoin_c.h"\n' + text
+    if 's32 dScMgCup_c::Behavior()' in text:
+        text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
+        text = text.replace('typedef void (dScMgCup_c::*PMF)();', 'using PMF = PcMinigameCallback<>;')
+        text = text.replace('(this->*data_ov006_02141870[mState])();', 'data_ov006_02141870[mState](this);')
+        text, count = re.subn(r'PMF data_ov006_02141870\[8\] = \{[\s\S]*?\};', '', text)
+        if count != 1:
+            raise ValueError('Cup callback table definition changed')
+        text, count = re.subn(r'extern PMF data_ov006_0213\w+;\n', '', text)
+        if count != 8:
+            raise ValueError('Cup callback declaration roster changed')
+        text, count = re.subn(r'extern "C" void \*dScMgCup_c_classInit\(\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void *dScMgCup_c_classInit() {
+    void *storage = _ZN7fBase_cnwEj(sizeof(dScMgCup_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgCup_c;
+    func_ov006_020c33dc(&scene->mModel);
+    __cxa_vec_ctor(scene->mFx, 0x20, 0x18,
+                  (void *)func_ov006_020e0634, (void *)func_ov006_020deac4);
+    __cxa_vec_ctor(scene->mCup, 3, 8,
+                  (void *)func_0203d738, (void *)NullDestructor_0203d47c);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Cup scene factory changed')
+    if 'void func_ov006_020c2b8c(C* c)' in text:
+        # The supplied model helper stores a plain function address and a
+        # zero receiver adjustment; the local resource generator relocates it.
+        old = 'typedef void (C::*PMF)();\nstruct C { PMF pmf; };'
+        if text.count(old) != 1:
+            raise ValueError('Cup model callback layout changed')
+        text = text.replace(old, 'typedef void (*PMF)(void*);\nstruct C { PMF pmf; };')
+        text = text.replace('if (c->pmf) (c->*(c->pmf))();', 'if (c->pmf) c->pmf(c);')
+        text = '#include "dFader_c.h"\n' + text
+        text = text.replace('if(vt[6](obj)==0) return;', 'if(static_cast<dFader_c *>(obj)->IsAtEnd()==0) return;')
+        text = text.replace('((VObj*)data_0209f5bc)->v6()', 'static_cast<dFader_c *>(data_0209f5bc)->IsAtEnd()')
     if 's32 dScMgPanel_c::Behavior()' in text:
         text = '#include "ntr/minigame_callback.h"\n' + ''.join(
             f'extern "C" PcMinigameCallback<{kind}> {name}[];\n'

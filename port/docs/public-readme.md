@@ -504,13 +504,22 @@ compatible ROM and remains an incomplete diagnostic preview.
 - Coincentration launches through the original Rec Room selector on an isolated
   prepared save. Selected correct and empty block taps, score display, retry,
   Quit and return to the Rec Room pass. A fresh-process reload displays the
-  saved high score. Other minigames and full visual/audio coverage remain open.
+  saved high score. Its alternate selector entry also passes two correct taps,
+  game over, retry, Quit, and a fresh reload of its separate four-coin record.
+  Other minigames and full visual/audio coverage remain open.
 - Puzzle Panel launches through the original Rec Room selector on an isolated
   prepared save. Two consecutive board solves, three incorrect moves and
   life exhaustion, game-over notice, retry, Quit and normal Rec Room control
   pass source-build tests. A new process restores the saved high score of 2;
-  a zero-score result preserves that record and writes a valid backup. Other
-  puzzle sizes, long sessions and listening accuracy remain unverified.
+  a zero-score result preserves that record and writes a valid backup. The
+  alternate 6x6 entry passes a board solve, advance, Quit and Rec Room return
+  on the reconstructed build. Long sessions and listening accuracy remain open.
+- Where's Yoshi? launches from the original Rec Room selector on an isolated
+  prepared save. Selected source-build tests cover rendering the boxes and
+  character, shuffling, a correct selection and next round, two incorrect
+  choices, game over, high-score acknowledgement, retry, Quit and normal
+  Rec Room control. A fresh process restores the saved high score of 1.
+  Later difficulty levels, long sessions and listening remain unverified.
 - Original particle rendering has selected brick-debris and opening sleep-bubble
   pop checks. Mario breaks a red brick and collects its three coins; Yoshi's
   original character restriction is preserved. A fresh-file intro shows the
