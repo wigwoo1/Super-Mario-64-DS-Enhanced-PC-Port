@@ -193,7 +193,9 @@ def verify(case: Path) -> None:
     spawned_ids = set()
     for row in actors:
         if (row["kind"] == "288" and row["param"] == "2"
-                and int(row["tick"]) == payout_tick):
+                and int(row["tick"]) == payout_tick
+                and row["x"] == payout["x"] and row["z"] == payout["z"]
+                and row["course_coins"] == payout["course_coins"]):
             spawned_ids.add(row["id"])
     require(len(spawned_ids) == 5,
             f"expected five reward coin actors at tick {payout_tick}, found {len(spawned_ids)}")
@@ -242,14 +244,16 @@ def verify(case: Path) -> None:
         collected.append((rows[0], last))
     # The trace samples every few ticks. Multiple pickups can occur between
     # samples, so require five distinct collected actors and a total of five.
-    require(reward_counter_advanced(collected, 0),
+    baseline = int(payout["course_coins"])
+    require(reward_counter_advanced(collected, baseline),
             "coin counter did not advance for all five reward coins")
 
     last_pickup_tick = max(int(rows[-1]["tick"]) for rows in coins_by_id.values())
     post_pickup_counts = [int(row["course_coins"]) for row in actors
                           if int(row["tick"]) > last_pickup_tick]
-    require(bool(post_pickup_counts) and all(count == 5 for count in post_pickup_counts),
-            "coin count did not remain at five after the final reward pickup")
+    require(bool(post_pickup_counts) and all(count >= baseline + 5 for count in post_pickup_counts)
+            and post_pickup_counts == sorted(post_pickup_counts),
+            "coin count fell below the reward total after the final pickup")
     recovered = [row for row in player_rows
                  if int(row["tick"]) > last_pickup_tick and row["script_active"] == "0"]
     require(len(recovered) >= 20,

@@ -9950,8 +9950,8 @@
     },
     {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
-      "sha256": "589a04343b790bfe9bce6fcbd6be2c89d0e1123436167af4736126fc62fd0c9f",
-      "bytes": 15484
+      "sha256": "2902b52626c67f30f69e398bb2f26bd1b54f5a367f2f4e9bbe8bb379ca1bc1bf",
+      "bytes": 15746
     },
     {
       "path": "port/tools/check_native_actor_data.py",
@@ -11065,8 +11065,8 @@
     },
     {
       "path": "port/tools/test_moneybags_replay_checker.py",
-      "sha256": "50881f9f896510d93384e6b0241b7ef89b769e00a2c1b27b0d54c5d4d4867e2d",
-      "bytes": 9390
+      "sha256": "6fa001baecb04a6e0c5e8d38b46304d2cd09353e24cf7810c0295b6d17363fdb",
+      "bytes": 9621
     },
     {
       "path": "port/tools/test_moneybags_seed.py",

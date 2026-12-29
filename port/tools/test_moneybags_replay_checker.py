@@ -142,9 +142,14 @@ class MoneybagsEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "zero errors"):
             self.verify()
 
-    def test_extra_coin_after_reward(self):
+    def test_unrelated_coin_allowed(self):
+        self.actors.append(dict(self.actors[1], id="999", x="999"))
         self.actors.append(dict(self.actors[-1], tick="80", course_coins="6"))
-        with self.assertRaisesRegex(ValueError, "remain at five"):
+        self.verify()
+
+    def test_counter_regression_after_reward(self):
+        self.actors.append(dict(self.actors[-1], tick="80", course_coins="4"))
+        with self.assertRaisesRegex(ValueError, "fell below"):
             self.verify()
 
     def test_lossless_png_capture_without_bitmap(self):
@@ -198,7 +203,7 @@ class MoneybagsEvidenceTests(unittest.TestCase):
 
     def test_displaced_coin(self):
         self.actors[1]["x"] = "101"
-        with self.assertRaisesRegex(ValueError, "originate together"):
+        with self.assertRaisesRegex(ValueError, "expected five reward coin actors"):
             self.verify()
 
     def test_unmuted(self):
