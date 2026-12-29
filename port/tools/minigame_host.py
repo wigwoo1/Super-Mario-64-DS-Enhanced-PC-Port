@@ -190,6 +190,43 @@ def curling_callbacks(root, sequel=False):
     return result
 
 
+def memory_tables(root):
+    source = (root / 'src/minigames/d_s_mg_memory.cpp').read_text()
+    result = {}
+    for name, count, body in re.findall(
+        r'^dScMgMemory_c(?:Card)?State (data_ov006_\w+)\[(\d+)\] = \{(.*?)\};', source, re.M | re.S
+    ):
+        constants = re.findall(r'data_ov006_\w+', body)
+        if len(constants) != int(count):
+            raise ValueError('Memory callback table length changed')
+        result[name] = dict(enumerate(constants))
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_021422a4': 3, 'data_ov006_021422bc': 4,
+        'data_ov006_021422dc': 5, 'data_ov006_02142304': 6,
+        'data_ov006_02142334': 7,
+    }:
+        raise ValueError('Memory callback table roster changed')
+    return result
+
+
+def memory_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    result = {}
+    for table, slots in memory_tables(root).items():
+        indexed = table in ('data_ov006_021422a4', 'data_ov006_02142334')
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(r'_ZN13dScMgMemory_c\d+(\w+)E([vi])', methods.get(target, ''))
+            if adjustment or not match or (match[2] == 'i') != indexed:
+                raise ValueError(f'Unsupported Memory callback {address:x}')
+            result[constant] = ('dScMgMemory_c', match[1], indexed)
+    return result
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -216,6 +253,7 @@ def descriptors(root):
     result.update(bomroom_callbacks(root)[0])
     result.update(curling_callbacks(root))
     result.update(curling_callbacks(root, sequel=True))
+    result.update(memory_callbacks(root))
     return result
 
 
@@ -232,6 +270,7 @@ def tables(root):
     result.update(bomroom_tables(root))
     result.update(curling_tables(root))
     result.update(curling_tables(root, sequel=True))
+    result.update(memory_tables(root))
     return result
 
 
@@ -263,7 +302,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -290,8 +329,13 @@ def write_sources(root, directory):
            'static_assert(sizeof(dScMgCurling2_stone) == 0x30, "Curling2 stone stride");',
            'static_assert(offsetof(dScMgCurling2_c, mStone) == 0x4660, "Curling2 stone offset");',
            'static_assert(offsetof(dScMgCurling2_c, mState) == 0x5580, "Curling2 scene state offset");',
+           'static_assert(sizeof(dScMgMemory_c) == 0x5340, "Memory scene layout");',
+           'static_assert(sizeof(dMgMemoryCard_c) == 0x18, "Memory card stride");',
+           'static_assert(offsetof(dScMgMemory_c, mShared) == 0x4f38, "Memory shared offset");',
+           'static_assert(offsetof(dScMgMemory_c, mState) == 0x5314, "Memory state offset");',
            'extern "C" {',
-           'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }']
+           'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
+           'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
     extents=pause_extents(root)
     cpp += [f'extern short data_ov004_{address:08x}[];' for address in extents]
     cpp.append('void pc_minigame_init_pause_extents() {')
@@ -344,6 +388,17 @@ def transform(text):
     marker = '// Native minigame ABI adapted.\n'
     if marker in text: return text
     original = text
+    # The original ARM wrappers leave the color in r1 across their tail call.
+    # The native C ABI requires the second argument to be forwarded explicitly.
+    for wrapper, helper in (('func_02016a04', 'func_02045ef8'),
+                            ('func_02016a14', 'func_02045f80')):
+        if f'void {wrapper}(char* self)' in text:
+            text = text.replace(f'void {helper}(char* p);',
+                                f'void {helper}(void *p, void *value);')
+            text = text.replace(f'void {wrapper}(char* self)',
+                                f'void {wrapper}(void *self, int value)')
+            text = text.replace(f'{helper}(self + 8);',
+                                f'{helper}((char *)self + 8, (void *)(unsigned int)value);')
     # The recovered high-score helper calls the ARM routine without its
     # scene argument. On ARM a register happened to carry it, while on x86
     # the missing stack argument is null/garbage. Pass the active scene.
@@ -496,6 +551,50 @@ def transform(text):
             if text.count(old) != 1:
                 raise ValueError(f'Curling2 callback site changed: {old}')
             text = text.replace(old, new)
+    if 's32 dScMgMemory_c::Behavior()' in text:
+        text = '#include <new>\n' + text
+        text = text.replace('typedef void (dScMgMemory_c::*dScMgMemory_cState)();',
+                            'using dScMgMemory_cState = PcMinigameCallback<>;')
+        text = text.replace('typedef void (dScMgMemory_c::*dScMgMemory_cCardState)(int);',
+                            'using dScMgMemory_cCardState = PcMinigameCallback<int>;')
+        text, count = re.subn(r'^extern (?:"C" )?dScMgMemory_c(?:Card)?State data_ov006_\w+\[\];\n', '', text, flags=re.M)
+        if count != 5:
+            raise ValueError('Memory callback declaration roster changed')
+        text = '#include "ntr/minigame_callback.h"\n' + ''.join(
+            f'extern "C" PcMinigameCallback<{kind}> {name}[];\n'
+            for name, kind in (('data_ov006_021422bc', ''), ('data_ov006_021422dc', ''),
+                               ('data_ov006_02142304', ''), ('data_ov006_02142334', 'int'),
+                               ('data_ov006_021422a4', 'int'))
+        ) + text
+        for old, new in (
+            ('(this->*data_ov006_02142334[mCards[i].state])(i);', 'data_ov006_02142334[mCards[i].state](this, i);'),
+            ('(this->*data_ov006_021422bc[mSubstate])();', 'data_ov006_021422bc[mSubstate](this);'),
+            ('(this->*data_ov006_02142304[mSubstate])();', 'data_ov006_02142304[mSubstate](this);'),
+            ('(this->*data_ov006_021422dc[mState])();', 'data_ov006_021422dc[mState](this);'),
+        ):
+            if text.count(old) != 1:
+                raise ValueError(f'Memory callback site changed: {old}')
+            text = text.replace(old, new)
+        text, count = re.subn(r'^dScMgMemory_c(?:Card)?State data_ov006_\w+\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 5:
+            raise ValueError('Memory callback table definition roster changed')
+        text, count = re.subn(r'^extern "C" dScMgMemory_c(?:Card)?State data_ov006_\w+;\n', '', text, flags=re.M)
+        if count != 25:
+            raise ValueError('Memory callback constant roster changed')
+        text, count = re.subn(r'^void \*data_ov006_0214236c\[15\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 1:
+            raise ValueError('Memory sprite table definition changed')
+        text, count = re.subn(r'extern "C" void \*dScMgMemory_c_classInit\(\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void *dScMgMemory_c_classInit() {
+    void *storage = fBase_c::operator new(sizeof(dScMgMemory_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgMemory_c;
+    func_ov006_020c1d80(&scene->mShared);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Memory scene factory changed')
+        text = text.replace('((void (*)(void *))func_ov004_020b66d4)(meter);', 'func_ov004_020b66d4();')
     if 's32 dScMgCup_c::Behavior()' in text:
         text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
         text = text.replace('typedef void (dScMgCup_c::*PMF)();', 'using PMF = PcMinigameCallback<>;')
@@ -531,6 +630,14 @@ def transform(text):
         text = '#include "dFader_c.h"\n' + text
         text = text.replace('if(vt[6](obj)==0) return;', 'if(static_cast<dFader_c *>(obj)->IsAtEnd()==0) return;')
         text = text.replace('((VObj*)data_0209f5bc)->v6()', 'static_cast<dFader_c *>(data_0209f5bc)->IsAtEnd()')
+    if 'void func_ov006_020c19d0(char* thiz)' in text:
+        # Shared 3D character helpers use two-word, unadjusted C callbacks.
+        text = text.replace('typedef void (C::*PMF)();', 'typedef void (*PMF)(void*);')
+        text = text.replace('(o->*(o->pmf))();', 'o->pmf(o);')
+        text = text.replace('(c->*(c->pmf))();', 'c->pmf(c);')
+        # Preserve the original model callback slots using typed native calls.
+        text = text.replace('o->v21();', 'pc_minigame_ground_pounded(o);')
+        text = 'extern "C" void pc_minigame_ground_pounded(void *);\n' + text
     if 's32 dScMgPanel_c::Behavior()' in text:
         text = '#include "ntr/minigame_callback.h"\n' + ''.join(
             f'extern "C" PcMinigameCallback<{kind}> {name}[];\n'

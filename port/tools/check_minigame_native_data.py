@@ -49,6 +49,8 @@ def main():
             size+=high-low
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_cup_minigame_profile'),8))
     if profile!=(named('dScMgCup_c_classInit'),361,361): raise ValueError('Wrong Cup profile')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_memory_minigame_profile'),8))
+    if profile!=(named('dScMgMemory_c_classInit'),362,362): raise ValueError('Wrong Memory profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
     if profile!=(named('dScMgLuigi_c_classInit'),366,366): raise ValueError('Wrong Wanted profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_bomroom_minigame_profile'),8))
@@ -65,9 +67,13 @@ def main():
     for index,(source,slot) in enumerate(minigame_data.panel_sprite_references(ROOT)):
         if pe_bytes(exe,panel_sprites+index*4,4)!=pe_bytes(exe,named(source)+slot*4,4):
             raise ValueError('Wrong Puzzle Panel sprite pointer')
+    memory_sprites=named('data_ov006_0214236c')
+    for index,(source,slot) in enumerate(minigame_data.memory_sprite_references(ROOT)):
+        if pe_bytes(exe,memory_sprites+index*4,4)!=pe_bytes(exe,named(source)+slot*4,4):
+            raise ValueError('Wrong Memory sprite pointer')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/366/370/374/375/378/380')
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/366/370/374/375/378/380')
 
 
 if __name__=='__main__': main()

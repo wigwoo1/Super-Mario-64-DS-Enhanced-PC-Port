@@ -11,8 +11,8 @@ RANGES = {
         (0x020bbf94,0x020bc038),(0x020bc070,0x020bc0bc),
         (0x020bc150,0x020bc8bc),(0x020bcaa0,0x020beb74),
         (0x020bf3e8,0x020bf428),(0x020bf9e4,0x020bfec0)],
-    6: [(0x0212b8ac,0x0212c9e4),(0x0212e2c0,0x0212e308),(0x0212e308,0x0212e450),(0x0212e450,0x0212e4f4),(0x0212e4f4,0x0212e574),(0x0212e848,0x0212e8e0),(0x0212ecec,0x0212ed14),
-        (0x02133600,0x0213ac48),(0x0213adb8,0x0213aec0),
+    6: [(0x0212b890,0x0212b8ac),(0x0212b8ac,0x0212c9e4),(0x0212e2c0,0x0212e308),(0x0212e308,0x0212e450),(0x0212e450,0x0212e4f4),(0x0212e4f4,0x0212e574),(0x0212e848,0x0212e8e0),(0x0212ecec,0x0212ed14),
+        (0x02133600,0x0213ac48),(0x0213ac48,0x0213adb8),(0x0213adb8,0x0213aec0),
         (0x0213b9ac,0x0213b9ec),(0x0213bb08,0x0213bb38),(0x0213bb4c,0x0213bbac),
         (0x0213bf0c,0x0213bf18),(0x0213bf34,0x0213bf48),
         (0x0213bfe0,0x0213bfe8),(0x0213bff0,0x0213bff8),(0x0213c018,0x0213c020),
@@ -20,7 +20,7 @@ RANGES = {
         (0x0213c264,0x0213c26c),(0x0213c2ac,0x0213c2b4),(0x0213c2e4,0x0213c300),(0x0213c394,0x0213c3d4),
         (0x0213c3fc,0x0213c404),(0x0213c44c,0x0213c45c),(0x0213c4dc,0x0213c50c),(0x0213c5a0,0x0213c5c8),
         (0x0213cdec,0x0213cdf4),(0x0213ce70,0x0213cf08),
-        (0x0213cfa0,0x0213cfc0),
+        (0x0213cfa0,0x0213cfc0),(0x0213d09c,0x0213d0b4),(0x0213d0c4,0x0213d1b0),
         (0x0213dc94,0x0213dc9c),(0x0213dd34,0x0213dd40),(0x0213dd4c,0x0213dd84),
         (0x0213dd94,0x0213e244),(0x021427ac,0x021427bc),(0x02142804,0x02142820)],
 }
@@ -61,11 +61,17 @@ def inventory(root):
     if len(model_callbacks) != 7 or any(struct.unpack_from('<I', image, address-0x020bfec0+4)[0]
                                         for address in model_callbacks):
         raise ValueError('Cup model callback layout changed')
+    shared_callbacks = [address for (ov,address), item in relocations.items()
+                        if ov == 6 and 0x0213ac48 <= address < 0x0213acc0
+                        and item[0] == 'function']
+    if len(shared_callbacks) != 15 or any(struct.unpack_from('<I', image, address-0x020bfec0+4)[0]
+                                          for address in shared_callbacks):
+        raise ValueError('Shared 3D model callback layout changed')
     return labels,relocations
 
 
 def owned_names(root):
-    return set(inventory(root)[0]) | {'data_ov006_021427d4'} | {'data_ov004_' + a for a in (
+    return set(inventory(root)[0]) | {'data_ov006_021427d4', 'data_ov006_0214236c'} | {'data_ov004_' + a for a in (
         '020bf428','020bf490','020bf4f8','020bf560','020bf5d4','020bf648')}
 
 
@@ -82,6 +88,17 @@ def panel_sprite_references(root):
     if set(references) != set(range(6)):
         raise ValueError('Puzzle Panel sprite table roster changed')
     return [references[i] for i in range(6)]
+
+
+def memory_sprite_references(root):
+    source = (root / 'src/minigames/d_s_mg_memory.cpp').read_text()
+    table = re.search(r'void \*data_ov006_0214236c\[15\] = \{(.*?)\};', source, re.S)
+    if not table:
+        raise ValueError('Missing Memory sprite table')
+    slots = [int(i) for i in re.findall(r'data_ov006_02133810\[(\d+)\]', table[1])]
+    if sorted(slots) != list(range(15)):
+        raise ValueError('Memory sprite table roster changed')
+    return [('data_ov006_02133810', slot) for slot in slots]
 
 
 def write_sources(root,directory):
@@ -118,14 +135,16 @@ def write_sources(root,directory):
                     address+=count
     # Its initializer copies six already relocated sprite pointers. Generate
     # the destination storage from those same local relocation records.
-    lines += ['ALIGN 4','PUBLIC _data_ov006_021427d4','_data_ov006_021427d4 LABEL BYTE']
-    for name,index in panel_sprite_references(root):
-        ov,address=labels[name]
-        kind,target_region,target=relocations[ov,address+index*4]
-        if kind != 'data':
-            raise ValueError('Puzzle Panel sprite pointer is not a data relocation')
-        module,low,_=target_region
-        lines.append(f'DD OFFSET _pc_mg_data_{module}_{low:x} + {target-low}')
+    for table,references in (('data_ov006_021427d4',panel_sprite_references(root)),
+                             ('data_ov006_0214236c',memory_sprite_references(root))):
+        lines += ['ALIGN 4',f'PUBLIC _{table}',f'_{table} LABEL BYTE']
+        for name,index in references:
+            ov,address=labels[name]
+            kind,target_region,target=relocations[ov,address+index*4]
+            if kind != 'data':
+                raise ValueError(f'{table} sprite pointer is not a data relocation')
+            module,low,_=target_region
+            lines.append(f'DD OFFSET _pc_mg_data_{module}_{low:x} + {target-low}')
     lines.append('END')
     directory.mkdir(parents=True,exist_ok=True)
     output=directory/'minigame_resources.asm'

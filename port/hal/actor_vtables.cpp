@@ -287,6 +287,8 @@ extern "C" void *dScMgCurling2_c_classInit(void);
 static PcActorProfile pc_curling2_minigame_profile = {(void *)&dScMgCurling2_c_classInit,375,375};
 extern "C" void *dScMgCup_c_classInit(void);
 static PcActorProfile pc_cup_minigame_profile = {(void *)&dScMgCup_c_classInit,361,361};
+extern "C" void *dScMgMemory_c_classInit(void);
+static PcActorProfile pc_memory_minigame_profile = {(void *)&dScMgMemory_c_classInit,362,362};
 extern "C" void *dScMgPanel_c_classInit(void);
 static PcActorProfile pc_panel_minigame_profile = {(void *)&dScMgPanel_c_classInit,380,380};
 extern "C" void *dScMgFlower_c_classInit(void);
@@ -1816,6 +1818,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[5] = &pc_minigame_menu_profile;
     data_020a4bb8_storage[361] = &pc_cup_minigame_profile;
     data_020a4bb8_storage[366] = &pc_wanted_profile;
+    data_020a4bb8_storage[362] = &pc_memory_minigame_profile;
     data_020a4bb8_storage[370] = &pc_bomroom_minigame_profile;
     data_020a4bb8_storage[374] = &pc_curling_minigame_profile;
     data_020a4bb8_storage[375] = &pc_curling2_minigame_profile;
