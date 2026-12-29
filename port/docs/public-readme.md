@@ -25,6 +25,14 @@ All 114 source-build tests passed. Each downloadable kit has its own fresh
 reconstruction and gameplay verification record. Natural minigame unlocks,
 listening fidelity, the remaining scenes and full campaign are still open.
 
+A subsequent source checkpoint connects the Pair-a-Gone and On initial
+Game Over prompt to the existing controller navigation bridge. A muted
+synthetic gamepad replay verified A to dismiss the prompt, D-pad navigation
+between the result choices, Play Again, pause-menu Quit and Rec Room Back.
+It matched all 841 sampled gameplay states of the earlier touch replay and
+preserved the ranked save. All 114 source-build tests passed. Physical
+controller acceptance and fresh-kit verification of this follow-up are open.
+
 The December 23 source checkpoint fixes Save & Quit opening Controller
 Bindings from the stage pause menu. A muted prepared-save replay opened
 Battlefield's cannons through the Bob-omb Buddy dialogue, saved through the

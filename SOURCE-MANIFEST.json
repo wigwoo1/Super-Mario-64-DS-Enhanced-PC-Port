@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "f94d7ff6a6b87c5e3d3c9738e6903de3645d84ae627270288890fc372642fc1a",
-      "bytes": 60032
+      "sha256": "18adc0fe4d7da0d319bcabe00fb6481ef50e5bba2a63523abb18733df4d295b6",
+      "bytes": 60549
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8435,8 +8435,8 @@
     },
     {
       "path": "port/hal/touch_menu_navigation.cpp",
-      "sha256": "e034e13e7531a5d2aa331e2118e6ff5198ec703383c5e0942b4208a7ecfebe49",
-      "bytes": 7734
+      "sha256": "305ddb66d092c8b7f806ee303829737ace8717a55035a0a84969db0ef6da0027",
+      "bytes": 8126
     },
     {
       "path": "port/hal/touch_menu_navigation.h",

@@ -2,6 +2,7 @@
 #include "hal/wanted_pause_settings.h"
 #include "dScMiniGm_c.h"
 #include "dScMgBase_c.h"
+#include "dScMgMCarlo2_c.h"
 #include "dFader_c.h"
 #include "PlayerInput.h"
 #include "ntr/input.h"
@@ -141,6 +142,12 @@ Frame::Frame(dScMgBase_c *scene) {
         }
         if(ready && notice && scene->mStateController.mTimer==0) {
             add(items,count,900,128,168,80,19);
+        }
+        // Pair-a-Gone and On waits for a fresh touch on its Game Over
+        // banner before the shared high-score notice becomes available.
+        if(ready && !count && scene->mStateController.mState==18 && scene->actorID==382 &&
+            static_cast<const dScMgMCarlo2_c *>(scene)->unk_5928==5) {
+            add(items,count,900,128,96,116,19);
         }
         if(count || scene->mStateController.mState==18) {context=300+scene->mStateController.mState;consumed=3;}
     }
