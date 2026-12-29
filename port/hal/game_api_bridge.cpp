@@ -845,7 +845,9 @@ extern "C" int _Z15ApproachLinear2Riii(int *value, int target, int step)
 #pragma comment(linker,"/alternatename:?GetBG3ScrPtr@G2S@@YAPADXZ=?GetBG3ScrPtr@G2S@@YAIXZ")
 // The sub-screen has its own VRAM and registers. These recovered SDK
 // functions return addresses as unsigned integers on the original ABI.
+#pragma comment(linker,"/alternatename:?GetBG0ScrPtr@G2S@@YAPAXXZ=?GetBG0ScrPtr@G2S@@YAIXZ")
 #pragma comment(linker,"/alternatename:?GetBG2CharPtr@G2S@@YAPAXXZ=?GetBG2CharPtr@G2S@@YAIXZ")
+#pragma comment(linker,"/alternatename:?GetBG3ScrPtr@G2S@@YAPAXXZ=?GetBG3ScrPtr@G2S@@YAIXZ")
 #pragma comment(linker,"/alternatename:?GetBG2ScrPtr@G2S@@YAPADXZ=?GetBG2ScrPtr@G2S@@YAIXZ")
 #pragma comment(linker,"/alternatename:?GetBG0ScrPtr@G2S@@YAHXZ=?GetBG0ScrPtr@G2S@@YAIXZ")
 #pragma comment(linker,"/alternatename:?GetBG2CharPtr@G2S@@YAHXZ=?GetBG2CharPtr@G2S@@YAIXZ")

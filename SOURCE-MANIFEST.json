@@ -8145,8 +8145,8 @@
     },
     {
       "path": "port/hal/game_api_bridge.cpp",
-      "sha256": "b43f957139487e2fd70d2572cd5e15dbd19982d49c53a5d8b35cf1c16fc9a9b7",
-      "bytes": 40634
+      "sha256": "1cf880b57537814e7461546443ad6ac5ab79225566400378775fca447350d32a",
+      "bytes": 40820
     },
     {
       "path": "port/hal/gx_bank_state.asm",
@@ -10630,8 +10630,8 @@
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "e21afa0cb49eacc9c5765ccc056440a70d46701b3ce341937be3bc8a57741945",
-      "bytes": 75912
+      "sha256": "cc799b61758fc22a6566e0d7341e8d3c7894b5badb6ec80522aed00caa8aad61",
+      "bytes": 76837
     },
     {
       "path": "port/tools/minigame_menu_data.py",
