@@ -190,40 +190,49 @@ def curling_callbacks(root, sequel=False):
     return result
 
 
-def memory_tables(root):
-    source = (root / 'src/minigames/d_s_mg_memory.cpp').read_text()
+def memory_tables(root, sequel=False):
+    scene = 'dScMgMemory2_c' if sequel else 'dScMgMemory_c'
+    source = (root / ('src/actors/dScMgMemory2_c.cpp' if sequel else 'src/minigames/d_s_mg_memory.cpp')).read_text()
     result = {}
     for name, count, body in re.findall(
-        r'^dScMgMemory_c(?:Card)?State (data_ov006_\w+)\[(\d+)\] = \{(.*?)\};', source, re.M | re.S
+        rf'^{scene}(?:Card)?State (data_ov006_\w+)\[(\d+)\] = \{{(.*?)\}};', source, re.M | re.S
     ):
         constants = re.findall(r'data_ov006_\w+', body)
         if len(constants) != int(count):
             raise ValueError('Memory callback table length changed')
         result[name] = dict(enumerate(constants))
-    if {name: len(slots) for name, slots in result.items()} != {
+    expected = {
+        'data_ov006_021423a8': 3, 'data_ov006_021423c0': 4,
+        'data_ov006_021423e0': 5, 'data_ov006_02142440': 10,
+        'data_ov006_02142408': 7,
+    } if sequel else {
         'data_ov006_021422a4': 3, 'data_ov006_021422bc': 4,
         'data_ov006_021422dc': 5, 'data_ov006_02142304': 6,
         'data_ov006_02142334': 7,
-    }:
+    }
+    if {name: len(slots) for name, slots in result.items()} != expected:
         raise ValueError('Memory callback table roster changed')
     return result
 
 
-def memory_callbacks(root):
+def memory_callbacks(root, sequel=False):
+    scene = 'dScMgMemory2_c' if sequel else 'dScMgMemory_c'
     symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
     methods = {int(address, 16): name for name, address in re.findall(
         r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
     raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
     result = {}
-    for table, slots in memory_tables(root).items():
-        indexed = table in ('data_ov006_021422a4', 'data_ov006_02142334')
+    indexed_tables = ('data_ov006_021423a8', 'data_ov006_02142408') if sequel else (
+        'data_ov006_021422a4', 'data_ov006_02142334')
+    for table, slots in memory_tables(root, sequel).items():
+        indexed = table in indexed_tables
         for constant in slots.values():
             address = int(constant.rsplit('_', 1)[1], 16)
             target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
-            match = re.fullmatch(r'_ZN13dScMgMemory_c\d+(\w+)E([vi])', methods.get(target, ''))
+            match = re.fullmatch(rf'_ZN{len(scene)}{scene}\d+(\w+)E([vi])', methods.get(target, ''))
             if adjustment or not match or (match[2] == 'i') != indexed:
                 raise ValueError(f'Unsupported Memory callback {address:x}')
-            result[constant] = ('dScMgMemory_c', match[1], indexed)
+            result[constant] = (scene, match[1], indexed)
     return result
 
 
@@ -254,6 +263,7 @@ def descriptors(root):
     result.update(curling_callbacks(root))
     result.update(curling_callbacks(root, sequel=True))
     result.update(memory_callbacks(root))
+    result.update(memory_callbacks(root, sequel=True))
     return result
 
 
@@ -271,6 +281,7 @@ def tables(root):
     result.update(curling_tables(root))
     result.update(curling_tables(root, sequel=True))
     result.update(memory_tables(root))
+    result.update(memory_tables(root, sequel=True))
     return result
 
 
@@ -302,7 +313,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "dScMgMemory_c.h"', '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -333,6 +344,10 @@ def write_sources(root, directory):
            'static_assert(sizeof(dMgMemoryCard_c) == 0x18, "Memory card stride");',
            'static_assert(offsetof(dScMgMemory_c, mShared) == 0x4f38, "Memory shared offset");',
            'static_assert(offsetof(dScMgMemory_c, mState) == 0x5314, "Memory state offset");',
+           'static_assert(sizeof(dScMgMemory2_c) == 0x5410, "Memory2 scene layout");',
+           'static_assert(sizeof(dMgMemory2Card_c) == 0x18, "Memory2 card stride");',
+           'static_assert(offsetof(dScMgMemory2_c, mShared) == 0x4f38, "Memory2 shared offset");',
+           'static_assert(offsetof(dScMgMemory2_c, mState) == 0x53d4, "Memory2 state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
@@ -551,40 +566,49 @@ def transform(text):
             if text.count(old) != 1:
                 raise ValueError(f'Curling2 callback site changed: {old}')
             text = text.replace(old, new)
-    if 's32 dScMgMemory_c::Behavior()' in text:
+    if 's32 dScMgMemory_c::Behavior()' in text or 's32 dScMgMemory2_c::Behavior()' in text:
+        sequel = 's32 dScMgMemory2_c::Behavior()' in text
+        scene = 'dScMgMemory2_c' if sequel else 'dScMgMemory_c'
+        result_table, state_table, round_table, card_table, player_table = (
+            ('data_ov006_021423c0', 'data_ov006_021423e0', 'data_ov006_02142440',
+             'data_ov006_02142408', 'data_ov006_021423a8') if sequel else
+            ('data_ov006_021422bc', 'data_ov006_021422dc', 'data_ov006_02142304',
+             'data_ov006_02142334', 'data_ov006_021422a4'))
         text = '#include <new>\n' + text
-        text = text.replace('typedef void (dScMgMemory_c::*dScMgMemory_cState)();',
-                            'using dScMgMemory_cState = PcMinigameCallback<>;')
-        text = text.replace('typedef void (dScMgMemory_c::*dScMgMemory_cCardState)(int);',
-                            'using dScMgMemory_cCardState = PcMinigameCallback<int>;')
-        text, count = re.subn(r'^extern (?:"C" )?dScMgMemory_c(?:Card)?State data_ov006_\w+\[\];\n', '', text, flags=re.M)
-        if count != 5:
+        text = text.replace(f'typedef void ({scene}::*{scene}State)();',
+                            f'using {scene}State = PcMinigameCallback<>;')
+        text = text.replace(f'typedef void ({scene}::*{scene}CardState)(int);',
+                            f'using {scene}CardState = PcMinigameCallback<int>;')
+        text, count = re.subn(rf'^extern (?:"C" )?{scene}(?:Card)?State data_ov006_\w+\[\];\n', '', text, flags=re.M)
+        if count != (4 if sequel else 5):
             raise ValueError('Memory callback declaration roster changed')
         text = '#include "ntr/minigame_callback.h"\n' + ''.join(
             f'extern "C" PcMinigameCallback<{kind}> {name}[];\n'
-            for name, kind in (('data_ov006_021422bc', ''), ('data_ov006_021422dc', ''),
-                               ('data_ov006_02142304', ''), ('data_ov006_02142334', 'int'),
-                               ('data_ov006_021422a4', 'int'))
+            for name, kind in ((result_table, ''), (state_table, ''), (round_table, ''),
+                               (card_table, 'int'), (player_table, 'int'))
         ) + text
+        round_index = 'j' if sequel else 'mSubstate'
         for old, new in (
-            ('(this->*data_ov006_02142334[mCards[i].state])(i);', 'data_ov006_02142334[mCards[i].state](this, i);'),
-            ('(this->*data_ov006_021422bc[mSubstate])();', 'data_ov006_021422bc[mSubstate](this);'),
-            ('(this->*data_ov006_02142304[mSubstate])();', 'data_ov006_02142304[mSubstate](this);'),
-            ('(this->*data_ov006_021422dc[mState])();', 'data_ov006_021422dc[mState](this);'),
+            (f'(this->*{card_table}[mCards[i].state])(i);', f'{card_table}[mCards[i].state](this, i);'),
+            (f'(this->*{result_table}[mSubstate])();', f'{result_table}[mSubstate](this);'),
+            (f'(this->*{round_table}[{round_index}])();', f'{round_table}[{round_index}](this);'),
+            (f'(this->*{state_table}[mState])();', f'{state_table}[mState](this);'),
         ):
             if text.count(old) != 1:
                 raise ValueError(f'Memory callback site changed: {old}')
             text = text.replace(old, new)
-        text, count = re.subn(r'^dScMgMemory_c(?:Card)?State data_ov006_\w+\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        text, count = re.subn(rf'^{scene}(?:Card)?State data_ov006_\w+\[\d+\] = \{{[\s\S]*?\}};', '', text, flags=re.M)
         if count != 5:
             raise ValueError('Memory callback table definition roster changed')
-        text, count = re.subn(r'^extern "C" dScMgMemory_c(?:Card)?State data_ov006_\w+;\n', '', text, flags=re.M)
-        if count != 25:
+        text, count = re.subn(rf'^extern "C" {scene}(?:Card)?State data_ov006_\w+;\n', '', text, flags=re.M)
+        if count != (29 if sequel else 25):
             raise ValueError('Memory callback constant roster changed')
-        text, count = re.subn(r'^void \*data_ov006_0214236c\[15\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        sprite_table, sprite_count = ('data_ov006_02142490', 23) if sequel else ('data_ov006_0214236c', 15)
+        text, count = re.subn(rf'^void \*{sprite_table}\[{sprite_count}\] = \{{[\s\S]*?\}};', '', text, flags=re.M)
         if count != 1:
             raise ValueError('Memory sprite table definition changed')
-        text, count = re.subn(r'extern "C" void \*dScMgMemory_c_classInit\(\)\n\{[\s\S]*?\n\}',
+        if not sequel:
+            text, count = re.subn(r'extern "C" void \*dScMgMemory_c_classInit\(\)\n\{[\s\S]*?\n\}',
             '''extern "C" void *dScMgMemory_c_classInit() {
     void *storage = fBase_c::operator new(sizeof(dScMgMemory_c));
     if (!storage) return nullptr;
@@ -592,9 +616,9 @@ def transform(text):
     func_ov006_020c1d80(&scene->mShared);
     return scene;
 }''', text)
-        if count != 1:
-            raise ValueError('Memory scene factory changed')
-        text = text.replace('((void (*)(void *))func_ov004_020b66d4)(meter);', 'func_ov004_020b66d4();')
+            if count != 1:
+                raise ValueError('Memory scene factory changed')
+            text = text.replace('((void (*)(void *))func_ov004_020b66d4)(meter);', 'func_ov004_020b66d4();')
     if 's32 dScMgCup_c::Behavior()' in text:
         text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
         text = text.replace('typedef void (dScMgCup_c::*PMF)();', 'using PMF = PcMinigameCallback<>;')

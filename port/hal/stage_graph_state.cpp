@@ -23,6 +23,7 @@
 #include "dScMgPanel_c.h"
 #include "dScMgCup_c.h"
 #include "dScMgMemory_c.h"
+#include "dScMgMemory2_c.h"
 #include "dScMgBomroom_c.h"
 #include "dScMgCurling_c.h"
 #include "dScMgCurling2_c.h"
@@ -195,6 +196,20 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 363 && std::getenv("CODEX_MEMORY2_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *memory = static_cast<const dScMgMemory2_c *>(scene);
+            std::fprintf(stderr,"[native Memory2] tick=%llu state=%d sub=%d ready=%d dealt=%d pairs=%u selected=%u misses=%u max=%u score=%d preview=%u cards=",
+                static_cast<unsigned long long>(ntr::rt_frame()),memory->mState,memory->mSubstate,
+                memory->mReadyCount,memory->mDealCount,unsigned(memory->mPairsFound),unsigned(memory->mSelectedCount),
+                unsigned(memory->mMisses),unsigned(memory->mMaxMisses),func_ov004_020adbc0(),unsigned(memory->mPreviewTimer));
+            for (unsigned i=0;i<20;++i) {
+                const auto &card=memory->mCards[i];
+                if (card.active || card.visible)
+                    std::fprintf(stderr,"%u:%d:%d:%u:%u:%u:%u:%u,",i,card.x>>12,card.y>>12,
+                        unsigned(card.value),unsigned(card.state),unsigned(card.active),unsigned(card.visible),unsigned(card.frame));
+            }
+            std::fputc('\n',stderr);
+        }
         if (scene && scene->actorID == 362 && std::getenv("CODEX_MEMORY_TRACE") && ntr::rt_frame()%30==0) {
             const auto *memory = static_cast<const dScMgMemory_c *>(scene);
             std::fprintf(stderr,"[native Memory] tick=%llu state=%d sub=%d ready=%d dealt=%d pairs=%u selected=%u misses=%u max=%u score=%d cards=",
