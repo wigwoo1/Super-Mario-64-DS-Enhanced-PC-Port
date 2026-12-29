@@ -30,6 +30,12 @@
 #include "dScMgMCarlo2_c.h"
 #include "dScMgTrampoline_c.h"
 #include "dScMgTrampoline2_c.h"
+#include "dScMgJump2_c.h"
+extern "C" int data_ov006_02140308;
+extern "C" int data_ov006_02140304;
+extern "C" int data_ov006_02140428;
+extern "C" void pc_mg_dMgJump3DMario_c_StateMove(void *);
+extern "C" void pc_mg_dMgJump3DMario_c_StateHold(void *);
 extern "C" int data_ov006_02140830;
 extern "C" int data_ov006_0213b0f0;
 extern "C" dMgMCarlo2CardObj_c *data_ov006_0214257c;
@@ -246,6 +252,21 @@ void pc_stage_graph_prepare()
                 trampoline->mTimer, trampoline->mScrollY, trampoline->mScrollTargetY,
                 trampoline->mInputEnabled, trampoline->mRoundOver,
                 trampoline->mTouchX, trampoline->mTouchY, trampoline->mTouching, trampoline->mTouchReleased);
+        }
+        if (scene && scene->actorID == 373 && std::getenv("CODEX_JUMP2_TRACE") && (ntr::rt_frame()%30==0 || std::getenv("CODEX_JUMP2_FINE_TRACE"))) {
+            const auto *jump = static_cast<const dScMgJump2_c *>(scene);
+            const auto &callback = *reinterpret_cast<const PcMinigameCallback<> *>(jump->pad_5004);
+            std::fprintf(stderr, "[native Jump2] tick=%llu state=%p timer=%d phase=%d score=%d mode=%d lives=%d characters=",
+                static_cast<unsigned long long>(ntr::rt_frame()), reinterpret_cast<void *>(callback.function),
+                jump->unk_5a74, jump->unk_5a64, data_ov006_02140308, data_ov006_02140304, data_ov006_02140428);
+            for (const auto &player : jump->mPlayers) {
+                const char *state = player.mState.function == pc_mg_dMgJump3DMario_c_StateMove ? "move" :
+                    player.mState.function == pc_mg_dMgJump3DMario_c_StateHold ? "hold" : "other";
+                std::fprintf(stderr, "%d:%d:%d:%u:%u:%d:%d:%d:%s,", player.mPos.x, player.mPos.y, player.mPos.z,
+                    unsigned(player.mCommand), unsigned(player.mVisible), player.mScreenX, player.mScreenY,
+                    player.mVel.y, state);
+            }
+            std::fputc('\n', stderr);
         }
         if (scene && scene->actorID == 385 && std::getenv("CODEX_TRAMPOLINE2_TRACE") && ntr::rt_frame()%30==0) {
             const auto *terror = static_cast<const dScMgTrampoline2_c *>(scene);

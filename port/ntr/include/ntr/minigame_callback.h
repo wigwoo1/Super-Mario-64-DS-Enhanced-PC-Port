@@ -11,6 +11,10 @@ template<class... Args> struct PcMinigameCallback {
     constexpr PcMinigameCallback(std::nullptr_t = nullptr) : function(nullptr), adjustment(0) {}
     constexpr PcMinigameCallback(Function fn, int delta = 0) : function(fn), adjustment(delta) {}
     explicit operator bool() const { return function != nullptr; }
+    bool operator==(const PcMinigameCallback &other) const {
+        return function == other.function && adjustment == other.adjustment;
+    }
+    bool operator!=(const PcMinigameCallback &other) const { return !(*this == other); }
     bool operator==(std::nullptr_t) const { return !function; }
     bool operator!=(std::nullptr_t) const { return function != nullptr; }
     void operator()(void *self, Args... args) const {

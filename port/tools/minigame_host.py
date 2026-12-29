@@ -248,6 +248,27 @@ def memory_callbacks(root, sequel=False):
     return result
 
 
+def jump_callbacks(root):
+    # These records point at existing supplied scene and character methods.
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    result = {}
+    groups = (
+        ('dMgJump3DMario_c', range(0x0213b020, 0x0213b098, 8)),
+        ('dScMgJump2_c', (0x0213cc74, 0x0213cc84, 0x0213cc8c, 0x0213cc94, 0x0213cc9c)),
+    )
+    for cls, addresses in groups:
+        for address in addresses:
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(rf'_ZN{len(cls)}{cls}\d+(\w+)Ev', methods.get(target, ''))
+            if adjustment or not match:
+                raise ValueError(f'Unsupported Jump callback {address:x}')
+            result[f'data_ov006_{address:08x}'] = (cls, match[1], False)
+    return result
+
+
 def descriptors(root):
     result = {}
     for ov, base, addresses in (
@@ -277,6 +298,7 @@ def descriptors(root):
     result.update(curling_callbacks(root, sequel=True))
     result.update(memory_callbacks(root))
     result.update(memory_callbacks(root, sequel=True))
+    result.update(jump_callbacks(root))
     return result
 
 
@@ -327,7 +349,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -384,6 +406,15 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgMCarlo2_c, mShared) == 0x4f38, "Pair-a-Gone and On shared offset");',
            'static_assert(offsetof(dScMgMCarlo2_c, mArray) == 0x51a8, "Pair-a-Gone and On array offset");',
            'static_assert(offsetof(dScMgMCarlo2_c, unk_5928) == 0x5928, "Pair-a-Gone and On state offset");',
+           'static_assert(sizeof(dMg3DHeyhoObjAdapter_c) == 0x4c, "Jump character base layout");',
+           'static_assert(sizeof(dMgJump3DMario_c) == 0xb8, "Jump character stride");',
+           'static_assert(offsetof(dMgJump3DMario_c, mState) == 0x3c, "Jump character state");',
+           'static_assert(sizeof(dScMgJump2_c) == 0x5a78, "Jump2 scene layout");',
+           'static_assert(offsetof(dScMgJump2_c, pad_5004) == 0x5004, "Jump2 scene state");',
+           'static_assert(offsetof(dScMgJump2_c, mPlayers) == 0x500c, "Jump2 character array");',
+           'static_assert(offsetof(dScMgJump2_c, mArray2) == 0x5234, "Jump2 board array");',
+           'static_assert(offsetof(dScMgJump2_c, mArray3) == 0x57d4, "Jump2 effects array");',
+           'static_assert(offsetof(dScMgJump2_c, mModel) == 0x5a14, "Jump2 model offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
@@ -747,6 +778,50 @@ def transform(text):
         text, count = re.subn(r'^Carlo2SpriteWords data_ov006_021425a8 = \{[\s\S]*?\};', '', text, flags=re.M)
         if count != 1:
             raise ValueError('Pair-a-Gone and On sprite table definition changed')
+    if 'void func_ov006_020c4cd8(struct Foo *c)' in text:
+        # Raw board state records install a native C function and adjustment.
+        declaration = 'void (Foo::*pmf)();'
+        call = '(c->*(c->pmf))();'
+        if text.count(declaration) != 1 or text.count(call) != 1:
+            raise ValueError('Jump board dispatcher changed')
+        text = ('#include "ntr/minigame_callback.h"\n' + text
+                .replace(declaration, 'PcMinigameCallback<> pmf;')
+                .replace(call, 'c->pmf(c);'))
+    if 's32 dScMgJump2_c::Behavior()' in text:
+        text = ('#include <new>\n#include "ntr/minigame_callback.h"\n') + text
+        text, count = re.subn(r'void \*dScMgJump2_c_classInit\(\)\n\{[\s\S]*?\n\}',
+            '''void *dScMgJump2_c_classInit()
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgJump2_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgJump2_c;
+    scene->unk_4664 = 0;
+    __cxa_vec_ctor(scene->mArray2, 6, 0xf0,
+                  (void (*)(void *))func_ov006_020c6f70, (void (*)(void *))func_ov006_020c6f3c);
+    __cxa_vec_ctor(scene->mArray3, 0x10, 0x24, func_ov006_020efc08, func_ov006_020eed64);
+    _ZN5ModelC1Ev(scene->mModel);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Jump2 scene factory changed')
+        replacements = {
+            'dScMgJump2_cState *pp = (dScMgJump2_cState *)pad_5004;\n        (this->**pp)();':
+                'reinterpret_cast<PcMinigameCallback<> *>(pad_5004)->operator()(this);',
+            '((Base *)this)->m48(-1);': 'OnYoshiTryEat(-1);',
+            'extern void* func_ov006_020c7300(void*);': 'extern int func_ov006_020c7300();',
+            'extern void* func_ov006_020c4060(void*);': 'extern int func_ov006_020c4060();',
+            'void *obj = func_ov006_020c7300(this);': 'int obj = func_ov006_020c7300();',
+            'obj = func_ov006_020c4060(obj);': 'obj = func_ov006_020c4060();',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Jump2 host adapter changed: ' + old)
+            text = text.replace(old, new)
+    if 'void dMgJump3DMario_c::func_ov006_020c7734()' in text:
+        call = '(this->*mState)();'
+        if text.count(call) != 1:
+            raise ValueError('Jump character state dispatcher changed')
+        text = text.replace(call, 'mState(this);')
     if 's32 dScMgTrampoline2_c::Behavior()' in text:
         # Adopt the supplied sequel's existing class and raw component
         # constructors on the same native base used by Trampoline Time.

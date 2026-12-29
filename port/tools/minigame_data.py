@@ -16,6 +16,8 @@ RANGES = {
         (0x0212e094,0x0212e0b0),(0x0212e130,0x0212e1a8),
         (0x0212f0f0,0x0212f3ac),
         (0x02133600,0x0213ac48),(0x0213ac48,0x0213adb8),(0x0213adb8,0x0213aec0),
+        (0x0213af18,0x0213afd0),(0x0213b098,0x0213b0a4),
+        (0x0213cccc,0x0213cce0),(0x02140358,0x02140438),
         (0x0213b0d8,0x0213b0ec),(0x0213b0f4,0x0213b19c),(0x0213b1a4,0x0213b22c),(0x0213b22c,0x0213b238),
         (0x0213b2c4,0x0213b2d8),(0x0213b2e0,0x0213b2f4),
         (0x0213b314,0x0213b31c),(0x0213b31c,0x0213b3a4),(0x0213b3a4,0x0213b3bc),
@@ -163,6 +165,22 @@ def inventory(root):
             entry = relocations.get((6, address))
             if not entry or entry[0] != 'data' or entry[1] != (6, 0x0212f0f0, 0x0212f3ac):
                 raise ValueError(f'Trampoline Terror spawn reference changed: {address:x}')
+    # The Jump2 board's raw callback records are supplied C routines with
+    # zero receiver adjustment. Character member callbacks use the separate
+    # host callback generator. Keep the mutable animation pointers shared.
+    for address in range(0x0213af18, 0x0213afd0, 8):
+        entry = relocations.get((6, address))
+        if (not entry or entry[0] != 'function'
+                or struct.unpack_from('<I', image, address-0x020bfec0+4)[0]):
+            raise ValueError(f'Jump board state callback changed: {address:x}')
+    for index, target in enumerate((0x02140430, 0x0214040c, 0x02140424)):
+        entry = relocations.get((6, 0x0213b098 + index * 4))
+        if not entry or entry[0] != 'data' or entry[2] != target:
+            raise ValueError('Jump character animation reference changed')
+    for address in range(0x0213cccc, 0x0213cce0, 4):
+        entry = relocations.get((6, address))
+        if not entry or entry[0] != 'data':
+            raise ValueError(f'Jump2 sprite reference changed: {address:x}')
     return labels,relocations
 
 

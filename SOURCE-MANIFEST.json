@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "77f356ee28fcdb11fbda3d7630414c9ef48b6558081e4549a189fb8d03d46f87",
-      "bytes": 62457
+      "sha256": "d7548f3c0e25ed77e13a0fea23c3ae28afa3c2b5801779e018681b69afd1d929",
+      "bytes": 63420
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "e18e7ef6b4845a9242fb6d2e902d2b4d8e8c712755c89eaff66c482b063e1dbf",
-      "bytes": 113619
+      "sha256": "5216d50d65ce98c4acce611cf62cb0706cafe53c84921e19da1ed4686ac3cbd3",
+      "bytes": 113820
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8405,8 +8405,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "c3be75665f22089e9342929a5ae7021c5c0ac15c9b5a8aa053ba77f417973578",
-      "bytes": 26085
+      "sha256": "02acb1dba958cb1272807529cf6540d1331945ed1ca8c3eb4bca4eb8460145fd",
+      "bytes": 27594
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -8625,8 +8625,8 @@
     },
     {
       "path": "port/ntr/include/ntr/minigame_callback.h",
-      "sha256": "60e2776d30f9a69ac4c31ffc63ec368afdbc84143644b2d29faf6674f685d8dd",
-      "bytes": 1168
+      "sha256": "93b7e73210ccefa4aa4872b9fbb924e0775636445b6de49d5b4d364189ee0bff",
+      "bytes": 1401
     },
     {
       "path": "port/ntr/include/ntr/minimap_drag.h",
@@ -9910,8 +9910,8 @@
     },
     {
       "path": "port/tools/check_minigame_native_data.py",
-      "sha256": "0c34b6cd74f0bf9ebac42b5a50e3526e3dd0630e31a1cba674bb70cee77c2e6e",
-      "bytes": 8404
+      "sha256": "cc463d27a287794ebfb49b3d3b67ededabb4ce7078994ecbec387830a552c2ae",
+      "bytes": 8592
     },
     {
       "path": "port/tools/check_minimap_sprite_data.py",
@@ -10470,8 +10470,8 @@
     },
     {
       "path": "port/tools/host_headers.py",
-      "sha256": "b7db791d9dba0cfa43407fdc5c8166d4f463cd681e3c8bdef1c4eecd3d2693f1",
-      "bytes": 5423
+      "sha256": "61e1495f3eccf721a1e74e1e24bfd0df96b5a7722a52107c8da68f032b53099e",
+      "bytes": 6609
     },
     {
       "path": "port/tools/hostgen.py",
@@ -10625,13 +10625,13 @@
     },
     {
       "path": "port/tools/minigame_data.py",
-      "sha256": "293297bce9e6975a036cc930dbc58c713e496edc0e187a8c6ec8e2fdea3f8a1e",
-      "bytes": 16540
+      "sha256": "ae945a83fd464cd73e72229f95bfac0379986df2ce23964f5dcaef9e848628a9",
+      "bytes": 17680
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "4fb657a595eee34d8df9e52216c4f8d7ca5558fc4897acbfd243c04d7b731846",
-      "bytes": 69714
+      "sha256": "0553098a7a29274ecf338c820caf4fb93e5d8918bcfee59e8dd31a240e91acd1",
+      "bytes": 74077
     },
     {
       "path": "port/tools/minigame_menu_data.py",

@@ -15,6 +15,20 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The latest December 29 source checkpoint connects the supplied Jump2 scene to
+the native PC host. Muted isolated tests verify the two-screen display, three
+accepted touch bounces, a completed round with a score of 2, controller result
+confirmation, Play Again, pause, Continue, Quit and return to the Rec Room.
+A fresh process displays the saved score and records a second score of 2,
+with valid save checksums and unrelated save data preserved. Both previously
+verified trampoline minigames passed their same-process regression, with all
+186 sampled scene states, navigation events, 13 captured frames and four save
+files matching the preceding source replay. All 114 automated source tests
+passed. Prepared access was used. Natural unlocks, physical controller testing,
+listening accuracy, more effective touch strategies, other host configurations
+and the remaining 13 minigame scenes are open. Fresh ROM-free kit verification
+is pending for this checkpoint.
+
 A December 29 source checkpoint connects the existing Trampoline Terror scene,
 its native callback and resource adapters, and shared Trampoline Time
 initialization. Muted isolated source tests verify the two camera views,
