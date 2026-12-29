@@ -4,6 +4,13 @@ These files contain symbol names, aliases and compiler declarations, without
 ROM payload bytes. They seed the indirect data link closure on a fresh source
 checkout. CMake retains an existing local history/cache when one is present.
 
+December 29 Trampoline Terror update: all 5,456 symbol aliases and 3,337
+compiler declarations remain identical to the linked development build.
+The supplied scene uses the existing native callback, model and capture
+bridges. Its spawn configuration and pointer relocations are regenerated
+locally from the supported ROM. The reviewed native data audit covers the
+scene's five state callbacks, ten sprite references and 24 spawn references.
+
 December 29 Trampoline Time update: all 5,456 symbol aliases and 3,337
 compiler declarations were compared with the current linked development build
 and remain identical. The additional supplied initializer functions and the

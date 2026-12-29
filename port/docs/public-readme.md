@@ -15,7 +15,21 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
-The latest December 29 source checkpoint connects the existing Trampoline Time
+A December 29 source checkpoint connects the existing Trampoline Terror scene,
+its native callback and resource adapters, and shared Trampoline Time
+initialization. Muted isolated source tests verify the two camera views,
+a completed round with score 100, synthetic controller high-score confirmation,
+Play Again, pause, Quit and Rec Room return. A fresh-process reload displays
+the earned 100, accepts two continuous strokes, and records a second score of
+100 while preserving unrelated save data. A same-process regression replays
+Trampoline Time, saves score 1, quits to the selector and enters Trampoline
+Terror, then returns to the Rec Room with both records intact. All 114 source
+tests passed.
+Prepared access was used for the tests. Natural unlocks, physical controllers,
+listening accuracy, higher scoring attributable to the gestures, other host
+configurations and the remaining 14 distinct minigame scenes are open.
+
+The preceding December 29 checkpoint connects the existing Trampoline Time
 scene and its object and resource initialization to the native host. It adds
 native-resolution capture of the alternating camera views for the two
 physical screens, with a reference-renderer fallback. Muted isolated source

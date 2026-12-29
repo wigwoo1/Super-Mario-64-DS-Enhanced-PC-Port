@@ -747,6 +747,68 @@ def transform(text):
         text, count = re.subn(r'^Carlo2SpriteWords data_ov006_021425a8 = \{[\s\S]*?\};', '', text, flags=re.M)
         if count != 1:
             raise ValueError('Pair-a-Gone and On sprite table definition changed')
+    if 's32 dScMgTrampoline2_c::Behavior()' in text:
+        # Adopt the supplied sequel's existing class and raw component
+        # constructors on the same native base used by Trampoline Time.
+        text = ('#include <cstddef>\n#include "dFader_c.h"\n'
+                '#include "ntr/minigame_callback.h"\n') + text
+        layout = {
+            'mState': 0x5004, 'mArray1': 0x500c, 'mArray2': 0x5458,
+            'mArray3': 0x5ddc, 'mArray4': 0x6ffc, 'mArray5': 0x7164,
+            'mParticleID': 0x7ac4, 'mArray6': 0x7ad0, 'mTimer': 0x7b84,
+            'mTouchReleased': 0x7bab,
+        }
+        header = '#include "dScMgTrampoline2_c.h"'
+        assert text.count(header) == 1
+        checks = [
+            'static_assert(sizeof(dScMgD3DBase_c) == 0x5004, "3D minigame base layout");',
+            'static_assert(sizeof(dScMgTrampoline2_c) == 0x7bac, "Trampoline Terror scene layout");',
+        ]
+        checks.extend(f'static_assert(offsetof(dScMgTrampoline2_c, {field}) == 0x{offset:x}, "Trampoline Terror {field}");'
+                      for field, offset in layout.items())
+        text = text.replace(header, header + '\n' + '\n'.join(checks))
+        text, count = re.subn(r'extern "C" void \*dScMgTrampoline2_c_classInit\(void\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void *dScMgTrampoline2_c_classInit(void)
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgTrampoline2_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgTrampoline2_c;
+    scene->unk_4664 = 0;
+    __cxa_vec_ctor(scene->mArray1, 5, 0xdc,
+                  (void *)_ZN6Player29TryExitCharacterDoorWithIntroEv, (void *)func_ov006_020ca604);
+    __cxa_vec_ctor(scene->mArray2, 3, 0x32c,
+                  (void *)func_ov006_020d100c, (void *)func_ov006_020d1008);
+    __cxa_vec_ctor(scene->mArray3, 10, 0x1d0,
+                  (void *)func_ov006_021248a8, (void *)func_ov006_021227c8);
+    __cxa_vec_ctor(scene->mArray4, 10, 0x24,
+                  (void *)func_ov006_020efc08, (void *)func_ov006_020eed64);
+    __cxa_vec_ctor(scene->mArray5, 20, 0x78,
+                  (void *)func_ov006_02122c90, (void *)func_ov006_02122c68);
+    __cxa_vec_ctor(scene->mArray6, 5, 0x24,
+                  (void *)func_ov006_021225a8, (void *)func_ov006_02120938);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Trampoline Terror scene factory changed')
+        anchor = 's32 dScMgTrampoline2_c::InitResources()\n{'
+        if text.count(anchor) != 1:
+            raise ValueError('Trampoline Terror resource initialization changed')
+        text = text.replace(anchor, 'extern "C" void pc_init_trampoline_resources();\n'
+                            + anchor + '\n    pc_init_trampoline_resources();')
+        replacements = {
+            'State *pp = (State *)mState;\n        (this->**pp)();':
+                'PcMinigameCallback<>(reinterpret_cast<PcMinigameCallback<>::Function>(mState[0]),\n'
+                '                             static_cast<int>(mState[1]))(this);',
+            'extern char* data_0209f5bc;': 'extern dFader_c *data_0209f5bc;',
+            'char* obj = data_0209f5bc;\n        int (*vf)(char*) = *(int (**)(char*))(*(char**)obj + 0x14);\n        if (vf(obj))':
+                'if (data_0209f5bc->IsAtStart())',
+            'char* obj2 = data_0209f5bc;\n            int (*vf2)(char*) = *(int (**)(char*))(*(char**)obj2 + 0x1c);\n            if (vf2(obj2))':
+                'if (data_0209f5bc->IsBetweenStartAndEnd())',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Trampoline Terror host adapter changed: ' + old)
+            text = text.replace(old, new)
     if 's32 dScMgTrampoline_c::Behavior()' in text:
         # Keep the supplied scene and raw element constructors. Install the
         # host's C++ vtables and call its already-linked C state thunks.
@@ -789,14 +851,16 @@ def transform(text):
             'extern "C" void __sinit_ov006_0212f660();\n'
             'extern "C" void __sinit_ov006_0212f6b4();\n'
             'extern "C" void __sinit_ov006_0212fc7c();\n'
-            + anchor + '\n'
+            'extern "C" void pc_init_trampoline_resources() {\n'
             '    static bool initialized = false;\n'
             '    if (!initialized) {\n'
             '        __sinit_ov006_0212f660();\n'
             '        __sinit_ov006_0212f6b4();\n'
             '        __sinit_ov006_0212fc7c();\n'
             '        initialized = true;\n'
-            '    }\n')
+            '    }\n'
+            '}\n'
+            + anchor + '\n    pc_init_trampoline_resources();')
         replacements = {
             '(this->*(*(State *)mState))();':
                 'PcMinigameCallback<>(reinterpret_cast<PcMinigameCallback<>::Function>(mState[0]),\n'
@@ -974,6 +1038,21 @@ def transform(text):
             '            return;\n'
             '        }\n'+anchor)
     if 'void func_ov006_020cb838(char *c)' in text:
+        # Slot four of these raw character C tables resets the existing
+        # object. Pass its receiver explicitly on every supplied caller.
+        resets = {'((VtObj *)c)->m4();': 11, 'o->slot4();': 1, '((Obj*)c)->v4();': 1}
+        helper = """static void pc_trampoline_reset_character(void *object)
+{
+    using Reset = void (__cdecl *)(short *);
+    const auto table = *reinterpret_cast<Reset const * const *>(object);
+    table[4](static_cast<short *>(object));
+}
+"""
+        text = helper + text
+        for old, count in resets.items():
+            if text.count(old) != count:
+                raise ValueError('Trampoline character reset callback changed: ' + old)
+            text = text.replace(old, 'pc_trampoline_reset_character(c);')
         # This TU's shadow declaration used the ARM int-return convention.
         # Use the native bool-returning member so MSVC passes the receiver in
         # ECX, through its actual thiscall implementation.
@@ -982,6 +1061,37 @@ def transform(text):
             raise ValueError('Trampoline animation frame declaration changed')
         text = text.replace(declaration,
             'struct dExtFrameCtrl_c { void Advance(); bool WillHitFrame(int) const; };')
+    if 'void func_ov006_020ce108(char *a, Obj *o)' in text:
+        # Character position accessors are entries in the existing relocated
+        # C callback table, not C++ thiscall virtual methods on the PC.
+        helper = """static Vector3 *pc_trampoline_object_vector(void *object, unsigned slot)
+{
+    using Accessor = int (__cdecl *)(int);
+    const auto table = *reinterpret_cast<Accessor const * const *>(object);
+    return reinterpret_cast<Vector3 *>(table[slot](reinterpret_cast<int>(object)));
+}
+"""
+        # Vector3 is defined by the original TU's types.h.
+        include = '#include "types.h"'
+        if text.count(include) != 1:
+            raise ValueError('Trampoline character types include changed')
+        text = text.replace(include, include + '\n' + helper)
+        accessors = {'o->m00()': 0, 'o->m08()': 2, 'o->GetA()': 0, 'o->GetB()': 1}
+        for old, slot in accessors.items():
+            if text.count(old) != 1:
+                raise ValueError('Trampoline character vector accessor changed: ' + old)
+            text = text.replace(old, f'pc_trampoline_object_vector(o, {slot})')
+    if 'void func_ov006_020ce988(char* c)' in text:
+        # The existing shape renderer selects one of its three native Model
+        # objects. The ARM vtable offset and free-function calling convention
+        # cannot dispatch the host C++ virtual with a proper receiver.
+        call = 'VtO* vt = *(VtO**)o;\n        vt->f(o, c+0x68);'
+        if text.count(call) != 1:
+            raise ValueError('Trampoline shape model render dispatcher changed')
+        # This TU intentionally has a reduced Model declaration. Use the
+        # existing bridge to the actual Model::Render native member.
+        text = ('extern "C" void _ZN5Model6RenderEPK7Vector3(void *, const void *);\n'
+                + text.replace(call, '_ZN5Model6RenderEPK7Vector3(o, c+0x68);'))
     if 'void func_ov006_020cf758(C *c)' in text:
         declaration = 'typedef void (C::*PMF)();'
         invocations = {'(c->*(c->pmf))();': 'c->pmf(c);',

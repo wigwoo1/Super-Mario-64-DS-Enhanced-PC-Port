@@ -14,6 +14,7 @@ RANGES = {
     6: [(0x0212b890,0x0212b8ac),(0x0212b8ac,0x0212c9e4),(0x0212e2c0,0x0212e308),(0x0212e308,0x0212e450),(0x0212e450,0x0212e4f4),(0x0212e4f4,0x0212e574),(0x0212e848,0x0212e8e0),(0x0212e8e8,0x0212e954),(0x0212e954,0x0212eb0c),(0x0212ecec,0x0212ed14),
         (0x0212dff8,0x0212e02c),(0x0212e054,0x0212e058),(0x0212e05c,0x0212e060),
         (0x0212e094,0x0212e0b0),(0x0212e130,0x0212e1a8),
+        (0x0212f0f0,0x0212f3ac),
         (0x02133600,0x0213ac48),(0x0213ac48,0x0213adb8),(0x0213adb8,0x0213aec0),
         (0x0213b0d8,0x0213b0ec),(0x0213b0f4,0x0213b19c),(0x0213b1a4,0x0213b22c),(0x0213b22c,0x0213b238),
         (0x0213b2c4,0x0213b2d8),(0x0213b2e0,0x0213b2f4),
@@ -153,6 +154,15 @@ def inventory(root):
         entry = relocations.get((6, address))
         if not entry or entry[0] != 'data' or entry[1][0] != 4:
             raise ValueError(f'3D minigame language sprite pointer changed: {address:x}')
+    # Six existing Trampoline Terror spawn definitions contain four
+    # native data references apiece. Preserve the contiguous array and
+    # the referenced local vectors rather than standalone label buffers.
+    for index in range(6):
+        for slot in range(1, 5):
+            address = 0x0212f2b0 + index * 0x14 + slot * 4
+            entry = relocations.get((6, address))
+            if not entry or entry[0] != 'data' or entry[1] != (6, 0x0212f0f0, 0x0212f3ac):
+                raise ValueError(f'Trampoline Terror spawn reference changed: {address:x}')
     return labels,relocations
 
 

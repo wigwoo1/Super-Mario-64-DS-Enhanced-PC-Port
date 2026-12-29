@@ -61,6 +61,26 @@ def main():
     if profile!=(named('dScMgMCarlo2_c_classInit'),382,382): raise ValueError('Wrong Pair-a-Gone and On profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_trampoline_minigame_profile'),8))
     if profile!=(named('dScMgTrampoline_c_classInit'),384,384): raise ValueError('Wrong Trampoline Time profile')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_trampoline2_minigame_profile'),8))
+    if profile!=(named('dScMgTrampoline2_c_classInit'),385,385): raise ValueError('Wrong Trampoline Terror profile')
+    terror_states = {
+        '0213fbd0': '9StateDone', '0213fbd8': '10StateIntro',
+        '0213fbe0': '13StateWaitExit', '0213fbe8': '9StatePlay',
+        '0213fbf0': '12StateResults',
+    }
+    for address, method in terror_states.items():
+        callback = struct.unpack('<II', pe_bytes(exe, named('data_ov006_'+address), 8))
+        if callback != (named('_ZN18dScMgTrampoline2_c'+method+'Ev'), 0):
+            raise ValueError('Wrong Trampoline Terror state callback: '+address)
+    terror_sprites = {
+        '0213fc20': ('02134d40','02134d4c','02134d58','02134d34','02134d28'),
+        '0213fc48': ('021373a4','021373fc','0213734c','021372f4','02137454'),
+    }
+    for address, targets in terror_sprites.items():
+        pointers = struct.unpack('<5I', pe_bytes(exe, named('data_ov006_'+address), 20))
+        if pointers != tuple(named('data_ov006_'+target) for target in targets):
+            raise ValueError('Wrong Trampoline Terror sprite table: '+address)
+
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_bsc_minigame_profile'),8))
     if profile!=(named('dScMgBSC_c_classInit'),388,388): raise ValueError('Wrong Lucky Stars profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
@@ -101,7 +121,7 @@ def main():
             raise ValueError('Wrong Pair-a-Gone and On sprite pointer')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/381/382/384/388')
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/381/382/384/385/388')
 
 
 if __name__=='__main__': main()
