@@ -15,6 +15,16 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The December 29 checkpoint connects the existing Pair-a-Gone and On scene
+to the native host resources and fixes the minigame score and Rules display
+over the 3D scene. Muted isolated tests with prepared saves verify 74 matching
+pairs, seven board refills, a natural Game Over at score 148, ranked scores
+148/20/2, Play Again with a fresh board, and return to the Rec Room. The
+earlier Pair-a-Gone scene also passed its save, Continue and Quit recheck.
+All 114 source-build tests passed. Each downloadable kit has its own fresh
+reconstruction and gameplay verification record. Natural minigame unlocks,
+listening fidelity, the remaining scenes and full campaign are still open.
+
 The December 23 source checkpoint fixes Save & Quit opening Controller
 Bindings from the stage pause menu. A muted prepared-save replay opened
 Battlefield's cannons through the Bob-omb Buddy dialogue, saved through the

@@ -68,6 +68,15 @@ int main() {
         return 3;
     }
 
+    // A sprite behind the geometry priority must stay out of a foreground
+    // scanout, while an equal-priority sprite wins the original BG tie.
+    set_obj(8, static_cast<uint16_t>(8 | (1u << 14)), static_cast<uint16_t>(4 | (2u << 10)));
+    ntr::Framebuffer priority_frame{};
+    ntr::ppu_scanout_obj(ntr::ENGINE_B, priority_frame, nullptr, nullptr, 1);
+    if (priority_frame.px[8][8] != 0) return 30;
+    ntr::ppu_scanout_obj(ntr::ENGINE_B, priority_frame, nullptr, nullptr, 2);
+    if (!check_16x16(priority_frame)) return 31;
+
     // 8bpp indices advance by two for adjacent tiles in 2D mapping.
     fill_8bpp_tile(4, 1); fill_8bpp_tile(6, 2);
     fill_8bpp_tile(36, 3); fill_8bpp_tile(38, 4);

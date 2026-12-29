@@ -11,7 +11,7 @@ RANGES = {
         (0x020bbf94,0x020bc038),(0x020bc070,0x020bc0bc),
         (0x020bc150,0x020bc8bc),(0x020bcaa0,0x020beb74),
         (0x020bf3e8,0x020bf428),(0x020bf9e4,0x020bfec0)],
-    6: [(0x0212b890,0x0212b8ac),(0x0212b8ac,0x0212c9e4),(0x0212e2c0,0x0212e308),(0x0212e308,0x0212e450),(0x0212e450,0x0212e4f4),(0x0212e4f4,0x0212e574),(0x0212e848,0x0212e8e0),(0x0212e8e8,0x0212e954),(0x0212ecec,0x0212ed14),
+    6: [(0x0212b890,0x0212b8ac),(0x0212b8ac,0x0212c9e4),(0x0212e2c0,0x0212e308),(0x0212e308,0x0212e450),(0x0212e450,0x0212e4f4),(0x0212e4f4,0x0212e574),(0x0212e848,0x0212e8e0),(0x0212e8e8,0x0212e954),(0x0212e954,0x0212eb0c),(0x0212ecec,0x0212ed14),
         (0x02133600,0x0213ac48),(0x0213ac48,0x0213adb8),(0x0213adb8,0x0213aec0),
         (0x0213b9ac,0x0213b9ec),(0x0213bb08,0x0213bb38),(0x0213bb4c,0x0213bbac),
         (0x0213bc44,0x0213bc48),(0x0213bcb0,0x0213bcc4),(0x0213bcd8,0x0213bcec),
@@ -26,6 +26,8 @@ RANGES = {
         (0x0213d338,0x0213d350),(0x0213d370,0x0213d4cc),
         (0x0213d564,0x0213d578),(0x0213d5b4,0x0213d5c8),(0x0213d5e0,0x0213d660),
         (0x021424ec,0x0214250c),
+        (0x0213d6f4,0x0213d704),(0x0213d744,0x0213d758),(0x0213d770,0x0213d7e4),
+        (0x02142558,0x021425a8),
         (0x0213dc94,0x0213dc9c),(0x0213dd34,0x0213dd40),(0x0213dd4c,0x0213dd84),
         (0x0213dd94,0x0213e244),(0x0213fd44,0x0213fd4c),(0x0213fda8,0x0213fec0),
         (0x021427ac,0x021427bc),(0x02142804,0x02142820)],
@@ -77,7 +79,7 @@ def inventory(root):
 
 
 def owned_names(root):
-    return set(inventory(root)[0]) | {'data_ov006_021427d4', 'data_ov006_0214236c', 'data_ov006_02142490', 'data_ov006_02141774', 'data_ov006_0214250c'} | {'data_ov004_' + a for a in (
+    return set(inventory(root)[0]) | {'data_ov006_021427d4', 'data_ov006_0214236c', 'data_ov006_02142490', 'data_ov006_02141774', 'data_ov006_0214250c', 'data_ov006_021425a8'} | {'data_ov004_' + a for a in (
         '020bf428','020bf490','020bf4f8','020bf560','020bf5d4','020bf648')}
 
 
@@ -119,13 +121,15 @@ def card_sprite_references(root):
     return [('data_ov006_02133810', slot) for slot in slots]
 
 
-def mcarlo_sprite_references(root):
-    source = (root / 'src/minigames/d_s_mg_m_carlo.cpp').read_text()
-    table = re.search(r'int data_ov006_0214250c\[19\] = \{(.*?)\};', source, re.S)
+def mcarlo_sprite_references(root, sequel=False):
+    filename = 'd_s_mg_m_carlo2.cpp' if sequel else 'd_s_mg_m_carlo.cpp'
+    source = (root / 'src/minigames' / filename).read_text()
+    declaration, count = ('Carlo2SpriteWords data_ov006_021425a8', 23) if sequel else ('int data_ov006_0214250c[19]', 19)
+    table = re.search(re.escape(declaration) + r' = \{(.*?)\};', source, re.S)
     if not table:
         raise ValueError('Missing Pair-a-Gone sprite table')
     slots = [int(i) for i in re.findall(r'data_ov006_02133810\[(\d+)\]', table[1])]
-    if sorted(slots) != list(range(19)):
+    if sorted(slots) != list(range(count)):
         raise ValueError('Pair-a-Gone sprite table roster changed')
     return [('data_ov006_02133810', slot) for slot in slots]
 
@@ -168,7 +172,8 @@ def write_sources(root,directory):
                              ('data_ov006_0214236c',memory_sprite_references(root)),
                              ('data_ov006_02142490',memory_sprite_references(root,sequel=True)),
                              ('data_ov006_02141774',card_sprite_references(root)),
-                             ('data_ov006_0214250c',mcarlo_sprite_references(root))):
+                             ('data_ov006_0214250c',mcarlo_sprite_references(root)),
+                             ('data_ov006_021425a8',mcarlo_sprite_references(root,sequel=True))):
         lines += ['ALIGN 4',f'PUBLIC _{table}',f'_{table} LABEL BYTE']
         for name,index in references:
             ov,address=labels[name]

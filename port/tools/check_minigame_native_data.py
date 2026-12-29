@@ -57,6 +57,8 @@ def main():
     if profile!=(named('dScMgCard_c_classInit'),379,379): raise ValueError('Wrong Card profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_mcarlo_minigame_profile'),8))
     if profile!=(named('dScMgMCarlo_c_classInit'),381,381): raise ValueError('Wrong Pair-a-Gone profile')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_mcarlo2_minigame_profile'),8))
+    if profile!=(named('dScMgMCarlo2_c_classInit'),382,382): raise ValueError('Wrong Pair-a-Gone and On profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_bsc_minigame_profile'),8))
     if profile!=(named('dScMgBSC_c_classInit'),388,388): raise ValueError('Wrong Lucky Stars profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
@@ -91,9 +93,13 @@ def main():
     for index,(source,slot) in enumerate(minigame_data.mcarlo_sprite_references(ROOT)):
         if pe_bytes(exe,mcarlo_sprites+index*4,4)!=pe_bytes(exe,named(source)+slot*4,4):
             raise ValueError('Wrong Pair-a-Gone sprite pointer')
+    mcarlo2_sprites=named('data_ov006_021425a8')
+    for index,(source,slot) in enumerate(minigame_data.mcarlo_sprite_references(ROOT,sequel=True)):
+        if pe_bytes(exe,mcarlo2_sprites+index*4,4)!=pe_bytes(exe,named(source)+slot*4,4):
+            raise ValueError('Wrong Pair-a-Gone and On sprite pointer')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/381/388')
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/381/382/388')
 
 
 if __name__=='__main__': main()

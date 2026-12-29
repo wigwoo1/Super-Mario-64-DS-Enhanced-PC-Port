@@ -78,6 +78,27 @@ void write_touch_latch(bool pressed, uint16_t x, uint16_t y) {
     io_write(0x027FFFAAu, static_cast<uint16_t>(packed), 2);
     io_write(0x027FFFACu, static_cast<uint16_t>(packed >> 16), 2);
 }
+
+void apply_test_touch_schedule(const char *tap) {
+    while (tap && *tap) {
+        char *time_end=nullptr,*x_end=nullptr,*y_end=nullptr;
+        const auto start=std::strtoull(tap,&time_end,10);
+        if(time_end!=tap && *time_end==':') {
+            const auto x=std::strtoul(time_end+1,&x_end,10);
+            if(x_end!=time_end+1 && *x_end==':') {
+                const auto y=std::strtoul(x_end+1,&y_end,10);
+                if(y_end!=x_end+1 && (!*y_end || *y_end==',') && start &&
+                  x<=255 && y<=191 && g_input_poll_count>=start && g_input_poll_count-start<5) {
+                    if(g_input_poll_count==start && std::getenv("SM64DS_PC_TEST_TOUCH_TRACE"))
+                        std::fprintf(stderr,"[native test touch] poll=%llu x=%lu y=%lu\n",
+                            static_cast<unsigned long long>(g_input_poll_count),x,y);
+                    input_set_touch(true,static_cast<uint16_t>(x),static_cast<uint16_t>(y));
+                }
+            }
+        }
+        const char *next=std::strchr(tap,',');tap=next?next+1:nullptr;
+    }
+}
 #endif
 
 }  // namespace
@@ -138,24 +159,19 @@ void input_poll() {
     // Replay taps use the same hardware latch as mouse input. Restrict this
     // test interface to isolated automation; each valid tap lasts five polls.
     if (automation_only && automation_only[0]=='1') {
-        const char *tap=std::getenv("SM64DS_PC_TEST_TOUCH");
-        while(tap && *tap) {
-            char *time_end=nullptr,*x_end=nullptr,*y_end=nullptr;
-            const auto start=std::strtoull(tap,&time_end,10);
-            if(time_end!=tap && *time_end==':') {
-                const auto x=std::strtoul(time_end+1,&x_end,10);
-                if(x_end!=time_end+1 && *x_end==':') {
-                    const auto y=std::strtoul(x_end+1,&y_end,10);
-                    if(y_end!=x_end+1 && (!*y_end || *y_end==',') && start &&
-                      x<=255 && y<=191 && g_input_poll_count>=start && g_input_poll_count-start<5) {
-                        if(g_input_poll_count==start && std::getenv("SM64DS_PC_TEST_TOUCH_TRACE"))
-                            std::fprintf(stderr,"[native test touch] poll=%llu x=%lu y=%lu\n",
-                                static_cast<unsigned long long>(g_input_poll_count),x,y);
-                        input_set_touch(true,static_cast<uint16_t>(x),static_cast<uint16_t>(y));
-                    }
-                }
+        apply_test_touch_schedule(std::getenv("SM64DS_PC_TEST_TOUCH"));
+        // An isolated replay can schedule its next input after observing the
+        // current game state, without restarting the executable. The file is
+        // replaced by the QA driver and contains the same comma-separated taps.
+        const char *live_path=std::getenv("SM64DS_PC_TEST_TOUCH_FILE");
+        if (live_path && *live_path) {
+            if (FILE *file=std::fopen(live_path,"rb")) {
+                char schedule[512]{};
+                const size_t count=std::fread(schedule,1,sizeof(schedule)-1,file);
+                const bool complete=count<sizeof(schedule)-1 && !std::ferror(file);
+                std::fclose(file);
+                if (complete) apply_test_touch_schedule(schedule);
             }
-            const char *next=std::strchr(tap,',');tap=next?next+1:nullptr;
         }
     }
     const char *when = std::getenv("SM64DS_PC_AUTOCONFIRM_POLL");

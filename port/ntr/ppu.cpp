@@ -730,7 +730,7 @@ void raster_objects(Engine eng, ObjPlane &out) {
 } // namespace
 
 void ppu_scanout_obj(Engine eng,Framebuffer &fb,uint8_t *visible_bg3,
-                     Framebuffer *visible_objects) {
+                     Framebuffer *visible_objects, unsigned max_priority) {
     ObjPlane objects;
     raster_objects(eng,objects);
     if(visible_objects)std::memset(visible_objects,0,sizeof(*visible_objects));
@@ -746,7 +746,7 @@ void ppu_scanout_obj(Engine eng,Framebuffer &fb,uint8_t *visible_bg3,
     for(int y=0;y<SCREEN_H;++y) {
         const WindowState windows=windows_at(eng,y);
         for(int x=0;x<SCREEN_W;++x) {
-            if(!objects.color[y][x]) continue;
+            if(!objects.color[y][x] || objects.priority[y][x]>max_priority) continue;
             const uint8_t layers=window_mask(windows,x,y,objects.window[y][x]);
             if(!(layers&0x10)) continue;
             bool covered=false;

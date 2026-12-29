@@ -1080,6 +1080,13 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     }
     uint8_t foreground_mask=ppu_backgrounds_above_3d();
     ppu_scanout(ENGINE_A,g_foreground,true,foreground_mask);
+    // A 3D minigame can place score/instruction sprites on engine A. Compose
+    // sprites that win against BG0 after the separate 3D image has been drawn.
+    const bool minigame_front_sprites = g_minigame_active && geometry_visible;
+    if (minigame_front_sprites) {
+        const unsigned geometry_priority = static_cast<unsigned>(io_read(0x04000008, 2)) & 3u;
+        ppu_scanout_obj(ENGINE_A, g_foreground, nullptr, nullptr, geometry_priority);
+    }
     const bool dark_text=!g_course_clear_active && g_dialogue_card_dark_text;
     const auto &dialogue_bounds=g_course_clear_active?kCourseClearCard:g_dialogue_card_bounds;
     if(dialogue_card && g_gpu) dialogue_card_on_foreground(g_foreground,dialogue_bounds,dark_text);
@@ -1269,7 +1276,7 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
         }
     }
 
-    return {geometry_visible,cache_gameplay,foreground_mask?&g_foreground.px[0][0]:nullptr,
+    return {geometry_visible,cache_gameplay,(foreground_mask || minigame_front_sprites)?&g_foreground.px[0][0]:nullptr,
         map_pixels,map_width,map_height,map_settings,
         overlay_visible?gpu_hud_pixels.data():nullptr,hud_width,hud_height,hud_revision};
 }

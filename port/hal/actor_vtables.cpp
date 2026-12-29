@@ -295,6 +295,8 @@ extern "C" void *dScMgCard_c_classInit(void);
 static PcActorProfile pc_card_minigame_profile = {(void *)&dScMgCard_c_classInit,379,379};
 extern "C" void *dScMgMCarlo_c_classInit(void);
 static PcActorProfile pc_mcarlo_minigame_profile = {(void *)&dScMgMCarlo_c_classInit,381,381};
+extern "C" void *dScMgMCarlo2_c_classInit(void);
+static PcActorProfile pc_mcarlo2_minigame_profile = {(void *)&dScMgMCarlo2_c_classInit,382,382};
 extern "C" void *dScMgBSC_c_classInit(void);
 static PcActorProfile pc_bsc_minigame_profile = {(void *)&dScMgBSC_c_classInit,388,388};
 extern "C" void *dScMgPanel_c_classInit(void);
@@ -1830,6 +1832,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[363] = &pc_memory2_minigame_profile;
     data_020a4bb8_storage[379] = &pc_card_minigame_profile;
     data_020a4bb8_storage[381] = &pc_mcarlo_minigame_profile;
+    data_020a4bb8_storage[382] = &pc_mcarlo2_minigame_profile;
     data_020a4bb8_storage[388] = &pc_bsc_minigame_profile;
     data_020a4bb8_storage[370] = &pc_bomroom_minigame_profile;
     data_020a4bb8_storage[374] = &pc_curling_minigame_profile;

@@ -35,8 +35,9 @@ void ppu_scanout(Engine eng, Framebuffer &fb, bool transparent_backdrop = false,
 // tiles, 1D and 2D mapping, window masks and 2D priorities. Bitmap OBJs, mosaic
 // and blending are not implemented. Transparent color-0 texels leave fb untouched.
 // If supplied, visible_objects receives just the sprite pixels that win scan-out.
+// Limit priority when composing only sprites in front of a separate 3D layer.
 void ppu_scanout_obj(Engine eng, Framebuffer &fb, uint8_t *visible_bg3 = nullptr,
-                     Framebuffer *visible_objects = nullptr);
+                     Framebuffer *visible_objects = nullptr, unsigned max_priority = 3);
 
 // Snapshot just the atlas identity and affine registers so a paused preview
 // can reuse the gameplay view after the game has repurposed BG3.

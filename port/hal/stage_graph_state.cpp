@@ -27,6 +27,13 @@
 #include "dScMgCard_c.h"
 #include "dScMgBSC_c.h"
 #include "dScMgMCarlo_c.h"
+#include "dScMgMCarlo2_c.h"
+extern "C" dMgMCarlo2CardObj_c *data_ov006_0214257c;
+extern "C" s16 data_ov006_0213d6f8;
+extern "C" int data_ov006_0213d700;
+extern "C" int data_ov006_0213d6fc;
+extern "C" s16 data_ov006_02142560;
+extern "C" s16 data_ov006_02142564;
 extern "C" dMgMCarloCardObj_c *data_ov006_02142500;
 extern "C" int data_ov006_0213d570;
 extern "C" int data_ov006_0213d574;
@@ -210,6 +217,19 @@ void pc_stage_graph_prepare()
                 data_ov006_0213d570, data_ov006_0213d574>>12, data_ov006_0213d564, pairGame->mHudScore);
             const auto *card = data_ov006_02142500;
             for (int i=0; card && i<80; ++i, card=card->mNext)
+                if (card->mVisible)
+                    std::fprintf(stderr, "%d:%d:%d:%u:%u,", card->mSlot, card->mX>>12, card->mY>>12,
+                        unsigned(card->mFace), unsigned(card->mState));
+            std::fputc('\n', stderr);
+        }
+        if (scene && scene->actorID == 382 && std::getenv("CODEX_MCARLO2_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *pairGame = static_cast<const dScMgMCarlo2_c *>(scene);
+            std::fprintf(stderr, "[native Pair-a-Gone and On] tick=%llu state=%d remaining=%d shown=%d ready=%d score=%d difficulty=%d cards=",
+                static_cast<unsigned long long>(ntr::rt_frame()), pairGame->unk_5928,
+                data_ov006_0213d6f8, data_ov006_0213d700>>12, data_ov006_0213d6fc,
+                data_ov006_02142564, data_ov006_02142560);
+            const auto *card = data_ov006_0214257c;
+            for (int i=0; card && i<40; ++i, card=card->mNext)
                 if (card->mVisible)
                     std::fprintf(stderr, "%d:%d:%d:%u:%u,", card->mSlot, card->mX>>12, card->mY>>12,
                         unsigned(card->mFace), unsigned(card->mState));

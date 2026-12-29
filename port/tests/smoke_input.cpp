@@ -172,12 +172,28 @@ int main() {
     _putenv_s("SM64DS_PC_TEST_TOUCH", "");
     // Left-stick click switches the camera once on a press edge, then becomes
     // available again after release. Menu navigation consumes no camera click.
+    const char *touch_schedule_path="smoke_live_touch_schedule.txt";
+    auto write_touch_schedule=[&](const char *text) {
+        FILE *file=std::fopen(touch_schedule_path,"wb");
+        if(!file)return false;
+        const bool written=std::fputs(text,file)>=0;
+        return std::fclose(file)==0 && written;
+    };
+    if(!write_touch_schedule("43:19:29"))return 95;
+    _putenv_s("SM64DS_PC_TEST_TOUCH_FILE",touch_schedule_path);
     ntr_input_set_menu_navigation(0);
     for(int poll=42;poll<=51;++poll) {
+        if(poll==48 && !write_touch_schedule("49:256:200,49:200:191"))return 96;
         ntr::input_poll();
         if(ntr::input_state().camera_mode_pressed!=(poll==45))return 89;
         if(ntr::input_take_camera_mode()!=(poll==45))return 90;
+        const auto state=ntr::input_state();
+        const bool active=(poll>=43 && poll<48)||poll>=49;
+        if(state.touch!=active)return 97;
+        if(active && (state.touch_x!=(poll<48?19:200) || state.touch_y!=(poll<48?29:191)))return 98;
     }
+    _putenv_s("SM64DS_PC_TEST_TOUCH_FILE","");
+    std::remove(touch_schedule_path);
     _putenv_s("SM64DS_PC_TEST_CAMERA_MODE", "52:1");
     ntr_input_set_menu_navigation(1);ntr::input_poll();
     if(!ntr::input_state().camera_mode_pressed || ntr::input_take_camera_mode())return 91;
