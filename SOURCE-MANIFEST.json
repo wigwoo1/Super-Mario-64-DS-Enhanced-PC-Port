@@ -8485,8 +8485,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "0681b28cd6e84c874e77b49870c8b52df7982232cd5fd5ac869c87010c30b946",
-      "bytes": 1352421
+      "sha256": "89f1b798f210164b5c059974aafaa800363eed2125ad2db5c9c4b59e0c1dfe78",
+      "bytes": 1353806
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8645,8 +8645,8 @@
     },
     {
       "path": "port/ntr/include/ntr/mmio.h",
-      "sha256": "ce36946bb5639604849d89c0538367c5e5655b6518c72c1e73940103affd92c2",
-      "bytes": 2741
+      "sha256": "193b7d6e30b2293f1e1c75c3a40062abe3b03cf71e0ffd7d55cce0c7e46ba1c1",
+      "bytes": 2971
     },
     {
       "path": "port/ntr/include/ntr/music_tracks.h",
@@ -8710,8 +8710,8 @@
     },
     {
       "path": "port/ntr/io.cpp",
-      "sha256": "8ca7c1ecb101194c03d1481fa0daca27ff8fb865a98405ae0bfebda0afa70843",
-      "bytes": 8797
+      "sha256": "5439fca01513684411ea5b40c9aef6ae93e93b55068e206c79c2ec4cd7f99ce0",
+      "bytes": 16137
     },
     {
       "path": "port/ntr/lz77.cpp",
@@ -8930,8 +8930,8 @@
     },
     {
       "path": "port/tests/smoke_dma.cpp",
-      "sha256": "f3f648d8df9e42d448bce41c0c6f8716de752fc02976ed2b417148311f1c65f7",
-      "bytes": 2077
+      "sha256": "5fd914220ef49d2572ee6d6f9e71f907b8d7ceb2cf39ccf2670c5bfef75a96b6",
+      "bytes": 2780
     },
     {
       "path": "port/tests/smoke_dsmt_constructor.cpp",

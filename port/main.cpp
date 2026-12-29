@@ -22584,6 +22584,11 @@ int main(int argc, char **argv)
         trace("host MMIO initialization failed");
         return 2;
     }
+    if (std::getenv("SM64DS_PC_TEST_IO_STARTUP")) {
+        std::fprintf(stderr, "[native startup] fixed mappings ready\n");
+        std::fflush(stderr);
+        ExitProcess(0);
+    }
     SetUnhandledExceptionFilter(report_unhandled_exception);
     trace("process start");
     trace("host MMIO initialized");
@@ -22666,3 +22671,35 @@ int main(int argc, char **argv)
 
 
 
+
+// The native library needs its fixed memory windows before ordinary global
+// constructors can allocate host memory or access IO. MSVC's library init
+// segment runs after the CRT and before application static initialization.
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable:4073)
+#pragma init_seg(lib)
+#pragma warning(pop)
+namespace {
+struct EarlyIoStartup {
+    EarlyIoStartup() {
+        // Diagnostic-only collision injection, before any game state is created.
+        if (std::getenv("SM64DS_PC_TEST_IO_FORCE_COLLISION") &&
+            !GetEnvironmentVariableA("SM64DS_PC_IO_HANDOFF_COOKIE", nullptr, 0))
+            VirtualAlloc(reinterpret_cast<void *>(ntr::IO_BASE), ntr::IO_SIZE,
+                         MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        if (!ntr::io_init()) {
+            std::fflush(stderr);
+            uint32_t result = 2;
+            ntr::io_relaunch_with_reservation(result);
+            ExitProcess(result);
+        }
+        if (std::getenv("SM64DS_PC_TEST_IO_STARTUP")) {
+            std::fprintf(stderr, "[native startup] early mappings reserved\n");
+            std::fflush(stderr);
+        }
+    }
+};
+EarlyIoStartup earlyIoStartup;
+}
+#endif

@@ -14,6 +14,8 @@
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <psapi.h>
+#include <cwchar>
 #else
 #include <sys/mman.h>
 #endif
@@ -102,7 +104,76 @@ void run_sqrt() {
 
 namespace {
 
-// Reserve one DS region at its real address. Fixed low bases keep (u32)&x exact.
+struct MemoryRegion {
+    uintptr_t base;
+    size_t size;
+    bool required;
+};
+constexpr MemoryRegion memoryRegions[] = {
+    {IO_BASE, IO_SIZE, true}, {PLTT_BASE, PLTT_SIZE, true},
+    {VRAM_BASE, VRAM_SIZE, true}, {OAM_BASE, OAM_SIZE, true},
+    {MAIN_BASE, MAIN_SIZE, false},
+};
+
+#if defined(_WIN32)
+constexpr char handoffVariable[] = "SM64DS_PC_IO_HANDOFF_COOKIE";
+constexpr uint64_t reservationMagic = 0x50434D4D494F5245ull;
+struct ReservationMarker {
+    uint64_t magic;
+    uint64_t cookie;
+    uintptr_t base;
+    size_t size;
+};
+
+uint64_t handoff_cookie() {
+    char text[17]{};
+    if (GetEnvironmentVariableA(handoffVariable, text, sizeof(text)) != 16) return 0;
+    uint64_t value = 0;
+    for (char digit : text) {
+        if (!digit) break;
+        unsigned nibble;
+        if (digit >= '0' && digit <= '9') nibble = digit - '0';
+        else if (digit >= 'a' && digit <= 'f') nibble = digit - 'a' + 10;
+        else return 0;
+        value = (value << 4) | nibble;
+    }
+    return value;
+}
+
+void *adopt_reserved_region(const MemoryRegion &region, uint64_t cookie) {
+    if (!cookie) return nullptr;
+    auto *address = reinterpret_cast<void *>(region.base);
+    MEMORY_BASIC_INFORMATION info{};
+    if (!VirtualQuery(address, &info, sizeof(info)) || info.BaseAddress != address ||
+        info.AllocationBase != address || info.State != MEM_COMMIT ||
+        info.Type != MEM_PRIVATE || info.Protect != PAGE_READWRITE ||
+        info.RegionSize < region.size) return nullptr;
+    ReservationMarker marker{};
+    std::memcpy(&marker, address, sizeof(marker));
+    if (marker.magic != reservationMagic || marker.cookie != cookie ||
+        marker.base != region.base || marker.size != region.size) return nullptr;
+    std::memset(address, 0, region.size);
+    return address;
+}
+
+bool reserve_child_regions(HANDLE process, uint64_t cookie) {
+    for (const auto &region : memoryRegions) {
+        auto *address = reinterpret_cast<void *>(region.base);
+        if (VirtualAllocEx(process, address, region.size, MEM_RESERVE | MEM_COMMIT,
+                           PAGE_READWRITE) != address) {
+            if (region.required) return false;
+            continue;
+        }
+        const ReservationMarker marker{reservationMagic, cookie, region.base, region.size};
+        SIZE_T written = 0;
+        if (!WriteProcessMemory(process, address, &marker, sizeof(marker), &written) ||
+            written != sizeof(marker)) return false;
+    }
+    return true;
+}
+#endif
+
+// Reserve one region at its real address. Raw game pointers retain their addresses.
 void *map_fixed(uintptr_t base, size_t size) {
 #if defined(_WIN32)
     void *p = VirtualAlloc(reinterpret_cast<void *>(base), size,
@@ -116,32 +187,71 @@ void *map_fixed(uintptr_t base, size_t size) {
     return p;
 }
 
+void unmap_fixed(void *address, size_t size) {
+#if defined(_WIN32)
+    VirtualFree(address, 0, MEM_RELEASE);
+#else
+    munmap(address, size);
+#endif
+}
+
 }  // namespace
 
 bool io_init() {
     if (g_io) return true;
-    struct { uintptr_t base; size_t size; } regions[] = {
-        {MAIN_BASE, MAIN_SIZE}, {IO_BASE, IO_SIZE}, {PLTT_BASE, PLTT_SIZE},
-        {VRAM_BASE, VRAM_SIZE}, {OAM_BASE, OAM_SIZE},
-    };
-    void *io = nullptr;
-    for (const auto &r : regions) {
-        void *p = map_fixed(r.base, r.size);
+    void *mapped[sizeof(memoryRegions) / sizeof(memoryRegions[0])]{};
+#if defined(_WIN32)
+    const uint64_t cookie = handoff_cookie();
+#endif
+    for (size_t index = 0; index < sizeof(memoryRegions) / sizeof(memoryRegions[0]); ++index) {
+        const auto &r = memoryRegions[index];
+#if defined(_WIN32)
+        mapped[index] = adopt_reserved_region(r, cookie);
+        if (!mapped[index] && (!cookie || !r.required))
+            mapped[index] = map_fixed(r.base, r.size);
+#else
+        mapped[index] = map_fixed(r.base, r.size);
+#endif
         // Main RAM is only needed by the ROM-image fs backend; in the port
         // build the game's globals are host-linked symbols and file images
         // live on the game heap, so a lost race for 0x02000000 (the host
         // allocator can land anything there first) is not fatal.
-        if (!p && r.base != MAIN_BASE) {
+        if (!mapped[index] && r.required) {
 #if defined(_WIN32)
-            std::fprintf(stderr, "ntr::io_init: VirtualAlloc(%p, 0x%zx) failed, error %lu\n",
-                         reinterpret_cast<void *>(r.base), r.size,
-                         static_cast<unsigned long>(GetLastError()));
+            const auto error = GetLastError();
+            MEMORY_BASIC_INFORMATION info{};
+            const auto queried = VirtualQuery(reinterpret_cast<void *>(r.base), &info, sizeof(info));
+            std::fprintf(stderr, "ntr::io_init: VirtualAlloc(%p, 0x%zx) failed, error %lu; region=%p allocation=%p size=%zx state=%lx type=%lx protect=%lx\n",
+                         reinterpret_cast<void *>(r.base), r.size, static_cast<unsigned long>(error),
+                         queried ? info.BaseAddress : nullptr, queried ? info.AllocationBase : nullptr,
+                         queried ? static_cast<size_t>(info.RegionSize) : size_t(0),
+                         queried ? static_cast<unsigned long>(info.State) : 0ul,
+                         queried ? static_cast<unsigned long>(info.Type) : 0ul,
+                         queried ? static_cast<unsigned long>(info.Protect) : 0ul);
+            if (queried && info.Type == MEM_IMAGE) {
+                char module[MAX_PATH]{};
+                if (GetModuleFileNameA(static_cast<HMODULE>(info.AllocationBase), module, MAX_PATH))
+                    std::fprintf(stderr, "ntr::io_init: occupying image=%s\n", module);
+            } else if (queried && info.Type == MEM_MAPPED) {
+                char file[MAX_PATH]{};
+                if (K32GetMappedFileNameA(GetCurrentProcess(), info.AllocationBase, file, MAX_PATH))
+                    std::fprintf(stderr, "ntr::io_init: occupying mapped file=%s\n", file);
+            }
 #endif
+            // Release only mappings acquired by this attempt. A later retry
+            // must not collide with partially initialized host memory.
+            for (size_t owned = 0; owned < sizeof(memoryRegions) / sizeof(memoryRegions[0]); ++owned)
+                if (mapped[owned]) unmap_fixed(mapped[owned], memoryRegions[owned].size);
             return false;
         }
-        if (r.base == IO_BASE) io = p;
     }
-    g_io = static_cast<uint8_t *>(io);
+#if defined(_WIN32)
+    if (cookie) {
+        SetEnvironmentVariableA(handoffVariable, nullptr);
+        std::fprintf(stderr, "[native startup] adopted reserved child mappings\n");
+    }
+#endif
+    g_io = static_cast<uint8_t *>(mapped[0]);
     // The DS lid/touch input latches live outside the host's available address
     // space. hostgen routes their direct accesses through io_read/io_write.
     g_lid_latch = 0x2000u;
@@ -153,6 +263,62 @@ bool io_init() {
     raw_write(0x04000600u, 0x06000000u, 4);
     return true;
 }
+
+#if defined(_WIN32)
+bool io_relaunch_with_reservation(uint32_t &exitCode) {
+    // A child with a handoff marker must never spawn another child.
+    if (handoff_cookie()) return false;
+    wchar_t executable[32768]{};
+    const DWORD length = GetModuleFileNameW(nullptr, executable, sizeof(executable) / sizeof(executable[0]));
+    if (!length || length >= sizeof(executable) / sizeof(executable[0])) return false;
+    const wchar_t *original = GetCommandLineW();
+    const size_t bytes = (std::wcslen(original) + 1) * sizeof(wchar_t);
+    auto *commandLine = static_cast<wchar_t *>(HeapAlloc(GetProcessHeap(), 0, bytes));
+    if (!commandLine) return false;
+    LARGE_INTEGER now{};
+    QueryPerformanceCounter(&now);
+    const uint64_t cookie = (static_cast<uint64_t>(now.QuadPart) ^
+                             (static_cast<uint64_t>(GetCurrentProcessId()) << 32)) | 1;
+    char token[17]{};
+    std::snprintf(token, sizeof(token), "%016llx", static_cast<unsigned long long>(cookie));
+    STARTUPINFOW startup{};
+    GetStartupInfoW(&startup);
+    PROCESS_INFORMATION child{};
+    bool ready = false;
+    // Reserve in the suspended process before its loader initializes DLLs.
+    // Retry only when a required range is already occupied before that point.
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        std::memcpy(commandLine, original, bytes);
+        if (!SetEnvironmentVariableA(handoffVariable, token)) break;
+        const BOOL created = CreateProcessW(executable, commandLine, nullptr, nullptr, TRUE,
+                                            CREATE_SUSPENDED, nullptr, nullptr, &startup, &child);
+        SetEnvironmentVariableA(handoffVariable, nullptr);
+        if (!created) break;
+        if (reserve_child_regions(child.hProcess, cookie) && ResumeThread(child.hThread) != DWORD(-1)) {
+            ready = true;
+            break;
+        }
+        // Only terminate the suspended child created by this attempt.
+        TerminateProcess(child.hProcess, 2);
+        WaitForSingleObject(child.hProcess, INFINITE);
+        CloseHandle(child.hThread);
+        CloseHandle(child.hProcess);
+        child = {};
+    }
+    HeapFree(GetProcessHeap(), 0, commandLine);
+    if (!ready) return false;
+    CloseHandle(child.hThread);
+    std::fprintf(stderr, "[native startup] recovering through reserved child process\n");
+    std::fflush(stderr);
+    const DWORD waited = WaitForSingleObject(child.hProcess, INFINITE);
+    DWORD result = 2;
+    const bool finished = waited == WAIT_OBJECT_0 && GetExitCodeProcess(child.hProcess, &result);
+    CloseHandle(child.hProcess);
+    if (!finished) return false;
+    exitCode = result;
+    return true;
+}
+#endif
 
 uint64_t io_read(uint32_t addr, unsigned width) {
     if (!g_io && !io_init()) return 0;

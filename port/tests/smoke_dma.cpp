@@ -3,6 +3,10 @@
 #include <cstring>
 #include "ntr/mmio.h"
 #include "ntr/gx.h"
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 extern "C" void DMAStartTransfer(int,int,int,int);
 static void transfer(const void *s,void *d,unsigned control) {
     DMAStartTransfer(0,static_cast<int>(reinterpret_cast<uintptr_t>(s)),
@@ -11,6 +15,18 @@ static void transfer(const void *s,void *d,unsigned control) {
 #define CHECK(c) do {if(!(c)){std::fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#c);return 1;}}while(0)
 int main(){
     // Real mapped I/O source and OAM destination, including a canary past fill.
+#if defined(_WIN32)
+    // Occupy the last required region to reproduce a partial mapping failure.
+    // Releasing it must allow a second initialization in the same process.
+    void *occupied = VirtualAlloc(reinterpret_cast<void *>(ntr::OAM_BASE), ntr::OAM_SIZE,
+                                  MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    CHECK(occupied != nullptr);
+    CHECK(!ntr::io_init());
+    MEMORY_BASIC_INFORMATION info{};
+    CHECK(VirtualQuery(reinterpret_cast<void *>(ntr::IO_BASE), &info, sizeof(info)) != 0);
+    CHECK(info.State == MEM_FREE);
+    CHECK(VirtualFree(occupied, 0, MEM_RELEASE) != 0);
+#endif
     CHECK(ntr::io_init());
     auto *fill=reinterpret_cast<uint32_t*>(0x040000e0u);
     auto *oam=reinterpret_cast<uint32_t*>(0x07000000u);
