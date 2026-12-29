@@ -34,6 +34,8 @@ RANGES = {
         (0x0213c264,0x0213c26c),(0x0213c2ac,0x0213c2b4),(0x0213c2e4,0x0213c300),(0x0213c394,0x0213c3d4),
         (0x0213c3fc,0x0213c404),(0x0213c44c,0x0213c45c),(0x0213c4dc,0x0213c50c),(0x0213c5a0,0x0213c5c8),
         (0x0213c5e8,0x0213c5fc),
+        (0x0213cb48,0x0213cb64),(0x0213cb6c,0x0213cb98),
+        (0x0213cbb4,0x0213cbe0),(0x02142184,0x02142188),
         (0x0213cdec,0x0213cdf4),(0x0213ce70,0x0213cf08),
         (0x0213cfa0,0x0213cfc0),(0x0213d09c,0x0213d0b4),(0x0213d0c4,0x0213d1b0),
         (0x0213d338,0x0213d350),(0x0213d370,0x0213d4cc),
@@ -181,6 +183,19 @@ def inventory(root):
         entry = relocations.get((6, address))
         if not entry or entry[0] != 'data':
             raise ValueError(f'Jump2 sprite reference changed: {address:x}')
+    # Jump uses the supplied plain C state functions rather than member
+    # callbacks. Keep its profile and RTTI out of the resource ranges.
+    jump_states = (0x0213cb4c, 0x0213cb54, 0x0213cb5c, 0x0213cb6c,
+                   0x0213cb74, 0x0213cb7c, 0x0213cb84)
+    for address in jump_states:
+        entry = relocations.get((6, address))
+        if (not entry or entry[0] != 'function'
+                or struct.unpack_from('<I', image, address-0x020bfec0+4)[0]):
+            raise ValueError(f'Jump scene state callback changed: {address:x}')
+    for address in range(0x0213cbb4, 0x0213cbc8, 4):
+        entry = relocations.get((6, address))
+        if not entry or entry[0] != 'data':
+            raise ValueError(f'Jump sprite reference changed: {address:x}')
     return labels,relocations
 
 

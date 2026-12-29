@@ -15,7 +15,20 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
-The latest December 29 source checkpoint connects the supplied Jump2 scene to
+The latest December 29 source checkpoint connects the supplied Bounce and Pounce
+scene (Jump) to the native PC host. Muted gameplay tests verify both screens,
+19 accepted touch bounces, defeating all three Fly Guys, completing the first
+round with score 1 and all three lives, and reaching the next round. A repeated
+test with the same recorded input saves score 1, accepts Play Again, pause,
+Quit and Rec Room return. A fresh process displays the saved score and retains
+the complete minigame save after Continue and Quit. The prior Jump2 results
+replay matched its earlier 103 gameplay states, 151 navigation rows, all ten
+captured frames and four save files. Natural minigame unlocking, physical
+controller testing, listening accuracy, other host configurations and the
+remaining 12 distinct minigame scenes are open. Fresh ROM-free kit verification
+is pending for this checkpoint. All 114 automated source tests passed.
+
+The preceding December 29 source checkpoint connects the supplied Jump2 scene to
 the native PC host. Muted isolated tests verify the two-screen display, three
 accepted touch bounces, a completed round with a score of 2, controller result
 confirmation, Play Again, pause, Continue, Quit and return to the Rec Room.
@@ -26,8 +39,9 @@ verified trampoline minigames passed their same-process regression, with all
 files matching the preceding source replay. All 114 automated source tests
 passed. Prepared access was used. Natural unlocks, physical controller testing,
 listening accuracy, more effective touch strategies, other host configurations
-and the remaining 13 minigame scenes are open. Fresh ROM-free kit verification
-is pending for this checkpoint.
+and the remaining 13 minigame scenes were open at that checkpoint. Its ROM-free
+development kit subsequently passed fresh reconstruction and three exact-kit
+runtime checks, as recorded in its release verification.
 
 A December 29 source checkpoint connects the existing Trampoline Terror scene,
 its native callback and resource adapters, and shared Trampoline Time

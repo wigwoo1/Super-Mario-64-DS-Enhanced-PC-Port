@@ -301,6 +301,8 @@ extern "C" void *dScMgTrampoline_c_classInit(void);
 static PcActorProfile pc_trampoline_minigame_profile = {(void *)&dScMgTrampoline_c_classInit,384,384};
 extern "C" void *dScMgTrampoline2_c_classInit(void);
 static PcActorProfile pc_trampoline2_minigame_profile = {(void *)&dScMgTrampoline2_c_classInit,385,385};
+extern "C" void *dScMgJump_c_classInit(void);
+static PcActorProfile pc_jump_minigame_profile = {(void *)&dScMgJump_c_classInit,372,372};
 extern "C" void *dScMgJump2_c_classInit(void);
 static PcActorProfile pc_jump2_minigame_profile = {(void *)&dScMgJump2_c_classInit,373,373};
 extern "C" void *dScMgBSC_c_classInit(void);
@@ -1841,6 +1843,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[382] = &pc_mcarlo2_minigame_profile;
     data_020a4bb8_storage[384] = &pc_trampoline_minigame_profile;
     data_020a4bb8_storage[385] = &pc_trampoline2_minigame_profile;
+    data_020a4bb8_storage[372] = &pc_jump_minigame_profile;
     data_020a4bb8_storage[373] = &pc_jump2_minigame_profile;
     data_020a4bb8_storage[388] = &pc_bsc_minigame_profile;
     data_020a4bb8_storage[370] = &pc_bomroom_minigame_profile;

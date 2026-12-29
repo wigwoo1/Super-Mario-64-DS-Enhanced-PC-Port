@@ -349,7 +349,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -409,6 +409,11 @@ def write_sources(root, directory):
            'static_assert(sizeof(dMg3DHeyhoObjAdapter_c) == 0x4c, "Jump character base layout");',
            'static_assert(sizeof(dMgJump3DMario_c) == 0xb8, "Jump character stride");',
            'static_assert(offsetof(dMgJump3DMario_c, mState) == 0x3c, "Jump character state");',
+           'static_assert(sizeof(dScMgJump_c) == 0x5834, "Jump scene layout");',
+           'static_assert(offsetof(dScMgJump_c, unk_5004) == 0x5004, "Jump scene state");',
+           'static_assert(offsetof(dScMgJump_c, mModel) == 0x501c, "Jump model offset");',
+           'static_assert(offsetof(dScMgJump_c, mPlayers) == 0x506c, "Jump character array");',
+           'static_assert(offsetof(dScMgJump_c, mArray2) == 0x5294, "Jump board array");',
            'static_assert(sizeof(dScMgJump2_c) == 0x5a78, "Jump2 scene layout");',
            'static_assert(offsetof(dScMgJump2_c, pad_5004) == 0x5004, "Jump2 scene state");',
            'static_assert(offsetof(dScMgJump2_c, mPlayers) == 0x500c, "Jump2 character array");',
@@ -787,6 +792,34 @@ def transform(text):
         text = ('#include "ntr/minigame_callback.h"\n' + text
                 .replace(declaration, 'PcMinigameCallback<> pmf;')
                 .replace(call, 'c->pmf(c);'))
+    if 'void *dScMgJump_c_classInit(void)' in text:
+        text = '#include <new>\n#include "dScMgJump_c.h"\n' + text
+        text, count = re.subn(r'void \*dScMgJump_c_classInit\(void\)\n\{[\s\S]*?\n\}',
+            '''void *dScMgJump_c_classInit(void)
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgJump_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgJump_c;
+    scene->unk_4664 = 0;
+    __cxa_vec_ctor(scene->mArray2, 6, 0xf0,
+                  (void (*)(void *))func_ov006_020c6f70, (void (*)(void *))func_ov006_020c6f3c);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Jump scene factory changed')
+    if 's32 dScMgJump_c::Behavior()' in text:
+        replacements = {
+            'typedef void (C::*PMF)();': 'typedef PcMinigameCallback<> PMF;',
+            '(c->*c->m)();': 'c->m(c);',
+            '((Base *)this)->m48(-1);': 'OnYoshiTryEat(-1);',
+            'short ApproachLinear2(short &value, short target, short step);':
+                'int ApproachLinear2(short &value, short target, short step);',
+        }
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Jump host adapter changed: ' + old)
+            text = text.replace(old, new)
     if 's32 dScMgJump2_c::Behavior()' in text:
         text = ('#include <new>\n#include "ntr/minigame_callback.h"\n') + text
         text, count = re.subn(r'void \*dScMgJump2_c_classInit\(\)\n\{[\s\S]*?\n\}',

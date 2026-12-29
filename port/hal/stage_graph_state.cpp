@@ -30,10 +30,17 @@
 #include "dScMgMCarlo2_c.h"
 #include "dScMgTrampoline_c.h"
 #include "dScMgTrampoline2_c.h"
+#include "dScMgJump_c.h"
 #include "dScMgJump2_c.h"
 extern "C" int data_ov006_02140308;
 extern "C" int data_ov006_02140304;
+extern "C" int data_ov006_02140328;
+extern "C" int data_ov006_0213af80[2];
+extern "C" int data_ov006_0213af90[2];
+extern "C" int data_ov006_02140418;
 extern "C" int data_ov006_02140428;
+extern "C" int data_ov006_02140434;
+extern "C" int func_ov006_020c4710(void *);
 extern "C" void pc_mg_dMgJump3DMario_c_StateMove(void *);
 extern "C" void pc_mg_dMgJump3DMario_c_StateHold(void *);
 extern "C" int data_ov006_02140830;
@@ -252,6 +259,47 @@ void pc_stage_graph_prepare()
                 trampoline->mTimer, trampoline->mScrollY, trampoline->mScrollTargetY,
                 trampoline->mInputEnabled, trampoline->mRoundOver,
                 trampoline->mTouchX, trampoline->mTouchY, trampoline->mTouching, trampoline->mTouchReleased);
+        }
+        if (scene && scene->actorID == 372 && std::getenv("CODEX_JUMP_TRACE") && (ntr::rt_frame()%30==0 || std::getenv("CODEX_JUMP_FINE_TRACE"))) {
+            const auto *jump = static_cast<const dScMgJump_c *>(scene);
+            std::fprintf(stderr, "[native Jump] tick=%llu state=%08x timer=%d score=%d mode=%d lives=%d characters=",
+                static_cast<unsigned long long>(ntr::rt_frame()), unsigned(jump->unk_5004),
+                jump->unk_5014, jump->mHudScore, data_ov006_02140304, data_ov006_02140428);
+            for (const auto &player : jump->mPlayers) {
+                const char *state = player.mState.function == pc_mg_dMgJump3DMario_c_StateMove ? "move" :
+                    player.mState.function == pc_mg_dMgJump3DMario_c_StateHold ? "hold" : "other";
+                std::fprintf(stderr, "%d:%d:%d:%u:%u:%d:%d:%d:%s,", player.mPos.x, player.mPos.y, player.mPos.z,
+                    unsigned(player.mCommand), unsigned(player.mVisible), player.mScreenX, player.mScreenY,
+                    player.mVel.y, state);
+            }
+            std::fputc('\n', stderr);
+            if (std::getenv("CODEX_JUMP_TARGET_TRACE")) {
+                // The supplied Fly Guy object update uses position at 0x9c,
+                // velocity at 0xa8, and six entries of stride 0xf0.
+                std::fprintf(stderr, "[native Jump targets] tick=%llu round=%u defeated=%d escaped=%d expected=%d horizontal=",
+                    static_cast<unsigned long long>(ntr::rt_frame()), unsigned(jump->unk_0bc),
+                    data_ov006_02140308, data_ov006_02140434, data_ov006_02140418);
+                for (const auto &player : jump->mPlayers)
+                    std::fprintf(stderr, "%d,", player.mVel.x);
+                std::fputs(" targets=", stderr);
+                const int count = std::clamp(data_ov006_02140328, 0, 6);
+                for (int i = 0; i < count; ++i) {
+                    const auto *object = jump->mArray2 + i * 0xf0;
+                    int coordinates[6];
+                    std::memcpy(coordinates, object + 0x9c, sizeof coordinates);
+                    // The collision effect installs af80 and then af90.
+                    // Ignore these already-defeated entries in the pilot.
+                    const bool defeated = std::memcmp(object + 0x30, data_ov006_0213af80, 8) == 0 ||
+                        std::memcmp(object + 0x30, data_ov006_0213af90, 8) == 0;
+                    int collisionScale;
+                    std::memcpy(&collisionScale, object + 0xd8, sizeof collisionScale);
+                    std::fprintf(stderr, "%d:%d:%d:%d:%d:%d:%d:%d,",
+                        !defeated && func_ov006_020c4710(const_cast<u8 *>(object)),
+                        coordinates[0], coordinates[1], coordinates[2],
+                        coordinates[3], coordinates[4], coordinates[5], collisionScale);
+                }
+                std::fputc('\n', stderr);
+            }
         }
         if (scene && scene->actorID == 373 && std::getenv("CODEX_JUMP2_TRACE") && (ntr::rt_frame()%30==0 || std::getenv("CODEX_JUMP2_FINE_TRACE"))) {
             const auto *jump = static_cast<const dScMgJump2_c *>(scene);

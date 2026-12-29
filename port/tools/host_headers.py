@@ -69,9 +69,9 @@ def main() -> int:
             if transformed.count(anchor)!=1: raise ValueError('Water ring callback layout changed')
             transformed=transformed.replace(anchor,'''        struct Callback { int (*call)(daWater_Ring_c *); int adjustment; };
         Callback init,execute;''')
-        if source.name == 'dScMgJump2_c.h':
+        if source.name in ('dScMgJump_c.h', 'dScMgJump2_c.h'):
             anchor = 'extern "C" void __cxa_vec_cleanup(void *base, unsigned int count, unsigned int stride,\n                       void (*dtor)(void *));'
-            if transformed.count(anchor) != 1: raise ValueError('Jump2 array cleanup declaration changed')
+            if transformed.count(anchor) != 1: raise ValueError('Jump array cleanup declaration changed')
             transformed = transformed.replace(anchor, 'extern "C" void __cxa_vec_cleanup(void *base, int count, int stride, void *dtor);')
             transformed = transformed.replace('__cxa_vec_cleanup(mArray3, 0x10, 0x24, func_ov006_020eed64);',
                                               '__cxa_vec_cleanup(mArray3, 0x10, 0x24, (void *)func_ov006_020eed64);')

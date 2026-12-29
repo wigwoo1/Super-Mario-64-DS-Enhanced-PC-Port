@@ -161,6 +161,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "dScMgCard_c_classInit", "_ZN11dScMgCard_c13InitResourcesEv", "_ZN11dScMgCard_c8BehaviorEv", "_ZN11dScMgCard_c6RenderEv",
                  "dScMgMCarlo_c_classInit", "_ZN13dScMgMCarlo_c13InitResourcesEv", "_ZN13dScMgMCarlo_c8BehaviorEv", "_ZN13dScMgMCarlo_c6RenderEv",
                  "dScMgMCarlo2_c_classInit", "_ZN14dScMgMCarlo2_c13InitResourcesEv", "_ZN14dScMgMCarlo2_c8BehaviorEv", "_ZN14dScMgMCarlo2_c6RenderEv", "_ZN14dScMgMCarlo2_c16CleanupResourcesEv",
+                 "dScMgJump_c_classInit", "_ZN11dScMgJump_c13InitResourcesEv", "_ZN11dScMgJump_c8BehaviorEv", "_ZN11dScMgJump_c6RenderEv", "_ZN11dScMgJump_c13OnYoshiTryEatEi",
                  "__sinit_ov006_0212f660", "__sinit_ov006_0212f6b4", "__sinit_ov006_0212fc7c",
                  "dScMgBSC_c_classInit", "_ZN10dScMgBSC_c13InitResourcesEv", "_ZN10dScMgBSC_c8BehaviorEv", "_ZN10dScMgBSC_c6RenderEv",
                  "dScMgPanel_c_classInit", "_ZN12dScMgPanel_c13InitResourcesEv", "_ZN12dScMgPanel_c8BehaviorEv", "_ZN12dScMgPanel_c6RenderEv",
