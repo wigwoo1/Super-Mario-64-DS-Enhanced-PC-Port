@@ -25,6 +25,7 @@
 #include "dScMgMemory_c.h"
 #include "dScMgMemory2_c.h"
 #include "dScMgCard_c.h"
+#include "dScMgBSC_c.h"
 #include "dScMgBomroom_c.h"
 #include "dScMgCurling_c.h"
 #include "dScMgCurling2_c.h"
@@ -197,6 +198,18 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 388 && std::getenv("CODEX_BSC_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *lucky = static_cast<const dScMgBSC_c *>(scene);
+            std::fprintf(stderr, "[native BSC] tick=%llu state=%d timer=%d dealt=%d chosen=%d other=%d balance=%d rank=%d cards=",
+                static_cast<unsigned long long>(ntr::rt_frame()), lucky->mState,
+                lucky->mStateTimer, lucky->mDealCount, lucky->mChosenCard,
+                lucky->mOtherCard, lucky->unk_0a8, lucky->mHudScore);
+            for (unsigned i=0; i<2; ++i)
+                std::fprintf(stderr, "%d:%d:%u:%u,", lucky->mCardPos[i].x>>12,
+                    lucky->mCardPos[i].y>>12, unsigned(lucky->mCardValue[i]),
+                    unsigned(lucky->mCardFrame[i]));
+            std::fputc('\n', stderr);
+        }
         if (scene && scene->actorID == 379 && std::getenv("CODEX_CARD_TRACE") && ntr::rt_frame()%30==0) {
             const auto *poker = static_cast<const dScMgCard_c *>(scene);
             std::fprintf(stderr, "[native Card] tick=%llu state=%d timer=%d score=%d balance=%d rank=%d player=",

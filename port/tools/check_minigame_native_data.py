@@ -55,6 +55,8 @@ def main():
     if profile!=(named('dScMgMemory2_c_classInit'),363,363): raise ValueError('Wrong Memory2 profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_card_minigame_profile'),8))
     if profile!=(named('dScMgCard_c_classInit'),379,379): raise ValueError('Wrong Card profile')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_bsc_minigame_profile'),8))
+    if profile!=(named('dScMgBSC_c_classInit'),388,388): raise ValueError('Wrong Lucky Stars profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_wanted_profile'),8))
     if profile!=(named('dScMgLuigi_c_classInit'),366,366): raise ValueError('Wrong Wanted profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_bomroom_minigame_profile'),8))
@@ -85,7 +87,7 @@ def main():
             raise ValueError('Wrong Card sprite pointer')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380')
+          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/370/374/375/378/379/380/388')
 
 
 if __name__=='__main__': main()

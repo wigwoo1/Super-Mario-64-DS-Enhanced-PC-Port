@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "4b2d125c8f87d032debfebde9b8bb803da3cc94f5e48f2f9df03d93d4e10a32c",
-      "bytes": 112566
+      "sha256": "855cdb32725ded773cc1265b9e9685114e4908265463a3126bef247c18444013",
+      "bytes": 112759
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8405,8 +8405,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "532256ade751e708c7ce36fc1dd0e8a25f31419438786e4037ab2aff3c5c3b2e",
-      "bytes": 21403
+      "sha256": "1c0b13d2d0db59f88b4a0fac0ee2c00e25affeccbf9a080119b9a090b7d90b41",
+      "bytes": 22260
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -9615,8 +9615,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "249dd35d48babb8154211321ddd0014121290b93e6910a30f7c38fa906807c4d",
-      "bytes": 102992
+      "sha256": "366f050dab99fa759e2f7d188731258b0d3cb26beee0c28808b08105fbbba4f0",
+      "bytes": 103127
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9910,8 +9910,8 @@
     },
     {
       "path": "port/tools/check_minigame_native_data.py",
-      "sha256": "d79b6530f88c5db31e1f0f7da2a9cb4c9cb8b84bae119458407b55905ef51442",
-      "bytes": 5819
+      "sha256": "b29a6e22463c93c9411855a6fdcf0196b3f77f60843dff1733c513007edaf063",
+      "bytes": 6009
     },
     {
       "path": "port/tools/check_minimap_sprite_data.py",
@@ -10625,13 +10625,13 @@
     },
     {
       "path": "port/tools/minigame_data.py",
-      "sha256": "ec2032f3a0a0d63bb684df5562e5c0ac4ed3db633f737344af78d7acd63f346b",
-      "bytes": 9566
+      "sha256": "2697809c50935f5cb229ab21f6eaff2ff5ac433aa8c5296df6a6c9b1f7d00a1e",
+      "bytes": 9623
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "7f25e261c37bbff4a1a60d3795fc754222314cfdd591806ef32f8b5ca3ffe98e",
-      "bytes": 52221
+      "sha256": "85c7b7ead25f684473806f8427c9ffdbeec98955e3b0f119a70570e69f4a82f4",
+      "bytes": 54931
     },
     {
       "path": "port/tools/minigame_menu_data.py",

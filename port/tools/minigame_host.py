@@ -81,31 +81,43 @@ def panel_callbacks(root):
     return entries, method_slots
 
 
-def cup_tables(root):
-    source = (root / 'src/actors/dScMgCup_c.cpp').read_text()
-    match = re.search(r'PMF data_ov006_02141870\[8\] = \{(.*?)\};', source, re.S)
+def single_state_table(root, path, handler, name, count):
+    source = (root / path).read_text()
+    match = re.search(rf'{handler} {name}\[{count}\] = \{{(.*?)\}};', source, re.S)
     if not match:
-        raise ValueError('Cup callback table changed')
+        raise ValueError(f'Callback table changed: {name}')
     constants = re.findall(r'data_ov006_[0-9a-f]+', match[1])
-    if len(constants) != 8:
-        raise ValueError('Cup callback table roster changed')
-    return {'data_ov006_02141870': dict(enumerate(constants))}
+    if len(constants) != count:
+        raise ValueError(f'Callback table roster changed: {name}')
+    return {name: dict(enumerate(constants))}
 
 
-def cup_callbacks(root):
+def cup_tables(root):
+    return single_state_table(root, 'src/actors/dScMgCup_c.cpp', 'PMF', 'data_ov006_02141870', 8)
+
+
+def bsc_tables(root):
+    return single_state_table(root, 'src/minigames/d_s_mg_bsc.cpp', 'StateHandler', 'data_ov006_02142f94', 14)
+
+
+def single_state_callbacks(root, scene, table):
     symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
     methods = {int(address, 16): name for name, address in re.findall(
         r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
     raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
     result = {}
-    for constant in cup_tables(root)['data_ov006_02141870'].values():
+    for constant in next(iter(table.values())).values():
         address = int(constant.rsplit('_', 1)[1], 16)
         target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
-        match = re.fullmatch(r'_ZN10dScMgCup_c\d+(State\w+)Ev', methods.get(target, ''))
+        match = re.fullmatch(rf'_ZN{len(scene)}{scene}\d+(State\w+)Ev', methods.get(target, ''))
         if adjustment or not match:
-            raise ValueError(f'Unsupported Cup callback {address:x}')
-        result[constant] = ('dScMgCup_c', match[1], False)
+            raise ValueError(f'Unsupported {scene} callback {address:x}')
+        result[constant] = (scene, match[1], False)
     return result
+
+
+def cup_callbacks(root):
+    return single_state_callbacks(root, 'dScMgCup_c', cup_tables(root))
 
 
 def bomroom_tables(root):
@@ -259,6 +271,7 @@ def descriptors(root):
     result.update(coin_callbacks(root)[0])
     result.update(panel_callbacks(root)[0])
     result.update(cup_callbacks(root))
+    result.update(single_state_callbacks(root, 'dScMgBSC_c', bsc_tables(root)))
     result.update(bomroom_callbacks(root)[0])
     result.update(curling_callbacks(root))
     result.update(curling_callbacks(root, sequel=True))
@@ -277,6 +290,7 @@ def tables(root):
     result.update(coin_tables(root))
     result.update(panel_tables(root))
     result.update(cup_tables(root))
+    result.update(bsc_tables(root))
     result.update(bomroom_tables(root))
     result.update(curling_tables(root))
     result.update(curling_tables(root, sequel=True))
@@ -313,7 +327,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -355,6 +369,11 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgCard_c, mArray1) == 0x51a8, "Card player hand offset");',
            'static_assert(offsetof(dScMgCard_c, mArray2) == 0x5298, "Card dealer hand offset");',
            'static_assert(offsetof(dScMgCard_c, mState) == 0x5388, "Card state offset");',
+           'static_assert(sizeof(dScMgBSC_c) == 0x51d0, "Lucky Stars scene layout");',
+           'static_assert(sizeof(dScMgBSC_c::CardPos) == 8, "Lucky Stars card position stride");',
+           'static_assert(offsetof(dScMgBSC_c, mShared) == 0x4f38, "Lucky Stars shared offset");',
+           'static_assert(offsetof(dScMgBSC_c, mCardPos) == 0x51a8, "Lucky Stars card position offset");',
+           'static_assert(offsetof(dScMgBSC_c, mState) == 0x51b8, "Lucky Stars state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
@@ -650,6 +669,36 @@ def transform(text):
 }''', text)
         if count != 1:
             raise ValueError('Cup scene factory changed')
+    if 's32 dScMgBSC_c::Behavior()' in text:
+        text = ('#include <new>\n#include "ntr/minigame_callback.h"\n'
+                'extern "C" PcMinigameCallback<> data_ov006_02142f94[];\n') + text
+        declaration = 'typedef void (dScMgBSC_c::*StateHandler)();'
+        if text.count(declaration) != 1:
+            raise ValueError('Lucky Stars callback declaration changed')
+        text = text.replace(declaration, 'using StateHandler = PcMinigameCallback<>;')
+        text, count = re.subn(r'^extern StateHandler data_ov006_\w+(?:\[\])?;\n', '', text, flags=re.M)
+        if count != 15:
+            raise ValueError('Lucky Stars callback roster changed')
+        old = '(this->*data_ov006_02142f94[mState])();'
+        if text.count(old) != 1:
+            raise ValueError('Lucky Stars dispatch changed')
+        text = text.replace(old, 'data_ov006_02142f94[mState](this);')
+        text, count = re.subn(r'^StateHandler data_ov006_02142f94\[14\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 1:
+            raise ValueError('Lucky Stars callback table definition changed')
+        text, count = re.subn(r'extern "C" void\* dScMgBSC_c_classInit\(\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void* dScMgBSC_c_classInit()
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgBSC_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgBSC_c;
+    func_ov006_020c1d80(reinterpret_cast<char *>(&scene->mShared));
+    __cxa_vec_ctor(scene->mCardPos, 2, 8,
+                  (void *)func_0203d738, (void *)NullDestructor_0203d47c);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Lucky Stars scene factory changed')
     if 's32 dScMgCard_c::Behavior()' in text:
         # The original factory installs ARM vtables by hand. Construct the
         # existing typed scene and both card arrays with the host compiler.
