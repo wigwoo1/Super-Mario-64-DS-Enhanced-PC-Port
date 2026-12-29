@@ -20,6 +20,8 @@ SYMBOL = re.compile(r"^(\S+) kind:(?:data\([^)]*\)|bss) addr:0x([0-9a-fA-F]+)")
 ERROR = re.compile(r"unresolved external symbol (.+?)(?: referenced in function|$)")
 ARM_BASE = 0x02004000
 ARM_BSS = 0x02094640
+DTCM_BASE = 0x023C0000
+DTCM_SIZE = 0x4000
 FILE_BACKED_AFTER_BSS = ((0x020994D4, 0x02099CE4),
                          (0x02099E94, 0x02099E9C),
                          (0x02099EBC, 0x02099EC4),
@@ -204,9 +206,11 @@ def records(root: pathlib.Path):
             start = min(int(value, 16) for value in bounds)
         end = int(bss_bounds[-1][1], 16) if bss_bounds else start
         result += module_records(directory / "symbols.txt", module, start, end)
-    dtcm_end = 0x023C0020
+    # The native IRQ handlers still access the DTCM check flags at +0x3ff8.
+    # Allocate the entire region, including the interrupt-vector word at
+    # +0x3ffc, so those writes cannot corrupt adjacent linked globals.
     result += module_records(root / "config/arm9/dtcm/symbols.txt", "dtcm",
-                            0x023C0000, dtcm_end)
+                            DTCM_BASE, DTCM_BASE + DTCM_SIZE)
     for module in {row["module"] for row in result}:
         group = sorted((row for row in result if row["module"] == module),
                        key=lambda row: row["address"])

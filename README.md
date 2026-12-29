@@ -15,6 +15,17 @@ Audio listening accuracy and complete gameplay remain unverified.
 
 ## Current state
 
+The December 29 native data allocation fix reserves the full 16 KiB DTCM
+region. A debugger watchpoint identified an interrupt flag write outside the
+earlier 32-byte allocation that corrupted an adjacent player animation
+resource pointer during a reconstructed game's Rec Room transition. The
+generated storage now contains the interrupt flags and vector word, and
+a regression test verifies its extent. The corrected source build reproduced
+the previous Bounce and Pounce score and reload replays and the Jump2
+results replay, with identical gameplay traces, navigation, captures and
+isolated saves. All 115 automated source tests passed. Fresh ROM-free kit
+verification of this fix is pending.
+
 The latest December 29 source checkpoint connects the supplied Bounce and Pounce
 scene (Jump) to the native PC host. Muted gameplay tests verify both screens,
 19 accepted touch bounces, defeating all three Fly Guys, completing the first

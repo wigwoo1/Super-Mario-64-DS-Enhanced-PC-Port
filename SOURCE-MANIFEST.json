@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "6435242aad08b885415ea903fb4150adbb4d8a49b7f2a26e2b7983a778cec5c4",
-      "bytes": 116507
+      "sha256": "e84a35b837652da60730659194c8f641cae870a121a6741a27bf7de7b0eeedcf",
+      "bytes": 116638
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "ab3765816f9ae5941e1a31473318f356af5a462da9f7a8d713726a6591cd70d3",
-      "bytes": 64451
+      "sha256": "3892c4a3a747bffa9a17e144ffaf7ca6ecdd313852c2898bef802b009e940db1",
+      "bytes": 65148
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -10595,8 +10595,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "ff86d5dd8db8fcd027c03ed474adf748c0aacfd68f4c8e7fd508c85d858b1351",
-      "bytes": 43168
+      "sha256": "88184eb8ca5b9fcc19a23ad03c241c49222d4418b7bc9376804422cd6adbd107",
+      "bytes": 43416
     },
     {
       "path": "port/tools/linkage.py",
@@ -11042,6 +11042,11 @@
       "path": "port/tools/test_klepto_star_repeat_replay.py",
       "sha256": "43f1f6f9986c6acd106304c63162ff6a8a1b8d512c473777ed0bfc0bca1344f4",
       "bytes": 9153
+    },
+    {
+      "path": "port/tools/test_link_data_dtcm.py",
+      "sha256": "55acddf46cacb799bf8038af4fda042f319c558c37b97af6387fdec4be910dc7",
+      "bytes": 1094
     },
     {
       "path": "port/tools/test_meter_host.py",

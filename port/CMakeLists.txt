@@ -17,6 +17,8 @@ add_test(NAME smoke_ironball_encounter COMMAND smoke_ironball_encounter)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 add_test(NAME smoke_native_kit_dispatch
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_native_kit_dispatch.py")
+add_test(NAME smoke_link_data_dtcm
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_link_data_dtcm.py")
 add_test(NAME smoke_moneybags_seed
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_moneybags_seed.py")
 add_test(NAME smoke_pc_launchers
