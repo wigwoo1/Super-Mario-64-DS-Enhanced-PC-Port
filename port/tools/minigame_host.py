@@ -313,7 +313,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
-           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "ntr/minigame_callback.h"',
+           '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "ntr/minigame_callback.h"',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -348,6 +348,13 @@ def write_sources(root, directory):
            'static_assert(sizeof(dMgMemory2Card_c) == 0x18, "Memory2 card stride");',
            'static_assert(offsetof(dScMgMemory2_c, mShared) == 0x4f38, "Memory2 shared offset");',
            'static_assert(offsetof(dScMgMemory2_c, mState) == 0x53d4, "Memory2 state offset");',
+           'static_assert(sizeof(dScMgCard_c) == 0x539c, "Card scene layout");',
+           'static_assert(sizeof(dMgCardObj_c) == 0x30, "Card player stride");',
+           'static_assert(sizeof(dMgDilarCardObj_c) == 0x30, "Card dealer stride");',
+           'static_assert(offsetof(dScMgCard_c, mShared) == 0x4f38, "Card shared offset");',
+           'static_assert(offsetof(dScMgCard_c, mArray1) == 0x51a8, "Card player hand offset");',
+           'static_assert(offsetof(dScMgCard_c, mArray2) == 0x5298, "Card dealer hand offset");',
+           'static_assert(offsetof(dScMgCard_c, mState) == 0x5388, "Card state offset");',
            'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
@@ -643,6 +650,36 @@ def transform(text):
 }''', text)
         if count != 1:
             raise ValueError('Cup scene factory changed')
+    if 's32 dScMgCard_c::Behavior()' in text:
+        # The original factory installs ARM vtables by hand. Construct the
+        # existing typed scene and both card arrays with the host compiler.
+        text = '#include <new>\n#include "G2x.h"\n' + text
+        declaration = 'namespace G2x { void SetBlendAlpha(volatile u16 *reg, u16 a, u16 b, u16 c, u32 d); }'
+        if text.count(declaration) != 1:
+            raise ValueError('Card blend declaration changed')
+        text = text.replace(declaration, '')
+        text, count = re.subn(r'extern "C" void\* dScMgCard_c_classInit\(\)\n\{[\s\S]*?\n\}',
+            '''extern "C" void* dScMgCard_c_classInit()
+{
+    void *storage = fBase_c::operator new(sizeof(dScMgCard_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgCard_c;
+    func_ov006_020c1d80(reinterpret_cast<char *>(&scene->mShared));
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Card scene factory changed')
+        for cls in ('dMgCardObj_c', 'dMgDilarCardObj_c'):
+            for suffix, operation in (('C1Ev', f'::new (elem) {cls};'),
+                                      ('D1Ev', f'static_cast<{cls} *>(elem)->~{cls}();')):
+                symbol = f'_ZN{len(cls)}{cls}{suffix}'
+                text, count = re.subn(rf'extern "C" void {symbol}\(void\s*\*\s*elem\)\n\{{[\s\S]*?\n\}}',
+                    f'extern "C" void {symbol}(void *elem)\n{{\n    {operation}\n}}', text)
+                if count != 1:
+                    raise ValueError(f'Card element ABI definition changed: {symbol}')
+        text, count = re.subn(r'^void \*data_ov006_02141774\[15\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 1:
+            raise ValueError('Card sprite table definition changed')
     if 'void func_ov006_020c2b8c(C* c)' in text:
         # The supplied model helper stores a plain function address and a
         # zero receiver adjustment; the local resource generator relocates it.

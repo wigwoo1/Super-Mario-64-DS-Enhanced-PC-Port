@@ -5710,8 +5710,8 @@
     },
     {
       "path": "include/dScMgCard_c.h",
-      "sha256": "a8d7bdc77730eca9a8e96af60115ab37f37a0c9e4eb67c424c74c764700b4586",
-      "bytes": 14421
+      "sha256": "29ee8788861904218a6f275595080d8a2c7374a20836baca5995102b01aa2247",
+      "bytes": 14539
     },
     {
       "path": "include/dScMgCoin_c.h",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "acb0f105346924740b9817957b27ec4a585cbeec3763ac8fc1f1d1cd1638361b",
-      "bytes": 112369
+      "sha256": "4b2d125c8f87d032debfebde9b8bb803da3cc94f5e48f2f9df03d93d4e10a32c",
+      "bytes": 112566
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8405,8 +8405,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "3612f08100ff5d96cb0c8cc6650bebfbea9c1737d329fe083b7a12056d7356b0",
-      "bytes": 20392
+      "sha256": "532256ade751e708c7ce36fc1dd0e8a25f31419438786e4037ab2aff3c5c3b2e",
+      "bytes": 21403
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -9615,8 +9615,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "90b5936aeaf0bd6672a81d07b7a3e300ed6e912bb0783053414425e27b7843f0",
-      "bytes": 102853
+      "sha256": "249dd35d48babb8154211321ddd0014121290b93e6910a30f7c38fa906807c4d",
+      "bytes": 102992
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9910,8 +9910,8 @@
     },
     {
       "path": "port/tools/check_minigame_native_data.py",
-      "sha256": "bd97cf5886a6b312df5e06d4fcc5e995b8c61738f49e76d462f9f862c84f8950",
-      "bytes": 5357
+      "sha256": "d79b6530f88c5db31e1f0f7da2a9cb4c9cb8b84bae119458407b55905ef51442",
+      "bytes": 5819
     },
     {
       "path": "port/tools/check_minimap_sprite_data.py",
@@ -10625,13 +10625,13 @@
     },
     {
       "path": "port/tools/minigame_data.py",
-      "sha256": "1f1e337ac76247a737e0f5e1b6abbca1d4b044db5ad077144fac69a96942896e",
-      "bytes": 8800
+      "sha256": "ec2032f3a0a0d63bb684df5562e5c0ac4ed3db633f737344af78d7acd63f346b",
+      "bytes": 9566
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "3c6f5379562219e2a885aba07e65f7be0a524b4c374c03c44aed509fc5e3db7f",
-      "bytes": 49784
+      "sha256": "7f25e261c37bbff4a1a60d3795fc754222314cfdd591806ef32f8b5ca3ffe98e",
+      "bytes": 52221
     },
     {
       "path": "port/tools/minigame_menu_data.py",

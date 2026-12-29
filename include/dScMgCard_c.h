@@ -50,7 +50,11 @@
 #include "dScMgSingle3DBase_c.h"
 
 extern "C" int  func_ov006_020c1c64(char *t); /* decl_common.h's own signature */
+#ifdef SM64DS_PLATFORM_PC
+extern "C" int func_ov006_020c1d80(char *t);
+#else
 extern "C" void func_ov006_020c1d80(void *t);
+#endif
 extern "C" void __cxa_vec_cleanup(void *base, int count, int stride, void *dtor);
 extern "C" void _ZN12dMgCardObj_cD1Ev(void *elem);
 extern "C" void _ZN17dMgDilarCardObj_cD1Ev(void *elem);
@@ -177,8 +181,10 @@ typedef char dMgDilarCardObj_c_size_must_be_0x30[sizeof(dMgDilarCardObj_c) == 0x
 
 struct dScMgCard_c : dScMgSingle3DBase_c {
     virtual ~dScMgCard_c() {
+#ifndef SM64DS_PLATFORM_PC
         __cxa_vec_cleanup(mArray2, 5, 0x30, (void *)_ZN17dMgDilarCardObj_cD1Ev);
         __cxa_vec_cleanup(mArray1, 5, 0x30, (void *)_ZN12dMgCardObj_cD1Ev);
+#endif
         func_ov006_020c1c64((char *)&mShared);
     }
 
