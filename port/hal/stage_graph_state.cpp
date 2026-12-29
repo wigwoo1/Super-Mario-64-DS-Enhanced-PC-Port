@@ -24,6 +24,7 @@
 #include "dScMgCup_c.h"
 #include "dScMgBomroom_c.h"
 #include "dScMgCurling_c.h"
+#include "dScMgCurling2_c.h"
 #include "Player.h"
 extern "C" dScMgBase_c::graphCallback_c data_ov004_020beb74;
 extern "C" int pc_pause_settings_page();
@@ -193,6 +194,21 @@ void pc_stage_graph_prepare()
         data_ov004_020beb74.GraphCallback2();
         pc_wanted_settings_prepare();
         auto *scene = data_ov004_020beb74.mScene;
+        if (scene && scene->actorID == 375 && std::getenv("CODEX_CURLING2_TRACE") && ntr::rt_frame()%120==0) {
+            const auto *curling = static_cast<const dScMgCurling2_c *>(scene);
+            std::fprintf(stderr,"[native Curling2] tick=%llu state=%d thrown=%u held=%u aim=%d:%d score=%d best=%d combo=%u stones=",
+                static_cast<unsigned long long>(ntr::rt_frame()),curling->mState,
+                unsigned(curling->thrown),unsigned(curling->unk_55b8),
+                curling->unk_5584>>12,curling->unk_5588>>12,
+                func_ov004_020adbc0(),func_ov004_020adc1c(),unsigned(curling->combo));
+            for (unsigned i=0;i<11;++i) {
+                const auto &stone=curling->mStone[i];
+                if (stone.active || stone.visible)
+                    std::fprintf(stderr,"%u:%d:%d:%d:%u:%u:%u:%u,",i,stone.x>>12,stone.y>>12,
+                        stone.speed,unsigned(stone.state),unsigned(stone.active),unsigned(stone.visible),unsigned(stone.target));
+            }
+            std::fputc('\n',stderr);
+        }
         if (scene && scene->actorID == 374 && std::getenv("CODEX_CURLING_TRACE") && ntr::rt_frame()%120==0) {
             const auto *curling = static_cast<const dScMgCurling_c *>(scene);
             std::fprintf(stderr,"[native Curling] tick=%llu state=%d house=%d:%d held=%u aim=%d:%d score=%d best=%d stones=",
