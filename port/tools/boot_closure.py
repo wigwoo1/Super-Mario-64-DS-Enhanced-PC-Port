@@ -531,6 +531,17 @@ def main() -> int:
                 sys.path.insert(0, str(root / "port/tools"))
                 import hostgen  # pylint: disable=import-outside-toplevel
                 transformed, rewrites = hostgen.transform(markerless)
+                if path.name == 'CollectStar.c':
+                    # Observe the original credit operation without changing
+                    # its supplied implementation or save-state behavior.
+                    entry = 'void CollectStar(int a, int b){'
+                    credited = '  data_0209f224 = b;'
+                    assert transformed.count(entry) == transformed.count(credited) == 1
+                    transformed = ('extern unsigned char NumStars(void);\n'
+                                   'extern void pc_achievement_star_credit(unsigned, unsigned);\n' +
+                                   transformed.replace(entry, entry + '\n  const unsigned before = NumStars();')
+                                   .replace(credited, credited + '\n  pc_achievement_star_credit(before, NumStars());'))
+                    rewrites += 1
                 # These math helpers write through local pointers that the
                 # MMIO pass cannot see. Submit the complete 64-bit operand so
                 # the host square-root unit runs after both halves are set.

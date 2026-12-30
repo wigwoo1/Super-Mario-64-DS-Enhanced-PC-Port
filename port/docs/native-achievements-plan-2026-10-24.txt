@@ -1,6 +1,6 @@
 Native achievements and decorative unlock banners - 2026-10-24
-Status: PLANNED; no achievements, banners or account integration implemented.
-Add to the full PC-port goal without interrupting the current Star-box milestone.
+Status: First local achievement implemented; native collection and banner verified. Muted source gameplay verified first Star, one banner, saved unlock, clean fresh reload, and Gameplay-page popup toggle. All 116 source smoke and regression tests passed, including duplicate-event suppression, malformed-store preservation and native/720p/4K banner drawing. Full reference set, official account integration, and a new reconstructed build kit remain open.
+The local implementation starts with Twinkling Beginnings (ID 91455), awarded on a real Power Star total transition from zero to one. Reference requirement: https://retroachievements.org/achievement/91455.
 
 User reference: https://retroachievements.org/game/9983
 The official page identifies Super Mario64 DS and lists157 base achievements

@@ -78,6 +78,7 @@ extern unsigned char data_0208ee00;
 #if defined(SM64DS_GAME_TARGET)
 extern void *data_0209f394[];
 extern unsigned char data_0209f294,data_0209f20c;
+extern unsigned char data_0209d660;
 extern void *data_0209fc48;
 extern unsigned char data_0209f2d8;
 extern unsigned char data_02088610[],data_02087740[],data_02087c00[],data_02088fb8[];
@@ -122,8 +123,10 @@ void pc_stage_graph_prepare()
 #if defined(SM64DS_GAME_TARGET)
     const bool title_menu = pc_dsmt_active();
     ntr::gpu_set_menu_scene(title_menu);
-    // The ending can leave the last stage dialogue latched when the title takes over.
-    if (title_menu)
+    // A message can close after its final update or while changing scenes.
+    // Do not leave the last observed dialogue card latched once the original
+    // message state is inactive, including when the title takes over.
+    if (title_menu || data_0209d660==0)
         ntr::video_set_dialogue_card_active(false);
 #endif
     // The fiber runtime does not execute the ARM VBlank IRQ dispatcher.

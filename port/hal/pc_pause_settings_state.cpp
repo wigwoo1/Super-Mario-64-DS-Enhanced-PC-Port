@@ -33,7 +33,7 @@ unsigned Menu::rows() const {
     if(page==Page::Graphics) return 5;
     if(page==Page::Screens) return 1;
     if(page==Page::Audio) return 2;
-    if(page==Page::Gameplay)return 5;
+    if(page==Page::Gameplay)return 6;
     if(page==Page::Controls)return 5;
     if(binding_page())return binding_offsets[binding_bank+1]-binding_offsets[binding_bank];
     return page==Page::Camera ? 4 : 3;
@@ -140,7 +140,8 @@ Action Menu::update(uint16_t keys, ntr::VideoSettings &s) {
         else if(row==1) s.camera_zoom=static_cast<uint8_t>((s.camera_zoom+(direction>0?1:3))%4);
         else if(row==2) s.always_run=!s.always_run;
         else if(row==3)s.camera_mode^=1;
-        else s.pause_music_rec_room=!s.pause_music_rec_room;
+        else if(row==4)s.pause_music_rec_room=!s.pause_music_rec_room;
+        else s.achievement_notifications=!s.achievement_notifications;
         break;
     case Page::Camera:
         if(row==0)s.camera_sensitivity=static_cast<uint16_t>(step(s.camera_sensitivity,25,25,300));
@@ -246,7 +247,8 @@ void Menu::line(unsigned i, const ntr::VideoSettings &s, char *out, size_t size)
         else if(i==1) std::snprintf(out,size,"CAMERA ZOOM %s",s.camera_zoom==1?"0.75X":s.camera_zoom==2?"0.5X":s.camera_zoom==3?"0.25X":"ORIGINAL");
         else if(i==2) std::snprintf(out,size,"ALWAYS RUN %s",s.always_run?on:off);
         else if(i==3)std::snprintf(out,size,"CAMERA %s",s.camera_mode?"FREE":"PRESET");
-        else std::snprintf(out,size,"PAUSE MUSIC %s",s.pause_music_rec_room?"REC ROOM":"ORIGINAL");break;
+        else if(i==4)std::snprintf(out,size,"PAUSE MUSIC %s",s.pause_music_rec_room?"REC ROOM":"ORIGINAL");
+        else std::snprintf(out,size,"ACHIEVEMENT POPUPS %s",s.achievement_notifications?on:off);break;
     case Page::Camera:
         if(i==0)std::snprintf(out,size,"SENSITIVITY %u%%",unsigned(s.camera_sensitivity));
         else if(i==1)std::snprintf(out,size,"INVERT X %s",s.camera_invert_x?on:off);
@@ -458,6 +460,7 @@ void draw(const Menu &m, const ntr::VideoSettings &s, unsigned char *chars,
         line(touch_navigation?"L PAGE    BACK    R PAGE":"L/R PAGE  A SELECT  B BACK",21);
     }
     else if (m.page==Page::Options) line(touch_navigation?"TAP ROW    BACK    B BACK":"A SELECT  B BACK",21);
+    else if (m.page==Page::Gameplay) line(touch_navigation?"L PAGE    BACK    R PAGE":"L/R PAGE  A CHANGE  B BACK",21);
     else {
         const char *notice=m.page==Page::Graphics?ntr::video_renderer_notice():"";
         line(*notice?notice:touch_navigation?"TAP VALUE OR LEFT/RIGHT":"L/R PAGE  LEFT/RIGHT CHANGE",18);

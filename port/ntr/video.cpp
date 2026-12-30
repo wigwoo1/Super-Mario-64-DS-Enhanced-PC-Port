@@ -11,6 +11,7 @@
 #include "ntr/minimap_drag.h"
 #include "ntr/minimap_hud.h"
 #include "ntr/menu_focus.h"
+#include "ntr/achievements.h"
 
 #include <algorithm>
 #include <array>
@@ -742,6 +743,7 @@ bool video_load_settings(const char *path) {
         else if (std::strcmp(line, "stay_in_stage_after_star") == 0) loaded.stay_in_stage_after_star = value == 1;
         else if (std::strcmp(line, "brain_rot_text") == 0) loaded.brain_rot_text = value == 1;
         else if (std::strcmp(line,"pause_music_rec_room")==0) loaded.pause_music_rec_room=value==1;
+        else if (std::strcmp(line,"achievement_notifications")==0) loaded.achievement_notifications=value==1;
         else if (std::strcmp(line,"audio_layout")==0) loaded.audio_layout=value<=2?static_cast<AudioLayout>(value):AudioLayout::Stereo;
         else if (std::strcmp(line,"music_remastered")==0) loaded.remastered_music=value==1;
         else if (std::strcmp(line,"motion_blur")==0) loaded.motion_blur=value==1;
@@ -797,7 +799,7 @@ bool video_save_settings(const char *path) {
         "window_width=%u\nwindow_height=%u\nwindow_maximized=%u\nwidth=%u\nheight=%u\ntarget_fps=%u\nminimap=%u\nminimap_opacity=%u\n"
         "minimap_scale=%u\nminimap_x=%u\nminimap_y=%u\nupscale_2d=%u\nhd_textures=%u\n"
         "minimap_rotate_with_player=%u\nminimap_hide_touch_target=%u\ntexture_quality=%u\nanisotropic_filtering=%u\nminigame_layout=%u\nrenderer=%u\nstay_in_stage_after_star=%u\nbrain_rot_text=%u\ncamera_zoom=%u\ncamera_mode=%u\nalways_run=%u\nrender_distance=%u\n"
-        "camera_sensitivity=%u\ncamera_invert_x=%u\ncamera_invert_y=%u\ncamera_acceleration=%u\nleft_stick_deadzone=%u\nright_stick_deadzone=%u\npause_music_rec_room=%u\naudio_layout=%u\nmusic_remastered=%u\nmotion_blur=%u\nfsr=%u\n",
+        "camera_sensitivity=%u\ncamera_invert_x=%u\ncamera_invert_y=%u\ncamera_acceleration=%u\nleft_stick_deadzone=%u\nright_stick_deadzone=%u\npause_music_rec_room=%u\naudio_layout=%u\nmusic_remastered=%u\nmotion_blur=%u\nfsr=%u\nachievement_notifications=%u\n",
         g_window_preferences.width,g_window_preferences.height,g_window_preferences.maximized?1u:0u,
         g_settings.width, g_settings.height, rt_target_fps(), g_settings.minimap ? 1u : 0u,
         static_cast<unsigned>(g_settings.minimap_opacity),
@@ -809,7 +811,7 @@ bool video_save_settings(const char *path) {
         static_cast<unsigned>(g_settings.texture_quality),
         static_cast<unsigned>(g_settings.anisotropic_filtering),static_cast<unsigned>(g_settings.minigame_layout),
         static_cast<unsigned>(g_settings.renderer),g_settings.stay_in_stage_after_star ? 1u : 0u,g_settings.brain_rot_text ? 1u : 0u,static_cast<unsigned>(g_settings.camera_zoom),static_cast<unsigned>(g_settings.camera_mode),g_settings.always_run ? 1u : 0u,static_cast<unsigned>(g_settings.render_distance),
-        unsigned(g_settings.camera_sensitivity),unsigned(g_settings.camera_invert_x),unsigned(g_settings.camera_invert_y),unsigned(g_settings.camera_acceleration),unsigned(g_settings.left_stick_deadzone),unsigned(g_settings.right_stick_deadzone),unsigned(g_settings.pause_music_rec_room),unsigned(g_settings.audio_layout),unsigned(g_settings.remastered_music),unsigned(g_settings.motion_blur),unsigned(g_settings.fsr)) >= 0;
+        unsigned(g_settings.camera_sensitivity),unsigned(g_settings.camera_invert_x),unsigned(g_settings.camera_invert_y),unsigned(g_settings.camera_acceleration),unsigned(g_settings.left_stick_deadzone),unsigned(g_settings.right_stick_deadzone),unsigned(g_settings.pause_music_rec_room),unsigned(g_settings.audio_layout),unsigned(g_settings.remastered_music),unsigned(g_settings.motion_blur),unsigned(g_settings.fsr),unsigned(g_settings.achievement_notifications)) >= 0;
     for(unsigned i=0;i<binding_count;++i)
         write_ok=(std::fprintf(file,"key_bind_%u=%u\npad_bind_%u=%u\n",i,unsigned(g_settings.bindings.keys[i]),i,unsigned(g_settings.bindings.pad[i]))>=0) && write_ok;
     const bool close_ok = std::fclose(file) == 0;
@@ -1287,18 +1289,22 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
         !g_minigame_active && !g_cutscene_letter;
     const bool sight_visible=g_cannon_sight && g_minimap_gameplay && !g_pause_screen && !dual &&
         !g_minigame_active && !g_cutscene_letter;
-    const bool overlay_visible=hud_visible || sight_visible;
+    const unsigned achievement_phase=achievement_banner_phase(rt_frame(),
+        g_minimap_gameplay && !g_pause_screen && !dual && !g_minigame_active &&
+        !g_cutscene_letter && !g_dialogue_card_active && !g_course_clear_active && !g_menu_open,
+        g_settings.achievement_notifications);
+    const bool overlay_visible=hud_visible || sight_visible || achievement_phase;
     const unsigned hud_width=g_gpu?g_settings.width:SCREEN_W;
     const unsigned hud_height=g_gpu?g_settings.height:SCREEN_H;
-    static std::array<uint32_t,20> previous_hud_key{};
+    static std::array<uint32_t,21> previous_hud_key{};
     static bool have_hud_key=false;
     static uint64_t hud_revision=0;
-    const std::array<uint32_t,20> hud_key{{
+    const std::array<uint32_t,21> hud_key{{
         unsigned(hud_visible),unsigned(sight_visible),hud_width,hud_height,map_settings.minimap_x,map_settings.minimap_y,
         g_settings.minimap_scale,g_minimap_counters.stars,g_minimap_counters.coins,
         g_minimap_counters.lives,g_minimap_counters.health,g_minimap_counters.character,
         hud_map_bounds.left,hud_map_bounds.top,hud_map_bounds.right,hud_map_bounds.bottom,
-        unsigned(g_minimap_timer.active),g_minimap_timer.hundredths,texture_replacement_epoch(),minimap_hud_art_revision()}};
+        unsigned(g_minimap_timer.active),g_minimap_timer.hundredths,texture_replacement_epoch(),minimap_hud_art_revision(),achievement_phase}};
     if(!have_hud_key||hud_key!=previous_hud_key) {
         previous_hud_key=hud_key;have_hud_key=true;
         if(++hud_revision==0)++hud_revision;
@@ -1309,6 +1315,7 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
                 g_minimap_counters.health,g_minimap_counters.character,hud_map_bounds,
                 g_minimap_timer.active,g_minimap_timer.hundredths);
             if(sight_visible)cannon_sight_build(gpu_hud_pixels.data(),hud_width,hud_height,g_settings.texture_quality);
+            if(achievement_phase)achievement_draw_banner(gpu_hud_pixels.data(),hud_width,hud_height,achievement_phase);
         } else gpu_hud_pixels.clear();
     }
     if(!g_gpu&&overlay_visible)

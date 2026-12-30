@@ -190,7 +190,7 @@ int main() {
     if(menu.update(1,settings)!=Action::None)return 39; // Held A must not write repeatedly.
     press(0x80);if(press(1)!=Action::None || menu.page!=Page::Options)return 40;
     press(1);press(0x200);
-    if(menu.page!=Page::Gameplay || menu.rows()!=5)return 67;
+    if(menu.page!=Page::Gameplay || menu.rows()!=6)return 67;
     char gameplay_label[64];menu.line(0,settings,gameplay_label,sizeof(gameplay_label));
     if(std::strcmp(gameplay_label,"STAY AFTER STAR OFF"))return 68;
     if(press(1)!=Action::Changed || !settings.stay_in_stage_after_star)return 69;
@@ -225,6 +225,16 @@ int main() {
     menu.line(4,settings,camera_mode_label,sizeof(camera_mode_label));
     if(std::strcmp(camera_mode_label,"PAUSE MUSIC REC ROOM"))return 95;
     if(press(0x20)!=Action::Changed || settings.pause_music_rec_room)return 96;
+    press(0x80);
+    if(menu.row!=5 || !settings.achievement_notifications || press(1)!=Action::Changed || settings.achievement_notifications)return 141;
+    menu.line(5,settings,camera_mode_label,sizeof(camera_mode_label));
+    if(std::strcmp(camera_mode_label,"ACHIEVEMENT POPUPS OFF"))return 142;
+    ntr::video_set_settings(settings);
+    if(!ntr::video_save_settings(star_settings))return 143;
+    ntr::video_set_settings(ntr::VideoSettings{});
+    if(!ntr::video_load_settings(star_settings) || ntr::video_get_settings().achievement_notifications)return 144;
+    std::remove(star_settings);
+    if(press(1)!=Action::Changed || !settings.achievement_notifications)return 145;
     while(menu.row>2)press(0x40);
     while(menu.row<2)press(0x80);
     auto run_action=press(1);

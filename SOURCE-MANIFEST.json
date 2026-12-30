@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "e84a35b837652da60730659194c8f641cae870a121a6741a27bf7de7b0eeedcf",
-      "bytes": 116638
+      "sha256": "f3f324cab90bd9aa0d59e15f9458b10f86feed4c30b2123455d01d74dd3cf065",
+      "bytes": 116838
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6460,8 +6460,8 @@
     },
     {
       "path": "port/docs/native-achievements-plan-2026-10-24.txt",
-      "sha256": "31856ea922f4af7d8a20889bf1b938ccf8d5b8b2aa3e70adce6e70cb8bbcca6a",
-      "bytes": 3560
+      "sha256": "416a3e048219de60c61d945f7d308ffc25e796332ec5156b186b368bbbf6ea1d",
+      "bytes": 4061
     },
     {
       "path": "port/docs/native-actor-coverage-plan-2026-10-22.txt",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "e14c3ad37e36e71f6bed5c9d1b53bff1624e4409b4f8b4774f6f085fb12793d8",
-      "bytes": 67450
+      "sha256": "1c6ad2323f8136395feec9b87d01f62f83331588b18ffde2dd7ae80eee6bbba1",
+      "bytes": 68282
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8315,8 +8315,8 @@
     },
     {
       "path": "port/hal/pc_pause_settings_state.cpp",
-      "sha256": "14c67c61c09e417cea15a86c713078ea5a5e1d2f6271c35b63d4f9b94d22421d",
-      "bytes": 24307
+      "sha256": "653d4c41f31ac90bae996c7142fe34e244d7fd885a62563b309e8476563940fb",
+      "bytes": 24613
     },
     {
       "path": "port/hal/pc_pause_settings_state.h",
@@ -8405,8 +8405,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "f8a317b74e4e67b42bf8e639649261ca99e93477bcc64a4e9f7ec42e21712503",
-      "bytes": 30797
+      "sha256": "c6b2dbc463b81a83b278d19b0fac3b76b80cdc0c93fb093691b3dd306bd6084e",
+      "bytes": 30991
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -8489,6 +8489,11 @@
       "bytes": 1353806
     },
     {
+      "path": "port/ntr/achievements.cpp",
+      "sha256": "f44f8bcce2040b1f5b45d1a323b5f35824d5f5d999e6f895c965438e154019b4",
+      "bytes": 8611
+    },
+    {
       "path": "port/ntr/audio.cpp",
       "sha256": "77a6e9f10ad9d146739544a843f5457f7d5ffbf172c0d65f8eed1a152e660d58",
       "bytes": 27838
@@ -8532,6 +8537,11 @@
       "path": "port/ntr/gx.cpp",
       "sha256": "43754a88fc2eb0bd3ea6cc20d1d791b52d8097e42fada2034e8e8a84b2b5d8ca",
       "bytes": 56382
+    },
+    {
+      "path": "port/ntr/include/ntr/achievements.h",
+      "sha256": "10025d659b0f0c61c047e49d95404f0cb892e7f145ef97a4d24183e276ea54fc",
+      "bytes": 605
     },
     {
       "path": "port/ntr/include/ntr/audio.h",
@@ -8700,8 +8710,8 @@
     },
     {
       "path": "port/ntr/include/ntr/video.h",
-      "sha256": "e2df06e52a905b1913a3629c6cbcdc47241c582e8e2069df20827aa7b8e8e124",
-      "bytes": 6139
+      "sha256": "6cdac81fdfa8eddaab76f5675af50d99c958a911aaa21e6d8bb395583e58c431",
+      "bytes": 6182
     },
     {
       "path": "port/ntr/input.cpp",
@@ -8790,8 +8800,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "2c40ea9e7610b4dee2f3bd8bc46fc81e92d64855dec8af2995cc0d91d30ba6a2",
-      "bytes": 88951
+      "sha256": "d5f5e988722e9a0e9b082ca547692326d4c6f59b6a7b40b164bf1c6b3cb4540f",
+      "bytes": 89625
     },
     {
       "path": "port/README.md",
@@ -8857,6 +8867,11 @@
       "path": "port/tests/smoke.cpp",
       "sha256": "f65a75508ae11daa2f857b6197c526a7d0c90ce5396b80b97e8cf41f26dcbadd",
       "bytes": 6258
+    },
+    {
+      "path": "port/tests/smoke_achievements.cpp",
+      "sha256": "ba21b9cefabb155c87ddf0ef3a795862ea1ead3e07d852767016c3265a88ecfe",
+      "bytes": 2670
     },
     {
       "path": "port/tests/smoke_actor.cpp",
@@ -9125,8 +9140,8 @@
     },
     {
       "path": "port/tests/smoke_pause_settings.cpp",
-      "sha256": "03293d4a6b8251047dfeeb02a2504edf7a65335ae884c4a7d131a3d397307836",
-      "bytes": 23666
+      "sha256": "e71b5b98f83c88dc6ce399f1c295acb9e8ffb649f1e72377f4afb90142ef0251",
+      "bytes": 24347
     },
     {
       "path": "port/tests/smoke_pc_session.cpp",
@@ -9615,8 +9630,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "b1e096ca99848bfa9a7e98aedc93b8d998c6d0290e5615cc149af2084d8a48b4",
-      "bytes": 103739
+      "sha256": "bd1aa216d80aa4200580268eed37f98f9566298677b99137ec58d35b9920d385",
+      "bytes": 104588
     },
     {
       "path": "port/tools/bowser_host.py",

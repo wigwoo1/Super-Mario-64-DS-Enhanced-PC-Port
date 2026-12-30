@@ -43,6 +43,7 @@ struct VideoSettings {
     bool stay_in_stage_after_star = false; // retain original castle exit by default
     bool brain_rot_text = false; // opt-in dialogue replacement mode; missing entries fall back to original
     bool pause_music_rec_room = false; // optional pause-menu theme; retain original by default
+    bool achievement_notifications = true;
     AudioLayout audio_layout = AudioLayout::Stereo;
     bool remastered_music = false;
     RenderDistance render_distance = RenderDistance::Minimum;

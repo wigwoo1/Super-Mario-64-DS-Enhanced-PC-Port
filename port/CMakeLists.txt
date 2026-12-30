@@ -227,7 +227,7 @@ add_library(ntr STATIC
     ntr/texture_assets.cpp
     hal/oam_buffers.asm
     hal/controller_state.asm
-    ntr/io.cpp ntr/gx.cpp ntr/gpu.cpp ntr/gl_software.cpp ntr/minimap_hud.cpp ntr/texture.cpp ntr/ppu.cpp ntr/video.cpp ntr/input.cpp ntr/sdl_gamepad.cpp ntr/lz77.cpp
+    ntr/io.cpp ntr/gx.cpp ntr/gpu.cpp ntr/gl_software.cpp ntr/minimap_hud.cpp ntr/achievements.cpp ntr/texture.cpp ntr/ppu.cpp ntr/video.cpp ntr/input.cpp ntr/sdl_gamepad.cpp ntr/lz77.cpp
     ntr/rt.cpp ntr/runtime.cpp ntr/fs.cpp ntr/bmd.cpp ntr/screen_layout.cpp)
 target_include_directories(ntr PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/ntr/include")
 if(MSVC)
@@ -254,6 +254,9 @@ add_test(NAME smoke_sdat COMMAND smoke_sdat)
 add_executable(smoke_audio_output tests/smoke_audio_output.cpp)
 target_link_libraries(smoke_audio_output PRIVATE ntr)
 add_test(NAME smoke_audio_output COMMAND smoke_audio_output)
+add_executable(smoke_achievements tests/smoke_achievements.cpp)
+target_link_libraries(smoke_achievements PRIVATE ntr)
+add_test(NAME smoke_achievements COMMAND smoke_achievements)
 add_executable(probe_sdat tests/probe_sdat.cpp)
 target_link_libraries(probe_sdat PRIVATE ntr)
 add_executable(smoke_screen_layout tests/smoke_screen_layout.cpp)

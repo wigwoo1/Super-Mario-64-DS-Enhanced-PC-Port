@@ -22,6 +22,18 @@ restores Direct3D 11. No system graphics driver installation is required.
 
 ## Current state
 
+The first local achievement is implemented. Collecting the first Power Star
+awards Twinkling Beginnings ([reference requirement](https://retroachievements.org/achievement/91455))
+and displays an original native notification banner. An isolated normal gameplay
+replay earned the first Star, saved it and returned to castle control. A fresh
+process reloaded the same save and unlock record without replaying the banner.
+The Gameplay page includes an achievement popup toggle. All 116 source tests
+passed, including local duplicate-event suppression, persistence, setting
+reload and banner drawing at Native DS, 720p and 4K raster sizes. Tests were
+muted. The first achievement is local, with the rest of the reference set and
+official account integration still open. Fresh build-kit coverage is recorded
+in the release verification.
+
 The December 29 native data allocation fix reserves the full 16 KiB DTCM
 region. A debugger watchpoint identified an interrupt flag write outside the
 earlier 32-byte allocation that corrupted an adjacent player animation
