@@ -22,6 +22,7 @@
 #include "dScMgCoin_c.h"
 #include "dScMgPanel_c.h"
 #include "dScMgCup_c.h"
+#include "dScMgPachinko_c.h"
 #include "dScMgMemory_c.h"
 #include "dScMgMemory2_c.h"
 #include "dScMgCard_c.h"
@@ -424,6 +425,22 @@ void pc_stage_graph_prepare()
             for (unsigned i=0;i<0x70;++i) {
                 const auto &bomb=room->mBombs[i];
                 if (bomb.active) std::fprintf(stderr,"%u:%d:%d:%u:%u,",i,bomb.x>>12,bomb.y>>12,unsigned(bomb.color),unsigned(bomb.state));
+            }
+            std::fputc('\n',stderr);
+        }
+        if (scene && scene->actorID == 368 && std::getenv("CODEX_PACHINKO_TRACE") && ntr::rt_frame()%5==0) {
+            const auto *game = static_cast<const dScMgPachinko_c *>(scene);
+            std::fprintf(stderr,"[native Pachinko] tick=%llu state=%d score=%d shots=",
+                static_cast<unsigned long long>(ntr::rt_frame()),game->unk_5c10,func_ov004_020adbc0());
+            for (unsigned i=0;i<24;++i) {
+                const auto &shot=game->mShot[i];
+                if (shot.active) std::fprintf(stderr,"%u:%d:%d:%d:%d:%u,",i,shot.x>>12,shot.y>>12,
+                    shot.velX,shot.velY,unsigned(shot.state));
+            }
+            std::fprintf(stderr," targets=");
+            for (unsigned i=0;i<30;++i) {
+                const auto &ball=game->mBall[i];
+                if (ball.active) std::fprintf(stderr,"%u:%d:%d:%u,",i,ball.x>>12,ball.y>>12,unsigned(ball.state));
             }
             std::fputc('\n',stderr);
         }

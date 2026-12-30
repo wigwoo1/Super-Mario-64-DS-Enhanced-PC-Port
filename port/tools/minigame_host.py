@@ -120,6 +120,45 @@ def cup_callbacks(root):
     return single_state_callbacks(root, 'dScMgCup_c', cup_tables(root))
 
 
+def pachinko_tables(root):
+    source = (root / 'src/actors/dScMgPachinko_c.cpp').read_text()
+    result = {}
+    for name, count, body in re.findall(
+        r'^(?:Entry|PMF2|Ent7d0) (data_ov006_\w+)\[(\d+)\] = \{(.*?)\};', source, re.M | re.S
+    ):
+        constants = re.findall(r'data_ov006_\w+', body)
+        if len(constants) != int(count):
+            raise ValueError('Pachinko callback table length changed')
+        result[name] = dict(enumerate(constants))
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_02142604': 4, 'data_ov006_02142624': 4,
+        'data_ov006_02142644': 5, 'data_ov006_0214266c': 5,
+        'data_ov006_02142694': 7,
+    }:
+        raise ValueError('Pachinko callback table roster changed')
+    return result
+
+
+def pachinko_callbacks(root):
+    source = (root / 'src/actors/dScMgPachinko_c.cpp').read_text()
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    signatures = {name: (result, receiver) for result, name, receiver in re.findall(
+        r'^extern (void|int)\s+(func_ov006_\w+)\((char|Obj|dScMgPachinko_c)\s*\*\s*\w+, int \w+\);', source, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    entries = {}
+    for slots in pachinko_tables(root).values():
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            method = methods.get(target)
+            if adjustment or method not in signatures:
+                raise ValueError(f'Unsupported Pachinko callback {address:x}')
+            entries[constant] = ('dScMgPachinko_c', method, True)
+    return entries, {method: signatures[method] for _, method, _ in entries.values()}
+
+
 def bomroom_tables(root):
     source = (root / 'src/unnamed/ov006/__sinit_ov006_0212fd48.c').read_text()
     result = {}
@@ -292,6 +331,7 @@ def descriptors(root):
     result.update(coin_callbacks(root)[0])
     result.update(panel_callbacks(root)[0])
     result.update(cup_callbacks(root))
+    result.update(pachinko_callbacks(root)[0])
     result.update(single_state_callbacks(root, 'dScMgBSC_c', bsc_tables(root)))
     result.update(bomroom_callbacks(root)[0])
     result.update(curling_callbacks(root))
@@ -312,6 +352,7 @@ def tables(root):
     result.update(coin_tables(root))
     result.update(panel_tables(root))
     result.update(cup_tables(root))
+    result.update(pachinko_tables(root))
     result.update(bsc_tables(root))
     result.update(bomroom_tables(root))
     result.update(curling_tables(root))
@@ -348,6 +389,7 @@ def write_sources(root, directory):
     coin_method_slots = coin_callbacks(root)[1]
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
+    pachinko_signatures = pachinko_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
            '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
            '#include "dScMgTeresa_c.h"', '#include "dScMgPachinko_c.h"',
@@ -430,7 +472,7 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgJump2_c, mArray2) == 0x5234, "Jump2 board array");',
            'static_assert(offsetof(dScMgJump2_c, mArray3) == 0x57d4, "Jump2 effects array");',
            'static_assert(offsetof(dScMgJump2_c, mModel) == 0x5a14, "Jump2 model offset");',
-           'extern "C" {',
+           'struct Obj;', 'extern "C" {',
            'int pc_minigame_canvas_mode(void *scene) { return static_cast<dScMgBase_c *>(scene)->OnHitByCannonBlastedChar(); }',
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
     extents=pause_extents(root)
@@ -440,6 +482,8 @@ def write_sources(root, directory):
         cpp.append(f'    data_ov004_{address:08x}[0]={width}; data_ov004_{address:08x}[1]={height};')
     cpp.append('}')
     cpp.extend(f'void {method}(void);' for method, slot in sorted(panel_method_slots.items()) if slot is None)
+    cpp.extend(f'{result} {method}({receiver} *, int);'
+               for method, (result, receiver) in sorted(pachinko_signatures.items()))
     for cls, method, slot in sorted(set(entries.values())):
         arg, call = (', int slot', 'slot') if slot else ('', '')
         if cls == 'dScMgCoin_c' and not coin_method_slots[method]:
@@ -448,6 +492,9 @@ def write_sources(root, directory):
             call = ''
         if cls == 'dScMgPanel_c' and panel_method_slots[method] is None:
             cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ {method}(); }}')
+        elif cls == 'dScMgPachinko_c':
+            _, receiver = pachinko_signatures[method]
+            cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ {method}(static_cast<{receiver} *>(self), slot); }}')
         else:
             cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ static_cast<{cls} *>(self)->{method}({call}); }}')
     for name, (cls, method, slot) in entries.items():
@@ -725,6 +772,34 @@ def transform(text):
 }''', text)
         if count != 1:
             raise ValueError('Cup scene factory changed')
+    if 's32 dScMgPachinko_c::Behavior()' in text:
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        replacements = {
+            'typedef void (C::*PMF)(int);': 'using PMF = PcMinigameCallback<int>;',
+            'typedef void (C2::*PMF2)(int);': 'using PMF2 = PcMinigameCallback<int>;',
+            'struct Ent7d0 { int a; int b; };': 'using Ent7d0 = PcMinigameCallback<int>;',
+            '(c->*(data_ov006_02142604[c->idx].pmf))(0);': 'data_ov006_02142604[c->idx].pmf(c, 0);',
+            '(c->*data_ov006_0214266c[c->idx])(0);': 'data_ov006_0214266c[c->idx](c, 0);',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Pachinko callback declaration or dispatch changed')
+            text = text.replace(old, new)
+        # All supplied records have zero receiver adjustment. The generator
+        # verifies that contract and binds each existing C handler to a thunk.
+        for record, receiver in (('rec', 'raw'), ('e', 'c')):
+            old = (f'int adj={record}->b;\n      char* obj={receiver}+(adj>>1);\n'
+                   '      int fn;\n      if(adj&1){\n'
+                   f'        fn=*(int*)(*(int*)obj + {record}->a);\n'
+                   '      } else {\n'
+                   f'        fn={record}->a;\n      }}\n'
+                   '      ((void(*)(void*,int))fn)(obj,i);')
+            if text.count(old) != (1 if record == 'rec' else 2):
+                raise ValueError('Pachinko indexed callback dispatch changed')
+            text = text.replace(old, f'(*{record})({receiver}, i);')
+        text, count = re.subn(r'^(?:Ent7d0|PMF2|Entry) data_ov006_021426\w+\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 5:
+            raise ValueError('Pachinko callback table definition changed')
     if 's32 dScMgBSC_c::Behavior()' in text:
         text = ('#include <new>\n#include "ntr/minigame_callback.h"\n'
                 'extern "C" PcMinigameCallback<> data_ov006_02142f94[];\n') + text

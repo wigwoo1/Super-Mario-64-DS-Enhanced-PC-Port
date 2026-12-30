@@ -22,6 +22,20 @@ restores Direct3D 11. No system graphics driver installation is required.
 
 ## Current state
 
+The December 30 Bob-omb Squad checkpoint connects its supplied scene and 25
+callback slots to the native PC host. Muted tests entered from the Rec Room,
+confirmed four drag-and-release slingshot actions and earned 1,000 points.
+The native results screen accepted the high score and Play Again, reset the
+round, retained the best score and returned to the selector after Quit. A fresh
+process reloaded the earned score, accepted controller Pause, Continue, Quit
+and Back, and returned to normal Rec Room control. Both paused intervals held
+the sampled gameplay state steady; all isolated save checksums were valid and
+the reloaded minigame save was unchanged. All 117 automated source tests and
+the native resource and callback audit passed. Nineteen distinct minigame
+scenes are registered; eleven remain. Additional rounds, physical controller
+testing, listening accuracy, full campaign and fresh build-kit coverage for
+this checkpoint remain open.
+
 The Display page now has a Clothing submenu with independent Toad Original/Casino
 and Luigi Original/Casino choices. The supplied casino models use the adventure
 actors' animated poses through native reference-pose adapters. Both settings
@@ -40,7 +54,9 @@ course re-entry, expiry, 3,201 equivalent gameplay samples and unchanged saves
 were verified in muted Direct3D 11 and installed native-resolution Mesa llvmpipe
 replays. A prepared lost-cap save verified
 the original hatless appearance with Casino selected. Natural cap recovery and
-fresh build-kit verification remain open.
+separate wing-cap runtime coverage remain open. Fresh local reconstruction and
+all three clothing/Power Flower replays passed in the corresponding ROM-free
+development release.
 
 The first local achievement is implemented. Collecting the first Power Star
 awards Twinkling Beginnings ([reference requirement](https://retroachievements.org/achievement/91455))

@@ -156,6 +156,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "dScMgCurling_c_classInit", "_ZN14dScMgCurling_c13InitResourcesEv", "_ZN14dScMgCurling_c8BehaviorEv", "_ZN14dScMgCurling_c6RenderEv",
                  "dScMgCurling2_c_classInit", "_ZN15dScMgCurling2_c13InitResourcesEv", "_ZN15dScMgCurling2_c8BehaviorEv", "_ZN15dScMgCurling2_c6RenderEv", "_ZN15dScMgCurling2_cD1Ev", "_ZN15dScMgCurling2_c9DrawMarksEv",
                  "dScMgCup_c_classInit", "_ZN10dScMgCup_c13InitResourcesEv", "_ZN10dScMgCup_c8BehaviorEv", "_ZN10dScMgCup_c6RenderEv",
+                 "dScMgPachinko_c_classInit", "_ZN15dScMgPachinko_c13InitResourcesEv", "_ZN15dScMgPachinko_c8BehaviorEv", "_ZN15dScMgPachinko_c6RenderEv", "_ZN15dScMgPachinko_c13OnYoshiTryEatEi",
                  "dScMgMemory_c_classInit", "_ZN13dScMgMemory_c13InitResourcesEv", "_ZN13dScMgMemory_c8BehaviorEv", "_ZN13dScMgMemory_c6RenderEv",
                  "dScMgMemory2_c_classInit", "_ZN14dScMgMemory2_c13InitResourcesEv", "_ZN14dScMgMemory2_c8BehaviorEv", "_ZN14dScMgMemory2_c6RenderEv",
                  "dScMgCard_c_classInit", "_ZN11dScMgCard_c13InitResourcesEv", "_ZN11dScMgCard_c8BehaviorEv", "_ZN11dScMgCard_c6RenderEv",
