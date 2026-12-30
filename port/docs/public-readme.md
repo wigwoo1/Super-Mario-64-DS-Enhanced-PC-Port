@@ -13,6 +13,13 @@ After assembling a native kit with your ROM, use `PlayWithAudio.cmd` to enable
 the experimental native audio, or `Play.cmd` for the existing launch behavior.
 Audio listening accuracy and complete gameplay remain unverified.
 
+To enable optional CPU-based OpenGL rendering, run
+`powershell -ExecutionPolicy Bypass -File port/tools/setup_mesa_runtime.ps1`
+from the assembled kit's root folder. This fetches the pinned, checksum-checked
+Mesa runtime into `build/port/renderers/mesa`. Select `OPENGL CPU` on the Graphics
+page after launching the game. Without an available llvmpipe runtime, the game
+restores Direct3D 11. No system graphics driver installation is required.
+
 ## Current state
 
 The December 29 native data allocation fix reserves the full 16 KiB DTCM
@@ -23,8 +30,35 @@ generated storage now contains the interrupt flags and vector word, and
 a regression test verifies its extent. The corrected source build reproduced
 the previous Bounce and Pounce score and reload replays and the Jump2
 results replay, with identical gameplay traces, navigation, captures and
-isolated saves. All 115 automated source tests passed. Fresh ROM-free kit
-verification of this fix is pending.
+isolated saves. All 115 automated source tests passed. The ROM-free kit at
+source revision `8e23b0e` passed fresh reconstruction and the three muted
+minigame regression replays described in its release verification.
+
+That same reconstructed kit also passed the prepared-save Moneybags replay in
+Snowman's Land at Native DS resolution (256x192) in two configurations. The
+first confirmed automatic Direct3D 11 fallback when Mesa was unavailable. The
+second confirmed actual Mesa llvmpipe rendering with the application-local
+runtime installed. Both verified five collected coins on each course visit,
+normal control after the payout, silent audio output and save files identical
+to the previous verified replay. Higher-resolution software-renderer gameplay
+performance and full campaign coverage remain unverified.
+
+The same kit was also installed locally and tested at 1280x720 with
+60, 120 and 240 FPS targets on one castle route. The measured game simulation
+held approximately 60 ticks per second in all three runs, and sampled player,
+input and camera coordinates matched across settings. Render-entry callback
+rates were approximately 60, 117 and 204 per second on the tested GPU.
+Actual monitor output and sustained 240 FPS across all courses remain open.
+
+A subsequent host rendering change reuses the minimap transparency mask and
+alpha-converted pixels when the source map and opacity are unchanged. In a
+720p castle replay, the mask was reused on 1,106 of 1,201 sampled simulation
+frames. The game-clock and camera traces, captures and saves matched the
+previous build. A separate paired settings replay changed map opacity and
+scale, with matching gameplay states, screenshots and persisted settings.
+All 115 source tests passed. Overall rendering performance remains dependent
+on host conditions; sustained 240 FPS is still unverified. Fresh build-kit
+verification of this follow-up is recorded in its own release verification.
 
 The latest December 29 source checkpoint connects the supplied Bounce and Pounce
 scene (Jump) to the native PC host. Muted gameplay tests verify both screens,
@@ -36,8 +70,9 @@ the complete minigame save after Continue and Quit. The prior Jump2 results
 replay matched its earlier 103 gameplay states, 151 navigation rows, all ten
 captured frames and four save files. Natural minigame unlocking, physical
 controller testing, listening accuracy, other host configurations and the
-remaining 12 distinct minigame scenes are open. Fresh ROM-free kit verification
-is pending for this checkpoint. All 114 automated source tests passed.
+remaining 12 distinct minigame scenes are open. The subsequent DTCM fix's
+ROM-free kit also verified this scene. All 114 automated source tests passed
+at the original checkpoint.
 
 The preceding December 29 source checkpoint connects the supplied Jump2 scene to
 the native PC host. Muted isolated tests verify the two-screen display, three

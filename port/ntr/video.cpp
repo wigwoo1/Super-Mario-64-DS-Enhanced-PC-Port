@@ -1058,6 +1058,7 @@ struct PreparedScanout {
     unsigned hud_width=0,hud_height=0;
     uint64_t hud_revision=0;
     bool dual_capture=false;
+    bool map_mask_reused=false;
 };
 
 PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenLayout &screens) {
@@ -1190,6 +1191,7 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     static std::vector<uint32_t> gpu_hud_pixels;
     MinimapHudBounds hud_map_bounds{};
     VideoSettings map_settings=minimap_visible_placement(g_settings,g_minimap_bounds);
+    bool map_mask_reused=false;
 
     if (video_minimap_visible()) {
         const bool use_pack=ppu_minimap_pack_ready(map_view,g_gpu && g_settings.texture_quality==TextureQuality::Upscaled);
@@ -1206,17 +1208,33 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
             ppu_scanout_obj(ENGINE_B,g_minimap,use_pack?live_bg3.data():nullptr);
             map = &g_minimap;
         }
-        std::array<uint8_t, SCREEN_W * SCREEN_H> transparent{};
-        video_minimap_transparency_mask(&map->px[0][0], transparent.data(),
-                                       SCREEN_W, SCREEN_H);
-        hud_map_bounds=minimap_visible_bounds(transparent.data(),SCREEN_W,SCREEN_H);
+        // The mask and bounds depend solely on the source pixels. If the
+        // map did not change, avoid another border flood fill and GPU map
+        // alpha conversion. Geometry, opacity and placement remain live.
+        static Framebuffer masked_source;
+        static std::array<uint8_t, SCREEN_W * SCREEN_H> transparent{};
+        static MinimapHudBounds masked_bounds{};
+        static bool mask_ready=false;
+        static unsigned converted_opacity=256;
+        map_mask_reused=mask_ready && !std::memcmp(masked_source.px,map->px,sizeof(map->px));
+        if(!map_mask_reused) {
+            masked_source=*map;
+            video_minimap_transparency_mask(&map->px[0][0], transparent.data(),SCREEN_W,SCREEN_H);
+            masked_bounds=minimap_visible_bounds(transparent.data(),SCREEN_W,SCREEN_H);
+            mask_ready=true;
+            converted_opacity=256;
+        }
+        hud_map_bounds=masked_bounds;
         g_minimap_bounds=hud_map_bounds;
         map_settings=minimap_visible_placement(g_settings,hud_map_bounds);
         if (g_gpu) {
-            for (size_t i=0;i<gpu_map_pixels.size();++i) {
-                const uint32_t pixel=(&map->px[0][0])[i];
-                const uint32_t alpha=transparent[i]?0:((pixel>>24)*g_settings.minimap_opacity/255);
-                gpu_map_pixels[i]=(pixel&0x00ffffffu)|(alpha<<24);
+            if(converted_opacity!=g_settings.minimap_opacity) {
+                for (size_t i=0;i<gpu_map_pixels.size();++i) {
+                    const uint32_t pixel=(&map->px[0][0])[i];
+                    const uint32_t alpha=transparent[i]?0:((pixel>>24)*g_settings.minimap_opacity/255);
+                    gpu_map_pixels[i]=(pixel&0x00ffffffu)|(alpha<<24);
+                }
+                converted_opacity=g_settings.minimap_opacity;
             }
             map_pixels=gpu_map_pixels.data();
             if(use_pack) {
@@ -1316,7 +1334,7 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
 
     return {geometry_visible,cache_gameplay,(foreground_mask || minigame_front_sprites)?&g_foreground.px[0][0]:nullptr,
         map_pixels,map_width,map_height,map_settings,
-        overlay_visible?gpu_hud_pixels.data():nullptr,hud_width,hud_height,hud_revision,dual_capture};
+        overlay_visible?gpu_hud_pixels.data():nullptr,hud_width,hud_height,hud_revision,dual_capture,map_mask_reused};
 }
 }  // namespace
 #endif
@@ -1563,12 +1581,12 @@ bool video_present_frame() {
             static FILE *profile=nullptr;
             if(!profile) {
                 profile=std::fopen(profile_path,"wb");
-                if(profile)std::fputs("tick,render_cpu_us,render_present_us,hashed_texels,upload_bytes,uploads,identity_uses,cache_hits,metadata_calls,metadata_texels,cache_bytes,cache_budget,evictions,replacement_attempts,replacement_uploads,staging_peak_bytes,gx_cache_bytes,motion_blur_applied,presentation_phase,camera_prediction,camera_predicted_triangles,video_pre_submit_us,scanout_prepare_us,scanout_reused,video_start_monotonic_us,fog_reference,fog_reference_us\n",profile);
+                if(profile)std::fputs("tick,render_cpu_us,render_present_us,hashed_texels,upload_bytes,uploads,identity_uses,cache_hits,metadata_calls,metadata_texels,cache_bytes,cache_budget,evictions,replacement_attempts,replacement_uploads,staging_peak_bytes,gx_cache_bytes,motion_blur_applied,presentation_phase,camera_prediction,camera_predicted_triangles,video_pre_submit_us,scanout_prepare_us,scanout_reused,video_start_monotonic_us,fog_reference,fog_reference_us,map_mask_reused\n",profile);
             }
             if(profile) {
                 const auto stats=gpu_frame_stats();const auto work=texture_pixel_work_reset();
                 const auto total=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-submit_start).count();
-                std::fprintf(profile,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%.4f,%.4f,%u,%llu,%llu,%u,%lld,%u,%llu\n",
+                std::fprintf(profile,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%.4f,%.4f,%u,%llu,%llu,%u,%lld,%u,%llu,%u\n",
                     static_cast<unsigned long long>(rt_frame()),stats.cpu_us,static_cast<unsigned long long>(total),
                     stats.hash_texels,stats.upload_bytes,stats.uploads,stats.identity_uses,stats.cache_hits,work.calls,work.texels,stats.cache_bytes,stats.cache_budget,stats.evictions,
                     stats.replacement_attempts,stats.replacement_uploads,stats.staging_peak_bytes,gx_texture_cache_bytes(),
@@ -1578,7 +1596,8 @@ bool video_present_frame() {
                     static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::microseconds>(submit_start-prepare_start).count()),
                     unsigned(reuse),
                     static_cast<long long>(std::chrono::duration_cast<std::chrono::microseconds>(video_start.time_since_epoch()).count()),
-                    unsigned(stats.fog_reference),static_cast<unsigned long long>(stats.fog_reference_us));
+                    unsigned(stats.fog_reference),static_cast<unsigned long long>(stats.fog_reference_us),
+                    unsigned(!reuse && prepared.map_mask_reused));
                 if(rt_frame()%120==0)std::fflush(profile);
             }
         }
