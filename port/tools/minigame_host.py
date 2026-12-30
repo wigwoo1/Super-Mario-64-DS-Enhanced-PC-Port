@@ -634,6 +634,10 @@ def write_sources(root, directory):
 
 
 def transform(text):
+    # Already adapted sources must bypass all preprocessing, including trace
+    # injection into the base class.
+    marker = '// Native minigame ABI adapted.\n'
+    if marker in text: return text
     if 'int dScMgBase_c::OnAimedAtWithEgg()' in text:
         anchor = 'int dScMgBase_c::OnAimedAtWithEgg()\n{'
         if anchor not in text:
@@ -646,8 +650,6 @@ def transform(text):
     }
 ''')
         text = '#include <cstdio>\n#include <cstdlib>\n#include <cstdint>\n#include <windows.h>\n#include <intrin.h>\n' + text
-    marker = '// Native minigame ABI adapted.\n'
-    if marker in text: return text
     original = text
     # The original ARM wrappers leave the color in r1 across their tail call.
     # The native C ABI requires the second argument to be forwarded explicitly.

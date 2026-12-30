@@ -1,4 +1,5 @@
 #include "hal/stage_graph_state.h"
+#include "hal/snowball_replay_pilot.h"
 #include "dScStage_c.h"
 #include "ntr/video.h"
 #include "ntr/input.h"
@@ -22,6 +23,10 @@
 #include "dScMgCoin_c.h"
 #include "dScMgPanel_c.h"
 #include "dScMgCup_c.h"
+#include "dScMgRoulette_c.h"
+#include "dScMgSlot1_c.h"
+#include "dScMgSlot3_c.h"
+#include "dScMgSnowball_c.h"
 #include "dScMgPachinko_c.h"
 #include "dScMgPachinko2_c.h"
 #include "dScMgAmida_c.h"
@@ -533,6 +538,134 @@ void pc_stage_graph_prepare()
                 const size_t offset=0x4660+i*0x24;
                 if (bytes[offset+0x17]) std::fprintf(stderr,"%u:%d:%d:%u:%u,",i,read32(offset)>>12,read32(offset+4)>>12,
                     unsigned(bytes[offset+0x18]),unsigned(bytes[offset+0x1c]));
+            }
+            std::fputc('\n',stderr);
+        }
+        if (scene && scene->actorID == 365 && std::getenv("CODEX_SLOT3_DETAIL") &&
+            ntr::rt_frame() >= 5100 && ntr::rt_frame() <= 5900) {
+            const auto *slot=static_cast<const dScMgSlot3_c *>(scene);
+            std::fprintf(stderr,"[Slot3 detail] tick=%llu state=%d target=%u length=%u pos=%d,%d,%d stopped=%u,%u,%u result=%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),slot->mState,unsigned(slot->mWinSymbol),
+                unsigned(slot->mStripLength),slot->mReelPos[0],slot->mReelPos[1],slot->mReelPos[2],
+                unsigned(slot->mLineActive[0]),unsigned(slot->mLineActive[1]),unsigned(slot->mLineActive[2]),
+                unsigned(slot->mResultSymbols[0][0]),unsigned(slot->mResultSymbols[0][1]),unsigned(slot->mResultSymbols[0][2]),
+                unsigned(slot->mResultSymbols[1][0]),unsigned(slot->mResultSymbols[1][1]),unsigned(slot->mResultSymbols[1][2]),
+                unsigned(slot->mResultSymbols[2][0]),unsigned(slot->mResultSymbols[2][1]),unsigned(slot->mResultSymbols[2][2]));
+        }
+          const auto snowFrame = ntr::rt_frame();
+          if (scene && scene->actorID == 377 && std::getenv("CODEX_SNOWBALL_PILOT") &&
+              std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+              std::strcmp(std::getenv("SM64DS_PC_AUTOMATION_ONLY"),"1")==0) {
+              static pc_snowball::Pilot pilot;
+              static bool loaded=pilot.load(std::getenv("CODEX_SNOWBALL_PILOT"));
+              static uint64_t last=~uint64_t(0);
+              static uint64_t rolling_start=~uint64_t(0);
+              static bool planned=false;
+              const auto *snow=static_cast<const dScMgSnowball_c *>(scene);
+              if (loaded && last!=snowFrame) {
+                  last=snowFrame;
+                  if (snow->mState==1) {
+                      if (rolling_start==~uint64_t(0)) {
+                          rolling_start=snowFrame;
+                          planned=!std::getenv("CODEX_SNOWBALL_DYNAMIC_MAP") ||
+                              pilot.plan(snow->mTileMap,snow->mStartY,snow->mGoalY);
+                          if (!planned) std::fprintf(stderr,"[snowball pilot] no clear route\n");
+                      }
+                      const char *delay_text=std::getenv("CODEX_SNOWBALL_PILOT_DELAY");
+                      const unsigned long delay=delay_text?std::strtoul(delay_text,nullptr,10):0;
+                      if (!planned || snowFrame-rolling_start<delay) {
+                          ntr::input_test_touch_hold(true,false,128,96);
+                      } else {
+                      const auto sample=pilot.update(snow->mPosX/4096.0,snow->mPosY/4096.0,
+                                                     snow->mVelX/4096.0,snow->mVelY/4096.0);
+                      ntr::input_test_touch_hold(true,sample.down,sample.x,sample.y);
+                      if (snowFrame%30==0) std::fprintf(stderr,
+                          "[snowball pilot] tick=%llu down=%u touch=%u,%u pos=%d,%d velocity=%d,%d\n",
+                          static_cast<unsigned long long>(snowFrame),unsigned(sample.down),sample.x,sample.y,
+                          snow->mPosX,snow->mPosY,snow->mVelX,snow->mVelY);
+                      }
+                  } else {
+                      rolling_start=~uint64_t(0);
+                      planned=false;
+                      pilot.reset();
+                      ntr::input_test_touch_hold(false,false,0,0);
+                  }
+              }
+          }
+          const bool snowDetail = std::getenv("CODEX_SNOWBALL_DETAIL") && snowFrame >= 5460 && snowFrame <= 5630;
+          if (scene && scene->actorID == 377 && std::getenv("CODEX_SNOWBALL_TRACE") && (snowFrame%30==0 || snowDetail)) {
+              const auto *snow = static_cast<const dScMgSnowball_c *>(scene);
+              if (snowDetail) {
+                  const unsigned slot = unsigned(gActivePlayerSlot) * 4;
+                  std::fprintf(stderr,"[snowball input] frame=%llu held=%u edge=%u touch=%u,%u\n",
+                      static_cast<unsigned long long>(snowFrame), unsigned(gTouchHeld[slot]),
+                      unsigned(gTouchEdge[slot]), unsigned(gTouchX[gActivePlayerSlot][0]),
+                      unsigned(gTouchY[gActivePlayerSlot][0]));
+              }
+              // Optional course snapshot for offline route diagnostics.
+              if (const char *path = std::getenv("CODEX_SNOWBALL_MAP_DUMP")) {
+                  static bool dumped = false;
+                  if (!dumped && snow->mState == 1) {
+                      if (std::FILE *out = std::fopen(path, "w")) {
+                          std::fprintf(out, "goal=%d start=%d\n", snow->mGoalY, snow->mStartY);
+                          for (int row = 0; row < 0x2e0; ++row) {
+                              std::fprintf(out, "%d:", row);
+                              for (int lane = 0; lane < 16; ++lane)
+                                  std::fprintf(out, "%02x", unsigned(snow->mTileMap[lane][row]));
+                              std::fputc('\n', out);
+                          }
+                          std::fclose(out);
+                          dumped = true;
+                      }
+                  }
+              }
+              std::fprintf(stderr,"[native Snowball] tick=%llu state=%d time=%d score=%d pos=%d,%d velocity=%d,%d size=%d\n",
+                  static_cast<unsigned long long>(ntr::rt_frame()), snow->mState, snow->mTimeLeft,
+                  snow->mScore, snow->mPosX, snow->mPosY, snow->mVelX, snow->mVelY, snow->mBallSize);
+                if (std::getenv("CODEX_SNOWBALL_TILES") && snow->mState == 1 && snowFrame%30==0) {
+                    int row = (snow->mPosY >> 12) / 16;
+                    std::fprintf(stderr, "[snowball course] row=%d goal=%d start=%d tiles=", row,
+                        snow->mGoalY, snow->mStartY);
+                    for (int r = row; r >= row - 6; --r) {
+                        if (r < 0 || r >= 0x2e0) continue;
+                        std::fprintf(stderr, "%s%d:", r == row ? "" : "/", r);
+                        for (int lane = 0; lane < 16; ++lane)
+                            std::fprintf(stderr, "%02x", snow->mTileMap[lane][r]);
+                    }
+                    std::fputc('\n', stderr);
+                }
+          }
+          if (scene && scene->actorID == 365 && std::getenv("CODEX_SLOT3_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *slot=static_cast<const dScMgSlot3_c *>(scene);
+            std::fprintf(stderr,"[native Slot3] tick=%llu state=%d frame=%u score=%d balance=%d initial=%d round=%d reels=%d,%d,%d column=%d lines=%u,%u,%u timer=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),slot->mState,unsigned(slot->mFrameCounter),
+                slot->mHudScore,slot->unk_0a8,slot->unk_0bc,slot->unk_5004,
+                slot->mReelPos[0],slot->mReelPos[1],slot->mReelPos[2],slot->mWinColumn,
+                unsigned(slot->mLineActive[0]),unsigned(slot->mLineActive[1]),unsigned(slot->mLineActive[2]),
+                unsigned(slot->unk_503e));
+        }
+        if (scene && scene->actorID == 364 && std::getenv("CODEX_SLOT1_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *slot=static_cast<const dScMgSlot1_c *>(scene);
+              std::fprintf(stderr,"[native Mario Slot] tick=%llu state=%d param=%08x bet=%d reels=%u,%u,%u stops=%u,%u,%u starting_score=%d payout=%d score=%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),slot->unk_46b4,
+                  slot->param1,slot->mBetIcon.unk_01c,
+                slot->unk_4702[0],slot->unk_4702[1],slot->unk_4702[2],
+                slot->unk_46ff[0],slot->unk_46ff[1],slot->unk_46ff[2],
+                  slot->unk_0a8,
+                  *reinterpret_cast<const int *>(reinterpret_cast<const char *>(slot)+0x46b8),
+                  slot->mHudScore);
+        }
+        if (scene && scene->actorID == 383 && std::getenv("CODEX_ROULETTE_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *roulette=static_cast<const dScMgRoulette_c *>(scene);
+            std::fprintf(stderr,"[native Roulette] tick=%llu phase=%d timer=%d score=%d target=%d deal=%d racers=%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),roulette->mPhase,roulette->mPhaseTimer,
+                roulette->mScore,roulette->mTargetScore,roulette->mDealIndex,roulette->mRacerCount);
+            std::fprintf(stderr,"[Roulette board] tile=%d busy=%d ready=%d racers=",roulette->mSelectedTile,roulette->mBoardBusy,roulette->mTableReady);
+            for(int i=0;i<5;++i) {
+                const auto *r=roulette->mArray+i*0x34;
+                std::fprintf(stderr,"%d:%d:%u:tile%d:pay%d,",*reinterpret_cast<const int *>(r)>>12,
+                    *reinterpret_cast<const int *>(r+4)>>12,unsigned(r[0x32]),
+                    int(*reinterpret_cast<const short *>(r+0x2c)),int(*reinterpret_cast<const short *>(r+0x2e)));
             }
             std::fputc('\n',stderr);
         }

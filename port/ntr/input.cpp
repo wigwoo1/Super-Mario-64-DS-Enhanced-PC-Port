@@ -37,6 +37,8 @@ bool g_camera_mode_pending = false;
 bool g_test_controls=false;uint16_t g_test_buttons=0;int16_t g_test_x=0,g_test_y=0;
 bool g_test_pointer_pending=false,g_test_pointer_down=false;
 uint16_t g_test_pointer_x=0,g_test_pointer_y=0;
+bool g_test_touch_hold=false,g_test_touch_down=false;
+uint16_t g_test_touch_x=0,g_test_touch_y=0;
 
 using pc_replay::scripted_buttons;
 bool original_klepto_entry_enabled() {
@@ -154,6 +156,8 @@ void input_poll() {
             input_set_touch(g_test_pointer_down,g_test_pointer_x,g_test_pointer_y);
             g_test_pointer_pending=false;
         }
+        if(g_test_touch_hold)
+            input_set_touch(g_test_touch_down,g_test_touch_x,g_test_touch_y);
 
     }
     // Replay taps use the same hardware latch as mouse input. Restrict this
@@ -431,6 +435,14 @@ void input_test_pointer(bool pressed,uint16_t x,uint16_t y) {
     if(!automation || std::strcmp(automation,"1"))return;
     g_test_pointer_pending=true;g_test_pointer_down=pressed;
     g_test_pointer_x=x;g_test_pointer_y=y;
+}
+void input_test_touch_hold(bool enabled,bool pressed,uint16_t x,uint16_t y) {
+    const char *automation=std::getenv("SM64DS_PC_AUTOMATION_ONLY");
+    if(!automation || std::strcmp(automation,"1"))return;
+    g_test_touch_hold=enabled;
+    g_test_touch_down=pressed;
+    g_test_touch_x=x;
+    g_test_touch_y=y;
 }
 void input_set_touch(bool pressed, uint16_t x, uint16_t y) {
     g_touch = pressed;

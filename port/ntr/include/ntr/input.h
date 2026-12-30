@@ -48,6 +48,8 @@ void input_set_touch(bool pressed, uint16_t x, uint16_t y);
 // One-poll synthetic pointer result from the production window-coordinate path.
 // Restricted to explicit isolated Star-selector automation.
 void input_test_pointer(bool pressed,uint16_t x,uint16_t y);
+// Hold a stylus sample across input polls during an isolated feedback replay.
+void input_test_touch_hold(bool enabled, bool pressed, uint16_t x, uint16_t y);
 
 // Emulated, active-low 12-button KEYINPUT register value.
 uint16_t input_keyinput();

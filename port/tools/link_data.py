@@ -218,6 +218,11 @@ def records(root: pathlib.Path):
             following = next((item["address"] for item in group[index + 1:]
                               if item["address"] > row["address"]), row["segment_end"])
             row["size"] = max(4, min(following - row["address"], 0x100000))
+            if module == "ov006" and row["address"] in (
+                    0x021372f4, 0x0213734c, 0x021373a4, 0x021373fc, 0x02137454):
+                # Localized Mario Slot label tables contain 22 pointers.
+                # Some recovered labels name interior words.
+                row["size"] = 22 * 4
             if module == "ov026" and row["address"] == 0x02113a9c:
                 # Complete three-word offset; the +4 interior label is not an extent.
                 row["size"] = 12
@@ -574,6 +579,15 @@ def main() -> int:
             (('ov002', 0x0210c748), 3, 'ov002'),
             (('ov002', 0x0210cac8), 3, 'ov002'),
             (('ov002', 0x0210cae4), 2, 'ov002'),
+            # Mario Slot icons, localized labels, and reel sprites reference
+            # records in overlay 6. Resolve the outer table before its rows.
+            (('ov006', 0x0213e528), 2, 'ov006'),
+            (('ov006', 0x0213e5ec), 5, 'ov006'),
+            *((('ov006', address), 22, 'ov006') for address in
+              (0x021372f4, 0x0213734c, 0x021373a4, 0x021373fc, 0x02137454)),
+            (('ov006', 0x0213e96c), 14, 'ov006'),
+            # Slot 3 reel sprite records are pointers in the cartridge image.
+            (('ov006', 0x0213e9a4), 15, 'ov006'),
             *game_over_pointer_table_specs(root)):
         if sequence_key not in selected:
             continue

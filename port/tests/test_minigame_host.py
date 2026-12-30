@@ -7,9 +7,27 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'port/tools'))
 import minigame_host
 import minigame_data
+import snowball_host
 
 
 class MinigameHostTests(unittest.TestCase):
+    def test_snowball_host_adapts_model_and_callbacks(self):
+        source = (ROOT / 'src/actors/dScMgSnowball_c.cpp').read_text()
+        native = snowball_host.transform(source)
+        self.assertIn('pc_fs_load_path_decoded((const char *)&data_ov006_021400fc)', native)
+        self.assertIn('this->Virtual8C()', native)
+        self.assertIn('self->mModel.Render((const Vector3 *)vecArr)', native)
+        self.assertIn('::new (t) dScMgSnowball_c', native)
+        self.assertNotIn('((InitObject *)c)->query()', native)
+
+    def test_snowball_tile_table_is_complete(self):
+        # The scene indexes four halfwords per tile, including decoration 0x20.
+        start = 0x0212f3bc
+        region = minigame_data.region(6, start)
+        self.assertIsNotNone(region)
+        self.assertGreaterEqual(region[2], start + 0x21 * 8)
+        self.assertEqual(region, minigame_data.region(6, start + 0x21 * 8 - 1))
+
     def test_shared_controller_frame_covers_original_menu_handlers(self):
         native=minigame_host.transform((ROOT/'src/minigames/d_s_mg_base.cpp').read_text())
         self.assertEqual(native.count('pc_touch_menu::Frame pc_controller_frame(this);'),1)
@@ -31,11 +49,11 @@ class MinigameHostTests(unittest.TestCase):
 
     def test_original_callback_inventory(self):
         records = minigame_host.descriptors(ROOT)
-        self.assertEqual(len(records), 72)
+        self.assertEqual(len(records), 382)
         self.assertEqual(records['data_ov004_020bc96c'], ('dMgState_c', 'func_ov004_020b853c', False))
         self.assertEqual(records['data_ov006_0213cdd4'], ('dScMgLuigi_c', 'StateSetup', False))
         self.assertEqual(records['data_ov006_0213cd8c'], ('dScMgLuigi_c', 'MovePictureSway', True))
-        self.assertEqual(sum(map(len, minigame_host.tables(ROOT).values())), 23)
+        self.assertEqual(sum(map(len, minigame_host.tables(ROOT).values())), 313)
 
     def test_real_dispatchers_and_idempotence(self):
         for source in ('src/actors/dMgState_c.cpp', 'src/actors/dScMgLuigi_c.cpp', 'src/minigames/d_s_mg_base.cpp'):
@@ -96,9 +114,9 @@ class MinigameHostTests(unittest.TestCase):
 
     def test_resource_storage_and_relocations(self):
         labels, relocations = minigame_data.inventory(ROOT)
-        self.assertEqual(len(labels), 1522)
-        self.assertEqual(len(relocations), 1157)
-        self.assertEqual(len(minigame_data.function_targets(ROOT)), 38)
+        self.assertEqual(len(labels), 2255)
+        self.assertEqual(len(relocations), 1538)
+        self.assertEqual(len(minigame_data.function_targets(ROOT)), 120)
         self.assertEqual(labels['data_ov006_0213ce70'], (6, 0x0213ce70))
         self.assertNotIn('data_ov006_0213cf10', labels)  # ROM vtable is never hosted.
         self.assertNotIn('data_ov004_020beb74', labels)  # Real C++ callback object.

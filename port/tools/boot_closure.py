@@ -159,6 +159,13 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "dScMgPachinko_c_classInit", "_ZN15dScMgPachinko_c13InitResourcesEv", "_ZN15dScMgPachinko_c8BehaviorEv", "_ZN15dScMgPachinko_c6RenderEv", "_ZN15dScMgPachinko_c13OnYoshiTryEatEi",
                  "dScMgPachinko2_c_classInit", "_ZN16dScMgPachinko2_c13InitResourcesEv", "_ZN16dScMgPachinko2_c8BehaviorEv", "_ZN16dScMgPachinko2_c6RenderEv", "_ZN16dScMgPachinko2_c13OnYoshiTryEatEi",
                  "dScMgHanachan_c_classInit", "_ZN15dScMgHanachan_c13InitResourcesEv", "_ZN15dScMgHanachan_c16CleanupResourcesEv", "_ZN15dScMgHanachan_c8BehaviorEv", "_ZN15dScMgHanachan_c6RenderEv",
+    "dScMgRoulette_c_classInit", "_ZN15dScMgRoulette_c13InitResourcesEv", "_ZN15dScMgRoulette_c16CleanupResourcesEv", "_ZN15dScMgRoulette_c8BehaviorEv", "_ZN15dScMgRoulette_c6RenderEv", "_ZN15dScMgRoulette_c13OnYoshiTryEatEi", "_ZN15dScMgRoulette_c13OnTurnIntoEggEi",
+    "dScMgSlot1_c_classInit", "_ZN12dScMgSlot1_c13InitResourcesEv", "_ZN12dScMgSlot1_c8BehaviorEv", "_ZN12dScMgSlot1_c6RenderEv", "_ZN12dScMgSlot1_c13OnYoshiTryEatEi", "_ZN12dScMgSlot1_c15OnHitByMegaCharEv", "_ZN12dScMgSlot1_c19OnHitFromUnderneathEv",
+    "dScMgSnowball_c_classInit", "_ZN15dScMgSnowball_c13InitResourcesEv", "_ZN15dScMgSnowball_c16CleanupResourcesEv", "_ZN15dScMgSnowball_c8BehaviorEv", "_ZN15dScMgSnowball_c6RenderEv", "_ZN15dScMgSnowball_c13OnYoshiTryEatEi", "_ZN15dScMgSnowball_c11OnAttacked2Ev", "_ZN15dScMgSnowball_c8OnKickedEv", "_ZN15dScMgSnowball_c8OnPushedEv",
+    "dScMgSlot3_c_classInit", "_ZN12dScMgSlot3_c13InitResourcesEv", "_ZN12dScMgSlot3_c8BehaviorEv", "_ZN12dScMgSlot3_c6RenderEv", "_ZN12dScMgSlot3_c13OnYoshiTryEatEi", "_ZN12dScMgSlot3_c16OnAimedAtWithEggEv", "_ZN12dScMgSlot3_c25OnAimedAtWithEggReturnVecEv", "_ZN12dScMgSlot3_c9Virtual80Ev",
+    "_ZN19dScMgSingle3DBase_c18AfterInitResourcesEj", "_ZN19dScMgSingle3DBase_c21AfterCleanupResourcesEj",
+    "_ZN19dScMgSingle3DBase_c14BeforeBehaviorEv", "_ZN19dScMgSingle3DBase_c12BeforeRenderEv",
+    "_ZN19dScMgSingle3DBase_c24OnHitByCannonBlastedCharEv", "_ZN19dScMgSingle3DBase_c9Virtual84Ev",
     "dScMgAmida_c_classInit", "_ZN12dScMgAmida_c13InitResourcesEv", "_ZN12dScMgAmida_c8BehaviorEv", "_ZN12dScMgAmida_c6RenderEv", "_ZN12dScMgAmida_c13OnYoshiTryEatEi",
                  "dScMgTeresa_c_classInit", "_ZN13dScMgTeresa_c13InitResourcesEv", "_ZN13dScMgTeresa_c8BehaviorEv", "_ZN13dScMgTeresa_c6RenderEv", "_ZN13dScMgTeresa_c13OnYoshiTryEatEi", "_ZN13dScMgTeresa_c9Virtual50Ev", "_ZN13dScMgTeresa_c9Virtual88Eiiii",
                  "dScMgMemory_c_classInit", "_ZN13dScMgMemory_c13InitResourcesEv", "_ZN13dScMgMemory_c8BehaviorEv", "_ZN13dScMgMemory_c6RenderEv",
@@ -718,6 +725,28 @@ def main() -> int:
                 if path.name == 'dBgActor_c.cpp':
                     import item_block_host
                     transformed=item_block_host.trace_ceiling(transformed)
+                    rewrites+=1
+                if path.name == 'd_s_mg_roulette.cpp':
+                    import roulette_host
+                    transformed=roulette_host.factory(transformed)
+                    rewrites+=1
+                if path.name == 'unit020bfec0.cpp':
+                    import roulette_host
+                    transformed=roulette_host.frame_helpers(transformed)
+                if path.name == 'dScMgRoulette_c.cpp':
+                    import roulette_host
+                    transformed=roulette_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'd_s_mg_slot1.cpp':
+                    import slot_host
+                    transformed=slot_host.factory(transformed)
+                    rewrites+=1
+                if path.name == 'dScMgSnowball_c.cpp':
+                    import snowball_host
+                    transformed=snowball_host.transform(transformed)
+                if path.name == 'dScMgSlots.cpp':
+                    import slot_host
+                    transformed=slot_host.shared(transformed)
                     rewrites+=1
                 if path.name == 'd_s_mg_flower.cpp':
                     import flower_minigame_host

@@ -497,6 +497,25 @@ void *pc_fs_load_path(const char *requested_path)
     return result;
 }
 
+// Some path-based model loads use the same LZ77 container as SharedFilePtr.
+// Return an owned allocation, matching pc_fs_load_path's lifetime contract.
+void *pc_fs_load_path_decoded(const char *requested_path)
+{
+    const int size = pc_fs_path_size(requested_path);
+    if (size < 8) return nullptr;
+    u8 *raw = (u8 *)pc_fs_load_path(requested_path);
+    if (!raw || memcmp(raw, "LZ77", 4) != 0) return raw;
+    const u32 decoded = read32(raw + 4) >> 8;
+    if (raw[4] != 0x10 || !decoded || decoded > 64 * 1024 * 1024) {
+        Memory::Deallocate(raw);
+        return nullptr;
+    }
+    void *result = Memory::Allocate(decoded);
+    if (result) DecompressLZ16(raw + 4, result);
+    Memory::Deallocate(raw);
+    return result;
+}
+
 /* Archive paths are ROM asset names, not NitroFS paths in the host catalog.
    Resolve these through the mounted ROM path index to avoid interpreting a
    path string as an ARM pointer. */
