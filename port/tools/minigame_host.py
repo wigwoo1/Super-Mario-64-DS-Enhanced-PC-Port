@@ -159,6 +159,40 @@ def pachinko_callbacks(root):
     return entries, {method: signatures[method] for _, method, _ in entries.values()}
 
 
+def pachinko2_tables(root):
+    source = (root / 'src/actors/dScMgPachinko2_c.cpp').read_text()
+    result = {}
+    for name, count, body in re.findall(
+        r'^(?:Entry|PMF) (data_ov006_\w+)\[(\d+)\] = \{(.*?)\};', source, re.M | re.S
+    ):
+        constants = re.findall(r'data_ov006_\w+', body)
+        if len(constants) != int(count):
+            raise ValueError('Pachinko2 callback table length changed')
+        result[name] = dict(enumerate(constants))
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_021426cc': 5, 'data_ov006_021426f4': 8, 'data_ov006_02142734': 15,
+    }:
+        raise ValueError('Pachinko2 callback table roster changed')
+    return result
+
+
+def pachinko2_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    entries = {}
+    for slots in pachinko2_tables(root).values():
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(r'_ZN16dScMgPachinko2_c\d+(\w+)Ei', methods.get(target, ''))
+            if adjustment or not match:
+                raise ValueError(f'Unsupported Pachinko2 callback {address:x}')
+            entries[constant] = ('dScMgPachinko2_c', match[1], True)
+    return entries
+
+
 def bomroom_tables(root):
     source = (root / 'src/unnamed/ov006/__sinit_ov006_0212fd48.c').read_text()
     result = {}
@@ -332,6 +366,7 @@ def descriptors(root):
     result.update(panel_callbacks(root)[0])
     result.update(cup_callbacks(root))
     result.update(pachinko_callbacks(root)[0])
+    result.update(pachinko2_callbacks(root))
     result.update(single_state_callbacks(root, 'dScMgBSC_c', bsc_tables(root)))
     result.update(bomroom_callbacks(root)[0])
     result.update(curling_callbacks(root))
@@ -353,6 +388,7 @@ def tables(root):
     result.update(panel_tables(root))
     result.update(cup_tables(root))
     result.update(pachinko_tables(root))
+    result.update(pachinko2_tables(root))
     result.update(bsc_tables(root))
     result.update(bomroom_tables(root))
     result.update(curling_tables(root))
@@ -392,7 +428,7 @@ def write_sources(root, directory):
     pachinko_signatures = pachinko_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
            '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
-           '#include "dScMgTeresa_c.h"', '#include "dScMgPachinko_c.h"',
+           '#include "dScMgTeresa_c.h"', '#include "dScMgPachinko_c.h"', '#include "dScMgPachinko2_c.h"',
            'static_assert(sizeof(dScMgTeresa_c) == 0x4c28, "Teresa scene layout");',
            'static_assert(offsetof(dScMgTeresa_c, unk_4be8) == 0x4be8, "Teresa state offset");',
            'static_assert(sizeof(dScMgPachinko_c) == 0x5c38, "Pachinko scene layout");',
@@ -402,6 +438,15 @@ def write_sources(root, directory):
            'static_assert(offsetof(dScMgPachinko_c, mPipe) == 0x4ea0, "Pachinko pipe array");',
            'static_assert(offsetof(dScMgPachinko_c, mShot) == 0x4ed8, "Pachinko shot array");',
            'static_assert(offsetof(dScMgPachinko_c, unk_5c10) == 0x5c10, "Pachinko state offset");',
+           'static_assert(sizeof(dScMgPachinko2_c) == 0x567c, "Pachinko2 scene layout");',
+           'static_assert(sizeof(dScMgPachinko2_Ball) == 0x40, "Pachinko2 ball stride");',
+           'static_assert(sizeof(dScMgPachinko2_Paddle) == 0x40, "Pachinko2 paddle stride");',
+           'static_assert(offsetof(dScMgPachinko2_c, mBalls) == 0x4660, "Pachinko2 ball array");',
+           'static_assert(offsetof(dScMgPachinko2_c, mPaddles) == 0x5260, "Pachinko2 paddle array");',
+           'static_assert(offsetof(dScMgPachinko2_c, mHitFx) == 0x5320, "Pachinko2 effects array");',
+           'static_assert(offsetof(dScMgPachinko2_c, mScorePops) == 0x54a0, "Pachinko2 score array");',
+           'static_assert(offsetof(dScMgPachinko2_c, mCups) == 0x5620, "Pachinko2 cup array");',
+           'static_assert(offsetof(dScMgPachinko2_c, unk_5660) == 0x5660, "Pachinko2 state offset");',
            'static_assert(sizeof(dMgState_c) == 0x28, "state controller layout");',
            'static_assert(offsetof(dMgState_c, mState) == 0x18, "state id offset");',
            'static_assert(sizeof(dScMgBase_c) == 0x4660, "minigame base layout");',
@@ -800,6 +845,36 @@ def transform(text):
         text, count = re.subn(r'^(?:Ent7d0|PMF2|Entry) data_ov006_021426\w+\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
         if count != 5:
             raise ValueError('Pachinko callback table definition changed')
+    if 's32 dScMgPachinko2_c::Behavior()' in text:
+        text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
+        replacements = {
+            'typedef void (dScMgPachinko2_c::*PMF)(int);': 'using PMF = PcMinigameCallback<int>;',
+            'extern void func_ov004_020b19f0(void);': 'extern int func_ov004_020b19f0(int score);',
+            '    func_ov004_020adc1c();\n    func_ov004_020b19f0();':
+                '    func_ov004_020b19f0(func_ov004_020adc1c());',
+            '(this->*data_ov006_021426cc[*(unsigned char *)(b + 0x5635)].pmf)(i);':
+                'data_ov006_021426cc[*(unsigned char *)(b + 0x5635)].pmf(this, i);',
+            '(this->*data_ov006_02142734[rows[i].d[0x5296]])(i);':
+                'data_ov006_02142734[rows[i].d[0x5296]](this, i);',
+            '(this->*data_ov006_021426f4[k].pmf)(i);':
+                'data_ov006_021426f4[k].pmf(this, i);',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Pachinko2 callback declaration or dispatch changed')
+            text = text.replace(old, new)
+        text, count = re.subn(r'^(?:Entry|PMF) data_ov006_02142(?:6cc|6f4|734)\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 3:
+            raise ValueError('Pachinko2 callback table definition changed')
+        text, count = re.subn(r'extern "C" int \*dScMgPachinko2_c_classInit\(void\)\n\{[\s\S]*?\n\}',
+            '''extern "C" int *dScMgPachinko2_c_classInit(void)
+{
+    void *storage = _ZN7fBase_cnwEj(sizeof(dScMgPachinko2_c));
+    if (!storage) return nullptr;
+    return reinterpret_cast<int *>(::new (storage) dScMgPachinko2_c);
+}''', text)
+        if count != 1:
+            raise ValueError('Pachinko2 scene factory changed')
     if 's32 dScMgBSC_c::Behavior()' in text:
         text = ('#include <new>\n#include "ntr/minigame_callback.h"\n'
                 'extern "C" PcMinigameCallback<> data_ov006_02142f94[];\n') + text

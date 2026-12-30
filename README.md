@@ -22,6 +22,21 @@ restores Direct3D 11. No system graphics driver installation is required.
 
 ## Current state
 
+The next December 30 source checkpoint connects Lakitu Launch and its 28
+callback slots to the native host. With prepared minigame access, four drag
+and release actions launched balls, a basket caught a ball, the 30-second
+countdown expired and one successful ball was counted. The PC adapter now
+passes the actual high-score value to the original display helper. The
+corrected replay matched all 692 earlier scene samples and only changed the
+high-score number in the four affected screenshots. Controller confirmation,
+Play Again, Pause, Continue, Quit and Rec Room return passed. A fresh process
+displayed the saved score of 1 and retained both that score and Bob-omb Squad's
+previous score of 1000. The two timed pauses froze the timer and the complete
+minigame save was unchanged. All 117 automated source tests and the native
+linkage audit passed. Twenty distinct minigame scenes are registered; ten
+remain. Broader gameplay and fresh build-kit coverage for this checkpoint
+remain open.
+
 The December 30 Bob-omb Squad checkpoint connects its supplied scene and 25
 callback slots to the native PC host. Muted tests entered from the Rec Room,
 confirmed four drag-and-release slingshot actions and earned 1,000 points.
@@ -31,10 +46,10 @@ process reloaded the earned score, accepted controller Pause, Continue, Quit
 and Back, and returned to normal Rec Room control. Both paused intervals held
 the sampled gameplay state steady; all isolated save checksums were valid and
 the reloaded minigame save was unchanged. All 117 automated source tests and
-the native resource and callback audit passed. Nineteen distinct minigame
-scenes are registered; eleven remain. Additional rounds, physical controller
-testing, listening accuracy, full campaign and fresh build-kit coverage for
-this checkpoint remain open.
+the native resource and callback audit passed. The corresponding fresh ROM-free
+build kit also passed the results, reload and Jump2 regression replays with
+6,283 matching gameplay samples and 45 matching captures. Additional rounds,
+physical controller testing, listening accuracy and full campaign remain open.
 
 The Display page now has a Clothing submenu with independent Toad Original/Casino
 and Luigi Original/Casino choices. The supplied casino models use the adventure

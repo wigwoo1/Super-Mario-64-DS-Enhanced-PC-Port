@@ -289,6 +289,8 @@ extern "C" void *dScMgCup_c_classInit(void);
 static PcActorProfile pc_cup_minigame_profile = {(void *)&dScMgCup_c_classInit,361,361};
 extern "C" void *dScMgPachinko_c_classInit(void);
 static PcActorProfile pc_pachinko_minigame_profile = {(void *)&dScMgPachinko_c_classInit,368,368};
+extern "C" void *dScMgPachinko2_c_classInit(void);
+static PcActorProfile pc_pachinko2_minigame_profile = {(void *)&dScMgPachinko2_c_classInit,369,369};
 extern "C" void *dScMgMemory_c_classInit(void);
 static PcActorProfile pc_memory_minigame_profile = {(void *)&dScMgMemory_c_classInit,362,362};
 extern "C" void *dScMgMemory2_c_classInit(void);
@@ -1838,6 +1840,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[5] = &pc_minigame_menu_profile;
     data_020a4bb8_storage[361] = &pc_cup_minigame_profile;
     data_020a4bb8_storage[368] = &pc_pachinko_minigame_profile;
+    data_020a4bb8_storage[369] = &pc_pachinko2_minigame_profile;
     data_020a4bb8_storage[366] = &pc_wanted_profile;
     data_020a4bb8_storage[362] = &pc_memory_minigame_profile;
     data_020a4bb8_storage[363] = &pc_memory2_minigame_profile;

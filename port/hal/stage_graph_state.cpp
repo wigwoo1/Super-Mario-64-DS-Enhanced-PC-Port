@@ -23,6 +23,7 @@
 #include "dScMgPanel_c.h"
 #include "dScMgCup_c.h"
 #include "dScMgPachinko_c.h"
+#include "dScMgPachinko2_c.h"
 #include "dScMgMemory_c.h"
 #include "dScMgMemory2_c.h"
 #include "dScMgCard_c.h"
@@ -441,6 +442,24 @@ void pc_stage_graph_prepare()
             for (unsigned i=0;i<30;++i) {
                 const auto &ball=game->mBall[i];
                 if (ball.active) std::fprintf(stderr,"%u:%d:%d:%u,",i,ball.x>>12,ball.y>>12,unsigned(ball.state));
+            }
+            std::fputc('\n',stderr);
+        }
+        if (scene && scene->actorID == 369 && std::getenv("CODEX_PACHINKO2_TRACE") && ntr::rt_frame()%5==0) {
+            const auto *game = static_cast<const dScMgPachinko2_c *>(scene);
+            std::fprintf(stderr,"[native Pachinko2] tick=%llu state=%d score=%d timer=%u sub=%u held=%u result=%u balls=",
+                static_cast<unsigned long long>(ntr::rt_frame()),game->unk_5660,func_ov004_020adbc0(),
+                unsigned(game->mCountdown),unsigned(game->mCountdownTick),unsigned(game->mHeldBall),unsigned(game->mResult));
+            for (unsigned i=0;i<0x30;++i) {
+                const auto &ball=game->mBalls[i];
+                if (ball.unk_38) std::fprintf(stderr,"%u:%d:%d:%d:%d:%u,",i,ball.x>>12,ball.y>>12,
+                    ball.vx,ball.vy,unsigned(ball.state));
+            }
+            std::fprintf(stderr," paddles=");
+            for (unsigned i=0;i<3;++i) {
+                const auto &paddle=game->mPaddles[i];
+                if (paddle.active) std::fprintf(stderr,"%u:%d:%d:%u:%u,",i,paddle.x>>12,paddle.y>>12,
+                    unsigned(paddle.state),unsigned(paddle.ballsHeld));
             }
             std::fputc('\n',stderr);
         }
