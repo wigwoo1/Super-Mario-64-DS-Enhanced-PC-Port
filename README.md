@@ -22,6 +22,19 @@ restores Direct3D 11. No system graphics driver installation is required.
 
 ## Current state
 
+The December 30 Hide and Boo Seek checkpoint connects the supplied Teresa
+scene and 27 native callback records. Muted Rec Room tests with prepared
+minigame access revealed three hidden Boos with three continuous scratch
+motions, cleared two rounds, reached the natural timed loss and displayed
+the earned score of 2. Controller confirmation, Play Again, Pause, Continue,
+Quit and Back returned to normal Rec Room control. A fresh process displayed
+the retained score, kept the previous Bob-omb Squad and Lakitu Launch scores,
+and held gameplay state steady during both pauses. The primary minigame save
+was byte-identical after reloading, and all isolated save checksums passed.
+All 117 source tests and the native linkage audit passed. Twenty-one distinct
+minigame scenes are registered; nine remain. Fresh build-kit tests and broader
+campaign coverage remain open.
+
 The next December 30 source checkpoint connects Lakitu Launch and its 28
 callback slots to the native host. With prepared minigame access, four drag
 and release actions launched balls, a basket caught a ball, the 30-second

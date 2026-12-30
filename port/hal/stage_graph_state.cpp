@@ -24,6 +24,7 @@
 #include "dScMgCup_c.h"
 #include "dScMgPachinko_c.h"
 #include "dScMgPachinko2_c.h"
+#include "dScMgTeresa_c.h"
 #include "dScMgMemory_c.h"
 #include "dScMgMemory2_c.h"
 #include "dScMgCard_c.h"
@@ -460,6 +461,22 @@ void pc_stage_graph_prepare()
                 const auto &paddle=game->mPaddles[i];
                 if (paddle.active) std::fprintf(stderr,"%u:%d:%d:%u:%u,",i,paddle.x>>12,paddle.y>>12,
                     unsigned(paddle.state),unsigned(paddle.ballsHeld));
+            }
+            std::fputc('\n',stderr);
+        }
+        if (scene && scene->actorID == 387 && std::getenv("CODEX_TERESA_TRACE") && ntr::rt_frame()%5==0) {
+            const auto *game = static_cast<const dScMgTeresa_c *>(scene);
+            const auto *bytes = reinterpret_cast<const unsigned char *>(game);
+            auto read32=[bytes](size_t offset){int value;std::memcpy(&value,bytes+offset,sizeof(value));return value;};
+            auto read16=[bytes](size_t offset){unsigned short value;std::memcpy(&value,bytes+offset,sizeof(value));return value;};
+            std::fprintf(stderr,"[native Teresa] tick=%llu state=%d score=%d round=%d timer=%u delay=%u brush=%u touch=%u revealed=%u success=%u boos=",
+                static_cast<unsigned long long>(ntr::rt_frame()),game->unk_4be8,func_ov004_020adbc0(),read32(0xbc),
+                unsigned(read16(0x4c0c)),unsigned(read16(0x4c0e)),unsigned(bytes[0x4c20]),unsigned(bytes[0x4c1d]),
+                unsigned(bytes[0x4c21]),unsigned(bytes[0x4c1f]));
+            for (unsigned i=0;i<16;++i) {
+                const size_t offset=0x4660+i*0x24;
+                if (bytes[offset+0x17]) std::fprintf(stderr,"%u:%d:%d:%u:%u,",i,read32(offset)>>12,read32(offset+4)>>12,
+                    unsigned(bytes[offset+0x18]),unsigned(bytes[offset+0x1c]));
             }
             std::fputc('\n',stderr);
         }

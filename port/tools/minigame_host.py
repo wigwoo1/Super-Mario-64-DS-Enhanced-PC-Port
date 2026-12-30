@@ -193,6 +193,43 @@ def pachinko2_callbacks(root):
     return entries
 
 
+def teresa_tables(root):
+    source = (root / 'src/actors/dScMgTeresa_c.cpp').read_text()
+    result = {}
+    for name, count, body in re.findall(
+        r'^(?:PmfEntry|Pmf) (data_ov006_\w+)\[(\d+)\] = \{(.*?)\};', source, re.M | re.S
+    ):
+        constants = re.findall(r'data_ov006_\w+', body)
+        if len(constants) != int(count):
+            raise ValueError('Teresa callback table length changed')
+        result[name] = dict(enumerate(constants))
+    if {name: len(slots) for name, slots in result.items()} != {
+        'data_ov006_02142eb0': 5, 'data_ov006_02142ed8': 8,
+        'data_ov006_02142e88': 5, 'data_ov006_02142f18': 9,
+    }:
+        raise ValueError('Teresa callback table roster changed')
+    return result
+
+
+def teresa_callbacks(root):
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    methods = {int(address, 16): name for name, address in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    raw = (root / 'extracted/overlays/overlay_0006.bin').read_bytes()
+    entries, method_slots = {}, {}
+    for table, slots in teresa_tables(root).items():
+        indexed = table != 'data_ov006_02142eb0'
+        for constant in slots.values():
+            address = int(constant.rsplit('_', 1)[1], 16)
+            target, adjustment = struct.unpack_from('<II', raw, address - 0x020bfec0)
+            match = re.fullmatch(r'_ZN13dScMgTeresa_c\d+(\w+)E([iv])', methods.get(target, ''))
+            if adjustment or not match or (not indexed and match[2] != 'v'):
+                raise ValueError(f'Unsupported Teresa callback {address:x}')
+            entries[constant] = ('dScMgTeresa_c', match[1], indexed)
+            method_slots[match[1]] = match[2] == 'i'
+    return entries, method_slots
+
+
 def bomroom_tables(root):
     source = (root / 'src/unnamed/ov006/__sinit_ov006_0212fd48.c').read_text()
     result = {}
@@ -367,6 +404,7 @@ def descriptors(root):
     result.update(cup_callbacks(root))
     result.update(pachinko_callbacks(root)[0])
     result.update(pachinko2_callbacks(root))
+    result.update(teresa_callbacks(root)[0])
     result.update(single_state_callbacks(root, 'dScMgBSC_c', bsc_tables(root)))
     result.update(bomroom_callbacks(root)[0])
     result.update(curling_callbacks(root))
@@ -389,6 +427,7 @@ def tables(root):
     result.update(cup_tables(root))
     result.update(pachinko_tables(root))
     result.update(pachinko2_tables(root))
+    result.update(teresa_tables(root))
     result.update(bsc_tables(root))
     result.update(bomroom_tables(root))
     result.update(curling_tables(root))
@@ -426,6 +465,7 @@ def write_sources(root, directory):
     panel_method_slots = panel_callbacks(root)[1]
     bomroom_method_slots = bomroom_callbacks(root)[1]
     pachinko_signatures = pachinko_callbacks(root)[1]
+    teresa_method_slots = teresa_callbacks(root)[1]
     cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
            '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
            '#include "dScMgTeresa_c.h"', '#include "dScMgPachinko_c.h"', '#include "dScMgPachinko2_c.h"',
@@ -534,6 +574,8 @@ def write_sources(root, directory):
         if cls == 'dScMgCoin_c' and not coin_method_slots[method]:
             call = ''
         if cls == 'dScMgBomroom_c' and not bomroom_method_slots[method]:
+            call = ''
+        if cls == 'dScMgTeresa_c' and not teresa_method_slots[method]:
             call = ''
         if cls == 'dScMgPanel_c' and panel_method_slots[method] is None:
             cpp.append(f'void pc_mg_{cls}_{method}(void *self{arg}) {{ {method}(); }}')
@@ -875,6 +917,24 @@ def transform(text):
 }''', text)
         if count != 1:
             raise ValueError('Pachinko2 scene factory changed')
+    if 's32 dScMgTeresa_c::Behavior()' in text:
+        text = '#include "ntr/minigame_callback.h"\n' + text
+        replacements = {
+            'typedef void (dScMgTeresa_c::*Pmf)(int);': 'using Pmf = PcMinigameCallback<int>;',
+            'typedef void (dScMgTeresa_c::*Pmf0)();': 'using Pmf0 = PcMinigameCallback<>;',
+            '(this->*data_ov006_02142f18[BOO(raw)->state])(0);': 'data_ov006_02142f18[BOO(raw)->state](this, 0);',
+            '(this->*data_ov006_02142e88[s->arr[0].state])(0);': 'data_ov006_02142e88[s->arr[0].state](this, 0);',
+            '(this->*data_ov006_02142ed8[*(unsigned char*)(e + 0x4678)])(i);':
+                'data_ov006_02142ed8[*(unsigned char*)(e + 0x4678)](this, i);',
+            '(this->*data_ov006_02142eb0[unk_4be8].pmf)();': 'data_ov006_02142eb0[unk_4be8].pmf(this);',
+        }
+        for old, new in replacements.items():
+            if text.count(old) != 1:
+                raise ValueError('Teresa callback declaration or dispatch changed')
+            text = text.replace(old, new)
+        text, count = re.subn(r'^(?:PmfEntry|Pmf) data_ov006_02142(?:eb0|ed8|e88|f18)\[\d+\] = \{[\s\S]*?\};', '', text, flags=re.M)
+        if count != 4:
+            raise ValueError('Teresa callback table definition changed')
     if 's32 dScMgBSC_c::Behavior()' in text:
         text = ('#include <new>\n#include "ntr/minigame_callback.h"\n'
                 'extern "C" PcMinigameCallback<> data_ov006_02142f94[];\n') + text

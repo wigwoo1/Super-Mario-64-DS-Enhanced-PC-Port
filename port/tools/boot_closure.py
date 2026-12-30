@@ -158,6 +158,7 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
                  "dScMgCup_c_classInit", "_ZN10dScMgCup_c13InitResourcesEv", "_ZN10dScMgCup_c8BehaviorEv", "_ZN10dScMgCup_c6RenderEv",
                  "dScMgPachinko_c_classInit", "_ZN15dScMgPachinko_c13InitResourcesEv", "_ZN15dScMgPachinko_c8BehaviorEv", "_ZN15dScMgPachinko_c6RenderEv", "_ZN15dScMgPachinko_c13OnYoshiTryEatEi",
                  "dScMgPachinko2_c_classInit", "_ZN16dScMgPachinko2_c13InitResourcesEv", "_ZN16dScMgPachinko2_c8BehaviorEv", "_ZN16dScMgPachinko2_c6RenderEv", "_ZN16dScMgPachinko2_c13OnYoshiTryEatEi",
+                 "dScMgTeresa_c_classInit", "_ZN13dScMgTeresa_c13InitResourcesEv", "_ZN13dScMgTeresa_c8BehaviorEv", "_ZN13dScMgTeresa_c6RenderEv", "_ZN13dScMgTeresa_c13OnYoshiTryEatEi", "_ZN13dScMgTeresa_c9Virtual50Ev", "_ZN13dScMgTeresa_c9Virtual88Eiiii",
                  "dScMgMemory_c_classInit", "_ZN13dScMgMemory_c13InitResourcesEv", "_ZN13dScMgMemory_c8BehaviorEv", "_ZN13dScMgMemory_c6RenderEv",
                  "dScMgMemory2_c_classInit", "_ZN14dScMgMemory2_c13InitResourcesEv", "_ZN14dScMgMemory2_c8BehaviorEv", "_ZN14dScMgMemory2_c6RenderEv",
                  "dScMgCard_c_classInit", "_ZN11dScMgCard_c13InitResourcesEv", "_ZN11dScMgCard_c8BehaviorEv", "_ZN11dScMgCard_c6RenderEv",
