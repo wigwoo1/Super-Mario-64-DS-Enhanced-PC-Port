@@ -745,6 +745,7 @@ bool video_load_settings(const char *path) {
         else if (std::strcmp(line,"pause_music_rec_room")==0) loaded.pause_music_rec_room=value==1;
         else if (std::strcmp(line,"achievement_notifications")==0) loaded.achievement_notifications=value==1;
         else if (std::strcmp(line,"toad_casino")==0) loaded.toad_casino=value==1;
+        else if (std::strcmp(line,"luigi_casino")==0) loaded.luigi_casino=value==1;
         else if (std::strcmp(line,"audio_layout")==0) loaded.audio_layout=value<=2?static_cast<AudioLayout>(value):AudioLayout::Stereo;
         else if (std::strcmp(line,"music_remastered")==0) loaded.remastered_music=value==1;
         else if (std::strcmp(line,"motion_blur")==0) loaded.motion_blur=value==1;
@@ -800,7 +801,7 @@ bool video_save_settings(const char *path) {
         "window_width=%u\nwindow_height=%u\nwindow_maximized=%u\nwidth=%u\nheight=%u\ntarget_fps=%u\nminimap=%u\nminimap_opacity=%u\n"
         "minimap_scale=%u\nminimap_x=%u\nminimap_y=%u\nupscale_2d=%u\nhd_textures=%u\n"
         "minimap_rotate_with_player=%u\nminimap_hide_touch_target=%u\ntexture_quality=%u\nanisotropic_filtering=%u\nminigame_layout=%u\nrenderer=%u\nstay_in_stage_after_star=%u\nbrain_rot_text=%u\ncamera_zoom=%u\ncamera_mode=%u\nalways_run=%u\nrender_distance=%u\n"
-        "camera_sensitivity=%u\ncamera_invert_x=%u\ncamera_invert_y=%u\ncamera_acceleration=%u\nleft_stick_deadzone=%u\nright_stick_deadzone=%u\npause_music_rec_room=%u\naudio_layout=%u\nmusic_remastered=%u\nmotion_blur=%u\nfsr=%u\nachievement_notifications=%u\ntoad_casino=%u\n",
+        "camera_sensitivity=%u\ncamera_invert_x=%u\ncamera_invert_y=%u\ncamera_acceleration=%u\nleft_stick_deadzone=%u\nright_stick_deadzone=%u\npause_music_rec_room=%u\naudio_layout=%u\nmusic_remastered=%u\nmotion_blur=%u\nfsr=%u\nachievement_notifications=%u\ntoad_casino=%u\nluigi_casino=%u\n",
         g_window_preferences.width,g_window_preferences.height,g_window_preferences.maximized?1u:0u,
         g_settings.width, g_settings.height, rt_target_fps(), g_settings.minimap ? 1u : 0u,
         static_cast<unsigned>(g_settings.minimap_opacity),
@@ -812,7 +813,7 @@ bool video_save_settings(const char *path) {
         static_cast<unsigned>(g_settings.texture_quality),
         static_cast<unsigned>(g_settings.anisotropic_filtering),static_cast<unsigned>(g_settings.minigame_layout),
         static_cast<unsigned>(g_settings.renderer),g_settings.stay_in_stage_after_star ? 1u : 0u,g_settings.brain_rot_text ? 1u : 0u,static_cast<unsigned>(g_settings.camera_zoom),static_cast<unsigned>(g_settings.camera_mode),g_settings.always_run ? 1u : 0u,static_cast<unsigned>(g_settings.render_distance),
-        unsigned(g_settings.camera_sensitivity),unsigned(g_settings.camera_invert_x),unsigned(g_settings.camera_invert_y),unsigned(g_settings.camera_acceleration),unsigned(g_settings.left_stick_deadzone),unsigned(g_settings.right_stick_deadzone),unsigned(g_settings.pause_music_rec_room),unsigned(g_settings.audio_layout),unsigned(g_settings.remastered_music),unsigned(g_settings.motion_blur),unsigned(g_settings.fsr),unsigned(g_settings.achievement_notifications),unsigned(g_settings.toad_casino)) >= 0;
+        unsigned(g_settings.camera_sensitivity),unsigned(g_settings.camera_invert_x),unsigned(g_settings.camera_invert_y),unsigned(g_settings.camera_acceleration),unsigned(g_settings.left_stick_deadzone),unsigned(g_settings.right_stick_deadzone),unsigned(g_settings.pause_music_rec_room),unsigned(g_settings.audio_layout),unsigned(g_settings.remastered_music),unsigned(g_settings.motion_blur),unsigned(g_settings.fsr),unsigned(g_settings.achievement_notifications),unsigned(g_settings.toad_casino),unsigned(g_settings.luigi_casino)) >= 0;
     for(unsigned i=0;i<binding_count;++i)
         write_ok=(std::fprintf(file,"key_bind_%u=%u\npad_bind_%u=%u\n",i,unsigned(g_settings.bindings.keys[i]),i,unsigned(g_settings.bindings.pad[i]))>=0) && write_ok;
     const bool close_ok = std::fclose(file) == 0;

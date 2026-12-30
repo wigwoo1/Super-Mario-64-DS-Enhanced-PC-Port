@@ -2,6 +2,7 @@
 import hashlib,json,re,struct
 from pathlib import Path
 from texture_consumer_hooks import HOOKS,transform
+from player_costume_hooks import transform as costume_transform
 from check_texture_source_roles import overlay2_from_rom
 ROOT=Path(__file__).resolve().parents[2]
 def audit():
@@ -36,7 +37,8 @@ def audit():
     # transformations for future actor coverage, not claims of game execution.
     player=(ROOT/'build/port/host-src/player_render.cpp').read_text()
     coin=(ROOT/'build/port/pc-boot-src/src/actors/daCoin_c.cpp').read_text()
-    assert player==transform((ROOT/source_paths['_ZN6Player6RenderEv.cpp']).read_text(),'_ZN6Player6RenderEv.cpp')[0]
+    assert player=='#include "hal/luigi_costume.h"\n'+costume_transform(
+        (ROOT/source_paths['_ZN6Player6RenderEv.cpp']).read_text(),'_ZN6Player6RenderEv.cpp')
     assert 'TextureConsumerScope texture_consumer_scope(ntr::TextureRole::Object);' in coin
     link=(ROOT/'build/port/sm64ds_pc.map').read_text()
     assert re.search(r'\?Render@Player@@.*player_render.cpp.obj',link)

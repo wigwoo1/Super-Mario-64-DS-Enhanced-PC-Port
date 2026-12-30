@@ -49,6 +49,7 @@ struct VideoSettings {
     RenderDistance render_distance = RenderDistance::Minimum;
     bool motion_blur = false;
     bool toad_casino = false;
+    bool luigi_casino = false;
 };
 
 // Create a resizable native window. Resolution and minimap layout are changed

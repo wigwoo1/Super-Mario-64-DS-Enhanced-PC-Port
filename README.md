@@ -22,14 +22,25 @@ restores Direct3D 11. No system graphics driver installation is required.
 
 ## Current state
 
-The Display page now has a Clothing submenu with Toad Original and Toad Casino.
-The supplied casino model uses the adventure actor's animated pose through a
-host-only reference-pose adapter. The setting is saved independently of game
-saves and defaults to Original. Muted source replays verified live changes,
-both settings after restart, room-transition resource release and loading,
-and identical gameplay, dialogue, Star reward and saves across the two outfits.
-All 117 source tests passed. Luigi's clothing option and fresh build-kit
-verification for this feature remain open.
+The Display page now has a Clothing submenu with independent Toad Original/Casino
+and Luigi Original/Casino choices. The supplied casino models use the adventure
+actors' animated poses through native reference-pose adapters. Both settings
+default to Original and are saved independently of game saves. Toad's earlier
+muted tests verified its dialogue and Star reward across both outfits. Luigi's
+muted source replays verified live changes, restoring a saved choice at startup,
+room-transition resource release and loading, two Moneybags five-coin payouts
+on each run, identical gameplay state samples and original saves. The original
+hatless and wing-cap appearance is retained for those special states. All 117
+source tests passed. A muted 256x192 Mesa llvmpipe installed-path replay verified
+the costume, course entry, the first Moneybags payout, 1,201 matching gameplay
+state samples and original saves against Direct3D 11. The Power Flower keeps
+the casino outfit translucent using native material opacity, because the supplied
+casino model has no matching cutout texture variant. Two natural block rewards,
+course re-entry, expiry, 3,201 equivalent gameplay samples and unchanged saves
+were verified in muted Direct3D 11 and installed native-resolution Mesa llvmpipe
+replays. A prepared lost-cap save verified
+the original hatless appearance with Casino selected. Natural cap recovery and
+fresh build-kit verification remain open.
 
 The first local achievement is implemented. Collecting the first Power Star
 awards Twinkling Beginnings ([reference requirement](https://retroachievements.org/achievement/91455))

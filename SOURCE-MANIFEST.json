@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "68901f4d3d954d82b1441fc5a64418fd1cd22fcb3ef67aba138f83b2ab6be624",
-      "bytes": 117453
+      "sha256": "ba2a8991439c12db51db7438c519821f5bf5aec6b9e7d442b795660909169755",
+      "bytes": 118374
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7800,8 +7800,8 @@
     },
     {
       "path": "port/docs/pc-settings-menu-plan-2026-10-15.txt",
-      "sha256": "f667dcbcbbb27907a55e08d74fce28ec59d8071b409fc691fc4c31ca78206e2b",
-      "bytes": 46776
+      "sha256": "409e48600da69b526429cdaa6db97d8399c0df05529fb62465a68a8749ff7a0d",
+      "bytes": 48006
     },
     {
       "path": "port/docs/player-callback-checkpoint-2026-10-14.md",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "26a6591f141c7ba3c49bbdbf9684aa9a5ce9f3ade55584855e65cae8a42fe8fb",
-      "bytes": 70301
+      "sha256": "b8480866241652f333613e8a3f19811cd273cc290b3a75f124f8c5c300903313",
+      "bytes": 71156
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8229,6 +8229,16 @@
       "bytes": 7089
     },
     {
+      "path": "port/hal/luigi_costume.cpp",
+      "sha256": "6b23db3a3191a5a1d539202325cec034d8d54a26f5b25ea1e526d804ef705f9b",
+      "bytes": 5725
+    },
+    {
+      "path": "port/hal/luigi_costume.h",
+      "sha256": "d61d67b1d1c5575e147682a87c1c59e51e1902f3b0cdc3f4fa295696d2f10390",
+      "bytes": 344
+    },
+    {
       "path": "port/hal/megachar_stub.cpp",
       "sha256": "425bbbda5dfb03dd7c3bf4dfe02e6788a6e238e9c82e45fe68405144fb1fed03",
       "bytes": 394
@@ -8320,8 +8330,8 @@
     },
     {
       "path": "port/hal/pc_pause_settings_state.cpp",
-      "sha256": "70c17b29e32107d4922b3adf800abd31f076ae4310293f89c26ee559c2abae4f",
-      "bytes": 25247
+      "sha256": "bbb4a4b3020e5614030072722516aa4dfad34d87c2e53b35d5ccb83e6e2e293b",
+      "bytes": 25417
     },
     {
       "path": "port/hal/pc_pause_settings_state.h",
@@ -8720,8 +8730,8 @@
     },
     {
       "path": "port/ntr/include/ntr/video.h",
-      "sha256": "261c58d6ddd75df3b045ba715502c396dd080d1a6727ffcb3475035679cdc1ae",
-      "bytes": 6212
+      "sha256": "442c4fa18af3ed68e9fbbeec4f10f693a01f33e567acbd68006818b77772483e",
+      "bytes": 6243
     },
     {
       "path": "port/ntr/input.cpp",
@@ -8810,8 +8820,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "f9efd41b719966c900d3e24d788b9f96ff777531a5918dd9a24326488bf37ec4",
-      "bytes": 89809
+      "sha256": "688537f9fa0d287b3348928414c48fa40c2123c0566206e6334323a80ba3ba7b",
+      "bytes": 89944
     },
     {
       "path": "port/README.md",
@@ -9155,8 +9165,8 @@
     },
     {
       "path": "port/tests/smoke_pause_settings.cpp",
-      "sha256": "150e0e6c2033eb5b37f929167d9a86eb01141ea37492ba620ed9c8be1076b3bc",
-      "bytes": 25383
+      "sha256": "87aea05abf7212e3c326f23a20fb2cf7d5a9a4a88a7f0ab034046461c58b4037",
+      "bytes": 26056
     },
     {
       "path": "port/tests/smoke_pc_session.cpp",
@@ -10160,8 +10170,8 @@
     },
     {
       "path": "port/tools/check_texture_consumers.py",
-      "sha256": "5f27b2572ab47a0e9c824a8001699ad93b1707fe47308b34daeeb5c14af1be91",
-      "bytes": 3386
+      "sha256": "ab6163c20278eba0f326f84720525a44594d6e97610354a6df9676f81c4fca99",
+      "bytes": 3499
     },
     {
       "path": "port/tools/check_texture_source_roles.py",
@@ -10695,8 +10705,8 @@
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "3021f04f7052b98a611ea55d1f1366db2b0bfb34ef2db71e01c3e54cd143e8f7",
-      "bytes": 8719
+      "sha256": "144ec9cad0b0463a6a2fdf08d3f984c70776c52f2c89811174835e08480127de",
+      "bytes": 8792
     },
     {
       "path": "port/tools/native_save_hooks.py",
@@ -10777,6 +10787,11 @@
       "path": "port/tools/piranha_host.py",
       "sha256": "0248148c4ceb2de0a448ae5ac131f7b532a74dc58184f96720f14ba18b67bfa7",
       "bytes": 7167
+    },
+    {
+      "path": "port/tools/player_costume_hooks.py",
+      "sha256": "ec8eeff2ff2b5de9131693953832da3fceca5299933dcfe4fdafa904daae3952",
+      "bytes": 2457
     },
     {
       "path": "port/tools/player_music_host.py",

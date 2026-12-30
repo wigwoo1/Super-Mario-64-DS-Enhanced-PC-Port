@@ -1559,11 +1559,23 @@ add_custom_command(OUTPUT "${DSMT_DATA_ASM}"
 # same consumer hook through a generated PC copy, preserving retail bytes.
 set(PLAYER_RENDER_GEN "${CMAKE_BINARY_DIR}/host-src/player_render.cpp")
 add_custom_command(OUTPUT "${PLAYER_RENDER_GEN}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/texture_consumer_hooks.py"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_costume_hooks.py"
             "${PORT_REPO_ROOT_ABS}/src/_ZN6Player6RenderEv.cpp" "${PLAYER_RENDER_GEN}"
-    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/texture_consumer_hooks.py"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_costume_hooks.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/texture_consumer_hooks.py"
             "${PORT_REPO_ROOT_ABS}/src/_ZN6Player6RenderEv.cpp"
-    COMMENT "Generate native Player draw ownership scope")
+    COMMENT "Generate native Player draw ownership and costume hooks")
+set(PLAYER_BEHAVIOR_GEN "${CMAKE_BINARY_DIR}/host-src/player_behavior.cpp")
+set(PLAYER_CLEANUP_GEN "${CMAKE_BINARY_DIR}/host-src/player_cleanup.cpp")
+add_custom_command(OUTPUT "${PLAYER_BEHAVIOR_GEN}" "${PLAYER_CLEANUP_GEN}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_costume_hooks.py"
+            "${PORT_REPO_ROOT_ABS}/src/_ZN6Player8BehaviorEv.cpp" "${PLAYER_BEHAVIOR_GEN}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_costume_hooks.py"
+            "${PORT_REPO_ROOT_ABS}/src/_ZN6Player16CleanupResourcesEv.cpp" "${PLAYER_CLEANUP_GEN}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_costume_hooks.py"
+            "${PORT_REPO_ROOT_ABS}/src/_ZN6Player8BehaviorEv.cpp"
+            "${PORT_REPO_ROOT_ABS}/src/_ZN6Player16CleanupResourcesEv.cpp"
+    COMMENT "Generate native Player costume resource hooks")
 
 set(PC_TITLE_GEN "${CMAKE_BINARY_DIR}/host-src/pc_title_session.cpp")
 add_custom_command(OUTPUT "${PC_TITLE_GEN}"
@@ -1616,9 +1628,10 @@ add_executable(sm64ds_pc EXCLUDE_FROM_ALL
     "${PORT_REPO_ROOT_ABS}/src/_ZN6PlayerD1Ev.cpp"
     # The vftable refers to these six virtual Player overrides.
     "${PORT_REPO_ROOT_ABS}/src/_ZN6Player13InitResourcesEv.cpp"
-    "${PORT_REPO_ROOT_ABS}/src/_ZN6Player16CleanupResourcesEv.cpp"
-    "${PORT_REPO_ROOT_ABS}/src/_ZN6Player8BehaviorEv.cpp"
+    "${PLAYER_CLEANUP_GEN}"
+    "${PLAYER_BEHAVIOR_GEN}"
     "${PLAYER_RENDER_GEN}"
+    hal/luigi_costume.cpp
     "${PORT_REPO_ROOT_ABS}/src/_ZN6Player16OnPendingDestroyEv.cpp"
     "${PORT_REPO_ROOT_ABS}/src/_ZN6Player13OnYoshiTryEatEv.cpp"
     "${PORT_REPO_ROOT_ABS}/src/unnamed/ov002/func_ov002_020d869c.cpp"

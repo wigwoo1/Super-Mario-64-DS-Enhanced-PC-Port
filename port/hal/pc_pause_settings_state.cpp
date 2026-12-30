@@ -31,7 +31,8 @@ unsigned Menu::rows() const {
     if(page==Page::Map) return 5;
     if(page==Page::Position || page==Page::Save) return 2;
     if(page==Page::Graphics) return 5;
-    if(page==Page::Screens || page==Page::Clothing) return 1;
+    if(page==Page::Screens) return 1;
+    if(page==Page::Clothing) return 2;
     if(page==Page::Audio) return 2;
     if(page==Page::Gameplay)return 6;
     if(page==Page::Controls)return 5;
@@ -94,7 +95,8 @@ Action Menu::update(uint16_t keys, ntr::VideoSettings &s) {
         if (row == 3) s.upscale_2d = !s.upscale_2d;
         break;
     case Page::Clothing:
-        s.toad_casino=!s.toad_casino;
+        if(row==0)s.toad_casino=!s.toad_casino;
+        if(row==1)s.luigi_casino=!s.luigi_casino;
         break;
     case Page::Visual:
         if (row == 0) s.upscale_2d = !s.upscale_2d;
@@ -207,7 +209,8 @@ void Menu::line(unsigned i, const ntr::VideoSettings &s, char *out, size_t size)
         if (i==4) std::snprintf(out,size,"CLOTHING");
         break;
     case Page::Clothing:
-        std::snprintf(out,size,"TOAD %s",s.toad_casino?"CASINO":"ORIGINAL");
+        if(i==0)std::snprintf(out,size,"TOAD %s",s.toad_casino?"CASINO":"ORIGINAL");
+        if(i==1)std::snprintf(out,size,"LUIGI %s",s.luigi_casino?"CASINO":"ORIGINAL");
         break;
     case Page::Visual:
         if (i==0) std::snprintf(out,size,"2D SCALING %s",s.upscale_2d?"CRISP":"SMOOTH");

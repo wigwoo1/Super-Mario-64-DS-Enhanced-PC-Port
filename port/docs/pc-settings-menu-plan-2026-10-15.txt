@@ -336,7 +336,24 @@ These are planned additions; they are not implemented or verified yet.
   the outfit while the actor was already spawned, both saved choices after
   restart, release and reacquisition across a room transition with Casino
   selected, and two matching 50-Star reward/save outcomes. All 117 source
-  tests passed. Luigi's separate model and clothing selector remain open.
+  tests passed. Luigi's supplied casino outfit is now selectable separately on
+  the same page, default Original. The native adapter uses Luigi's original
+  body animation and the casino model's own bind pose, hiding the separate
+  minigame props. The original hatless and wing-cap model is retained for
+  those special states. Two muted 22,000-frame live-menu replays tested
+  Casino enable on an existing player, startup with Casino saved, switching
+  to Original, room transitions, two Moneybags payouts per run, and all
+  4,401 equivalent gameplay state samples and original save files. All 117
+  source tests passed. The installed native-resolution OpenGL software replay
+  matched 1,201 gameplay state samples, the first payout and four original
+  save files against Direct3D 11. The supplied casino model has no matching
+  vanish texture variant, so it uses native material opacity to match the
+  average coverage of the original cutout effect. Two Power Flower pickups,
+  course re-entry and expiry passed with 3,201 equivalent gameplay state
+  samples and unchanged saves in muted Direct3D 11 and native-resolution
+  OpenGL software replays. A prepared lost-cap save verified the original
+  hatless appearance with Casino selected. Natural cap recovery and fresh
+  kit verification remain open.
 - Render distance: add Minimum, Low, Medium, and Entire Map choices. Define each
   level against the game's actual visibility/culling system, with Entire Map
   retaining all supported distant geometry. Verify representative near/far

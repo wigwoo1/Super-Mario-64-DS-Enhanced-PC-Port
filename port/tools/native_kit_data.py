@@ -15,7 +15,8 @@ BOOT_DATA = frozenset({
 })
 DATA_SOURCES = frozenset({'build/port/host-src/'+p for p in HOST_DATA} |
                          {'build/port/pc-boot-src/'+p for p in BOOT_DATA})
-SOURCE_ADAPTERS = frozenset({'pc_boot_dsmt.cpp', 'pc_title_session.cpp', 'player_render.cpp'})
+SOURCE_ADAPTERS = frozenset({'pc_boot_dsmt.cpp', 'pc_title_session.cpp', 'player_render.cpp',
+                            'player_behavior.cpp', 'player_cleanup.cpp'})
 ROM_ACTOR_SOURCES = (
     ('src/game/actors/d_a_obj_td_futa.cpp', 'tiny_huge_host', 'transform'),
     ('src/actors/daObjTtFuta_c.cpp', 'tiny_huge_host', 'transform'),

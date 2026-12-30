@@ -100,11 +100,11 @@ int main() {
     if(menu.rows()!=5 || menu.row!=3)return 10;
     press(1);
     if(!settings.upscale_2d)return 11;
-    if(settings.toad_casino)return 140;
+    if(settings.toad_casino || settings.luigi_casino)return 140;
     press(0x80);
     char clothing_label[64];menu.line(4,settings,clothing_label,sizeof(clothing_label));
     if(menu.row!=4 || std::strcmp(clothing_label,"CLOTHING"))return 141;
-    if(press(1)!=Action::None || menu.page!=Page::Clothing || menu.rows()!=1)return 142;
+    if(press(1)!=Action::None || menu.page!=Page::Clothing || menu.rows()!=2)return 142;
     menu.line(0,settings,clothing_label,sizeof(clothing_label));
     if(std::strcmp(clothing_label,"TOAD ORIGINAL"))return 143;
     if(press(1)!=Action::Changed || !settings.toad_casino)return 144;
@@ -112,6 +112,14 @@ int main() {
     if(std::strcmp(clothing_label,"TOAD CASINO"))return 145;
     if(press(0x20)!=Action::Changed || settings.toad_casino)return 146;
     if(press(0x10)!=Action::Changed || !settings.toad_casino)return 147;
+    press(0x80);
+    menu.line(1,settings,clothing_label,sizeof(clothing_label));
+    if(menu.row!=1 || std::strcmp(clothing_label,"LUIGI ORIGINAL"))return 151;
+    if(press(1)!=Action::Changed || !settings.luigi_casino || !settings.toad_casino)return 152;
+    menu.line(1,settings,clothing_label,sizeof(clothing_label));
+    if(std::strcmp(clothing_label,"LUIGI CASINO"))return 153;
+    if(press(0x20)!=Action::Changed || settings.luigi_casino || !settings.toad_casino)return 154;
+    if(press(0x10)!=Action::Changed || !settings.luigi_casino)return 155;
     if(press(0x100)!=Action::None || menu.page!=Page::Clothing)return 148;
     if(press(2)!=Action::None || menu.page!=Page::Display || menu.row!=4)return 149;
     press(0x100);
@@ -299,11 +307,12 @@ int main() {
     const bool read_audio=ntr::video_load_settings(audio_settings);
     std::remove(audio_settings);
     if(!read_audio || ntr::video_get_settings().audio_layout!=ntr::AudioLayout::Surround71 ||
-       !ntr::video_get_settings().remastered_music || !ntr::video_get_settings().toad_casino)return 111;
+       !ntr::video_get_settings().remastered_music || !ntr::video_get_settings().toad_casino ||
+       !ntr::video_get_settings().luigi_casino)return 111;
     if(!ntr::video_get_settings().motion_blur)return 121;
     if(ntr::video_get_settings().texture_quality!=ntr::TextureQuality::Generated4K)return 122;
     ntr::video_set_settings(ntr::VideoSettings{});
-    if(ntr::video_get_settings().toad_casino)return 150;
+    if(ntr::video_get_settings().toad_casino || ntr::video_get_settings().luigi_casino)return 150;
     if(press(1)!=Action::Changed || settings.remastered_music)return 116;
     press(0x40);
     if(press(1)!=Action::Changed || settings.audio_layout!=ntr::AudioLayout::Stereo)return 112;
