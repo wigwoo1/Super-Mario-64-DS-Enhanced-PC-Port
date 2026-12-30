@@ -294,6 +294,7 @@ static uint64_t replay_blizzard_route_clock_shift;
 #include "hal/ironball_replay.h"
 #include "hal/ironball_encounter_state.h"
 static bool replay_course_route_complete;
+static bool replay_motion_stalled;
 static bool replay_courtyard_boo(Player *player);
 static bool replay_dark_world_extending_cross_settled;
 static bool replay_book_puzzle_complete;
@@ -6781,21 +6782,21 @@ static uint16_t replay_battlefield_hazard_jump(Player *player, unsigned waypoint
 static bool replay_course_route(const char *route_override=nullptr) {
     // Scripted encounter tests must stop driving a pilot that circles without
     // advancing. This never runs for ordinary player input.
-    if (!route_override && (std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT") ||
+    if (!route_override && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+                           (std::getenv("SM64DS_PC_TEST_MONEYBAGS_COMBAT") ||
                             std::getenv("SM64DS_PC_TEST_REPLAY_MOTION_GUARD"))) {
         static ReplayMotionGuard motion_guard;
-        static bool stalled=false;
         auto *p=static_cast<Player *>(data_0209f394[0]);
-        const bool controlled=p && p->aliveState==1 && !p->mIsNoControl &&
+        const bool controlled=!replay_course_route_complete && p && p->aliveState==1 && !p->mIsNoControl &&
             !p->mIsControlDisabled && data_0209f2f8!=0;
-        if (!stalled && motion_guard.observe(ntr::rt_frame(),unsigned(data_0209f2f8),
+        if (!replay_motion_stalled && motion_guard.observe(ntr::rt_frame(),unsigned(data_0209f2f8),
                 replay_course_route_waypoint, p?p->mPosX/4096.0:0,
-                p?p->mPosZ/4096.0:0,controlled)) {
-            stalled=true;
+                p?p->mPosY/4096.0:0,p?p->mPosZ/4096.0:0,controlled)) {
+            replay_motion_stalled=true;
             std::fprintf(stderr,"[native replay motion] stalled tick=%llu level=%d waypoint=%u\n",
                 static_cast<unsigned long long>(ntr::rt_frame()),int(data_0209f2f8),replay_course_route_waypoint);
         }
-        if(stalled) { ntr::input_test_controls(true,0,0,0); return true; }
+        if(replay_motion_stalled) { ntr::input_test_controls(true,0,0,0); return true; }
     }
     // QA only. Approach the authored rotating platform without moving it.
     if(std::getenv("CODEX_RAINBOW_ARM_ORIGINAL") &&
@@ -22373,7 +22374,7 @@ static bool trace_script_progress(uint64_t)
                      fader ? static_cast<int>(fader->speed) : 0,
                      static_cast<int>(data_02092110), static_cast<int>(data_0209f2f8));
     }
-    return true;
+    return !replay_motion_stalled;
 }
 
 static void report_player_animation()
@@ -22664,7 +22665,7 @@ int main(int argc, char **argv)
     // delete path, so terminate after closing the native window and let the
     // operating system reclaim process-owned resources.
     trace("terminating process after native shutdown");
-    ExitProcess(0);
+    ExitProcess(replay_motion_stalled?12:0);
 }
 
 

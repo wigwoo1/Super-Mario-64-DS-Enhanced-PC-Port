@@ -45,6 +45,16 @@ passes the component test, but two gameplay routes failed before earning
 the Star. Natural progression to 80/150 Stars, additional reference rules,
 full campaign acceptance and official account integration remain open.
 
+The automation-only replay motion guard also detects slower repeated movement
+within a confined area at the same waypoint. A muted regression replay of the
+known stalled Bay swim route shut down normally with diagnostic failure code 12
+at tick 10592, preserving the seven-Star save and local achievement store.
+All 2,119 sampled gameplay states before the stop matched the earlier run.
+The guard excludes completed routes, advancing waypoints, and interrupted
+control; longer movement checks account for vertical progress. All 116 source
+tests passed, and the 22,000-frame Moneybags re-entry and both five-coin rewards
+matched the earlier verified run. The 8-Star route itself still needs repair.
+
 The December 29 native data allocation fix reserves the full 16 KiB DTCM
 region. A debugger watchpoint identified an interrupt flag write outside the
 earlier 32-byte allocation that corrupted an adjacent player animation

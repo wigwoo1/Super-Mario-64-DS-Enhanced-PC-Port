@@ -323,8 +323,13 @@ These are planned additions; they are not implemented or verified yet.
   Luigi to his casino model and Toad to his casino model. Leave other characters
   unchanged. First identify the correct ROM models/materials and preserve the
   original defaults; verify both substitutions in-game, transitions, and save
-  reload. Do not fabricate replacement character art if the casino models are
-  unavailable in the supplied game data.
+  reload. Local asset review on 2026-12-29 confirmed both casino models exist.
+  Their skeleton layouts differ from the adventure models, so the native
+  animation sampler needs a verified pose adapter before either can be
+  substituted. Start with Toad, retain actor/collision/dialogue behavior,
+  verify alternate model poses and resource lifetime, then handle Luigi's
+  separate body/head/cap and expression behavior. Add the persistent
+  selector after the model switch passes runtime acceptance.
 - Render distance: add Minimum, Low, Medium, and Entire Map choices. Define each
   level against the game's actual visibility/culling system, with Entire Map
   retaining all supported distant geometry. Verify representative near/far

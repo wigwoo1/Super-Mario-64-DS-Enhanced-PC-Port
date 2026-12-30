@@ -6460,8 +6460,8 @@
     },
     {
       "path": "port/docs/native-achievements-plan-2026-10-24.txt",
-      "sha256": "c270dcf22baed42c737e36e78da7ca60d1b16da2a45dec537cae58810d40513b",
-      "bytes": 5718
+      "sha256": "3fc117026d869af2f237d2348430ba8c21d80f5bb0c65e1c28710f810c9f874f",
+      "bytes": 6060
     },
     {
       "path": "port/docs/native-actor-coverage-plan-2026-10-22.txt",
@@ -7800,8 +7800,8 @@
     },
     {
       "path": "port/docs/pc-settings-menu-plan-2026-10-15.txt",
-      "sha256": "3ec1af4593554953eead87ec8fc42e2170a2acf823beca807ec76894434b6dea",
-      "bytes": 45873
+      "sha256": "6eeabacc7382b7bf8c0bbd7a8bb2c57cb4310b820d9daa975686a62f7915e041",
+      "bytes": 46255
     },
     {
       "path": "port/docs/player-callback-checkpoint-2026-10-14.md",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "cc242fdc7a1957c4032d000cea1abb4c8c0d95e9a1eafa821cc0a975ef9d8297",
-      "bytes": 69021
+      "sha256": "86d54e38569170f256dd1076d07d5be3f931b27ac5656393ffe60dd59822b78b",
+      "bytes": 69719
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8380,8 +8380,8 @@
     },
     {
       "path": "port/hal/replay_motion_guard.h",
-      "sha256": "c6ae3c1eae2e3ae0e2cf73875401a7532df9b0d3089fcb2ea4fa2b0f0883b1ba",
-      "bytes": 1461
+      "sha256": "f451c75e155ef872a9a9d4ca820396dddfc6dbea9c6ba1b7ae0be188c0949da8",
+      "bytes": 3128
     },
     {
       "path": "port/hal/replay_path.h",
@@ -8485,8 +8485,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "89f1b798f210164b5c059974aafaa800363eed2125ad2db5c9c4b59e0c1dfe78",
-      "bytes": 1353806
+      "sha256": "8e583c9612cd4af2a71b9ceabe443f52babd2bc9aa5b0b2088b15305280da127",
+      "bytes": 1354015
     },
     {
       "path": "port/ntr/achievements.cpp",
@@ -9180,8 +9180,8 @@
     },
     {
       "path": "port/tests/smoke_replay_motion_guard.cpp",
-      "sha256": "c7abc2dfc008ebc139cab7399211f212efd8154c812a906a2b9da8037f535f8b",
-      "bytes": 795
+      "sha256": "dd4bbda7c5f8741a695f98d68c251beefd176d9f6dcee568eb0c6d71657e88d0",
+      "bytes": 1552
     },
     {
       "path": "port/tests/smoke_replay_path.cpp",
