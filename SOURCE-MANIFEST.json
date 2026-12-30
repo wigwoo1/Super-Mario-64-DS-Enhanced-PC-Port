@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "f3f324cab90bd9aa0d59e15f9458b10f86feed4c30b2123455d01d74dd3cf065",
-      "bytes": 116838
+      "sha256": "68901f4d3d954d82b1441fc5a64418fd1cd22fcb3ef67aba138f83b2ab6be624",
+      "bytes": 117453
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7800,8 +7800,8 @@
     },
     {
       "path": "port/docs/pc-settings-menu-plan-2026-10-15.txt",
-      "sha256": "6eeabacc7382b7bf8c0bbd7a8bb2c57cb4310b820d9daa975686a62f7915e041",
-      "bytes": 46255
+      "sha256": "f667dcbcbbb27907a55e08d74fce28ec59d8071b409fc691fc4c31ca78206e2b",
+      "bytes": 46776
     },
     {
       "path": "port/docs/player-callback-checkpoint-2026-10-14.md",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "86d54e38569170f256dd1076d07d5be3f931b27ac5656393ffe60dd59822b78b",
-      "bytes": 69719
+      "sha256": "26a6591f141c7ba3c49bbdbf9684aa9a5ce9f3ade55584855e65cae8a42fe8fb",
+      "bytes": 70301
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8032,6 +8032,11 @@
       "path": "port/hal/controller_state.asm",
       "sha256": "671782b5590bbc0a9982ab671121c8cb17f6b63caf0c74f5b6f6c3313c332ab3",
       "bytes": 755
+    },
+    {
+      "path": "port/hal/costume_pose.h",
+      "sha256": "f4400a6818d87eb634fcb8b57b962f5cb392bd2c1327e211740bc11bc308ee8c",
+      "bytes": 3617
     },
     {
       "path": "port/hal/course_clear_input.cpp",
@@ -8315,13 +8320,13 @@
     },
     {
       "path": "port/hal/pc_pause_settings_state.cpp",
-      "sha256": "653d4c41f31ac90bae996c7142fe34e244d7fd885a62563b309e8476563940fb",
-      "bytes": 24613
+      "sha256": "70c17b29e32107d4922b3adf800abd31f076ae4310293f89c26ee559c2abae4f",
+      "bytes": 25247
     },
     {
       "path": "port/hal/pc_pause_settings_state.h",
-      "sha256": "34e26139984f670c6fafcb868e9dff018804008016fc5d1414484749c8d64154",
-      "bytes": 2583
+      "sha256": "ba2d068fd43a8f3de28906327a0b46c0a9d6d99224a69ea9e94994d3a2c08c04",
+      "bytes": 2593
     },
     {
       "path": "port/hal/pc_session.cpp",
@@ -8432,6 +8437,11 @@
       "path": "port/hal/star_collection_policy.h",
       "sha256": "73e3ab34a85081e2d0773db91289c41e3a1258f3348768348ba028c2f7d80fa7",
       "bytes": 585
+    },
+    {
+      "path": "port/hal/toad_casino.h",
+      "sha256": "b2ef25a70b43d3ec4889847487a1d6539ce85fac3043cf3f21ced0dde5dae6ca",
+      "bytes": 5529
     },
     {
       "path": "port/hal/touch_menu_navigation.cpp",
@@ -8710,8 +8720,8 @@
     },
     {
       "path": "port/ntr/include/ntr/video.h",
-      "sha256": "6cdac81fdfa8eddaab76f5675af50d99c958a911aaa21e6d8bb395583e58c431",
-      "bytes": 6182
+      "sha256": "261c58d6ddd75df3b045ba715502c396dd080d1a6727ffcb3475035679cdc1ae",
+      "bytes": 6212
     },
     {
       "path": "port/ntr/input.cpp",
@@ -8800,8 +8810,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "cd417f208d0cbd53721aba33ac7256370a57fd666e73ed357aba49307691db6c",
-      "bytes": 89678
+      "sha256": "f9efd41b719966c900d3e24d788b9f96ff777531a5918dd9a24326488bf37ec4",
+      "bytes": 89809
     },
     {
       "path": "port/README.md",
@@ -8927,6 +8937,11 @@
       "path": "port/tests/smoke_controller_state.cpp",
       "sha256": "12a64312f513b9b288b9e6d9c8e91880dd9e86d24386d3985f47b4ed3e88f78f",
       "bytes": 7865
+    },
+    {
+      "path": "port/tests/smoke_costume_pose.cpp",
+      "sha256": "c7957f26eecaa88683fc7e9cc9524774046958e473b70860ac8d78ef4b3757a4",
+      "bytes": 3285
     },
     {
       "path": "port/tests/smoke_course_replay_clock.cpp",
@@ -9140,8 +9155,8 @@
     },
     {
       "path": "port/tests/smoke_pause_settings.cpp",
-      "sha256": "e71b5b98f83c88dc6ce399f1c295acb9e8ffb649f1e72377f4afb90142ef0251",
-      "bytes": 24347
+      "sha256": "150e0e6c2033eb5b37f929167d9a86eb01141ea37492ba620ed9c8be1076b3bc",
+      "bytes": 25383
     },
     {
       "path": "port/tests/smoke_pc_session.cpp",
@@ -11195,8 +11210,8 @@
     },
     {
       "path": "port/tools/toad_host.py",
-      "sha256": "a6e820811f2985b244c5f95f4e98551541b6818f80e6d409cc49c37854be0b86",
-      "bytes": 5390
+      "sha256": "88bebbd45d67d27a538457993ed78c63f1b0e7c7ce7cf99fe213ab0966ef0b4b",
+      "bytes": 5977
     },
     {
       "path": "port/tools/toad_reward_test_source.py",

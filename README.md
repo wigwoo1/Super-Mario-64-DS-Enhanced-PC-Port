@@ -22,6 +22,15 @@ restores Direct3D 11. No system graphics driver installation is required.
 
 ## Current state
 
+The Display page now has a Clothing submenu with Toad Original and Toad Casino.
+The supplied casino model uses the adventure actor's animated pose through a
+host-only reference-pose adapter. The setting is saved independently of game
+saves and defaults to Original. Muted source replays verified live changes,
+both settings after restart, room-transition resource release and loading,
+and identical gameplay, dialogue, Star reward and saves across the two outfits.
+All 117 source tests passed. Luigi's clothing option and fresh build-kit
+verification for this feature remain open.
+
 The first local achievement is implemented. Collecting the first Power Star
 awards Twinkling Beginnings ([reference requirement](https://retroachievements.org/achievement/91455))
 and displays an original native notification banner. An isolated normal gameplay

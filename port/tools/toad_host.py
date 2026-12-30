@@ -39,11 +39,19 @@ def transform(root,text):
         anchor=signature+'\n{'
         assert text.count(anchor)==1,'Toad lifecycle changed: '+signature
         extra='    pc_toad_init_resources();\n' if event=='init' else ''
-        if event=='behavior':extra='    pc_toad_capture_contact(this);\n'
+        if event=='behavior':extra='    pc_toad_casino_update(this);\n    pc_toad_capture_contact(this);\n'
+        if event=='cleanup':extra='    pc_toad_casino_cleanup(this);\n'
         text=text.replace(anchor,anchor+'\n'+extra+'    pc_toad_trace("'+event+'",this);',1)
+    model_load='    mModelAnim.SetFile((BMD_File *)Model::LoadFile(data_ov085_02130480), 1, 0x16);'
+    assert text.count(model_load)==1,'Toad model setup changed'
+    text=text.replace(model_load,model_load+'\n    pc_toad_casino_init(this);',1)
+    render='    mModelAnim.Model::Render(0);'
+    assert text.count(render)==1,'Toad model render changed'
+    text=text.replace(render,'    if(!pc_toad_casino_render(this))mModelAnim.Model::Render(0);',1)
     prefix='''#include "common.h"
 #include "SharedFilePtr.h"
 #include "daKinopio_c.h"
+#include "hal/toad_casino.h"
 #include "ntr/rt.h"
 #include <cstddef>
 #include <cstdio>

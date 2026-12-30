@@ -27,11 +27,11 @@ uint16_t events(uint16_t keys, uint16_t &previous, uint16_t &repeat, unsigned &t
 }
 void Menu::reset(uint16_t held) { *this = Menu{}; previous = held; }
 unsigned Menu::rows() const {
-    if(page==Page::Display) return 4;
+    if(page==Page::Display) return 5;
     if(page==Page::Map) return 5;
     if(page==Page::Position || page==Page::Save) return 2;
     if(page==Page::Graphics) return 5;
-    if(page==Page::Screens) return 1;
+    if(page==Page::Screens || page==Page::Clothing) return 1;
     if(page==Page::Audio) return 2;
     if(page==Page::Gameplay)return 6;
     if(page==Page::Controls)return 5;
@@ -53,6 +53,7 @@ Action Menu::update(uint16_t keys, ntr::VideoSettings &s) {
     if(page==Page::Controls && row==4 && reset_confirm && (edge&(2|8))) {reset_confirm=false;return Action::None;}
     if(edge&0xf0)reset_confirm=false;
     if (edge & (2 | 8)) {
+        if(page==Page::Clothing){page=Page::Display;row=4;return Action::None;}
         if(page==Page::Controls)return Action::BackPause;
         if (page == Page::Options) return Action::BackPause;
         page = Page::Options; row = 0; return Action::None;
@@ -66,7 +67,7 @@ Action Menu::update(uint16_t keys, ntr::VideoSettings &s) {
         page = Page::Display; row = 0; return Action::None;
     }
     if (edge & 0x300) {
-        if(page==Page::Controls)return Action::None;
+        if(page==Page::Controls || page==Page::Clothing)return Action::None;
         unsigned current=0;
         while(current<page_count && pages[current]!=page) ++current;
         page=pages[(current+(edge & 0x100 ? 1 : page_count-1))%page_count];
@@ -84,12 +85,16 @@ Action Menu::update(uint16_t keys, ntr::VideoSettings &s) {
     };
     switch (page) {
     case Page::Display:
+        if(row==4){page=Page::Clothing;row=0;return Action::None;}
         if (row == 0) ntr::video_cycle_resolution(s,direction);
         if (row == 1) s.target_fps = direction > 0
             ? (s.target_fps == 60 ? 120 : s.target_fps == 120 ? 240 : 60)
             : (s.target_fps == 60 ? 240 : s.target_fps == 240 ? 120 : 60);
         if (row == 2) s.texture_quality = ntr::texture_cycle_quality(s.texture_quality,direction);
         if (row == 3) s.upscale_2d = !s.upscale_2d;
+        break;
+    case Page::Clothing:
+        s.toad_casino=!s.toad_casino;
         break;
     case Page::Visual:
         if (row == 0) s.upscale_2d = !s.upscale_2d;
@@ -199,6 +204,10 @@ void Menu::line(unsigned i, const ntr::VideoSettings &s, char *out, size_t size)
             s.texture_quality>=ntr::TextureQuality::None?"":"TEXTURES ",
             ntr::texture_quality_name(s.texture_quality),ntr::texture_pack_status(s.texture_quality));
         if (i==3) std::snprintf(out,size,"2D SCALING %s",s.upscale_2d?"CRISP":"SMOOTH");
+        if (i==4) std::snprintf(out,size,"CLOTHING");
+        break;
+    case Page::Clothing:
+        std::snprintf(out,size,"TOAD %s",s.toad_casino?"CASINO":"ORIGINAL");
         break;
     case Page::Visual:
         if (i==0) std::snprintf(out,size,"2D SCALING %s",s.upscale_2d?"CRISP":"SMOOTH");
@@ -429,6 +438,7 @@ void draw(const Menu &m, const ntr::VideoSettings &s, unsigned char *chars,
         const char *names[]={"DISPLAY","GRAPHICS","MINIMAP","MAP POSITION","SAVE","SCREENS","AUDIO","FREE CAMERA","GAMEPLAY"};
         if(m.binding_page())std::snprintf(label,sizeof(label),"%s %u/%u",m.page==Page::Keyboard?"KEYBOARD":"CONTROLLER",m.binding_bank+1,binding_banks);
         else if(m.page==Page::Controls)std::snprintf(label,sizeof(label),"CONTROLS");
+        else if(m.page==Page::Clothing)std::snprintf(label,sizeof(label),"CLOTHING");
         else std::snprintf(label,sizeof(label),"%s %u/%u",index<page_count?names[index]:"VISUAL",index+1,page_count);
         line(label,0);
     }
@@ -455,6 +465,7 @@ void draw(const Menu &m, const ntr::VideoSettings &s, unsigned char *chars,
         line(m.capture?"WAITING FOR INPUT":"L/R PAGE  A BIND  B BACK",21);
     }
     else if(m.page==Page::Controls) {line("LEFT/RIGHT DEADZONE",18);line("A SELECT  B BACK",21);}
+    else if(m.page==Page::Clothing) line(touch_navigation?"TAP VALUE    BACK":"A CHANGE    B BACK",21);
     else if(m.page==Page::Save) {
         if(m.save_status)line(m.save_status>0?"PROGRESS SAVED":"SAVE FAILED - TRY AGAIN",16);
         line(touch_navigation?"L PAGE    BACK    R PAGE":"L/R PAGE  A SELECT  B BACK",21);

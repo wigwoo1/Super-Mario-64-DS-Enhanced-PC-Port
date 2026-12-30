@@ -330,6 +330,13 @@ These are planned additions; they are not implemented or verified yet.
   verify alternate model poses and resource lifetime, then handle Luigi's
   separate body/head/cap and expression behavior. Add the persistent
   selector after the model switch passes runtime acceptance.
+  Toad's supplied casino outfit is now available in Display > Clothing >
+  Toad Original/Casino. The original actor, pose, collision, dialogue and
+  Star reward remain active. Muted isolated source replays verified changing
+  the outfit while the actor was already spawned, both saved choices after
+  restart, release and reacquisition across a room transition with Casino
+  selected, and two matching 50-Star reward/save outcomes. All 117 source
+  tests passed. Luigi's separate model and clothing selector remain open.
 - Render distance: add Minimum, Low, Medium, and Entire Map choices. Define each
   level against the game's actual visibility/culling system, with Entire Map
   retaining all supported distant geometry. Verify representative near/far

@@ -1785,6 +1785,14 @@ if(BUILD_TESTING)
     target_include_directories(smoke_camera_matrix PRIVATE "${PORT_REPO_ROOT_ABS}/include")
     target_compile_definitions(smoke_camera_matrix PRIVATE SM64DS_PLATFORM_PC)
     target_link_libraries(smoke_camera_matrix PRIVATE ntr)
+    add_executable(smoke_costume_pose tests/smoke_costume_pose.cpp
+        "${PORT_REPO_ROOT_ABS}/src/InvMat4x3.c"
+        "${PORT_REPO_ROOT_ABS}/src/MulMat4x3Mat4x3.c"
+        "${CMAKE_BINARY_DIR}/pc-boot-src/src/_ZN4cstd16reciprocal_asyncE5Fix12IiE.cpp"
+        "${CMAKE_BINARY_DIR}/pc-boot-src/src/_ZN4cstd11fdiv_resultEv.cpp")
+    target_include_directories(smoke_costume_pose PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PORT_REPO_ROOT_ABS}/include")
+    target_compile_definitions(smoke_costume_pose PRIVATE SM64DS_PLATFORM_PC)
+    target_link_libraries(smoke_costume_pose PRIVATE ntr)
     add_executable(smoke_model_cleanup tests/smoke_model_cleanup.cpp
         hal/mem_delete2.cpp
         "${PORT_REPO_ROOT_ABS}/src/_ZN9ModelBaseC2Ev.cpp"
@@ -1809,6 +1817,7 @@ if(BUILD_TESTING)
         smoke_minigame_layout
         smoke_gx_visibility
         smoke_camera_matrix
+        smoke_costume_pose
         smoke_model_cleanup
         smoke_collision_veneer
         smoke_stage_layout
