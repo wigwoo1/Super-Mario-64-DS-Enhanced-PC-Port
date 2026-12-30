@@ -1296,15 +1296,16 @@ PreparedScanout prepare_scanout(bool dual,bool engine_a_on_top,const DualScreenL
     const bool overlay_visible=hud_visible || sight_visible || achievement_phase;
     const unsigned hud_width=g_gpu?g_settings.width:SCREEN_W;
     const unsigned hud_height=g_gpu?g_settings.height:SCREEN_H;
-    static std::array<uint32_t,21> previous_hud_key{};
+    static std::array<uint32_t,22> previous_hud_key{};
     static bool have_hud_key=false;
     static uint64_t hud_revision=0;
-    const std::array<uint32_t,21> hud_key{{
+    const std::array<uint32_t,22> hud_key{{
         unsigned(hud_visible),unsigned(sight_visible),hud_width,hud_height,map_settings.minimap_x,map_settings.minimap_y,
         g_settings.minimap_scale,g_minimap_counters.stars,g_minimap_counters.coins,
         g_minimap_counters.lives,g_minimap_counters.health,g_minimap_counters.character,
         hud_map_bounds.left,hud_map_bounds.top,hud_map_bounds.right,hud_map_bounds.bottom,
-        unsigned(g_minimap_timer.active),g_minimap_timer.hundredths,texture_replacement_epoch(),minimap_hud_art_revision(),achievement_phase}};
+        unsigned(g_minimap_timer.active),g_minimap_timer.hundredths,texture_replacement_epoch(),minimap_hud_art_revision(),achievement_phase,
+        achievement_phase?achievement_banner_id():0}};
     if(!have_hud_key||hud_key!=previous_hud_key) {
         previous_hud_key=hud_key;have_hud_key=true;
         if(++hud_revision==0)++hud_revision;

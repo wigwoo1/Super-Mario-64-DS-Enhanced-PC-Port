@@ -1,6 +1,24 @@
 Native achievements and decorative unlock banners - 2026-10-24
-Status: First local achievement implemented; native collection and banner verified. Muted source gameplay verified first Star, one banner, saved unlock, clean fresh reload, and Gameplay-page popup toggle. All 116 source smoke and regression tests passed, including duplicate-event suppression, malformed-store preservation and native/720p/4K banner drawing. Full reference set, official account integration, and a new reconstructed build kit remain open.
+Status: The first local achievement and popup setting were verified in the reconstructed kit at source revision 714186c. The follow-up source supports all seven total-Power-Star progression awards and ordered notification display. All 116 source tests passed after the native-resolution title-wrap correction. Automated checks cover each threshold, persisted ID, repeated events, distinct banner art, safe display timing, disabled notifications, and malformed-store handling. Real gameplay source tests verified the 12-Star award in Whomp's Fortress, the 30-Star award in the Aquarium, repeated 30-Star collection without a duplicate notification, and the 50-Star award using the original upstairs Toad reward. Prepared 79- and 149-Star count fixtures verify the actual next Star award at both high thresholds, including a readable two-line 150-Star banner at Native DS resolution. The 8-Star rule passes its component test, but two gameplay replays failed before earning the Star; gameplay acceptance remains open. Natural progression to 80/150 Stars, the rest of the reference set, official account integration, and a new reconstructed follow-up kit remain open.
 The local implementation starts with Twinkling Beginnings (ID 91455), awarded on a real Power Star total transition from zero to one. Reference requirement: https://retroachievements.org/achievement/91455.
+
+Reviewed progression rules (2026-12-29):
+
+  Stars   Reference ID and condition page
+      1   https://retroachievements.org/achievement/91455
+      8   https://retroachievements.org/achievement/91456
+     12   https://retroachievements.org/achievement/91457
+     30   https://retroachievements.org/achievement/91458
+     50   https://retroachievements.org/achievement/91459
+     80   https://retroachievements.org/achievement/91460
+    150   https://retroachievements.org/achievement/91461
+
+The local host observes the supplied Star-credit routine and records the
+reference ID only when one newly earned Star reaches its threshold. Loading an
+existing save does not award earlier milestones retroactively. The original
+version-one achievement store persists all IDs globally within the local save
+directory, including when switching save slots. Original decorative banners
+display in their unlock order and wait during dialogue or pause screens.
 
 User reference: https://retroachievements.org/game/9983
 The official page identifies Super Mario64 DS and lists157 base achievements

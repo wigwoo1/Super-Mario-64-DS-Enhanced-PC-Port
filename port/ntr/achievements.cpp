@@ -4,6 +4,9 @@
 #include <climits>
 #include <cstdio>
 #include <cstring>
+#include <cwchar>
+#include <deque>
+#include <iterator>
 #include <string>
 #include <vector>
 #include <sstream>
@@ -15,10 +18,26 @@
 namespace ntr {
 namespace {
 
-constexpr unsigned first_star_id=91455;
+struct StarAward {
+    unsigned stars;
+    unsigned id;
+    const wchar_t *title;
+};
+
+// Reference set: https://retroachievements.org/game/9983
+// The recorded IDs and thresholds correspond to the public progression awards.
+constexpr StarAward star_awards[]={
+    {1,91455,L"Twinkling Beginnings"},
+    {8,91456,L"WARNING: Challenger Approaching!"},
+    {12,91457,L"Bowser? Already?"},
+    {30,91458,L"Long-Awaited Rematch"},
+    {50,91459,L"Why's the Lobby on the Third Floor?"},
+    {80,91460,L"Let's Dethrone Us Some Despots"},
+    {150,91461,L"Every Nook, Cranny, and Magical Painting"},
+};
 constexpr unsigned slide_ticks=12, display_ticks=240;
 constexpr char store_header[]="SM64PC_ACHIEVEMENTS_1";
-bool pending_banner=false;
+std::deque<const StarAward *> pending_banners;
 unsigned banner_age=0;
 uint64_t last_banner_tick=~uint64_t(0);
 
@@ -104,62 +123,106 @@ Award persist_unlock(unsigned id) {
 }
 
 void achievement_star_credit(unsigned before,unsigned after) {
-    if(before!=0 || after!=1)return;
-    const auto award=persist_unlock(first_star_id);
+    if(after==0 || before!=after-1)return;
+    const auto definition=std::find_if(std::begin(star_awards),std::end(star_awards),
+        [after](const StarAward &entry){return entry.stars==after;});
+    if(definition==std::end(star_awards))return;
+    const auto award=persist_unlock(definition->id);
     if(award==Award::New) {
-        pending_banner=true;banner_age=0;
-        std::fprintf(stderr,"[native achievement] unlocked local id=%u\n",first_star_id);
+        pending_banners.push_back(definition);
+        std::fprintf(stderr,"[native achievement] unlocked local id=%u\n",definition->id);
     } else if(award==Award::Failed)
-        std::fprintf(stderr,"[native achievement] local store unavailable for id=%u\n",first_star_id);
+        std::fprintf(stderr,"[native achievement] local store unavailable for id=%u\n",definition->id);
 }
 
 unsigned achievement_banner_phase(uint64_t tick,bool safe_to_display,bool enabled) {
-    if(!enabled){pending_banner=false;banner_age=0;return 0;}
-    if(!pending_banner || !safe_to_display)return 0;
+    if(!enabled){pending_banners.clear();banner_age=0;return 0;}
+    if(pending_banners.empty() || !safe_to_display)return 0;
     if(tick!=last_banner_tick) {
-        last_banner_tick=tick;++banner_age;
+        last_banner_tick=tick;
+        if(banner_age==display_ticks) {
+            pending_banners.pop_front();
+            banner_age=0;
+            return 0;
+        }
+        ++banner_age;
         if(banner_age==1)std::fprintf(stderr,"[native achievement] banner id=%u tick=%llu\n",
-                                     first_star_id,static_cast<unsigned long long>(tick));
-        if(banner_age>display_ticks){pending_banner=false;banner_age=0;return 0;}
+                                     pending_banners.front()->id,static_cast<unsigned long long>(tick));
     }
+    if(!banner_age)return 0;
     return std::min({banner_age,display_ticks+1-banner_age,slide_ticks});
 }
 
+unsigned achievement_banner_id() {
+    return pending_banners.empty() || !banner_age ? 0 : pending_banners.front()->id;
+}
+
 void achievement_draw_banner(uint32_t *pixels,unsigned width,unsigned height,unsigned phase) {
-    if(!pixels || width<32 || height<32 || phase==0)return;
-    const int w=std::min(int(width)-8,std::max(200,int(height*65/100)));
-    const int h=std::min(int(height)-4,std::max(44,int(height*10/100)));
+    if(!pixels || width<32 || height<32 || phase==0 || !achievement_banner_id())return;
+    const auto *name=pending_banners.front()->title;
+    const int w=std::min(int(width)-8,std::max(260,int(height*65/100)));
+    const int badge_size=std::min(int(height)-4,std::max(44,int(height*10/100)));
+    const int stroke=std::max(1,badge_size/30), inset=std::max(3,badge_size/9);
+    const int available=w-badge_size-inset;
+    if(available<=0)return;
+    const int title_height=std::max(12,badge_size/3);
+    const int minimum_title_height=std::max(10,title_height*3/4);
+    HDC dc=CreateCompatibleDC(nullptr);
+    if(!dc)return;
+    const auto make_title_font=[](int pixels) {
+        return CreateFontW(-pixels,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+    };
+    HFONT large=make_title_font(title_height);
+    auto old_font=SelectObject(dc,large?large:GetStockObject(DEFAULT_GUI_FONT));
+    SIZE text_size{};
+    const int name_length=static_cast<int>(std::wcslen(name));
+    if(GetTextExtentPoint32W(dc,name,name_length,&text_size) && text_size.cx>available) {
+        const int fitted_height=std::max(minimum_title_height,title_height*available/static_cast<int>(text_size.cx));
+        if(HFONT fitted=make_title_font(fitted_height)) {
+            SelectObject(dc,fitted);
+            if(large)DeleteObject(large);
+            large=fitted;
+        }
+    }
+    // Prefer a legible second line to truncation or a tiny font. Keep the
+    // header and badge sizes fixed and expand only the panel's height.
+    const bool wrapped=GetTextExtentPoint32W(dc,name,name_length,&text_size) && text_size.cx>available;
+    int h=badge_size;
+    if(wrapped) {
+        RECT measure{0,0,available,0};
+        DrawTextW(dc,name,-1,&measure,DT_LEFT|DT_WORDBREAK|DT_CALCRECT|DT_NOPREFIX);
+        h=std::min(int(height)-4,std::max(badge_size,badge_size/2+static_cast<int>(measure.bottom)+inset+1));
+    }
     const int margin=std::max(3,int(height/36));
     const int x=(int(width)-w)/2;
     const int y=int(height)-margin-h+int((slide_ticks-std::min(phase,slide_ticks))*(h+margin)/slide_ticks);
     BITMAPINFO info{};info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
     info.bmiHeader.biWidth=w;info.bmiHeader.biHeight=-h;
     info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;info.bmiHeader.biCompression=BI_RGB;
-    HDC dc=CreateCompatibleDC(nullptr);
-    if(!dc)return;
     void *bits=nullptr;HBITMAP bitmap=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&bits,nullptr,0);
-    if(!bitmap){DeleteDC(dc);return;}
+    if(!bitmap){SelectObject(dc,old_font);if(large)DeleteObject(large);DeleteDC(dc);return;}
     auto old_bitmap=SelectObject(dc,bitmap);
     std::memset(bits,0,size_t(w)*h*4);
-    const int stroke=std::max(1,h/30), inset=std::max(3,h/9);
     HBRUSH panel=CreateSolidBrush(RGB(30,43,52));HPEN outline=CreatePen(PS_SOLID,stroke,RGB(232,183,89));
     auto old_brush=SelectObject(dc,panel);auto old_pen=SelectObject(dc,outline);
-    RoundRect(dc,stroke,stroke,w-stroke,h-stroke,h/3,h/3);
+    RoundRect(dc,stroke,stroke,w-stroke,h-stroke,badge_size/3,badge_size/3);
+    const int badge_y=(h-badge_size)/2;
     HBRUSH badge=CreateSolidBrush(RGB(47,128,118));
-    SelectObject(dc,badge);Ellipse(dc,inset,inset,h-inset,h-inset);
-    HPEN check=CreatePen(PS_SOLID,std::max(2,h/18),RGB(255,245,218));SelectObject(dc,check);
-    MoveToEx(dc,h*3/10,h/2,nullptr);LineTo(dc,h*9/20,h*13/20);LineTo(dc,h*7/10,h*7/20);
+    SelectObject(dc,badge);Ellipse(dc,inset,badge_y+inset,badge_size-inset,badge_y+badge_size-inset);
+    HPEN check=CreatePen(PS_SOLID,std::max(2,badge_size/18),RGB(255,245,218));SelectObject(dc,check);
+    MoveToEx(dc,badge_size*3/10,badge_y+badge_size/2,nullptr);
+    LineTo(dc,badge_size*9/20,badge_y+badge_size*13/20);
+    LineTo(dc,badge_size*7/10,badge_y+badge_size*7/20);
     SetBkMode(dc,TRANSPARENT);
-    HFONT small=CreateFontW(-std::max(9,h/5),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+    HFONT small=CreateFontW(-std::max(9,badge_size/5),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
                            OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
-    HFONT large=CreateFontW(-std::max(12,h/3),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
-                           OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
-    auto old_font=SelectObject(dc,small?small:GetStockObject(DEFAULT_GUI_FONT));
-    RECT header{h,inset,w-inset,h/2};SetTextColor(dc,RGB(232,183,89));
+    SelectObject(dc,small?small:GetStockObject(DEFAULT_GUI_FONT));
+    RECT header{badge_size,inset,w-inset,badge_size/2};SetTextColor(dc,RGB(232,183,89));
     DrawTextW(dc,L"ACHIEVEMENT UNLOCKED",-1,&header,DT_LEFT|DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS);
     SelectObject(dc,large?large:GetStockObject(DEFAULT_GUI_FONT));
-    RECT title{h,h/2,w-inset,h-inset};SetTextColor(dc,RGB(255,245,218));
-    DrawTextW(dc,L"Twinkling Beginnings",-1,&title,DT_LEFT|DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS);
+    RECT title{badge_size,badge_size/2,w-inset,h-inset};SetTextColor(dc,RGB(255,245,218));
+    DrawTextW(dc,name,-1,&title,DT_LEFT|DT_NOPREFIX|(wrapped?DT_WORDBREAK:DT_SINGLELINE|DT_VCENTER));
     GdiFlush();
     const auto *image=static_cast<const uint32_t *>(bits);
     for(int py=0;py<h && y+py<int(height);++py)for(int px=0;px<w;++px) {

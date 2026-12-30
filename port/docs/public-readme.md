@@ -34,6 +34,17 @@ muted. The first achievement is local, with the rest of the reference set and
 official account integration still open. Fresh build-kit coverage is recorded
 in the release verification.
 
+The follow-up source extends local progression achievements to 1, 8, 12,
+30, 50, 80 and 150 Stars, with ordered popups and wrapped long titles on
+small render targets. Normal gameplay tests verified the 12-, 30- and
+50-Star unlocks from previously earned saves and repeated 30-Star collection
+without a duplicate. The 80- and 150-Star boundary tests use isolated prepared
+starting counts and real Star collection. At Native DS resolution, the
+150-Star notification displays its full title on two lines. The 8-Star rule
+passes the component test, but two gameplay routes failed before earning
+the Star. Natural progression to 80/150 Stars, additional reference rules,
+full campaign acceptance and official account integration remain open.
+
 The December 29 native data allocation fix reserves the full 16 KiB DTCM
 region. A debugger watchpoint identified an interrupt flag write outside the
 earlier 32-byte allocation that corrupted an adjacent player animation

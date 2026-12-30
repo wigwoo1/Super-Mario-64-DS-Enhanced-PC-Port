@@ -6460,8 +6460,8 @@
     },
     {
       "path": "port/docs/native-achievements-plan-2026-10-24.txt",
-      "sha256": "416a3e048219de60c61d945f7d308ffc25e796332ec5156b186b368bbbf6ea1d",
-      "bytes": 4061
+      "sha256": "c270dcf22baed42c737e36e78da7ca60d1b16da2a45dec537cae58810d40513b",
+      "bytes": 5718
     },
     {
       "path": "port/docs/native-actor-coverage-plan-2026-10-22.txt",
@@ -7830,8 +7830,8 @@
     },
     {
       "path": "port/docs/public-readme.md",
-      "sha256": "1c6ad2323f8136395feec9b87d01f62f83331588b18ffde2dd7ae80eee6bbba1",
-      "bytes": 68282
+      "sha256": "cc242fdc7a1957c4032d000cea1abb4c8c0d95e9a1eafa821cc0a975ef9d8297",
+      "bytes": 69021
     },
     {
       "path": "port/docs/rec-room-pause-music-2026-10-22.txt",
@@ -8490,8 +8490,8 @@
     },
     {
       "path": "port/ntr/achievements.cpp",
-      "sha256": "f44f8bcce2040b1f5b45d1a323b5f35824d5f5d999e6f895c965438e154019b4",
-      "bytes": 8611
+      "sha256": "43f39eaf9a3e5fa31881ae78f2cdf732ffe0874be02d65b20362cbe70532fa35",
+      "bytes": 11438
     },
     {
       "path": "port/ntr/audio.cpp",
@@ -8540,8 +8540,8 @@
     },
     {
       "path": "port/ntr/include/ntr/achievements.h",
-      "sha256": "10025d659b0f0c61c047e49d95404f0cb892e7f145ef97a4d24183e276ea54fc",
-      "bytes": 605
+      "sha256": "5dcd1064b7004f195ec50146ef2d962cd7110bca1553f433096737dcc7927e05",
+      "bytes": 711
     },
     {
       "path": "port/ntr/include/ntr/audio.h",
@@ -8800,8 +8800,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "d5f5e988722e9a0e9b082ca547692326d4c6f59b6a7b40b164bf1c6b3cb4540f",
-      "bytes": 89625
+      "sha256": "cd417f208d0cbd53721aba33ac7256370a57fd666e73ed357aba49307691db6c",
+      "bytes": 89678
     },
     {
       "path": "port/README.md",
@@ -8870,8 +8870,8 @@
     },
     {
       "path": "port/tests/smoke_achievements.cpp",
-      "sha256": "ba21b9cefabb155c87ddf0ef3a795862ea1ead3e07d852767016c3265a88ecfe",
-      "bytes": 2670
+      "sha256": "81f3926a8f6ad25683309409aab0859f27a26bb52a5a346ddab510c4249ecaeb",
+      "bytes": 6127
     },
     {
       "path": "port/tests/smoke_actor.cpp",
