@@ -7,9 +7,11 @@ extern "C" {
 extern unsigned char gTouchHeld[],gTouchEdge[],gTouchX[],gTouchY[],pc_touch_state_end[];
 void func_0203bb60();
 struct Sample { uint16_t x,y,pressed; };
-static Sample remote[4]={{19,29,1},{31,41,1},{51,61,0},{71,81,1}};
-static unsigned remote_reads[4];
-Sample *func_0203dabc(int i) { ++remote_reads[i];return &remote[i]; }
+// The original lookup uses 36-byte wireless records with the sample at +4.
+struct Record { unsigned char prefix[4]; Sample sample; unsigned char rest[26]; };
+static_assert(sizeof(Record)==36, "wireless record size");
+Record data_020a1154[4]={{{},{19,29,1},{}},{{},{31,41,1},{}},
+    {{},{51,61,0},{}},{{},{71,81,1},{}}};
 }
 namespace {
 int failures;
@@ -36,7 +38,7 @@ int main() {
     ntr::input_set_touch(false,200,120);func_0203bb60();
     CHECK(read(gTouchHeld)==0 && read(gTouchEdge)==1);
     func_0203bb60();CHECK(read(gTouchHeld)==0 && read(gTouchEdge)==0);
-    CHECK(remote_reads[0]==0 && remote_reads[1]==5 && remote_reads[2]==5 && remote_reads[3]==5);
+    CHECK(data_020a1154[1].sample.x==31 && data_020a1154[2].sample.x==51 && data_020a1154[3].sample.x==71);
     std::puts("Touch history: canonical labels, native tap/hold/drag/release and three independent wireless records checked");
     return failures?1:0;
 }

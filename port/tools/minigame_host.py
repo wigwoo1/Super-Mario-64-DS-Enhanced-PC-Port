@@ -466,9 +466,9 @@ def write_sources(root, directory):
     bomroom_method_slots = bomroom_callbacks(root)[1]
     pachinko_signatures = pachinko_callbacks(root)[1]
     teresa_method_slots = teresa_callbacks(root)[1]
-    cpp = ['#include <cstddef>', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
+    cpp = ['#include <cstddef>', '#include "dScMgHanachan_c.h"', '#include "dScMgLuigi_c.h"', '#include "dScMgCoin_c.h"', '#include "dScMgPanel_c.h"', '#include "dScMgCup_c.h"', '#include "dScMgBomroom_c.h"', '#include "dScMgCurling_c.h"', '#include "dScMgCurling2_c.h"',
            '#include "dScMgMemory_c.h"', '#include "dScMgMemory2_c.h"', '#include "dScMgCard_c.h"', '#include "dScMgBSC_c.h"', '#include "dScMgMCarlo_c.h"', '#include "dScMgMCarlo2_c.h"', '#include "dScMgJump_c.h"', '#include "dScMgJump2_c.h"', '#include "ntr/minigame_callback.h"',
-           '#include "dScMgTeresa_c.h"', '#include "dScMgPachinko_c.h"', '#include "dScMgPachinko2_c.h"',
+           '#include "dScMgAmida_c.h"', 'static_assert(sizeof(dScMgAmida_c) == 0x53fc, "Amida layout");', 'static_assert(offsetof(dScMgAmida_c, mPieces) == 0x4768, "Amida pieces");', '#include "dScMgTeresa_c.h"', '#include "dScMgPachinko_c.h"', '#include "dScMgPachinko2_c.h"',
            'static_assert(sizeof(dScMgTeresa_c) == 0x4c28, "Teresa scene layout");',
            'static_assert(offsetof(dScMgTeresa_c, unk_4be8) == 0x4be8, "Teresa state offset");',
            'static_assert(sizeof(dScMgPachinko_c) == 0x5c38, "Pachinko scene layout");',
@@ -595,6 +595,36 @@ def write_sources(root, directory):
         cpp.append(f'PcMinigameCallback<{typ}> {name}[] = {{')
         cpp += [f'    {{pc_mg_{cls}_{method}, 0}},' for cls, method, _ in values]
         cpp.append('};')
+    # Which Wiggler stores cartridge callback pairs in both the scene and
+    # individual wiggler records. Resolve only targets evidenced by its source.
+    han = (root / 'src/actors/dScMgHanachan_c.cpp').read_text()
+    symbols = (root / 'config/arm9/overlays/ov006/symbols.txt').read_text()
+    addresses = {name: int(addr,16) for name,addr in re.findall(
+        r'^(\S+) kind:function\([^\n]*?addr:0x([\da-fA-F]+)', symbols, re.M)}
+    methods = re.findall(r'^void dScMgHanachan_c::(func_ov006_\w+)\(\)', han, re.M)
+    free = re.findall(r'^(?:extern "C" )?(?:void|int|s32) (func_ov006_020e\w+)\(([^\n)]*)\)\s*\{', han, re.M)
+    targets = {}
+    for method in methods:
+        symbol = f'_ZN15dScMgHanachan_c{len(method)}{method}Ev'
+        targets[addresses[symbol]] = f'static_cast<dScMgHanachan_c *>(self)->{method}();'
+    for name, params in free:
+        if name not in addresses: continue
+        if params == 'void':
+            cpp.append(f'extern "C" void {name}();')
+            targets[addresses[name]] = f'{name}();'
+        elif ',' not in params and '*' in params:
+            cpp.append(f'extern "C" void {name}(void *);')
+            targets[addresses[name]] = f'{name}(self);'
+    cpp.append('extern "C" void pc_hanachan_dispatch(void *self, const void *record) {')
+    cpp.append('    const unsigned *words = static_cast<const unsigned *>(record);')
+    cpp.append('    void *adjusted = static_cast<char *>(self) + static_cast<int>(words[1]);')
+    cpp.append('    switch (words[0]) {')
+    for address, call in sorted(targets.items()):
+        call = call.replace('self)', 'adjusted)').replace('static_cast<dScMgHanachan_c *>(self)', 'static_cast<dScMgHanachan_c *>(adjusted)')
+        cpp.append(f'    case 0x{address:08x}: {call} return;')
+    cpp.append('    default: reinterpret_cast<void (__cdecl *)(void *)>(words[0])(adjusted); return;')
+    cpp.append('    }')
+    cpp.append('}')
     cpp.append('}')
     directory.mkdir(parents=True, exist_ok=True)
     output = directory / 'minigame_native_callbacks.cpp'
@@ -917,6 +947,67 @@ def transform(text):
 }''', text)
         if count != 1:
             raise ValueError('Pachinko2 scene factory changed')
+    if 'extern "C" void *dScMgHanachan_c_classInit(void)' in text:
+        text = '#include <new>\n' + text
+        text, count = re.subn(r'extern "C" void \*dScMgHanachan_c_classInit\(void\) \{[\s\S]*?\n\}', 
+            '''extern "C" void *dScMgHanachan_c_classInit(void) {
+    void *storage = fBase_c::operator new(sizeof(dScMgHanachan_c));
+    if (!storage) return nullptr;
+    auto *scene = ::new (storage) dScMgHanachan_c;
+    __cxa_vec_ctor(scene->mWiggler, 15, 0x98, (void *)func_ov006_020ede80, (void *)func_ov006_020ea324);
+    return scene;
+}''', text)
+        if count != 1:
+            raise ValueError('Which Wiggler scene factory changed')
+    if 's32 dScMgHanachan_c::InitResources()' in text:
+        # The DS shim counts two destructor entries. MSVC emits one, so
+        # calling v18 through the shim misses the round-reset override.
+        if text.count('obj->v18(-1);') != 1:
+            raise ValueError('Which Wiggler reset call changed')
+        text = text.replace('obj->v18(-1);', 'OnYoshiTryEat(-1);')
+    if 'void func_ov006_020eac38(void* arg)' in text:
+        # The cartridge compiler evaluates the comma expression before the
+        # final argument. MSVC may read t.urot before that assignment.
+        old = 'data_ov006_02142018[(a2i = func_ov006_020ebc08(raw, i), (t.urot = (unsigned short)rot), a2i)]'
+        if text.count(old) != 1:
+            raise ValueError('Which Wiggler sprite arguments changed')
+        text = text.replace('        _ZN3OAM6RenderEbP7OamAttriiii5Fix12IiEi(\n            1,', 
+                            '        a2i = func_ov006_020ebc08(raw, i);\n        t.urot = (unsigned short)rot;\n        _ZN3OAM6RenderEbP7OamAttriiii5Fix12IiEi(\n            1,', 1)
+        text = text.replace(old, 'data_ov006_02142018[a2i]')
+    if 's32 dScMgHanachan_c::Behavior()' in text:
+        text = 'extern "C" void pc_hanachan_dispatch(void *, const void *);\n' + text
+        raw_dispatch = '''        if (off & 1)
+            fn = *(void (**)(char *))(*(char **)base + w->state.x);
+        else
+            fn = *(void (**)(char *))c;
+        fn(base);'''
+        if raw_dispatch not in text:
+            raise ValueError('Which Wiggler state dispatch changed')
+        text = text.replace(raw_dispatch, '''        if (off & 1) {
+            fn = *(void (**)(char *))(*(char **)base + w->state.x);
+            fn(base);
+        } else {
+            pc_hanachan_dispatch(c, &w->state);
+        }''')
+        replacements = {
+            '(o->*(o->pmf))();': 'pc_hanachan_dispatch(o, &o->pmf);',
+            '(((Self *)self)->*(((Self *)self)->cb))();': 'pc_hanachan_dispatch(self, &((Self *)self)->cb);',
+            '(((CB *)this)->*(*(PMF *)&mPhaseFn))();': 'pc_hanachan_dispatch(this, &mPhaseFn);',
+        }
+        for old, new in replacements.items():
+            if old not in text:
+                raise ValueError('Which Wiggler callback site changed: ' + old)
+            text = text.replace(old, new)
+    if 's32 dScMgAmida_c::Behavior()' in text:
+        text = '#include <new>\n' + text
+        text, count = re.subn(r'extern "C" void \*dScMgAmida_c_classInit\(void\) \{[\s\S]*?\n\}',
+            '''extern "C" void *dScMgAmida_c_classInit(void) {
+    void *storage = _ZN7fBase_cnwEj(sizeof(dScMgAmida_c));
+    if (!storage) return nullptr;
+    return ::new (storage) dScMgAmida_c;
+}''', text)
+        if count != 1:
+            raise ValueError('Amida scene factory changed')
     if 's32 dScMgTeresa_c::Behavior()' in text:
         text = '#include "ntr/minigame_callback.h"\n' + text
         replacements = {

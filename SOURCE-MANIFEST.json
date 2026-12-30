@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "ba2a8991439c12db51db7438c519821f5bf5aec6b9e7d442b795660909169755",
-      "bytes": 118374
+      "sha256": "0a00628e777fa87f76e82a6d12a684c7293a3e2b7d8c794f258feebc53688465",
+      "bytes": 118434
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "842d8fe3aa324d70e9506cec185a856f40e6325c6da7aa5e652c881306fbaaac",
-      "bytes": 114652
+      "sha256": "618aa257065ca1b2ef33c9a346fc14ea26ca3fbc61c3deb8ec31efeee634146c",
+      "bytes": 115066
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8150,8 +8150,8 @@
     },
     {
       "path": "port/hal/game_api_bridge.cpp",
-      "sha256": "1cf880b57537814e7461546443ad6ac5ab79225566400378775fca447350d32a",
-      "bytes": 40820
+      "sha256": "8407c587baf11c2df1f1a0c2bced63ebdc7e87295bd2291686c60cea3b1d4f40",
+      "bytes": 40913
     },
     {
       "path": "port/hal/gx_bank_state.asm",
@@ -8420,8 +8420,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "7b9c71e8cda7116831941f7d58cf6d7b293b24066c239f0f4e8e1b07f97aa1de",
-      "bytes": 34531
+      "sha256": "56b1cf254a9d287eb27eca48a484d10cdd065cc9d5bd4074cf138228ed01ece4",
+      "bytes": 38519
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -8735,8 +8735,8 @@
     },
     {
       "path": "port/ntr/input.cpp",
-      "sha256": "f94bb10c3ba4e8888e027c7aaa30183717858cd59f4d1eb2994c60ff4bd0f7cb",
-      "bytes": 25303
+      "sha256": "a61de68eaf832ebfaff97b72f7c223241e571dfb098210f642d04f0213a036e5",
+      "bytes": 25754
     },
     {
       "path": "port/ntr/io.cpp",
@@ -9060,8 +9060,8 @@
     },
     {
       "path": "port/tests/smoke_input.cpp",
-      "sha256": "d2dc3952135ca874a4c0969dc2425e7840a65b73ef6fecc5020739e7534cbe7e",
-      "bytes": 14956
+      "sha256": "81240c3d68525db908e7435d6700a5a0fc00cfaf59f8cabea6fcf3dae213f350",
+      "bytes": 15406
     },
     {
       "path": "port/tests/smoke_input_history.cpp",
@@ -9295,8 +9295,8 @@
     },
     {
       "path": "port/tests/smoke_touch_state.cpp",
-      "sha256": "077b93aaed0b6107148b76d024198b256b99c22ede2182dacf2763f3bea7488d",
-      "bytes": 2249
+      "sha256": "f6f651c566f08cfde9002a101172297b5041fcba8e0af358a7847826c809488c",
+      "bytes": 2412
     },
     {
       "path": "port/tests/smoke_video.cpp",
@@ -9655,8 +9655,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "314b29a8e34ce02165a900d8d3688689e33409c03852006ec60ceb34cbef2d55",
-      "bytes": 105242
+      "sha256": "f368f72c5a4e78c2cdf1450afe541a445be53040eac1adaa0a315f9497a22ee2",
+      "bytes": 105609
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9950,8 +9950,8 @@
     },
     {
       "path": "port/tools/check_minigame_native_data.py",
-      "sha256": "b075ef837da2490cf80c5b124e60d7463596dbeef42a131557c642206b7d82a5",
-      "bytes": 9365
+      "sha256": "7ce6161b61fc293d1b3ee4e43cbf0aec9af813cd08beb2cd1dca71bb128c72b2",
+      "bytes": 9549
     },
     {
       "path": "port/tools/check_minimap_sprite_data.py",
@@ -10665,13 +10665,13 @@
     },
     {
       "path": "port/tools/minigame_data.py",
-      "sha256": "8d4c990f381c2be4d4877587d776c94d1ee16fe825edceae56e7785cff61eb4e",
-      "bytes": 18781
+      "sha256": "57f744e0aa4c1f944a25aa8862b5ad187220e8d94be3e8a24fa690c931d59aca",
+      "bytes": 18886
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "1f465069bd7aadd533e147d9946e7103ad96c39b0f2b3d3cad740ad81de77528",
-      "bytes": 88799
+      "sha256": "116326fbe60efc9f24b874618dc1ea7d721087481f5b440efd355b5fe3899e6d",
+      "bytes": 94361
     },
     {
       "path": "port/tools/minigame_menu_data.py",
@@ -19865,8 +19865,8 @@
     },
     {
       "path": "src/unnamed/arm9/0203/func_0203dabc.c",
-      "sha256": "a0e2a33997cce81de547244281770747dbc079945fe44ceaefb8b441c4bf79f4",
-      "bytes": 161
+      "sha256": "27e7a6eff587b8ab36a3c0da2b3e704e768cc32e02887c0b8a0c02cc14c5e97b",
+      "bytes": 471
     },
     {
       "path": "src/unnamed/arm9/0203/func_0203dad4.c",

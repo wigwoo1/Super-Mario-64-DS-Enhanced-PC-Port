@@ -24,6 +24,7 @@
 #include "dScMgCup_c.h"
 #include "dScMgPachinko_c.h"
 #include "dScMgPachinko2_c.h"
+#include "dScMgAmida_c.h"
 #include "dScMgTeresa_c.h"
 #include "dScMgMemory_c.h"
 #include "dScMgMemory2_c.h"
@@ -35,6 +36,7 @@
 #include "dScMgTrampoline2_c.h"
 #include "dScMgJump_c.h"
 #include "dScMgJump2_c.h"
+extern unsigned char gTouchHeld[], gTouchEdge[], gTouchX[][4], gTouchY[][4], gActivePlayerSlot;
 extern "C" int data_ov006_02140308;
 extern "C" int data_ov006_02140304;
 extern "C" int data_ov006_02140328;
@@ -463,6 +465,60 @@ void pc_stage_graph_prepare()
                     unsigned(paddle.state),unsigned(paddle.ballsHeld));
             }
             std::fputc('\n',stderr);
+        }
+        if (scene && scene->actorID == 386 && std::getenv("CODEX_HANACHAN_TRACE") && ntr::rt_frame()%10==0) {
+            const auto *g=reinterpret_cast<const unsigned char *>(scene);
+            auto word=[g](size_t offset){int v;std::memcpy(&v,g+offset,sizeof(v));return v;};
+            std::fprintf(stderr,"[native Which Wiggler] tick=%llu phase=%08x timer=%d time=%d hit=%u target=%08x\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),unsigned(word(0x4660)),word(0x466c),
+                word(0x4670),unsigned(g[0x4f64]),unsigned(word(0x4f60)));
+            const unsigned char *target=nullptr;
+            std::memcpy(&target,g+0x4f60,sizeof(target));
+            if (target && unsigned(word(0x4660))==0x020ed494) {
+                int x,y;
+                std::memcpy(&x,target+0x18,sizeof(x));
+                std::memcpy(&y,target+0x1c,sizeof(y));
+                std::fprintf(stderr,"[native Which Wiggler target] tick=%llu x=%d y=%d alive=%u\n",
+                    static_cast<unsigned long long>(ntr::rt_frame()),x>>12,y>>12,unsigned(target[0x92]));
+            }
+        }
+        if (scene && scene->actorID == 371 && std::getenv("CODEX_AMIDA_TOUCH_TRACE") && ntr::rt_frame()>=5495 && ntr::rt_frame()<=5540) {
+            unsigned i=(gActivePlayerSlot & 3)*4;
+            std::fprintf(stderr,"[native Amida touch] tick=%llu slot=%u held=%u edge=%u x=%u y=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),i/4,unsigned(gTouchHeld[i]),unsigned(gTouchEdge[i]),unsigned(gTouchX[i/4][0]),unsigned(gTouchY[i/4][0]));
+        }
+        if (scene && scene->actorID == 371 && std::getenv("CODEX_AMIDA_TRACE") && ntr::rt_frame()%5==0) {
+            const auto *game = static_cast<const dScMgAmida_c *>(scene);
+            std::fprintf(stderr,"[native Amida] tick=%llu state=%d round=%d score=%d timer=%d lines=%u hurry=%u walkers=%d done=%d\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),game->mState,game->mRoundCount,
+                game->mScore,game->mRoundTimer,unsigned(game->mLineCount),unsigned(game->mHurry),
+                game->mWalkerCount,game->mWalkersDone);
+            std::fprintf(stderr,"[native Amida pen] tick=%llu pen=%d,%d start=%d,%d endY=%d locked=%u lineStart=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),game->mPen.x,game->mPen.y,
+                game->mPenStart.x,game->mPenStart.y,game->mLineEndY,
+                unsigned(game->mPenLocked),unsigned(game->mLineStartSet));
+        }
+        if (scene && scene->actorID == 371 && std::getenv("CODEX_AMIDA_PATH_TRACE") &&
+            ntr::rt_frame()>=4750 && ntr::rt_frame()<=11500 && ntr::rt_frame()%10==0) {
+            const auto *g=static_cast<const dScMgAmida_c *>(scene);
+            std::fprintf(stderr,"[amida path] tick=%llu state=%d cell=%d,%d dir=%d lane=%d goal=%d results=%d,%d,%d,%d failed=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()),g->mState,g->mWalkerCell[0][0],g->mWalkerCell[0][1],
+                g->mWalkerDir[0],g->mLanePerm[0],g->mLaneWants[0],g->mLaneResult[0],g->mLaneResult[1],
+                g->mLaneResult[2],g->mLaneResult[3],unsigned(g->mRoundFailed));
+        }
+        if (scene && scene->actorID == 371 && std::getenv("CODEX_AMIDA_GRID_TRACE") &&
+            ntr::rt_frame()==4750) {
+            const auto *g=static_cast<const dScMgAmida_c *>(scene);
+            if (g->mInkGrid) {
+                for(int y=-192;y<=g->mLineEndY;++y) {
+                    for(int lane=0;lane<3;++lane) {
+                        bool full=true;
+                        for(int x=32+64*lane;x<=96+64*lane;++x)
+                            if(g->mInkGrid[x*0x158+y+0xc0]<2) {full=false;break;}
+                        if(full) std::fprintf(stderr,"[amida rung] y=%d lane=%d\n",y,lane);
+                    }
+                }
+            }
         }
         if (scene && scene->actorID == 387 && std::getenv("CODEX_TERESA_TRACE") && ntr::rt_frame()%5==0) {
             const auto *game = static_cast<const dScMgTeresa_c *>(scene);

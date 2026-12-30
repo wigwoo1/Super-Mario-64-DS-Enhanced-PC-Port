@@ -7,6 +7,8 @@
 #include <cstdio>
 #include <cstdlib>
 
+extern "C" int *pc_local_touch_sample();
+
 static bool near(float actual, float expected, float epsilon = 0.002f) {
     return std::fabs(actual - expected) <= epsilon;
 }
@@ -71,6 +73,14 @@ static bool course_clock_input_smoke() {
 #endif
 
 int main() {
+    // The local player's history must see movement while the pen stays down.
+    for (const auto sample : { 0, 1, 2 }) {
+        const unsigned x=32+sample*32, y=80+sample*5;
+        ntr::input_set_touch(sample!=2,x,y);
+        const auto *fields=reinterpret_cast<const unsigned short *>(pc_local_touch_sample());
+        if(fields[0]!=x || fields[1]!=y || fields[2]!=(sample!=2 ? 1 : 0)) return 97;
+    }
+
     if(ntr::controller_face_buttons(0x1000,false)!=2 || ntr::controller_face_buttons(0x2000,false)!=1 ||
        ntr::controller_face_buttons(0x1000,true)!=1 || ntr::controller_face_buttons(0x2000,true)!=2 ||
        ntr::controller_face_buttons(0x3000,false)!=3 || ntr::controller_face_buttons(0xffff,true)!=0xc03 ||

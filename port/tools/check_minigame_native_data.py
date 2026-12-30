@@ -53,6 +53,8 @@ def main():
     if profile!=(named('dScMgPachinko_c_classInit'),368,368): raise ValueError('Wrong Pachinko profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_pachinko2_minigame_profile'),8))
     if profile!=(named('dScMgPachinko2_c_classInit'),369,369): raise ValueError('Wrong Pachinko2 profile')
+    profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_amida_minigame_profile'),8))
+    if profile!=(named('dScMgAmida_c_classInit'),371,371): raise ValueError('Wrong Amida profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_teresa_minigame_profile'),8))
     if profile!=(named('dScMgTeresa_c_classInit'),387,387): raise ValueError('Wrong Teresa profile')
     profile=struct.unpack('<IHH',pe_bytes(exe,named('pc_memory_minigame_profile'),8))

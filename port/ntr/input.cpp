@@ -532,3 +532,15 @@ extern "C" void ntr_input_get_ui_keys(unsigned short *keys) {
 extern "C" void ntr_input_set_menu_navigation(int enabled) {
     ntr::g_menu_navigation = enabled != 0;
 }
+
+// The original touch history reads three 16-bit fields from the player record.
+// Supply the local record from the host input; remote records remain untouched.
+extern "C" int *pc_local_touch_sample() {
+    const auto input=ntr::input_state();
+    alignas(int) static unsigned short sample[4];
+    sample[0]=input.touch_x;
+    sample[1]=input.touch_y;
+    sample[2]=input.touch ? 1 : 0;
+    sample[3]=0;
+    return reinterpret_cast<int *>(sample);
+}
