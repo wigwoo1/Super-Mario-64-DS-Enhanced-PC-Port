@@ -5630,8 +5630,8 @@
     },
     {
       "path": "include/dMg3DEspModel_c.h",
-      "sha256": "51d8cda40fda56da7916ca58335ce7d508ff7ec153fd8561f8d888b60621879f",
-      "bytes": 1737
+      "sha256": "0cf41a536a901b4d2c094873beb34f320e7bccdd6abcede8d243483b7350fd84",
+      "bytes": 1885
     },
     {
       "path": "include/dMgJump3DMario_c.h",
@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "410dc59b25b4d22e8516c08472b729d710c414ec8aea95395fe468443c24edfd",
-      "bytes": 119716
+      "sha256": "0712dcfe2d8308874bbfecba6edc4461744772d8d596d029f7edf3332aebc4ed",
+      "bytes": 120053
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -7985,8 +7985,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "2a1c92638a68a1658937ce4540a7e4beb78aede8c6a3b96a0c24a90d217d4d81",
-      "bytes": 115894
+      "sha256": "c93b52f6d1fcd3d409984f98b077b07937e785096d12c94af372bcff5fd465ec",
+      "bytes": 116292
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8145,8 +8145,8 @@
     },
     {
       "path": "port/hal/fs.cpp",
-      "sha256": "a3ff5742c450c6e592754a3d4b36fd34fa44c76df632694b6f0bb114f51a978e",
-      "bytes": 25159
+      "sha256": "19beaf1dacb3bfdddd4e73cfc9b5289273621ee06116d71ebebe15d8bdb0a6a8",
+      "bytes": 26240
     },
     {
       "path": "port/hal/game_api_bridge.cpp",
@@ -8237,6 +8237,11 @@
       "path": "port/hal/luigi_costume.h",
       "sha256": "d61d67b1d1c5575e147682a87c1c59e51e1902f3b0cdc3f4fa295696d2f10390",
       "bytes": 344
+    },
+    {
+      "path": "port/hal/lz10_checked.h",
+      "sha256": "42375997935dcf39de81e12e375d11b59cff3c72a95d0f8400c76f810f2b04b5",
+      "bytes": 1979
     },
     {
       "path": "port/hal/megachar_stub.cpp",
@@ -9094,6 +9099,11 @@
       "bytes": 2758
     },
     {
+      "path": "port/tests/smoke_lz10_checked.cpp",
+      "sha256": "0ef1181c87e19ec56bc4c7eab8045eb3a7e4a0c0f75e58d0a778ea6e879d0d1b",
+      "bytes": 1333
+    },
+    {
       "path": "port/tests/smoke_minigame_layout.cpp",
       "sha256": "0ecc4a65e1299cb790bd63bc186f90f7d73880cb881fe96c975c024a145f1237",
       "bytes": 2022
@@ -9384,6 +9394,11 @@
       "bytes": 1012
     },
     {
+      "path": "port/tests/test_esp_host.py",
+      "sha256": "555f7a78879b71367df370d70ca47e7b7433dc7122830895492224b2bf9c90dd",
+      "bytes": 1262
+    },
+    {
       "path": "port/tests/test_goomba_host.py",
       "sha256": "df4bb72390e85f4ef202a76ec4c6022dd7bd81a37c847612e747273d8531730e",
       "bytes": 2782
@@ -9417,6 +9432,11 @@
       "path": "port/tests/test_large_goomba_blue_replay.py",
       "sha256": "409cbd06e0c3f27412f429cde8b5d0fdfc5eba9bc3a02b0757862dae8863f6ed",
       "bytes": 3494
+    },
+    {
+      "path": "port/tests/test_mg_sound_host.py",
+      "sha256": "bf8c952c4b1c23852b5c347d39d47781bf9f25252f177ca7b1109c0c36b93e91",
+      "bytes": 1325
     },
     {
       "path": "port/tests/test_minigame_host.py",
@@ -9665,8 +9685,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "39a4c1bf583391b8751dc4aaa528dd22de26d3badbacc3b38e37d53d9f932667",
-      "bytes": 108146
+      "sha256": "07f9cda4ad784abc13c37e76a87491c02a00cfce078f5082471639291ebd214f",
+      "bytes": 109031
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -10389,6 +10409,11 @@
       "bytes": 1999
     },
     {
+      "path": "port/tools/esp_host.py",
+      "sha256": "b8069fba2a7421f13615181286d13dc066175c5a241ceb2dcec856e05fc8e7c7",
+      "bytes": 7678
+    },
+    {
       "path": "port/tools/extract_clock_behavior_test.py",
       "sha256": "1a788764a8c113b4771462db3582610c884957faebb80110bb903c7269e98991",
       "bytes": 518
@@ -10645,8 +10670,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "567d8a5b4c5d5c62ad8651e0bbd2cda6fb4056a8804507f410cb00ba7b858018",
-      "bytes": 44295
+      "sha256": "18a530287fa4799314be6cbae7434dd7deedc5532e6249d4d58fba18d68303eb",
+      "bytes": 46914
     },
     {
       "path": "port/tools/linkage.py",
@@ -10672,6 +10697,11 @@
       "path": "port/tools/meter_host.py",
       "sha256": "5afe2388fd77976bd4c8a6ee650c847c06849a4cad87ef5b600a5eefa71fbdfc",
       "bytes": 4599
+    },
+    {
+      "path": "port/tools/mg_sound_host.py",
+      "sha256": "e69016a48fdaa8cc1c200cc8459553ac4411ea1cecc76feedc93d40ba7ceb705",
+      "bytes": 4311
     },
     {
       "path": "port/tools/minigame_data.py",

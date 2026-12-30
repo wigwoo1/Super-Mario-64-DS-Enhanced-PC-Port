@@ -14,6 +14,7 @@ import sys
 from penguin_host import owned_names as penguin_owned_names
 from racing_penguin_host import owned_names as racer_owned_names
 from game_over_host import pointer_table_specs as game_over_pointer_table_specs
+from esp_host import POINTER_TABLES as esp_pointer_tables
 
 
 SYMBOL = re.compile(r"^(\S+) kind:(?:data\([^)]*\)|bss) addr:0x([0-9a-fA-F]+)")
@@ -418,6 +419,8 @@ def main() -> int:
     HAL_OWNED_DATA.update(STAGE_SOUND_LABELS)
     from minigame_host import owned_names as callback_names
     HAL_OWNED_DATA.update(callback_names(root))
+    import mg_sound_host
+    HAL_OWNED_DATA.update(mg_sound_host.tables(root))
     from minigame_data import owned_names as resource_names
     HAL_OWNED_DATA.update(resource_names(root))
     by_name = {}
@@ -588,6 +591,9 @@ def main() -> int:
             (('ov006', 0x0213e96c), 14, 'ov006'),
             # Slot 3 reel sprite records are pointers in the cartridge image.
             (('ov006', 0x0213e9a4), 15, 'ov006'),
+            # The 3D guessing game deals from these native layout and
+            # sprite-record tables. Their cartridge words are pointers.
+            *esp_pointer_tables,
             *game_over_pointer_table_specs(root)):
         if sequence_key not in selected:
             continue
@@ -681,6 +687,46 @@ def main() -> int:
                     raise ValueError('Water-ring embedded BTA pointer changed')
             material_relocations[key]=fields
 
+    # The same scene's material animation is an embedded BMA descriptor.
+    if ('ov006', 0x0213c7f4) in selected:
+        sizes = {0x0213c7f4:24, 0x0212e5c4:44, 0x0212e5f0:60, 0x0213c6bc:8}
+        fields = {0x0213c7f4:{4:0x0212e5c4, 12:0x0212e5f0},
+                  0x0212e5f0:{4:0x0213c6bc}}
+        for address, size in sizes.items():
+            row = next(r for r in available if r['module']=='ov006' and r['address']==address)
+            key = ('ov006', address)
+            item = selected.setdefault(key, {'row':row, 'linker_names':[]})
+            item['row'] = dict(row, size=size)
+            item['linker_names'].append('_'+row['name'])
+        for address, pointers in fields.items():
+            key = ('ov006', address)
+            data = source_bytes(root, selected[key]['row'])
+            for offset, target in pointers.items():
+                if struct.unpack_from('<I', data, offset)[0] != target:
+                    raise ValueError('3D guessing game BMA pointer changed')
+            material_relocations[key] = pointers
+    # The 3D guessing game's BTA is an embedded overlay descriptor. Rebind
+    # its tables and material name before TextureTransformer prepares it.
+    esp_header = ('ov006', 0x0213c844)
+    if esp_header in selected:
+        sizes = {0x0213c844:24, 0x0212e584:36, 0x0212e580:40,
+                 0x0212e62c:480, 0x0212e5a8:28, 0x0213c75c:8}
+        fields = {0x0213c844:{4:0x0212e584, 8:0x0212e580,
+                              12:0x0212e62c, 20:0x0212e5a8},
+                  0x0212e5a8:{4:0x0213c75c}}
+        for address, size in sizes.items():
+            row = next(r for r in available if r['module']=='ov006' and r['address']==address)
+            key = ('ov006', address)
+            item = selected.setdefault(key, {'row':row, 'linker_names':[]})
+            item['row'] = dict(row, size=size)
+            item['linker_names'].append('_'+row['name'])
+        for address, pointers in fields.items():
+            key = ('ov006', address)
+            data = source_bytes(root, selected[key]['row'])
+            for offset, target in pointers.items():
+                if struct.unpack_from('<I', data, offset)[0] != target:
+                    raise ValueError('3D guessing game BTA pointer changed')
+            material_relocations[key] = pointers
     # Tiny-Huge water's BTA headers span several symbol boundaries. Rebind
     # their native pointers and the material-name entry instead of passing
     # cartridge addresses to TextureTransformer::Prepare.

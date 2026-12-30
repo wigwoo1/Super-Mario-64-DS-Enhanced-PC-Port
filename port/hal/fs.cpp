@@ -33,6 +33,7 @@
 #include <windows.h>
 #include "../ntr/include/ntr/fs.h"
 #include "ntr/texture_assets.h"
+#include "hal/lz10_checked.h"
 
 typedef unsigned int u32;
 typedef unsigned short u16;
@@ -257,6 +258,25 @@ u32 data_0209d3bc; /* last fileID touched; the game's FS breadcrumb */
 u32 func_02018a24(u32 handle);
 void DecompressLZ16(void *src, void *dst);
 
+// The file-backed paths know the compressed input length. Validate before
+// allocating, and keep the game's heap ownership contract for the result.
+static void *pc_decode_lz77_file(const u8 *raw, size_t size, u32 &decoded)
+{
+    decoded = 0;
+    if (!raw || size < 8 || memcmp(raw, "LZ77", 4) || raw[4] != 0x10)
+        return nullptr;
+    const u32 length = u32(raw[5]) | (u32(raw[6]) << 8) | (u32(raw[7]) << 16);
+    if (!pc_fs::validate_lz10(raw + 4, size - 4, length)) return nullptr;
+    void *result = Memory::Allocate(length);
+    if (!result) return nullptr;
+    if (!pc_fs::decode_lz10(raw + 4, size - 4, static_cast<u8 *>(result), length)) {
+        Memory::Deallocate(result);
+        return nullptr;
+    }
+    decoded = length;
+    return result;
+}
+
 /* Native LoadFile adapter for PC callers that need a whole archive or
    catalog asset without entering the DS card-thread / DMA path. */
 void *pc_fs_load_file(u32 handle)
@@ -289,13 +309,11 @@ void *pc_fs_load_file(u32 handle)
         }
         fclose(f);
     }
-    if (size > 8 && memcmp(raw, "LZ77", 4) == 0) {
-        const u32 decoded = (raw[4] | raw[5] << 8 | raw[6] << 16 |
-                             static_cast<u32>(raw[7]) << 24) >> 8;
-        void *result = Memory::Allocate(decoded);
-        if (result) DecompressLZ16(raw + 4, result);
-        ntr::texture_model_register(result,decoded,file_id<MAX_FILES?g_paths[file_id]:nullptr);
-        if (handle == 0x044d && result)
+    if (size >= 4 && memcmp(raw, "LZ77", 4) == 0) {
+        u32 decoded = 0;
+        void *result = pc_decode_lz77_file(raw, static_cast<size_t>(size), decoded);
+        if (result) ntr::texture_model_register(result,decoded,file_id<MAX_FILES?g_paths[file_id]:nullptr);
+        if (handle == 0x044d && result && decoded >= 32)
             fprintf(stderr, "[key model fs] handle=%04x file=%04x compressed=%ld decoded=%u ptr=%p header=%08x/%08x/%08x/%08x/%08x/%08x/%08x/%08x\n",
                     handle, file_id, size, decoded, result,
                     ((u32 *)result)[0], ((u32 *)result)[1], ((u32 *)result)[2],
@@ -307,7 +325,7 @@ void *pc_fs_load_file(u32 handle)
     void *result = Memory::Allocate(static_cast<u32>(size), 0x20);
     if (result) memcpy(result, raw, static_cast<size_t>(size));
     ntr::texture_model_register(result,static_cast<size_t>(size),file_id<MAX_FILES?g_paths[file_id]:nullptr);
-    if (handle == 0x044d && result)
+    if (handle == 0x044d && result && size >= 32)
         fprintf(stderr, "[key model fs] handle=%04x file=%04x raw=%ld ptr=%p header=%08x/%08x/%08x/%08x/%08x/%08x/%08x/%08x\n",
                 handle, file_id, size, result,
                 ((u32 *)result)[0], ((u32 *)result)[1], ((u32 *)result)[2],
@@ -360,13 +378,21 @@ u32 pc_fs_load_compressed_file_at(u32 handle, void *target)
         header = raw;
     if (!header) {
         fprintf(stderr, "fs: compressed file handle %04x has unknown header %02x %02x %02x %02x\n",
-                handle, raw[0], raw[1], raw[2], raw[3]);
+                handle, size > 0 ? raw[0] : 0, size > 1 ? raw[1] : 0,
+                size > 2 ? raw[2] : 0, size > 3 ? raw[3] : 0);
         free(raw);
         return 0;
     }
     const u32 decoded = (header[0] | header[1] << 8 | header[2] << 16 |
                          static_cast<u32>(header[3]) << 24) >> 8;
-    DecompressLZ16(header, target);
+    const size_t available = static_cast<size_t>(size) - (header - raw);
+    // The caller owns the destination and supplies no capacity. Validate the
+    // entire source before writing anything to its graphics buffer.
+    if (!pc_fs::validate_lz10(header, available, decoded) ||
+        !pc_fs::decode_lz10(header, available, static_cast<u8 *>(target), decoded)) {
+        free(raw);
+        return 0;
+    }
     ntr::texture_model_register(target,decoded,file_id<MAX_FILES?g_paths[file_id]:nullptr);
     free(raw);
     return decoded;
@@ -502,16 +528,15 @@ void *pc_fs_load_path(const char *requested_path)
 void *pc_fs_load_path_decoded(const char *requested_path)
 {
     const int size = pc_fs_path_size(requested_path);
-    if (size < 8) return nullptr;
+    if (size <= 0) return nullptr;
     u8 *raw = (u8 *)pc_fs_load_path(requested_path);
-    if (!raw || memcmp(raw, "LZ77", 4) != 0) return raw;
-    const u32 decoded = read32(raw + 4) >> 8;
-    if (raw[4] != 0x10 || !decoded || decoded > 64 * 1024 * 1024) {
+    if (!raw || size < 4 || memcmp(raw, "LZ77", 4) != 0) return raw;
+    if (size < 8) {
         Memory::Deallocate(raw);
         return nullptr;
     }
-    void *result = Memory::Allocate(decoded);
-    if (result) DecompressLZ16(raw + 4, result);
+    u32 decoded = 0;
+    void *result = pc_decode_lz77_file(raw, static_cast<size_t>(size), decoded);
     Memory::Deallocate(raw);
     return result;
 }
@@ -630,18 +655,17 @@ void *_ZN13SharedFilePtr4LoadEv(struct SharedFilePtrC *self)
     }
 
     model_size=static_cast<size_t>(fsize);
-    if (fsize > 8 && memcmp(raw, "LZ77", 4) == 0) {
-        u32 dec = (raw[4] | raw[5] << 8 | raw[6] << 16 | (u32)raw[7] << 24) >> 8;
-        dst = Memory::Allocate(dec);
+    if (fsize >= 4 && memcmp(raw, "LZ77", 4) == 0) {
+        u32 dec = 0;
+        dst = pc_decode_lz77_file(raw, static_cast<size_t>(fsize), dec);
         model_size=dec;
-        DecompressLZ16(raw + 4, dst);
     } else {
         dst = Memory::Allocate((u32)fsize, 0x20);
-        memcpy(dst, raw, fsize);
+        if (dst && fsize) memcpy(dst, raw, fsize);
     }
     if (getenv("SM64DS_PC_KEY_TRACE") &&
         (self->fileID == 0x044d || file_id == 0x029f)) {
-        const u32 *header = static_cast<const u32 *>(dst);
+        const u32 *header = model_size >= 32 ? static_cast<const u32 *>(dst) : nullptr;
         fprintf(stderr,
                 "[key shared-load] self=%p requested=%04x file=%04x path=%s raw=%ld decoded=%zu ptr=%p header=%08x/%08x/%08x/%08x/%08x/%08x/%08x/%08x\n",
                 (void *)self, self->fileID, file_id,
@@ -654,7 +678,7 @@ void *_ZN13SharedFilePtr4LoadEv(struct SharedFilePtrC *self)
     }
     free(raw);
     self->filePtr = dst;
-    ntr::texture_model_register(dst,model_size,file_id<MAX_FILES?g_paths[file_id]:nullptr);
+    if (dst) ntr::texture_model_register(dst,model_size,file_id<MAX_FILES?g_paths[file_id]:nullptr);
     return dst;
 }
 

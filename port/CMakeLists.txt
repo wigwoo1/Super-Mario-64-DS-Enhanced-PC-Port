@@ -1274,6 +1274,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/roulette_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/slot_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/snowball_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/esp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/roulette_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/slot_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/snowball_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1962,3 +1963,8 @@ add_test(NAME smoke_moneybags_pursuit_guard COMMAND smoke_moneybags_pursuit_guar
 
 add_executable(smoke_snowball_pilot tests/smoke_snowball_pilot.cpp)
 add_test(NAME smoke_snowball_pilot COMMAND smoke_snowball_pilot)
+add_test(NAME smoke_esp_host
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_esp_host.py")
+
+add_executable(smoke_lz10_checked tests/smoke_lz10_checked.cpp)
+add_test(NAME smoke_lz10_checked COMMAND smoke_lz10_checked)

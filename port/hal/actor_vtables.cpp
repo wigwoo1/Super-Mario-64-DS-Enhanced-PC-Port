@@ -323,6 +323,10 @@ extern "C" void *dScMgJump_c_classInit(void);
 static PcActorProfile pc_jump_minigame_profile = {(void *)&dScMgJump_c_classInit,372,372};
 extern "C" void *dScMgJump2_c_classInit(void);
 static PcActorProfile pc_jump2_minigame_profile = {(void *)&dScMgJump2_c_classInit,373,373};
+extern "C" void *dScMgSound_c_classInit(void);
+static PcActorProfile pc_sound_minigame_profile = {(void *)&dScMgSound_c_classInit,367,367};
+extern "C" void *dScMg3DEsp_c_classInit(void);
+static PcActorProfile pc_esp_minigame_profile = {(void *)&dScMg3DEsp_c_classInit,389,389};
 extern "C" void *dScMgBSC_c_classInit(void);
 static PcActorProfile pc_bsc_minigame_profile = {(void *)&dScMgBSC_c_classInit,388,388};
 extern "C" void *dScMgPanel_c_classInit(void);
@@ -1863,6 +1867,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[386] = &pc_hanachan_minigame_profile;
     data_020a4bb8_storage[387] = &pc_teresa_minigame_profile;
     data_020a4bb8_storage[366] = &pc_wanted_profile;
+    data_020a4bb8_storage[367] = &pc_sound_minigame_profile;
     data_020a4bb8_storage[362] = &pc_memory_minigame_profile;
     data_020a4bb8_storage[363] = &pc_memory2_minigame_profile;
     data_020a4bb8_storage[379] = &pc_card_minigame_profile;
@@ -1872,6 +1877,7 @@ extern "C" void pc_actor_spawn_table_init(void)
     data_020a4bb8_storage[385] = &pc_trampoline2_minigame_profile;
     data_020a4bb8_storage[372] = &pc_jump_minigame_profile;
     data_020a4bb8_storage[373] = &pc_jump2_minigame_profile;
+    data_020a4bb8_storage[389] = &pc_esp_minigame_profile;
     data_020a4bb8_storage[388] = &pc_bsc_minigame_profile;
     data_020a4bb8_storage[370] = &pc_bomroom_minigame_profile;
     data_020a4bb8_storage[374] = &pc_curling_minigame_profile;

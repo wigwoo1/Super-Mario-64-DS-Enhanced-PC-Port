@@ -1,6 +1,10 @@
 #ifndef DMG3DESPMODEL_C_H
 #define DMG3DESPMODEL_C_H
 
+#ifdef SM64DS_PLATFORM_PC
+#include "ntr/minigame_callback.h"
+#endif
+
 #include "ModelAnim.h"
 #include "TextureSequence.h"
 #include "dMg3DEspAnimSet_c.h"
@@ -9,7 +13,11 @@
  * owner, dScMg3DEsp_c, and each method's role. The 0x21c-byte extent and
  * member lifetime are fixed by its exact constructor/destructor pair. */
 struct dMg3DEspModel_c {
+#ifdef SM64DS_PLATFORM_PC
+    using State = PcMinigameCallback<>;
+#else
     typedef void (dMg3DEspModel_c::*State)();
+#endif
 
     dMg3DEspModel_c();
     ~dMg3DEspModel_c();

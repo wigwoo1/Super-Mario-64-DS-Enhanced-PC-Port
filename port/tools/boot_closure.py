@@ -162,6 +162,8 @@ DEFAULT_ROOTS = ("daOnms_c_classInit", "daTor_c_classInit", "func_ov002_020de328
     "dScMgRoulette_c_classInit", "_ZN15dScMgRoulette_c13InitResourcesEv", "_ZN15dScMgRoulette_c16CleanupResourcesEv", "_ZN15dScMgRoulette_c8BehaviorEv", "_ZN15dScMgRoulette_c6RenderEv", "_ZN15dScMgRoulette_c13OnYoshiTryEatEi", "_ZN15dScMgRoulette_c13OnTurnIntoEggEi",
     "dScMgSlot1_c_classInit", "_ZN12dScMgSlot1_c13InitResourcesEv", "_ZN12dScMgSlot1_c8BehaviorEv", "_ZN12dScMgSlot1_c6RenderEv", "_ZN12dScMgSlot1_c13OnYoshiTryEatEi", "_ZN12dScMgSlot1_c15OnHitByMegaCharEv", "_ZN12dScMgSlot1_c19OnHitFromUnderneathEv",
     "dScMgSnowball_c_classInit", "_ZN15dScMgSnowball_c13InitResourcesEv", "_ZN15dScMgSnowball_c16CleanupResourcesEv", "_ZN15dScMgSnowball_c8BehaviorEv", "_ZN15dScMgSnowball_c6RenderEv", "_ZN15dScMgSnowball_c13OnYoshiTryEatEi", "_ZN15dScMgSnowball_c11OnAttacked2Ev", "_ZN15dScMgSnowball_c8OnKickedEv", "_ZN15dScMgSnowball_c8OnPushedEv",
+    "dScMgSound_c_classInit", "_ZN12dScMgSound_c13InitResourcesEv", "_ZN12dScMgSound_c8BehaviorEv", "_ZN12dScMgSound_c6RenderEv", "_ZN12dScMgSound_c13OnYoshiTryEatEi",
+    "dScMg3DEsp_c_classInit", "_ZN12dScMg3DEsp_c13InitResourcesEv", "_ZN12dScMg3DEsp_c16CleanupResourcesEv", "_ZN12dScMg3DEsp_c8BehaviorEv", "_ZN12dScMg3DEsp_c6RenderEv", "_ZN12dScMg3DEsp_c13OnYoshiTryEatEi",
     "dScMgSlot3_c_classInit", "_ZN12dScMgSlot3_c13InitResourcesEv", "_ZN12dScMgSlot3_c8BehaviorEv", "_ZN12dScMgSlot3_c6RenderEv", "_ZN12dScMgSlot3_c13OnYoshiTryEatEi", "_ZN12dScMgSlot3_c16OnAimedAtWithEggEv", "_ZN12dScMgSlot3_c25OnAimedAtWithEggReturnVecEv", "_ZN12dScMgSlot3_c9Virtual80Ev",
     "_ZN19dScMgSingle3DBase_c18AfterInitResourcesEj", "_ZN19dScMgSingle3DBase_c21AfterCleanupResourcesEj",
     "_ZN19dScMgSingle3DBase_c14BeforeBehaviorEv", "_ZN19dScMgSingle3DBase_c12BeforeRenderEv",
@@ -744,6 +746,14 @@ def main() -> int:
                 if path.name == 'dScMgSnowball_c.cpp':
                     import snowball_host
                     transformed=snowball_host.transform(transformed)
+                if path.name == 'dScMgSound_c.cpp':
+                    import mg_sound_host
+                    transformed=mg_sound_host.transform(transformed)
+                    rewrites+=1
+                if path.name == 'dMg3DEspAnimSet_c.cpp':
+                    import esp_host
+                    transformed=esp_host.transform(transformed)
+                    rewrites+=1
                 if path.name == 'dScMgSlots.cpp':
                     import slot_host
                     transformed=slot_host.shared(transformed)
@@ -1751,6 +1761,8 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
         source_files.extend(camera_host.write_sources(root, args.generated_dir / 'camera'))
         import sound_host
         source_files.extend(sound_host.write_sources(root, args.generated_dir / 'sound'))
+        import mg_sound_host
+        source_files.extend(mg_sound_host.write_sources(root, args.generated_dir / 'minigame'))
         import minigame_host
         source_files.extend(minigame_host.write_sources(root, args.generated_dir / 'minigame'))
         source_files.extend(minigame_data.write_sources(root, args.generated_dir / 'minigame'))
