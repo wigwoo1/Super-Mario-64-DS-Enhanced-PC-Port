@@ -375,6 +375,12 @@ def main() -> int:
         source = srcpath.path_for(name)
         if source is None: sys.exit('Goomba factory has no source: ' + name)
         link_seed_paths.add(source)
+    # Compile the adapted Smart Ball scene before enabling its actor profile.
+    # Its child constructors require the native vtables emitted by this TU.
+    smartball = srcpath.path_for('dScMgSmartball_c_classInit')
+    if smartball is None:
+        sys.exit('Smart Ball factory has no source')
+    link_seed_paths.add(smartball)
     # Camera startup descriptors contain indirect workers, invisible to the
     # normal source-reference walk. Resolve them from the local ROM metadata.
     sys.path.insert(0, str(root / "port/tools"))
@@ -1555,11 +1561,17 @@ static_assert(offsetof(daECreate_c, mActorToSpawn)==0xd4,"native enemy spawner t
                     import tree_host
                     transformed = tree_host.transform_walljump(transformed)
                     rewrites += 1
+                if path.name == 'func_ov002_020d3b9c.c':
+                    import classic_motion_probe_host
+                    transformed=classic_motion_probe_host.transform_walk_helper(transformed)
+                    rewrites += 1
                 if path.name == 'Player.cpp':
                     import player_music_host
                     transformed=player_music_host.transform(transformed)
                     import player_swim_host
                     transformed=player_swim_host.transform(transformed)
+                    import classic_motion_probe_host
+                    transformed=classic_motion_probe_host.transform(transformed)
                     import item_block_host
                     transformed=item_block_host.trace_player_collision(transformed)
                     import tree_host

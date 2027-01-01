@@ -115,64 +115,6 @@ constexpr MemoryRegion memoryRegions[] = {
     {MAIN_BASE, MAIN_SIZE, false},
 };
 
-#if defined(_WIN32)
-constexpr char handoffVariable[] = "SM64DS_PC_IO_HANDOFF_COOKIE";
-constexpr uint64_t reservationMagic = 0x50434D4D494F5245ull;
-struct ReservationMarker {
-    uint64_t magic;
-    uint64_t cookie;
-    uintptr_t base;
-    size_t size;
-};
-
-uint64_t handoff_cookie() {
-    char text[17]{};
-    if (GetEnvironmentVariableA(handoffVariable, text, sizeof(text)) != 16) return 0;
-    uint64_t value = 0;
-    for (char digit : text) {
-        if (!digit) break;
-        unsigned nibble;
-        if (digit >= '0' && digit <= '9') nibble = digit - '0';
-        else if (digit >= 'a' && digit <= 'f') nibble = digit - 'a' + 10;
-        else return 0;
-        value = (value << 4) | nibble;
-    }
-    return value;
-}
-
-void *adopt_reserved_region(const MemoryRegion &region, uint64_t cookie) {
-    if (!cookie) return nullptr;
-    auto *address = reinterpret_cast<void *>(region.base);
-    MEMORY_BASIC_INFORMATION info{};
-    if (!VirtualQuery(address, &info, sizeof(info)) || info.BaseAddress != address ||
-        info.AllocationBase != address || info.State != MEM_COMMIT ||
-        info.Type != MEM_PRIVATE || info.Protect != PAGE_READWRITE ||
-        info.RegionSize < region.size) return nullptr;
-    ReservationMarker marker{};
-    std::memcpy(&marker, address, sizeof(marker));
-    if (marker.magic != reservationMagic || marker.cookie != cookie ||
-        marker.base != region.base || marker.size != region.size) return nullptr;
-    std::memset(address, 0, region.size);
-    return address;
-}
-
-bool reserve_child_regions(HANDLE process, uint64_t cookie) {
-    for (const auto &region : memoryRegions) {
-        auto *address = reinterpret_cast<void *>(region.base);
-        if (VirtualAllocEx(process, address, region.size, MEM_RESERVE | MEM_COMMIT,
-                           PAGE_READWRITE) != address) {
-            if (region.required) return false;
-            continue;
-        }
-        const ReservationMarker marker{reservationMagic, cookie, region.base, region.size};
-        SIZE_T written = 0;
-        if (!WriteProcessMemory(process, address, &marker, sizeof(marker), &written) ||
-            written != sizeof(marker)) return false;
-    }
-    return true;
-}
-#endif
-
 // Reserve one region at its real address. Raw game pointers retain their addresses.
 void *map_fixed(uintptr_t base, size_t size) {
 #if defined(_WIN32)
@@ -200,18 +142,9 @@ void unmap_fixed(void *address, size_t size) {
 bool io_init() {
     if (g_io) return true;
     void *mapped[sizeof(memoryRegions) / sizeof(memoryRegions[0])]{};
-#if defined(_WIN32)
-    const uint64_t cookie = handoff_cookie();
-#endif
     for (size_t index = 0; index < sizeof(memoryRegions) / sizeof(memoryRegions[0]); ++index) {
         const auto &r = memoryRegions[index];
-#if defined(_WIN32)
-        mapped[index] = adopt_reserved_region(r, cookie);
-        if (!mapped[index] && (!cookie || !r.required))
-            mapped[index] = map_fixed(r.base, r.size);
-#else
         mapped[index] = map_fixed(r.base, r.size);
-#endif
         // Main RAM is only needed by the ROM-image fs backend; in the port
         // build the game's globals are host-linked symbols and file images
         // live on the game heap, so a lost race for 0x02000000 (the host
@@ -245,12 +178,6 @@ bool io_init() {
             return false;
         }
     }
-#if defined(_WIN32)
-    if (cookie) {
-        SetEnvironmentVariableA(handoffVariable, nullptr);
-        std::fprintf(stderr, "[native startup] adopted reserved child mappings\n");
-    }
-#endif
     g_io = static_cast<uint8_t *>(mapped[0]);
     // The DS lid/touch input latches live outside the host's available address
     // space. hostgen routes their direct accesses through io_read/io_write.
@@ -263,62 +190,6 @@ bool io_init() {
     raw_write(0x04000600u, 0x06000000u, 4);
     return true;
 }
-
-#if defined(_WIN32)
-bool io_relaunch_with_reservation(uint32_t &exitCode) {
-    // A child with a handoff marker must never spawn another child.
-    if (handoff_cookie()) return false;
-    wchar_t executable[32768]{};
-    const DWORD length = GetModuleFileNameW(nullptr, executable, sizeof(executable) / sizeof(executable[0]));
-    if (!length || length >= sizeof(executable) / sizeof(executable[0])) return false;
-    const wchar_t *original = GetCommandLineW();
-    const size_t bytes = (std::wcslen(original) + 1) * sizeof(wchar_t);
-    auto *commandLine = static_cast<wchar_t *>(HeapAlloc(GetProcessHeap(), 0, bytes));
-    if (!commandLine) return false;
-    LARGE_INTEGER now{};
-    QueryPerformanceCounter(&now);
-    const uint64_t cookie = (static_cast<uint64_t>(now.QuadPart) ^
-                             (static_cast<uint64_t>(GetCurrentProcessId()) << 32)) | 1;
-    char token[17]{};
-    std::snprintf(token, sizeof(token), "%016llx", static_cast<unsigned long long>(cookie));
-    STARTUPINFOW startup{};
-    GetStartupInfoW(&startup);
-    PROCESS_INFORMATION child{};
-    bool ready = false;
-    // Reserve in the suspended process before its loader initializes DLLs.
-    // Retry only when a required range is already occupied before that point.
-    for (int attempt = 0; attempt < 2; ++attempt) {
-        std::memcpy(commandLine, original, bytes);
-        if (!SetEnvironmentVariableA(handoffVariable, token)) break;
-        const BOOL created = CreateProcessW(executable, commandLine, nullptr, nullptr, TRUE,
-                                            CREATE_SUSPENDED, nullptr, nullptr, &startup, &child);
-        SetEnvironmentVariableA(handoffVariable, nullptr);
-        if (!created) break;
-        if (reserve_child_regions(child.hProcess, cookie) && ResumeThread(child.hThread) != DWORD(-1)) {
-            ready = true;
-            break;
-        }
-        // Only terminate the suspended child created by this attempt.
-        TerminateProcess(child.hProcess, 2);
-        WaitForSingleObject(child.hProcess, INFINITE);
-        CloseHandle(child.hThread);
-        CloseHandle(child.hProcess);
-        child = {};
-    }
-    HeapFree(GetProcessHeap(), 0, commandLine);
-    if (!ready) return false;
-    CloseHandle(child.hThread);
-    std::fprintf(stderr, "[native startup] recovering through reserved child process\n");
-    std::fflush(stderr);
-    const DWORD waited = WaitForSingleObject(child.hProcess, INFINITE);
-    DWORD result = 2;
-    const bool finished = waited == WAIT_OBJECT_0 && GetExitCodeProcess(child.hProcess, &result);
-    CloseHandle(child.hProcess);
-    if (!finished) return false;
-    exitCode = result;
-    return true;
-}
-#endif
 
 uint64_t io_read(uint32_t addr, unsigned width) {
     if (!g_io && !io_init()) return 0;

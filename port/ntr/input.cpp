@@ -57,7 +57,9 @@ void load_xinput() {
     if (g_xinput_get_state) return;
     const char *dlls[] = {"xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll"};
     for (const char *dll : dlls) {
-        g_xinput = LoadLibraryA(dll);
+        // XInput is a Windows component. Do not search the game directory
+        // or current working directory for a DLL with the same name.
+        g_xinput = LoadLibraryExA(dll, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
         if (g_xinput) {
             g_xinput_get_state = reinterpret_cast<XInputGetStateFn>(
                 GetProcAddress(g_xinput, "XInputGetState"));
@@ -101,6 +103,7 @@ void apply_test_touch_schedule(const char *tap) {
         const char *next=std::strchr(tap,',');tap=next?next+1:nullptr;
     }
 }
+
 #endif
 
 }  // namespace

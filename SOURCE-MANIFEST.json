@@ -6265,8 +6265,8 @@
     },
     {
       "path": "port/CMakeLists.txt",
-      "sha256": "0712dcfe2d8308874bbfecba6edc4461744772d8d596d029f7edf3332aebc4ed",
-      "bytes": 120053
+      "sha256": "b3ad9110aa42316a760dd1da398f5576924e97891acf75de4965c4d6fef922db",
+      "bytes": 123622
     },
     {
       "path": "port/docs/actor-integration-checkpoint-2026-10-14.md",
@@ -6302,6 +6302,11 @@
       "path": "port/docs/character-lighting-checkpoint-2026-10-14.txt",
       "sha256": "f714b9ee0eceb2bdebf95c47507d8d40164af843180d4e551506559f6a221dd8",
       "bytes": 2732
+    },
+    {
+      "path": "port/docs/classic-ground-motion-2026-12-31.md",
+      "sha256": "d9deac35fecfa8280468a70d20cd645373c73dc86edfaaafd30fc71723ec721e",
+      "bytes": 1235
     },
     {
       "path": "port/docs/collision-cleanup-checkpoint-2026-10-14.md",
@@ -7985,8 +7990,8 @@
     },
     {
       "path": "port/hal/actor_vtables.cpp",
-      "sha256": "c93b52f6d1fcd3d409984f98b077b07937e785096d12c94af372bcff5fd465ec",
-      "bytes": 116292
+      "sha256": "395c74b6ffbc18970ec0bc3fc1c04152922691bd39eb194bf2948efb7525bc1f",
+      "bytes": 116509
     },
     {
       "path": "port/hal/anim_bridge.cpp",
@@ -8022,6 +8027,36 @@
       "path": "port/hal/bombking_storage.cpp",
       "sha256": "68d7358bc1b4a845483f3e2dd36bfd4871d6568512ef4a887a44bef542a7d3b8",
       "bytes": 1183
+    },
+    {
+      "path": "port/hal/classic_brake_motion.h",
+      "sha256": "4943a5af859b9589140b09ac1fe4db34dfc3dfe757ca52f81c2f6618693eeaeb",
+      "bytes": 1561
+    },
+    {
+      "path": "port/hal/classic_ground_motion.h",
+      "sha256": "354a96dcce2f82973cc40cda4acd51ac3d6247e7011aceeecf8ea0cdf53dfdaf",
+      "bytes": 1430
+    },
+    {
+      "path": "port/hal/classic_jump_motion.h",
+      "sha256": "04bb20224016024b0c62b731a0025c094dce4a7fc273ed37e72d84865b7e290d",
+      "bytes": 1225
+    },
+    {
+      "path": "port/hal/classic_settings.h",
+      "sha256": "ea6dcfa6de35085c7c4cf4d6af4646043bc5df7de94c26346145bf826879f87a",
+      "bytes": 317
+    },
+    {
+      "path": "port/hal/classic_slope_motion.h",
+      "sha256": "7e5c5486511e25ba72969d837208eac40627e76c129926fd32b861f06539f862",
+      "bytes": 1788
+    },
+    {
+      "path": "port/hal/classic_walk_experiment.h",
+      "sha256": "f893759653d804a76bca363928f1c80521e0c61142b0e170fb49c086344e8ea1",
+      "bytes": 2813
     },
     {
       "path": "port/hal/clsn_vtable.cpp",
@@ -8335,8 +8370,8 @@
     },
     {
       "path": "port/hal/pc_pause_settings_state.cpp",
-      "sha256": "bbb4a4b3020e5614030072722516aa4dfad34d87c2e53b35d5ccb83e6e2e293b",
-      "bytes": 25417
+      "sha256": "361e90fd7650ef94cc674073c427d6b2a644b6496f670932b212d73aa3be343e",
+      "bytes": 25573
     },
     {
       "path": "port/hal/pc_pause_settings_state.h",
@@ -8419,6 +8454,11 @@
       "bytes": 2499
     },
     {
+      "path": "port/hal/smartball_touch.h",
+      "sha256": "f7f7eff6ff65b24cc6b3db8e72cbb6d3970a0c90f844fef1cb798b655e3a14ec",
+      "bytes": 1334
+    },
+    {
       "path": "port/hal/smoke_sound_bridge.cpp",
       "sha256": "7d856d743d819c75d40d60d83911d66d8e3ad003ecdb517e22019812aa5803fc",
       "bytes": 1134
@@ -8430,8 +8470,8 @@
     },
     {
       "path": "port/hal/stage_graph_state.cpp",
-      "sha256": "16e7cb8059989c4b9aacf34a61fda3038e39c762e000479edbcd7c686801706b",
-      "bytes": 47653
+      "sha256": "845f4e285bdea7a2e64a54550e1f353354230b39e611b45dc7cd8e0880b6bc8c",
+      "bytes": 48477
     },
     {
       "path": "port/hal/stage_graph_state.h",
@@ -8515,8 +8555,8 @@
     },
     {
       "path": "port/main.cpp",
-      "sha256": "8e583c9612cd4af2a71b9ceabe443f52babd2bc9aa5b0b2088b15305280da127",
-      "bytes": 1354015
+      "sha256": "fda1cf10ab9242ed1d3850c9f99a3e907cc3d65687315b6a972e75072aa0c9db",
+      "bytes": 1360867
     },
     {
       "path": "port/ntr/achievements.cpp",
@@ -8685,8 +8725,8 @@
     },
     {
       "path": "port/ntr/include/ntr/mmio.h",
-      "sha256": "193b7d6e30b2293f1e1c75c3a40062abe3b03cf71e0ffd7d55cce0c7e46ba1c1",
-      "bytes": 2971
+      "sha256": "ce36946bb5639604849d89c0538367c5e5655b6518c72c1e73940103affd92c2",
+      "bytes": 2741
     },
     {
       "path": "port/ntr/include/ntr/music_tracks.h",
@@ -8740,18 +8780,18 @@
     },
     {
       "path": "port/ntr/include/ntr/video.h",
-      "sha256": "442c4fa18af3ed68e9fbbeec4f10f693a01f33e567acbd68006818b77772483e",
-      "bytes": 6243
+      "sha256": "0785c22a65f05060178263e8d79584317a9592d9c9d7849a4c71f6dcb600c114",
+      "bytes": 6313
     },
     {
       "path": "port/ntr/input.cpp",
-      "sha256": "ce13366dcc568c3fc58c5755acaa4e97081bdfd3fe68038f79bb2171de970a96",
-      "bytes": 26273
+      "sha256": "0c1c41d28ae826a5abf51a12b733fc943fc43fc6bc0523760a7176ca3d8ad31e",
+      "bytes": 26460
     },
     {
       "path": "port/ntr/io.cpp",
-      "sha256": "5439fca01513684411ea5b40c9aef6ae93e93b55068e206c79c2ec4cd7f99ce0",
-      "bytes": 16137
+      "sha256": "54b88fc618af4eb03dfb8341e48a72ce3e86710759ec2ea40f55112cc73698bd",
+      "bytes": 10797
     },
     {
       "path": "port/ntr/lz77.cpp",
@@ -8830,8 +8870,8 @@
     },
     {
       "path": "port/ntr/video.cpp",
-      "sha256": "688537f9fa0d287b3348928414c48fa40c2123c0566206e6334323a80ba3ba7b",
-      "bytes": 89944
+      "sha256": "a5fa08f0cdcc33bdff67f6418d0417799d0918fcc0ef26a8fe7f5f5e01b38f7f",
+      "bytes": 90855
     },
     {
       "path": "port/README.md",
@@ -8937,6 +8977,16 @@
       "path": "port/tests/smoke_camera_matrix.cpp",
       "sha256": "c76c2b1c415d985af4fdd0c0040f0d0d0fbe215616f5245e7ea65156b28aba30",
       "bytes": 2361
+    },
+    {
+      "path": "port/tests/smoke_classic_ground_motion.cpp",
+      "sha256": "5795375fc2b8d9fc7fc4ab1c0f94ca301f57432a65fe1d3c82ccb41a4a90894c",
+      "bytes": 3723
+    },
+    {
+      "path": "port/tests/smoke_classic_single_jump.cpp",
+      "sha256": "c2bae0474ff3958292cb8e66b54e2ea009430c81a0bb919ad26c72a99cbe815b",
+      "bytes": 1351
     },
     {
       "path": "port/tests/smoke_clock_hands.cpp",
@@ -9069,6 +9119,11 @@
       "bytes": 4422
     },
     {
+      "path": "port/tests/smoke_hundred_coin_trigger.cpp",
+      "sha256": "d3c438ad496ce1d0324378f51723b90105452e959cac35b0be437a622a54cbd2",
+      "bytes": 2890
+    },
+    {
       "path": "port/tests/smoke_input.cpp",
       "sha256": "81240c3d68525db908e7435d6700a5a0fc00cfaf59f8cabea6fcf3dae213f350",
       "bytes": 15406
@@ -9125,8 +9180,8 @@
     },
     {
       "path": "port/tests/smoke_modelanim.cpp",
-      "sha256": "7819d7d3f5798272534243ccb2cc8c21bd6858a957e03032e1dad898f6e1caef",
-      "bytes": 6129
+      "sha256": "61aab50de0716bc70c7cfde9c227754b43432d6a0b088e1af4eb88ddf9b2ddae",
+      "bytes": 9154
     },
     {
       "path": "port/tests/smoke_moneybags_cap_contract.cpp",
@@ -9142,6 +9197,11 @@
       "path": "port/tests/smoke_moneybags_pursuit_guard.cpp",
       "sha256": "94c26f6f75447cd8176787736896db0a7b408a1abbe2bb420abe4cc0d896383d",
       "bytes": 850
+    },
+    {
+      "path": "port/tests/smoke_mugen_behavior.cpp",
+      "sha256": "f47121cef4880ed8dd450bc6e8f9a75c6f8920240f5c30c66b862b82d31e7788",
+      "bytes": 3438
     },
     {
       "path": "port/tests/smoke_native_save.cpp",
@@ -9180,8 +9240,8 @@
     },
     {
       "path": "port/tests/smoke_pause_settings.cpp",
-      "sha256": "87aea05abf7212e3c326f23a20fb2cf7d5a9a4a88a7f0ab034046461c58b4037",
-      "bytes": 26056
+      "sha256": "a1c22d6586115cf588f68585f1c26db8dd8fe0d49c5a0b846bffab3bf3fbddfe",
+      "bytes": 26799
     },
     {
       "path": "port/tests/smoke_pc_session.cpp",
@@ -9254,6 +9314,11 @@
       "bytes": 4837
     },
     {
+      "path": "port/tests/smoke_smartball_touch.cpp",
+      "sha256": "978671e7f683fcad0d0452dbc1df732f6d39cdfd728ea8a055eaf8848bee4954",
+      "bytes": 1043
+    },
+    {
       "path": "port/tests/smoke_snowball_pilot.cpp",
       "sha256": "1d2ee5b9825f05a7eb4489d9aa0842505bbeae4cafd5b0bac29e15a5e9d0c726",
       "bytes": 1295
@@ -9272,6 +9337,11 @@
       "path": "port/tests/smoke_software_fog.cpp",
       "sha256": "f2994fa2c701c3815c6d1494d4861c6c9ab47e92d27205ff1f4475d710076826",
       "bytes": 2697
+    },
+    {
+      "path": "port/tests/smoke_spout_transform.cpp",
+      "sha256": "30b96f6485ee5a3c89b3a24e9b9a949436621df8151c5c45a6030290698c5cf3",
+      "bytes": 1545
     },
     {
       "path": "port/tests/smoke_stage_graph.cpp",
@@ -9435,18 +9505,18 @@
     },
     {
       "path": "port/tests/test_mg_sound_host.py",
-      "sha256": "bf8c952c4b1c23852b5c347d39d47781bf9f25252f177ca7b1109c0c36b93e91",
-      "bytes": 1325
+      "sha256": "c9872ed8eaef0e69079e1719fd4fb9a2577f564aee0b7810cee6685a83637804",
+      "bytes": 1524
     },
     {
       "path": "port/tests/test_minigame_host.py",
-      "sha256": "49be5fdbb2045b4b6ad47b22b96bccf91c0fc988f583ae325f409c289354035e",
-      "bytes": 7024
+      "sha256": "3ed1ca90ca34ce6b19445a3deee8ccc34d243e23c6b2afe3897de4e2ad26ba94",
+      "bytes": 11208
     },
     {
       "path": "port/tests/test_native_kit_data_guard.py",
-      "sha256": "341d10a26f2120e1fdcbdee769e326f42c6796b45864423c268e07dd4e6616ec",
-      "bytes": 5055
+      "sha256": "3d194de492ed18da5ef0b56dfa4532e4aeff9c13bf294c5c273b4bb91b6a877a",
+      "bytes": 7053
     },
     {
       "path": "port/tests/test_picture_gate_transform.py",
@@ -9685,8 +9755,8 @@
     },
     {
       "path": "port/tools/boot_closure.py",
-      "sha256": "07f9cda4ad784abc13c37e76a87491c02a00cfce078f5082471639291ebd214f",
-      "bytes": 109031
+      "sha256": "dbe50934e6d35d0d0e7c9a7b23ec57ed8641281a5b074271b0c93a8c908414c8",
+      "bytes": 109733
     },
     {
       "path": "port/tools/bowser_host.py",
@@ -9980,8 +10050,8 @@
     },
     {
       "path": "port/tools/check_minigame_native_data.py",
-      "sha256": "7ce6161b61fc293d1b3ee4e43cbf0aec9af813cd08beb2cd1dca71bb128c72b2",
-      "bytes": 9549
+      "sha256": "396081db9cd7058e2aee53d76145b52b6ad35c6cdef7a32020f2dbddc394d99e",
+      "bytes": 13150
     },
     {
       "path": "port/tools/check_minimap_sprite_data.py",
@@ -10000,8 +10070,8 @@
     },
     {
       "path": "port/tools/check_moneybags_character_replay.py",
-      "sha256": "0ba2ad57d137f81d04e5d0c8f3d244d99b9d81edc0de13a684c4adf580c67d82",
-      "bytes": 6019
+      "sha256": "e68720544d08791083b27db2259d8e9ad1e5fba0405f9beba65414859833c92a",
+      "bytes": 6926
     },
     {
       "path": "port/tools/check_moneybags_launcher.py",
@@ -10020,8 +10090,8 @@
     },
     {
       "path": "port/tools/check_moneybags_yoshi_replay.py",
-      "sha256": "2902b52626c67f30f69e398bb2f26bd1b54f5a367f2f4e9bbe8bb379ca1bc1bf",
-      "bytes": 15746
+      "sha256": "b082bded6ddd9578e8c6fd599b3b681b942d3a3ddcb2195329f74dbfe98a45a0",
+      "bytes": 16388
     },
     {
       "path": "port/tools/check_native_actor_data.py",
@@ -10274,6 +10344,11 @@
       "bytes": 4098
     },
     {
+      "path": "port/tools/classic_motion_probe_host.py",
+      "sha256": "e4c90d33d07ddbf95a66b40a55756de32435130e18f5fd833e55e9c2c587d7db",
+      "bytes": 6987
+    },
+    {
       "path": "port/tools/clock_activation_host.py",
       "sha256": "45de2cc1acbc6059ae23e2b468999ec1005721a9b154c927e73ef56b6a0a1589",
       "bytes": 3522
@@ -10419,6 +10494,11 @@
       "bytes": 518
     },
     {
+      "path": "port/tools/extract_hundred_coin_trigger.py",
+      "sha256": "b708d838c7ab49eb56f5df5a79ec9a1b36acfd50534303d80a1bbba6156af4f5",
+      "bytes": 665
+    },
+    {
       "path": "port/tools/extract_moneybags_cap_contract.py",
       "sha256": "ea8acdcad4ce5acec91a35ba25dc223617764a5e38f4d8f9d067739621487312",
       "bytes": 1182
@@ -10432,6 +10512,11 @@
       "path": "port/tools/extract_moneybags_pursuit_guard.py",
       "sha256": "b86d6b8ef951d53f433f58eb30a327c6a7210e082983477b5bb7426e8dbf47cc",
       "bytes": 884
+    },
+    {
+      "path": "port/tools/extract_mugen_behavior.py",
+      "sha256": "2a635a3f5c4cb65ce4ef2288253a8f62c2a51274e2c1433fd4c7b1f0315457b9",
+      "bytes": 633
     },
     {
       "path": "port/tools/extract_nitrofs.py",
@@ -10670,8 +10755,8 @@
     },
     {
       "path": "port/tools/link_data.py",
-      "sha256": "18a530287fa4799314be6cbae7434dd7deedc5532e6249d4d58fba18d68303eb",
-      "bytes": 46914
+      "sha256": "342bd1d3e4f34322c8cbce83fdc79e8ded347b8446ca97a4a24b0035b7c13a67",
+      "bytes": 47075
     },
     {
       "path": "port/tools/linkage.py",
@@ -10700,18 +10785,18 @@
     },
     {
       "path": "port/tools/mg_sound_host.py",
-      "sha256": "e69016a48fdaa8cc1c200cc8459553ac4411ea1cecc76feedc93d40ba7ceb705",
-      "bytes": 4311
+      "sha256": "2bcf213dd17c94f19c2c75f76c4d4442553177c5cd24557e133ebf18762fe902",
+      "bytes": 8027
     },
     {
       "path": "port/tools/minigame_data.py",
-      "sha256": "a5a2ff30e9e27451249b132eaa53a4563b2bce7e34eb0b07f4e79117d463f735",
-      "bytes": 19048
+      "sha256": "fbb494a9df71f76fc77790e1b784c05e856359f085df4f46c50983a4c1b0333e",
+      "bytes": 20007
     },
     {
       "path": "port/tools/minigame_host.py",
-      "sha256": "63cc17d042c4e1a65d74babcef8aa880927346bc95bcda5f314835018b59cba9",
-      "bytes": 94475
+      "sha256": "ac83eacba95d3ad98b0cf411f08fba6528e9871e3008f6ed29e85400890432fd",
+      "bytes": 104864
     },
     {
       "path": "port/tools/minigame_menu_data.py",
@@ -10735,18 +10820,18 @@
     },
     {
       "path": "port/tools/mugen_bgm_host.py",
-      "sha256": "b4aadabc2d79a10c6f27accaee21feb025a383f3e92b9279e4c5bfc722e29bf5",
-      "bytes": 1770
+      "sha256": "1d8424468b07244305795e76f353f47fab50da6d58ccd461770948708db5a14b",
+      "bytes": 2305
     },
     {
       "path": "port/tools/native_build_kit.py",
-      "sha256": "ab4916cb56367cfee1a15facc4aa914fc80fd17dcfc182e42b65f1587b7f374a",
-      "bytes": 25568
+      "sha256": "3a25467439cb57d2175bdf45742590dbf1eebb08a65d194bc9e4b5daf340a699",
+      "bytes": 25898
     },
     {
       "path": "port/tools/native_kit_data.py",
-      "sha256": "144ec9cad0b0463a6a2fdf08d3f984c70776c52f2c89811174835e08480127de",
-      "bytes": 8792
+      "sha256": "61be9f97fe31f9708b8d97e82fd5a269572be29c3a19722588934bf24e8e876c",
+      "bytes": 11093
     },
     {
       "path": "port/tools/native_save_hooks.py",
@@ -10845,8 +10930,8 @@
     },
     {
       "path": "port/tools/player_swim_host.py",
-      "sha256": "71dae9f9db719fb3afe54aaedb2d22e84a5e93aebf1d9c2d3572789e1a4fc369",
-      "bytes": 1267
+      "sha256": "6fc673791d99cd1d55bf1802b68183169fd78bcf64b5e76a73316ad537de0e0e",
+      "bytes": 3938
     },
     {
       "path": "port/tools/pokey_host.py",
@@ -11160,8 +11245,8 @@
     },
     {
       "path": "port/tools/test_moneybags_character_checker.py",
-      "sha256": "638df332ebc265839d515c59b89d86a0b2b7c0411ccb4ed72e8d4abcae436851",
-      "bytes": 5366
+      "sha256": "5b3a2680cbb3f2bd4073f935da8b8dddae82f57ce64be2498111f6e056781e32",
+      "bytes": 6440
     },
     {
       "path": "port/tools/test_moneybags_launcher.py",
@@ -11170,8 +11255,8 @@
     },
     {
       "path": "port/tools/test_moneybags_replay_checker.py",
-      "sha256": "6fa001baecb04a6e0c5e8d38b46304d2cd09353e24cf7810c0295b6d17363fdb",
-      "bytes": 9621
+      "sha256": "7d25c29719351aef6b2046b644fc5178272d07adaa0fe329c1f7d58132bb8d4b",
+      "bytes": 10367
     },
     {
       "path": "port/tools/test_moneybags_seed.py",
@@ -11335,8 +11420,8 @@
     },
     {
       "path": "port/tools/water_spout_host.py",
-      "sha256": "291d8e68819510dea8baf899ab86fb44245e9cb9c62e8da7371ee25f3188981a",
-      "bytes": 5118
+      "sha256": "9154ef5c32851503b57fba0a31122faf3cd8c5d21555d315bb0be00ba68f3f73",
+      "bytes": 5468
     },
     {
       "path": "port/tools/whirlpool_host.py",
@@ -12810,8 +12895,8 @@
     },
     {
       "path": "src/_ZN6Player12St_Jump_InitEv.cpp",
-      "sha256": "1da8b57fe6b8c2d0c8a517dd28a16a14d146d2ea637b6af84308ce0e119b4466",
-      "bytes": 3679
+      "sha256": "c0326ef6091ad504d5a8f89442db10c85e3ac0a72cbedcda9da0c820416baf17",
+      "bytes": 6115
     },
     {
       "path": "src/_ZN6Player12St_Jump_MainEv.cpp",
@@ -14695,8 +14780,8 @@
     },
     {
       "path": "src/actors/dEnemyBase_c.cpp",
-      "sha256": "9d5466413cb171143e8290550e464d0cee38ee3e081cc31027f94e6ee108298f",
-      "bytes": 38786
+      "sha256": "3eb35e11a9e650416f9516b712883c1ecd98789814d448f10a39c86c9f3881e3",
+      "bytes": 39360
     },
     {
       "path": "src/actors/dEntObj_c.cpp",
@@ -28960,8 +29045,8 @@
     },
     {
       "path": "tools/assemble_pc_build.py",
-      "sha256": "21c107f4008525baf91e08e2abb4bde860b2c39d8bd31d03ca61c4270e6aa459",
-      "bytes": 7847
+      "sha256": "797923087c8f9ac0554f312e9c42eb6dcf9ebed50f4d1c0cfab63a828deebbc2",
+      "bytes": 8057
     },
     {
       "path": "tools/asset_catalog.py",
@@ -29470,8 +29555,8 @@
     },
     {
       "path": "tools/pc_publication.py",
-      "sha256": "f343c22cdd70dc7ab4d72912e57b04daf7b82c3678f68c7b9e9d4a376da54ac6",
-      "bytes": 5000
+      "sha256": "5c814fb74ce18260897765feb5d9174021f051021a0ae16f031351c66e269b57",
+      "bytes": 5119
     },
     {
       "path": "tools/permuter/batch.py",

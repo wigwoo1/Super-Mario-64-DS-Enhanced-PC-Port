@@ -60,6 +60,30 @@ class CharacterReplayTests(unittest.TestCase):
             self.fixture(Path(d))
             verify(Path(d))
 
+    def test_reward_counters_allow_other_coins_but_must_advance(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            path = root / "rewards.csv"
+            with path.open(newline="", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                fields, rows = reader.fieldnames, list(reader)
+            for row in rows:
+                row["course_coins"] = str(int(row["course_coins"]) + 7)
+            with path.open("w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            verify(root)
+            for row in rows:
+                row["course_coins"] = "8"
+            with path.open("w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaises(ValueError):
+                verify(root)
+
     def test_rejects_missing_coin_or_wrong_character(self):
         for options in ({"missing_coin": True}, {"character": "3"}):
             with self.subTest(**options), tempfile.TemporaryDirectory() as d:

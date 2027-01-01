@@ -60,14 +60,19 @@ HakPmfTable data_ov064_0211c934 = {pc_spout_enter, pc_spout_update};''')
         std::fprintf(stderr,"[native water spout tick] uid=%u tick=%llu mode=%d timer=%u rings=%d\\n",
             unsigned(uniqueID),static_cast<unsigned long long>(ntr::rt_frame()),unk_318,
             unsigned(mStateTimer),mRingsPassed);''')
+    anchor = '            dist = (0x3e8000 - dist) / 30;'
+    if text.count(anchor) != 1:
+        raise ValueError('Water spout distance changed')
+    text = text.replace(anchor, '            const int pc_spout_distance = dist;\n' + anchor)
     anchor = '            *(int *)(player + 0x64) = vec.z;'
     if text.count(anchor) != 1:
         raise ValueError('Water spout player range changed')
     text = text.replace(anchor, anchor + '''
             static unsigned pc_spout_samples = 0;
             if (std::getenv("SM64DS_PC_WATER_SPOUT_TRACE") && ++pc_spout_samples % 30 == 0)
-                std::fprintf(stderr,"[native water spout push] uid=%u distance=%d before=%d,%d,%d after=%d,%d,%d\\n",
-                    unsigned(uniqueID),dist,px,py,pz,newX,vec.y,vec.z);
+                std::fprintf(stderr,"[native water spout push] uid=%u distance=%d before=%d,%d,%d after=%d,%d,%d impulse=%d tick=%llu\\n",
+                    unsigned(uniqueID),pc_spout_distance,px,py,pz,newX,vec.y,vec.z,dist,
+                    static_cast<unsigned long long>(ntr::rt_frame()));
 ''')
     anchor = '                if (ring != 0) {'
     if text.count(anchor) != 1:

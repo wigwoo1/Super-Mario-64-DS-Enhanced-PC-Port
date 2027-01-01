@@ -212,7 +212,7 @@ int main() {
     if(menu.update(1,settings)!=Action::None)return 39; // Held A must not write repeatedly.
     press(0x80);if(press(1)!=Action::None || menu.page!=Page::Options)return 40;
     press(1);press(0x200);
-    if(menu.page!=Page::Gameplay || menu.rows()!=6)return 67;
+    if(menu.page!=Page::Gameplay || menu.rows()!=7)return 67;
     char gameplay_label[64];menu.line(0,settings,gameplay_label,sizeof(gameplay_label));
     if(std::strcmp(gameplay_label,"STAY AFTER STAR OFF"))return 68;
     if(press(1)!=Action::Changed || !settings.stay_in_stage_after_star)return 69;
@@ -251,11 +251,24 @@ int main() {
     if(menu.row!=5 || !settings.achievement_notifications || press(1)!=Action::Changed || settings.achievement_notifications)return 141;
     menu.line(5,settings,camera_mode_label,sizeof(camera_mode_label));
     if(std::strcmp(camera_mode_label,"ACHIEVEMENT POPUPS OFF"))return 142;
+    press(0x80);
+    if(menu.row!=6 || settings.classic_physics || press(1)!=Action::Changed || !settings.classic_physics)return 150;
+    menu.line(6,settings,camera_mode_label,sizeof(camera_mode_label));
+    if(std::strcmp(camera_mode_label,"MARIO CLASSIC BETA ON"))return 151;
+    constexpr const char *classic_settings="smoke-classic-settings.ini";
+    ntr::video_set_settings(settings);
+    if(!ntr::video_save_settings(classic_settings))return 152;
+    ntr::video_set_settings(ntr::VideoSettings{});
+    if(!ntr::video_load_settings(classic_settings) || !ntr::video_get_settings().classic_physics)return 153;
+    std::remove(classic_settings);
+    if(press(0x20)!=Action::Changed || settings.classic_physics)return 154;
+
     ntr::video_set_settings(settings);
     if(!ntr::video_save_settings(star_settings))return 143;
     ntr::video_set_settings(ntr::VideoSettings{});
     if(!ntr::video_load_settings(star_settings) || ntr::video_get_settings().achievement_notifications)return 144;
     std::remove(star_settings);
+    press(0x40);
     if(press(1)!=Action::Changed || !settings.achievement_notifications)return 145;
     while(menu.row>2)press(0x40);
     while(menu.row<2)press(0x80);

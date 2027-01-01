@@ -23,11 +23,14 @@ class BoomBoxHostTests(unittest.TestCase):
         self.assertNotIn('this->*data_ov006_', native)
         self.assertIn('static_assert(sizeof(dScMgSound_c) == 0x562c', native)
         self.assertIn('data_ov006_02142df8[idx].pmf(this, i)', native)
+        self.assertIn('[native Boom Box best] loaded=%d', native)
+        self.assertIn('func_ov004_020adc1c()', native)
         with tempfile.TemporaryDirectory() as folder:
             output = pathlib.Path(mg_sound_host.write_sources(ROOT, pathlib.Path(folder))[0])
             generated = output.read_text()
             self.assertIn('static_cast<dScMgSound_c *>(p)', generated)
             self.assertIn('data_ov006_02142e20[]', generated)
+            self.assertIn('data_ov006_0213f6f0[] = {pop_sprite_0', generated)
 
 
 if __name__ == '__main__':

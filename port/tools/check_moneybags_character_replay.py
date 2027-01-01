@@ -12,7 +12,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify(case, character="0"):
+def verify(case, character="0", require_stomp=False):
     config = json.loads((case / "test-config.json").read_text(encoding="utf-8"))
     log = (case / "run.log").read_text(encoding="utf-8", errors="replace")
     require(config.get("expected_level") == 19 and config.get("menu_mission") == 6,
@@ -48,6 +48,13 @@ def verify(case, character="0"):
             "expected two distinct native Moneybags coin payouts")
     require(int(payouts[0]["tick"]) < int(reentry[1]) < int(payouts[1]["tick"]),
             "payouts must occur on opposite sides of course re-entry")
+    if require_stomp:
+        stomps = [r for r in events if r["event"] == "stomp"]
+        require(len(stomps) == 2 and {r["uid"] for r in stomps} ==
+                {r["uid"] for r in payouts}, "both payouts must follow native stomps")
+        stomp_ticks = {r["uid"]: int(r["tick"]) for r in stomps}
+        require(all(stomp_ticks[r["uid"]] <= int(r["tick"]) for r in payouts),
+                "a payout preceded its stomp")
     for payout in payouts:
         require(payout["uid"] in spawns, "payout lacks a native spawn")
     for field in ("x", "y", "z", "state", "phase", "amount", "timer"):
@@ -90,8 +97,12 @@ def verify(case, character="0"):
         require(len(visit) == 5, "expected five native coin actors per payout")
         require(all(r["alive"] == "2" and r["coin_timer"] == "0" for r in visit.values()),
                 "a payout coin was not collected")
-        require({int(r["course_coins"]) for r in visit.values()} == {1, 2, 3, 4, 5},
-                "coin counter did not advance five times")
+        # A route may collect unrelated coins before or between these pickups.
+        # Require a distinct increasing counter value for each native reward.
+        ordered = sorted(visit.values(), key=lambda r: int(r["tick"]))
+        counts = [int(r["course_coins"]) for r in ordered]
+        require(all(a < b for a, b in zip(counts, counts[1:])) and counts[-1] >= 5,
+                "coin counter did not advance for all five pickups")
     print(f"PASS: character {character} defeated two Moneybags and collected five coins each, muted.")
 
 
@@ -100,8 +111,10 @@ if __name__ == "__main__":
     parser.add_argument("case", type=Path)
     parser.add_argument("--character", choices=("0", "1", "2"), default="0",
                         help="0 Mario, 1 Luigi, 2 Wario")
+    parser.add_argument("--require-stomp", action="store_true",
+                        help="require native stomp events for both payouts")
     args = parser.parse_args()
     try:
-        verify(args.case, args.character)
+        verify(args.case, args.character, args.require_stomp)
     except (OSError, KeyError, ValueError) as exc:
         parser.exit(1, f"FAIL: {exc}\n")

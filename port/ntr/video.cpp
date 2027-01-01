@@ -387,8 +387,22 @@ void capture_framebuffer_if_requested() {
             last_scheduled_slot=slot;
         }
         char additional[1024];
-        if (const char *sub = std::getenv("SM64DS_PC_SUB_CAPTURE"))
-            if (const char *name=capture_name(sub,shot_tick,additional,slot)) ppu_write_bmp(name, g_bottom);
+        if (const char *sub = std::getenv("SM64DS_PC_SUB_CAPTURE")) {
+            if (const char *name=capture_name(sub,shot_tick,additional,slot)) {
+                ppu_write_bmp(name, g_bottom);
+                char state_path[1100];
+                if (std::snprintf(state_path,sizeof(state_path),"%s.state",name)>0) {
+                    if (FILE *state=std::fopen(state_path,"wb")) {
+                        const uint32_t control=static_cast<uint32_t>(io_read(0x04001000,4));
+                        std::fwrite(&control,1,4,state);
+                        std::fwrite(reinterpret_cast<const void *>(0x07000400),1,0x400,state);
+                        std::fwrite(reinterpret_cast<const void *>(0x06600000),1,0x20000,state);
+                        std::fwrite(reinterpret_cast<const void *>(0x05000600),1,0x200,state);
+                        std::fclose(state);
+                    }
+                }
+            }
+        }
         // Diagnostic layers before the GPU composites the 3D scene.
         if (const char *base = std::getenv("SM64DS_PC_BASE_CAPTURE"))
             if (const char *name=capture_name(base,shot_tick,additional,slot)) ppu_write_bmp(name, g_top);
@@ -738,6 +752,7 @@ bool video_load_settings(const char *path) {
         else if (std::strcmp(line,"camera_acceleration")==0) loaded.camera_acceleration=value<=2?static_cast<uint8_t>(value):1;
         else if (std::strcmp(line,"left_stick_deadzone")==0) loaded.left_stick_deadzone=static_cast<uint8_t>(std::min(value,50ul));
         else if (std::strcmp(line,"right_stick_deadzone")==0) loaded.right_stick_deadzone=static_cast<uint8_t>(std::min(value,50ul));
+        else if (std::strcmp(line, "classic_physics") == 0) loaded.classic_physics = value == 1;
         else if (std::strcmp(line, "always_run") == 0) loaded.always_run = value == 1;
         else if (std::strcmp(line, "render_distance") == 0) loaded.render_distance = value<=3 ? static_cast<RenderDistance>(value) : RenderDistance::Minimum;
         else if (std::strcmp(line, "stay_in_stage_after_star") == 0) loaded.stay_in_stage_after_star = value == 1;
@@ -800,7 +815,7 @@ bool video_save_settings(const char *path) {
     bool write_ok = std::fprintf(file,
         "window_width=%u\nwindow_height=%u\nwindow_maximized=%u\nwidth=%u\nheight=%u\ntarget_fps=%u\nminimap=%u\nminimap_opacity=%u\n"
         "minimap_scale=%u\nminimap_x=%u\nminimap_y=%u\nupscale_2d=%u\nhd_textures=%u\n"
-        "minimap_rotate_with_player=%u\nminimap_hide_touch_target=%u\ntexture_quality=%u\nanisotropic_filtering=%u\nminigame_layout=%u\nrenderer=%u\nstay_in_stage_after_star=%u\nbrain_rot_text=%u\ncamera_zoom=%u\ncamera_mode=%u\nalways_run=%u\nrender_distance=%u\n"
+        "minimap_rotate_with_player=%u\nminimap_hide_touch_target=%u\ntexture_quality=%u\nanisotropic_filtering=%u\nminigame_layout=%u\nrenderer=%u\nstay_in_stage_after_star=%u\nbrain_rot_text=%u\ncamera_zoom=%u\ncamera_mode=%u\nalways_run=%u\nclassic_physics=%u\nrender_distance=%u\n"
         "camera_sensitivity=%u\ncamera_invert_x=%u\ncamera_invert_y=%u\ncamera_acceleration=%u\nleft_stick_deadzone=%u\nright_stick_deadzone=%u\npause_music_rec_room=%u\naudio_layout=%u\nmusic_remastered=%u\nmotion_blur=%u\nfsr=%u\nachievement_notifications=%u\ntoad_casino=%u\nluigi_casino=%u\n",
         g_window_preferences.width,g_window_preferences.height,g_window_preferences.maximized?1u:0u,
         g_settings.width, g_settings.height, rt_target_fps(), g_settings.minimap ? 1u : 0u,
@@ -812,7 +827,7 @@ bool video_save_settings(const char *path) {
         g_settings.minimap_hide_touch_target ? 1u : 0u,
         static_cast<unsigned>(g_settings.texture_quality),
         static_cast<unsigned>(g_settings.anisotropic_filtering),static_cast<unsigned>(g_settings.minigame_layout),
-        static_cast<unsigned>(g_settings.renderer),g_settings.stay_in_stage_after_star ? 1u : 0u,g_settings.brain_rot_text ? 1u : 0u,static_cast<unsigned>(g_settings.camera_zoom),static_cast<unsigned>(g_settings.camera_mode),g_settings.always_run ? 1u : 0u,static_cast<unsigned>(g_settings.render_distance),
+        static_cast<unsigned>(g_settings.renderer),g_settings.stay_in_stage_after_star ? 1u : 0u,g_settings.brain_rot_text ? 1u : 0u,static_cast<unsigned>(g_settings.camera_zoom),static_cast<unsigned>(g_settings.camera_mode),g_settings.always_run ? 1u : 0u,unsigned(g_settings.classic_physics),static_cast<unsigned>(g_settings.render_distance),
         unsigned(g_settings.camera_sensitivity),unsigned(g_settings.camera_invert_x),unsigned(g_settings.camera_invert_y),unsigned(g_settings.camera_acceleration),unsigned(g_settings.left_stick_deadzone),unsigned(g_settings.right_stick_deadzone),unsigned(g_settings.pause_music_rec_room),unsigned(g_settings.audio_layout),unsigned(g_settings.remastered_music),unsigned(g_settings.motion_blur),unsigned(g_settings.fsr),unsigned(g_settings.achievement_notifications),unsigned(g_settings.toad_casino),unsigned(g_settings.luigi_casino)) >= 0;
     for(unsigned i=0;i<binding_count;++i)
         write_ok=(std::fprintf(file,"key_bind_%u=%u\npad_bind_%u=%u\n",i,unsigned(g_settings.bindings.keys[i]),i,unsigned(g_settings.bindings.pad[i]))>=0) && write_ok;

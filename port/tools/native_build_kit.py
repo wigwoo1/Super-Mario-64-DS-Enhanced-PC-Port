@@ -9,7 +9,8 @@ import json
 import pathlib
 import re
 import shutil
-from native_kit_data import DATA_SOURCES, HOST_DATA, local_source, validate_generated_inputs, validate_manifest
+import sys
+from native_kit_data import DATA_SOURCES, HOST_DATA, local_source, validate_generated_inputs, validate_manifest, source_snapshot_digest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 def main():
@@ -20,6 +21,10 @@ def main():
     output = args.output.resolve()
     if output.exists():
         raise ValueError('Use a fresh build-kit output directory')
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from pc_publication import source_files
+    snapshot_digest = source_snapshot_digest(ROOT, args.public_source.resolve(),
+                                             [name for name, _ in source_files()])
     ninja = (ROOT / 'build/port/build.ninja').read_text()
     line = next(x for x in ninja.splitlines() if x.startswith('build sm64ds_pc.exe:'))
     inputs = line.split(': ', 1)[1].split(' | ', 1)[0].split()[1:]
@@ -80,7 +85,7 @@ def main():
     libraries = re.search(r'  LINK_LIBRARIES = (.+)', link_block)[1].split()
     libraries = [x for x in libraries if x.lower() != 'ntr.lib']
     assert all(re.fullmatch(r'[A-Za-z0-9_]+\.lib', x) for x in libraries)
-    metadata = {'format': 2, 'source_commit': 'PENDING',
+    metadata = {'format': 2, 'source_commit': 'PENDING', 'source_manifest_sha256': snapshot_digest,
                 'runtime_dependencies': [{'id': 'sdl3', 'version': '3.2.28',
                     'sdk_sha256': 'dc8328a923643a19a53e54ca418e8e2ac49f3cf6c95e90bbebf758cd3a00c2fb'}],
                 'prebuilt': prebuilt, 'local_objects': local, 'generators': generators,

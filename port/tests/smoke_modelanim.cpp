@@ -16,6 +16,7 @@
 #include "Model.h"
 #include "dExtFrameCtrl_c.h"
 #include "ModelAnim.h"
+#include "TextureSequence.h"
 
 #include "ntr/gx.h"
 #include "ntr/mmio.h"
@@ -23,7 +24,10 @@
 
 #include "fault_probe.h"
 
+extern "C" int _ZN4cstd6strcmpEPKcS1_(const char *a, const char *b) { return std::strcmp(a, b); }
+
 extern "C" {
+void *_ZN13SharedFilePtr8LoadFileEv(void *);
 void *_ZN9ModelAnimC1Ev(void *self);
 struct SharedFilePtrC { u16 fileID; u8 numRefs; void *filePtr; };
 SharedFilePtrC *_ZN13SharedFilePtr9ConstructEj(SharedFilePtrC *self, u32 ov0FileID);
@@ -104,6 +108,69 @@ static void game_main()
 
 static bool frame_hook(uint64_t) { return true; }
 
+// Exercise the actual model and all eight frame files loaded by the Cup scene.
+// The original scene also uses a separate blend model and texture sequences;
+// this test checks the underlying skeletal poses independently of the UI.
+static void check_cup_model_resources()
+{
+    SharedFilePtrC modelFile;
+    _ZN13SharedFilePtr9ConstructEj(&modelFile, 0x286);
+    void *file = Model::LoadFile(*(SharedFilePtr *)&modelFile);
+    CHECK(file != nullptr);
+    if (!file) return;
+    alignas(ModelAnim) static char storage[sizeof(ModelAnim)];
+    _ZN9ModelAnimC1Ev(storage);
+    auto *model = reinterpret_cast<ModelAnim *>(storage);
+    const int loaded = model->Model::DoSetFile(static_cast<char *>(file), 0, -1);
+    CHECK(loaded == 1);
+    if (!loaded) return;
+    ident_fx(&model->mat4x3);
+    SharedFilePtrC secondModel;
+    _ZN13SharedFilePtr9ConstructEj(&secondModel, 0x200);
+    void *second = Model::LoadFile(*(SharedFilePtr *)&secondModel);
+    CHECK(second != nullptr);
+    if (!second) return;
+    for (unsigned id = 0x1f1; id <= 0x1ff; id += 2) {
+        SharedFilePtrC textureFile;
+        _ZN13SharedFilePtr9ConstructEj(&textureFile, id);
+        auto *texture = static_cast<BTP_File *>(_ZN13SharedFilePtr8LoadFileEv(&textureFile));
+        if (texture && textureFile.numRefs == 1) TextureSequence::UpdateFileOffsets(*texture);
+        CHECK(texture != nullptr);
+        if (!texture) continue;
+        TextureSequence::Prepare(*static_cast<BMD_File *>(file), *texture);
+        std::printf("Cup texture sequence %03x prepared\n", id);
+    }
+    unsigned varying = 0;
+    for (unsigned id = 0x1f0; id <= 0x1fe; id += 2) {
+        SharedFilePtrC animFile;
+        _ZN13SharedFilePtr9ConstructEj(&animFile, id);
+        void *anim = dExtFrameCtrl_c::LoadFile(*(SharedFilePtr *)&animFile);
+        CHECK(anim != nullptr);
+        if (!anim) continue;
+        _ZN9ModelAnim7SetAnimEP8BCA_Filei5Fix12IiEj(model, anim, 0, 0x1000, 0);
+        const unsigned frames = (model->numFramesAndFlags & ~0xc0000000u) >> 12;
+        CHECK(frames > 0 && frames <= 4096);
+        if (!frames || frames > 4096) continue;
+        unsigned first = 0, changed = 0;
+        const unsigned steps = frames < 120 ? frames : 120;
+        for (unsigned i = 0; i < steps; ++i) {
+            model->ModelAnim::UpdateVerts();
+            reset_scene();
+            model->Model::Render(nullptr);
+            size_t count = 0;
+            ntr::gx_polygons(count);
+            CHECK(count > 0);
+            const unsigned hash = tri_hash();
+            if (!i) first = hash;
+            else if (hash != first) ++changed;
+            model->dExtFrameCtrl_c::Advance();
+        }
+        if (changed) ++varying;
+        std::printf("Cup animation %03x: %u frames, %u differing poses\n", id, frames, changed);
+    }
+    CHECK(varying > 0);
+}
+
 int main(void)
 {
     PORT_INSTALL_FAULT_PROBE();
@@ -161,6 +228,8 @@ int main(void)
            g_hash[NUM_FRAMES]);
     CHECK(g_hash[NUM_FRAMES] == g_hash[0]);
     CHECK(g_ma->currFrame == 0x1000);   /* advanced once past the wrap */
+
+    check_cup_model_resources();
 
     if (g_failures) {
         fprintf(stderr, "smoke_modelanim: %d FAILURE(S)\n", g_failures);

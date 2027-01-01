@@ -669,6 +669,15 @@ void pc_stage_graph_prepare()
             }
             std::fputc('\n',stderr);
         }
+        if (scene && scene->actorID == 361 && std::getenv("CODEX_CUP_MODEL_TRACE") && ntr::rt_frame()%30==0) {
+            const auto *cup = static_cast<const dScMgCup_c *>(scene);
+            const auto *model = reinterpret_cast<const unsigned char *>(&cup->mModel);
+            auto word = [model](unsigned offset) { unsigned value; std::memcpy(&value, model + offset, sizeof(value)); return value; };
+            std::fprintf(stderr, "[native Cup model] tick=%llu state=%d callback=%u frames=%u frame=%u texture_frames=%u texture_frame=%u transform_frames=%u transform_frame=%u blend=%u\n",
+                static_cast<unsigned long long>(ntr::rt_frame()), cup->mState,
+                unsigned(word(0) != 0), word(0x5c), word(0x60), word(0xcc),
+                word(0xd0), word(0xe0), word(0xe4), word(0x6c));
+        }
         if (scene && scene->actorID == 361 && std::getenv("CODEX_CUP_TRACE") && ntr::rt_frame()%120==0) {
             const auto *cup = static_cast<const dScMgCup_c *>(scene);
             std::fprintf(stderr,"[native Cup] tick=%llu state=%d timer=%d swaps=%u target=%u correct=%u score=%d lives=%d positions=",

@@ -25,14 +25,8 @@ SECRET = re.compile(r'(?:github_pat_[A-Za-z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,}
 PRIVATE_PATH = re.compile(r'[A-Za-z]:[\\/]Users[\\/][^\\/\s"\']+')
 
 
-def stage(destination):
-    destination = destination.resolve()
-    if destination == ROOT or ROOT in destination.parents:
-        raise ValueError('Export must be outside the source checkout')
-    previous_manifest = destination / 'SOURCE-MANIFEST.json'
-    previous_paths = set()
-    if previous_manifest.is_file():
-        previous_paths = {x['path'] for x in json.loads(previous_manifest.read_text())['files']}
+def source_files():
+    """Return the same allowlisted source paths for export and verification."""
     files = [ROOT / name for name in ROOT_FILES if (ROOT / name).is_file()]
     for tree in TREES:
         for folder, folders, names in os.walk(ROOT / tree):
@@ -49,11 +43,20 @@ def stage(destination):
                 files.append(path)
     # The upstream README remains available with its attribution and context.
     files.append(ROOT / 'README.md')
+    return [(('README.upstream.md' if p == ROOT / 'README.md' else p.relative_to(ROOT).as_posix()), p)
+            for p in sorted(set(files))]
+
+
+def stage(destination):
+    destination = destination.resolve()
+    if destination == ROOT or ROOT in destination.parents:
+        raise ValueError('Export must be outside the source checkout')
+    previous_manifest = destination / 'SOURCE-MANIFEST.json'
+    previous_paths = set()
+    if previous_manifest.is_file():
+        previous_paths = {x['path'] for x in json.loads(previous_manifest.read_text())['files']}
     records = []
-    for path in sorted(set(files)):
-        relative = path.relative_to(ROOT).as_posix()
-        if relative == 'README.md':
-            relative = 'README.upstream.md'
+    for relative, path in source_files():
         data = path.read_bytes()
         if b'\0' in data:
             raise ValueError('Binary data in text allowlist: ' + relative)

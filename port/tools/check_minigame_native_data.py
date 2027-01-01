@@ -1,4 +1,5 @@
 """Check linked minigame callbacks, graphics relocations, aliases and profile."""
+import csv
 import pathlib
 import re
 import struct
@@ -6,10 +7,43 @@ from check_player_animation_data import pe_bytes
 import minigame_host
 import minigame_data
 
+
+def check_cup_resource_handles(root):
+    """Check local handle resolution without embedding extracted assets."""
+    source = (root / 'src/actors/unit020bfec0.cpp').read_text()
+    match = re.search(r'int func_ov006_020c33dc\(char \*t\)\s*\{(.*?)\n\}', source, re.S)
+    if not match:
+        raise ValueError('Cup model constructor changed')
+    calls = re.findall(
+        r'(func_02017acc|_ZN13SharedFilePtr9ConstructEj|SharedFilePtr_Construct_TexSeq)'
+        r'\(t \+ (0x[\da-f]+), (0x[\da-f]+)\)', match[1])
+    if len(calls) != 18:
+        raise ValueError('Cup resource handle roster changed')
+    with (root / 'build/assets/handles.tsv').open(encoding='utf-8', newline='') as stream:
+        handles = {int(row['handle']): row for row in csv.DictReader(stream, delimiter='\t')}
+    animations, sequences = {}, {}
+    for constructor, offset, handle in calls:
+        offset, handle = int(offset, 16), int(handle, 16)
+        row = handles.get(handle)
+        kind = ('model' if constructor == 'func_02017acc' else
+                'texture-sequence' if constructor == 'SharedFilePtr_Construct_TexSeq' else
+                'animation')
+        if not row or row['kind'] != kind:
+            raise ValueError(f'Cup handle at {offset:x} does not resolve to {kind}')
+        stem = pathlib.PurePosixPath(row['path']).stem
+        if kind == 'animation':
+            animations[offset - 0x100] = stem
+        elif kind == 'texture-sequence':
+            sequences[offset - 0x140] = stem
+    if len(animations) != 8 or animations != sequences:
+        raise ValueError('Cup animation and texture-sequence pairs do not match')
+    return len(calls)
+
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 
 
 def main():
+    cup_handles = check_cup_resource_handles(ROOT)
     exe=ROOT/'build/port/sm64ds_pc.exe'
     symbols={m[1]:int(m[2],16) for line in (ROOT/'build/port/sm64ds_pc.map').read_text().splitlines()
              if (m:=re.match(r'\s+\d{4}:[\da-f]+\s+(\S+)\s+([\da-f]{8})\s',line))}
@@ -131,9 +165,40 @@ def main():
     for index,(source,slot) in enumerate(minigame_data.mcarlo_sprite_references(ROOT,sequel=True)):
         if pe_bytes(exe,mcarlo2_sprites+index*4,4)!=pe_bytes(exe,named(source)+slot*4,4):
             raise ValueError('Wrong Pair-a-Gone and On sprite pointer')
+    # Check the registered minigame scenes, including those previously only
+    # checked by the source inventory. Report unverified IDs separately.
+    profiles = {
+        361: ('cup', 'Cup'), 362: ('memory', 'Memory'),
+        363: ('memory2', 'Memory2'), 364: ('slot1', 'Slot1'),
+        365: ('slot3', 'Slot3'), 366: ('wanted', 'Luigi'),
+        367: ('sound', 'Sound'), 368: ('pachinko', 'Pachinko'),
+        369: ('pachinko2', 'Pachinko2'), 370: ('bomroom', 'Bomroom'),
+        371: ('amida', 'Amida'), 372: ('jump', 'Jump'),
+        373: ('jump2', 'Jump2'), 374: ('curling', 'Curling'),
+        375: ('curling2', 'Curling2'), 376: ('smartball', 'Smartball'),
+        377: ('snowball', 'Snowball'), 378: ('coin', 'Coin'),
+        379: ('card', 'Card'), 380: ('panel', 'Panel'),
+        381: ('mcarlo', 'MCarlo'), 382: ('mcarlo2', 'MCarlo2'),
+        383: ('roulette', 'Roulette'), 384: ('trampoline', 'Trampoline'),
+        385: ('trampoline2', 'Trampoline2'), 386: ('hanachan', 'Hanachan'),
+        387: ('teresa', 'Teresa'), 388: ('bsc', 'BSC'),
+        389: ('esp', '3DEsp'), 390: ('flower', 'Flower'),
+    }
+    registry = (ROOT/'port/hal/actor_vtables.cpp').read_text()
+    for actor_id, (name, cls) in profiles.items():
+        profile_name = 'pc_wanted_profile' if name == 'wanted' else f'pc_{name}_minigame_profile'
+        factory = f'dScMg{cls}_c_classInit'
+        profile = struct.unpack('<IHH', pe_bytes(exe, named(profile_name), 8))
+        if profile != (named(factory), actor_id, actor_id):
+            raise ValueError(f'Wrong native minigame profile {actor_id}')
+        registration = rf'data_020a4bb8_storage\[{actor_id}\]\s*=\s*&{profile_name}\s*;'
+        if not re.search(registration, registry):
+            raise ValueError(f'Missing minigame registration {actor_id}')
     table_slots=sum(map(len,minigame_host.tables(ROOT).values()))
+    unchecked = sorted(set(range(361, 391)) - set(profiles))
     print(f'PASS: {len(entries)} callbacks, {table_slots} table slots, {len(labels)} labels, '
-          f'{len(relocations)} resource relocations, {size} resource bytes, native profiles361/362/363/366/368/369/370/372/373/374/375/378/379/380/381/382/384/385/387/388')
+          f'{len(relocations)} resource relocations, {size} resource bytes, {len(profiles)} native profiles; '
+          f'unverified profile IDs: {unchecked}; {cup_handles} Cup resource handles')
 
 
 if __name__=='__main__': main()

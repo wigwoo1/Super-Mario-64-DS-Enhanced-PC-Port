@@ -562,6 +562,14 @@ def write_sources(root, directory):
            'void pc_minigame_ground_pounded(void *scene) { static_cast<dScMgBase_c *>(scene)->OnGroundPounded(); }']
     extents=pause_extents(root)
     cpp += [f'extern short data_ov004_{address:08x}[];' for address in extents]
+    cpp.insert(0, '#include "dScMgSmartball_c.h"')
+    cpp.extend([
+        'static_assert(sizeof(dScMgSmartball_c) == 0x629c, "Smart Ball scene layout");',
+        'static_assert(offsetof(dScMgSmartball_c, mArray1) == 0x47c8, "Smart Ball array 1");',
+        'static_assert(offsetof(dScMgSmartball_c, mArray2) == 0x4854, "Smart Ball array 2");',
+        'static_assert(offsetof(dScMgSmartball_c, mArray3) == 0x48d4, "Smart Ball array 3");',
+        'static_assert(offsetof(dScMgSmartball_c, mArray4) == 0x599c, "Smart Ball array 4");',
+    ])
     cpp.append('void pc_minigame_init_pause_extents() {')
     for address,(width,height) in extents.items():
         cpp.append(f'    data_ov004_{address:08x}[0]={width}; data_ov004_{address:08x}[1]={height};')
@@ -638,6 +646,15 @@ def transform(text):
     # injection into the base class.
     marker = '// Native minigame ABI adapted.\n'
     if marker in text: return text
+    if 'void dScMiniGm_c::func_ov005_020c0378()' in text:
+        anchor = '    if (sel < 0) return;'
+        if text.count(anchor) != 1:
+            raise ValueError('Minigame selection trace site changed')
+        text = '#include <cstdio>\n#include <cstdlib>\n' + text.replace(anchor, '''    if (std::getenv("CODEX_MINIGAME_SELECT_TRACE") && sel >= 0)
+        std::fprintf(stderr, "[minigame selection] entry=%d actor=%u group=%d unlock=%d\\n",
+                     sel, (unsigned)data_ov005_020c24d8[sel].id,
+                     (int)data_0208a170, func_ov005_020c00b4(this, sel));
+''' + anchor)
     if 'int dScMgBase_c::OnAimedAtWithEgg()' in text:
         anchor = 'int dScMgBase_c::OnAimedAtWithEgg()\n{'
         if anchor not in text:
@@ -651,6 +668,135 @@ def transform(text):
 ''')
         text = '#include <cstdio>\n#include <cstdlib>\n#include <cstdint>\n#include <windows.h>\n#include <intrin.h>\n' + text
     original = text
+    if 'int cMgSmartball_ball_c::HitWing(int *src)' in text:
+        # The recovered local is two consecutive fixed-point integers.
+        # Give it an explicit native layout without relying on an undeclared type.
+        old = '  struct V2 v;\n  v.x = src[0];\n  v.y = src[1];'
+        if text.count(old) != 1:
+            raise ValueError('Smart Ball HitWing vector layout changed')
+        text = text.replace(old, '  int v[2] = {src[0], src[1]};')
+    if 'int dScMgSmartball_c::Virtual7C()' in text:
+        # This scene setup slot's caller discards the original ARM return
+        # register. Supply a defined result for the native int signature.
+        old = '    LoadCompressedFileAt(0x5b, _ZN3G2S12GetBG1ScrPtrEv());\n}'
+        if text.count(old) != 1:
+            raise ValueError('Smart Ball display setup changed')
+        text = text.replace(old, old[:-1] + '    return 0;\n}')
+    if 'extern "C" void *dScMgSmartball_c_classInit(void) {' in text:
+        # Let the host compiler construct the base and install its own scene
+        # vtable. Keep the recovered array initialization and allocation size
+        # checks in the factory.
+        old = '''    dScMgSmartball_c *scene = (dScMgSmartball_c *)_ZN7fBase_cnwEj(0x629c);
+    if (scene != 0) {
+        _ZN11dScMgBase_cC2Ev(scene);
+        *(int *)scene = (int)&_ZTV16dScMgSmartball_c[2];'''
+        if text.count(old) != 1:
+            raise ValueError('Smart Ball scene factory changed')
+        text = '#include <new>\n#include <cstdio>\n#include <cstdlib>\n#include "hal/smartball_touch.h"\n' + text.replace(old, '''    static_assert(sizeof(dScMgSmartball_c) == 0x629c, "Smart Ball scene layout");
+    void *storage = _ZN7fBase_cnwEj(sizeof(dScMgSmartball_c));
+    dScMgSmartball_c *scene = storage ? ::new (storage) dScMgSmartball_c : nullptr;
+    if (scene != nullptr) {''')
+        # The recovered child constructors write ARM vtable addresses. Start
+        # each native object's lifetime before initializing its scalar fields.
+        child = re.compile(
+            r'(?m)^(?P<call>[ \t]*func_ov006_0211474c\((?P<ptr>c|self),[^\n]+\);)\n'
+            r'[ \t]*\*[^\n]* = \(.*?\)&_ZTV\d+(?P<cls>cMgSmartball_\w+_c)\[2\];$')
+        def construct(match):
+            return (f'::new (static_cast<void *>({match["ptr"]})) {match["cls"]};\n'
+                    + match['call'])
+        text, count = child.subn(construct, text)
+        if count != 11:
+            raise ValueError(f'Smart Ball child constructors changed: {count}')
+        base_store = '*(int*)(c) = (int)&_ZTV21cMgSmartball_object_c[2];'
+        if text.count(base_store) != 1:
+            raise ValueError('Smart Ball base constructor changed')
+        text = text.replace(base_store, '/* Native constructor installed the vtable. */')
+        # Cleanup frees these non-virtual-destructor objects directly. The
+        # original stores only changed the ARM vtable before that free.
+        start = text.index('void dScMgSmartball_c::SpawnObjects(')
+        end = text.index('extern "C" void *dScMgSmartball_c_classInit(void) {', start)
+        cleanup, count = re.subn(r'(?m)^[ \t]*\*[^\n]* = \(int\)&_ZTV\d+cMgSmartball_\w+_c\[2\];[ \t]*$',
+                                  '', text[start:end])
+        if count != 42:
+            raise ValueError(f'Smart Ball cleanup vtable stores changed: {count}')
+        text = text[:start] + cleanup + text[end:]
+        # The third ARM slot is RestoreInitial. Native C++ vtables use
+        # thiscall and a different slot layout.
+        dispatch = '((void (**)(void *))(*(int *)p))[2](p);'
+        if text.count(dispatch) != 11:
+            raise ValueError('Smart Ball initial-state dispatch changed')
+        text = text.replace(dispatch,
+                            'static_cast<cMgSmartball_object_c *>(static_cast<void *>(p))->RestoreInitial();')
+        # ARM slot zero takes the receiver in a register. Use native virtual
+        # dispatch so MSVC supplies the this pointer in ECX on x86.
+        snapshot = '(**(VFunc**)o)(o);'
+        if text.count(snapshot) != 11:
+            raise ValueError('Smart Ball snapshot dispatch changed')
+        text = text.replace(snapshot,
+                            'static_cast<cMgSmartball_object_c *>(static_cast<void *>(o))->SaveSnapshot();')
+        # Trace only touch edges, so a replay can verify the spring was pulled
+        # and released without logging every physics frame.
+        start = text.index('void cMgSmartball_spring_c::SaveSnapshot()')
+        end = text.index('\n}', start) + 2
+        spring = text[start:end]
+        for anchor, event in (('    if (flag != 0) {', 'touch'),
+                              ('        if (m != 0) {', 'release')):
+            if spring.count(anchor) != 1:
+                raise ValueError('Smart Ball spring input changed: ' + event)
+            spring = spring.replace(anchor, anchor + f'''
+            if (std::getenv("CODEX_SMARTBALL_TRACE"))
+                std::fprintf(stderr, "[native Smart Ball spring] {event} position=%d\\n", mCurrent1);''')
+        text = text[:start] + spring + text[end:]
+        for method in ('InitResources', 'Behavior', 'Render'):
+            anchor = f's32 dScMgSmartball_c::{method}()\n{{'
+            if text.count(anchor) != 1:
+                raise ValueError('Smart Ball trace entry changed: ' + method)
+            text = text.replace(anchor, anchor + f'''
+    if (std::getenv("CODEX_SMARTBALL_TRACE")) {{
+        static unsigned calls = 0;
+        if (++calls <= 3) std::fprintf(stderr, "[native Smart Ball {method}] call=%u\\n", calls);
+    }}''')
+        anchor = 's32 dScMgSmartball_c::Behavior()\n{'
+        if text.count(anchor) != 1:
+            raise ValueError('Smart Ball behavior input trace changed')
+        text = text.replace(anchor, anchor + '''
+    SmartBallTouchFrame touch_frame;
+    if (std::getenv("CODEX_SMARTBALL_TRACE") && gTouchHeld[gActivePlayerSlot * 4]) {
+        static unsigned touches = 0;
+        if (++touches <= 12) std::fprintf(stderr,
+            "[native Smart Ball input] held=%u edge=%u x=%u y=%u state=%d spring=%p\\n",
+            unsigned(gTouchHeld[gActivePlayerSlot * 4]), unsigned(gTouchEdge[gActivePlayerSlot * 4]),
+            unsigned(gTouchX[gActivePlayerSlot * 4]), unsigned(gTouchY[gActivePlayerSlot * 4]),
+            *(int *)((char *)this + 0x4660), *(void **)((char *)this + 0x4684));
+    }''')
+        render = 's32 dScMgSmartball_c::Render()\n{'
+        if text.count(render) != 1:
+            raise ValueError('Smart Ball render input trace changed')
+        text = text.replace(render, render + '''
+    if (std::getenv("CODEX_SMARTBALL_TRACE")) {
+        static unsigned frames=0, touch_samples=0;
+        static int previous_state=-1;
+        const auto input=ntr::input_state();
+        const int state=*(int *)((char *)this + 0x4660);
+        const bool changed=state!=previous_state;
+        previous_state=state;
+        if (++frames % 300 == 0 || changed || (input.touch && ++touch_samples <= 3))
+            std::fprintf(stderr, "[native Smart Ball frame] n=%u touch=%u x=%u y=%u menu=%d latch=%d state=%d\\n",
+                frames, unsigned(input.touch), unsigned(input.touch_x), unsigned(input.touch_y),
+                mMenuOpen, unk_462c, state);
+    }''')
+        score = 'extern "C" void dScMgSmartball_c::EmitScore(int* src, int v2, int v3, int v5)\n{'
+        if text.count(score) != 1:
+            raise ValueError('Smart Ball score trace site changed')
+        text = text.replace(score, score + '''
+    if (std::getenv("CODEX_SMARTBALL_TRACE"))
+        std::fprintf(stderr, "[native Smart Ball score] value=%d kind=%d effect=%d\\n", v2, v3, v5);''')
+        serve = 'void dScMgSmartball_c::ServeNextBall(){'
+        if text.count(serve) != 1:
+            raise ValueError('Smart Ball serve trace site changed')
+        text = text.replace(serve, serve + '''
+    if (std::getenv("CODEX_SMARTBALL_TRACE"))
+        std::fprintf(stderr, "[native Smart Ball serve]\\n");''')
     # The original ARM wrappers leave the color in r1 across their tail call.
     # The native C ABI requires the second argument to be forwarded explicitly.
     for wrapper, helper in (('func_02016a04', 'func_02045ef8'),
@@ -869,6 +1015,18 @@ def transform(text):
             text = text.replace('((void (*)(void *))func_ov004_020b66d4)(meter);', 'func_ov004_020b66d4();')
     if 's32 dScMgCup_c::Behavior()' in text:
         text = '#include <new>\n#include "ntr/minigame_callback.h"\n' + text
+        # Trace actual draw dispatch separately from the scene's behavior.
+        # State advancement alone does not establish that the cups were drawn.
+        render = 's32 dScMgCup_c::Render()\n{'
+        if text.count(render) != 1:
+            raise ValueError('Cup render entry changed')
+        text = ('#include <cstdio>\n#include <cstdlib>\n' +
+                text.replace(render, render + '''
+    if (std::getenv("CODEX_CUP_DRAW_TRACE")) {
+        static unsigned calls = 0;
+        if ((++calls % 120) == 1)
+            std::fprintf(stderr, "[native Cup draw] calls=%u state=%d\\n", calls, mState);
+    }'''))
         text = text.replace('typedef void (dScMgCup_c::*PMF)();', 'using PMF = PcMinigameCallback<>;')
         text = text.replace('(this->*data_ov006_02141870[mState])();', 'data_ov006_02141870[mState](this);')
         text, count = re.subn(r'PMF data_ov006_02141870\[8\] = \{[\s\S]*?\};', '', text)
@@ -1390,6 +1548,16 @@ def transform(text):
             'dMgPsOpt_c::dMgPsOpt_c()\n{',
             'dMgPsOpt_c::dMgPsOpt_c()\n{\n    pc_minigame_init_pause_extents();')
     if 'int dScMgBase_c::BeforeBehavior()\n{' in text:
+        score_load = '    func_ov004_020adc00(func_02013580(func_ov004_020adc3c(this), 0));'
+        if text.count(score_load) != 1:
+            raise ValueError('Minigame score-load site changed')
+        text = text.replace(score_load, '''    if (std::getenv("CODEX_MINIGAME_SAVE_TRACE")) {
+        const int index = func_ov004_020adc3c(this);
+        std::fprintf(stderr, "[native minigame score load] actor=%d index=%d score=%u secondary=%u\\n",
+            int(actorID), index, unsigned(func_02013580(index, 0)), unsigned(func_02013580(index, 1)));
+    }
+''' + score_load)
+        text = '#include <cstdio>\n#include <cstdlib>\n' + text
         hooks = {
             '    if (data_0209f5bc->IsActive()) {':
                 '    if (mMenuOpen && pc_wanted_settings_update(this)) return 0;\n\n    if (data_0209f5bc->IsActive()) {',

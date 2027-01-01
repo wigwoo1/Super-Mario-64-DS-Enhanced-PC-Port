@@ -6779,6 +6779,28 @@ static uint16_t replay_battlefield_hazard_jump(Player *player, unsigned waypoint
     return tick<hold_until ? 2 : 0;
 }
 
+static bool replay_route_menu_qa() {
+    // Input-only QA handoff for selectors outside the early course roster.
+    if (std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+        std::getenv("SM64DS_PC_TEST_ROUTE_MENU_CONFIRM")) {
+        unsigned selected=0,phase=0,mode=0,confirmed=0,ready=0;
+        if(pc_star_select_status(&selected,&phase,&mode,&confirmed,&ready)) {
+            const auto tick=ntr::rt_frame();
+            uint16_t buttons=0;
+            if(ready && !confirmed && tick%20<3) {
+                if(mode==0) buttons=phase==2 ? 1 : 0x20;
+                else if(mode==2) buttons=1;
+            }
+            if(buttons && tick%20==0)
+                std::fprintf(stderr,"[native route menu QA] tick=%llu selected=%u phase=%u mode=%u buttons=%x\n",
+                    static_cast<unsigned long long>(tick),selected,phase,mode,unsigned(buttons));
+            ntr::input_test_controls(true,buttons,0,0);
+            return true;
+        }
+    }
+    return false;
+}
+
 static bool replay_course_route(const char *route_override=nullptr) {
     // Scripted encounter tests must stop driving a pilot that circles without
     // advancing. This never runs for ordinary player input.
@@ -9539,11 +9561,15 @@ static bool replay_course_route(const char *route_override=nullptr) {
     }
     // QA-only approach to either surveyed Spindrift.
     const bool pond_spindrift=level==19 && x==-4100 && y==949 && z==2900;
-    const bool snowfield_spindrift=level==19 && x==1500 && y==1000 && z==3300;
-    const bool snowfield_luigi_igloo_test=snowfield_spindrift &&
+    const bool snowfield_chain=level==19 && y==1000 &&
+        ((x==1000 && z==4400) || (x==500 && z==5400)) &&
+        std::getenv("SM64DS_PC_TEST_SPINDRIFT_SNOWFIELD_CHAIN");
+    const bool snowfield_spindrift=(level==19 && x==1500 && y==1000 && z==3300) || snowfield_chain;
+    const bool snowfield_luigi_igloo_test=level==19 && x==1500 && y==1000 && z==3300 &&
         player->mCharacter==1 && std::getenv("SM64DS_PC_TEST_SNOW_IGLOO_ROUTE");
     if (!route_override && (pond_spindrift || snowfield_spindrift) &&
-        (player->mCharacter==3 || snowfield_luigi_igloo_test) &&
+        (player->mCharacter==3 || snowfield_luigi_igloo_test ||
+         (snowfield_spindrift && std::getenv("SM64DS_PC_TEST_SPINDRIFT_ALL_CHARACTERS"))) &&
         std::getenv("SM64DS_PC_TEST_SPINDRIFT_STOMP")) {
         static unsigned uid=0;
         static uint64_t launch=0, pond_bounce=0;
@@ -9556,9 +9582,22 @@ static bool replay_course_route(const char *route_override=nullptr) {
         static bool pond_exit_complete=false;
         static uint64_t payout_slide_jump_tick=0;
         static bool payout_seen_reentry=false;
+        static unsigned snowfield_waypoint=~0u;
         static std::vector<unsigned> preexisting_coin_ids, payout_coin_ids;
         const auto now=ntr::rt_frame();
         const char *state=pc_player_state_name(player);
+        if(snowfield_spindrift && std::getenv("SM64DS_PC_TEST_SPINDRIFT_SNOWFIELD_CHAIN") &&
+           snowfield_waypoint!=waypoint) {
+            // Each authored snowfield marker needs its own live enemy and
+            // payout baseline. This only resets the opt-in input pilot.
+            snowfield_waypoint=waypoint;uid=0;launch=0;pond_bounce=0;
+            payout_collect_tick=0;payout_coin_baseline=-1;
+            payout_anchor_x=payout_anchor_y=payout_anchor_z=0;
+            payout_collecting=false;pond_payout_done=false;
+            payout_slide_jump_tick=0;preexisting_coin_ids.clear();payout_coin_ids.clear();
+            std::fprintf(stderr,"[native Spindrift payout] new snowfield waypoint=%u tick=%llu\n",
+                waypoint,static_cast<unsigned long long>(now));
+        }
         if(replay_lava_bridge_reentered && !payout_seen_reentry) {
             // The lifecycle pilot used the original Exit Course and painting.
             // Clear only QA tracking so this visit discovers fresh actors.
@@ -9664,7 +9703,20 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 const double dz=double(nearest_coin->mPosZ)-player->mPosZ;
                 const double distance=std::hypot(dx,dz)/4096.0;
                 const double heading=std::atan2(dx,dz)-GetAngleToCamera(0)*angle_unit;
-                const int strength=distance<25.0?0:distance<65.0?20000:32000;
+                // On the second snowfield slope, full stick repeatedly sends
+                // the pilot into a butt slide. Aim ahead of the live coin
+                // using the player's recent velocity and use a bounded stick.
+                const bool slope_pilot=snowfield_chain;
+                const double vx=(player->mPosX-player->mPrevPosX)/4096.0;
+                const double vz=(player->mPosZ-player->mPrevPosZ)/4096.0;
+                const double lead_dx=dx-vx*4096.0*6.0;
+                const double lead_dz=dz-vz*4096.0*6.0;
+                const double steer_heading=slope_pilot ?
+                    std::atan2(lead_dx,lead_dz)-GetAngleToCamera(0)*angle_unit : heading;
+                const double lead_distance=std::hypot(lead_dx,lead_dz)/4096.0;
+                const int strength=slope_pilot ?
+                    (lead_distance<20.0 ? 0 : lead_distance<80.0 ? 12000 : 20000) :
+                    distance<25.0?0:distance<65.0?20000:32000;
                 if(now%20==0)
                     std::fprintf(stderr,"[native Spindrift payout] chase tick=%llu coin=%u distance=%.1f stick=%d player=(%.1f,%.1f)\n",
                         static_cast<unsigned long long>(now),nearest_coin->uniqueID,distance,strength,
@@ -9681,8 +9733,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
                 }
                 const uint16_t buttons=slide_jump_ready && payout_slide_jump_tick &&
                     now-payout_slide_jump_tick<12 ? 2 : 0;
-                ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(heading)*strength),
-                    static_cast<int16_t>(-std::cos(heading)*strength));
+                ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(steer_heading)*strength),
+                    static_cast<int16_t>(-std::cos(steer_heading)*strength));
                 return true;
             }
             if(now-payout_collect_tick<=20) {
@@ -9803,9 +9855,16 @@ static bool replay_course_route(const char *route_override=nullptr) {
         const double distance=std::hypot(dx,dz)/4096.0;
         const double bearing=std::atan2(dx,dz);
         const auto desired=static_cast<int>(bearing/angle_unit);
-        const bool aligned=std::abs(int(static_cast<s16>(desired-player->mAngleY)))<0x900;
+        // Luigi reaches the last snowfield marker while still turning.
+        // Permit the input pilot to launch before crossing the target.
+        const bool turning_luigi = snowfield_chain && x==500 && z==5400 &&
+            player->mCharacter==1 && std::getenv("SM64DS_PC_TEST_SPINDRIFT_ALL_CHARACTERS");
+        const bool aligned=std::abs(int(static_cast<s16>(desired-player->mAngleY)))<
+            (turning_luigi ? 0x1800 : 0x900);
         if (!launch && !player->mIsAirborne && !player->mIsNoControl &&
-            !std::strcmp(state,"St_Walk_Main") && aligned && distance<=390 &&
+            !std::strcmp(state,"St_Walk_Main") && aligned &&
+            distance<=(snowfield_chain && x==1000 && z==4400 &&
+                player->mCharacter==2 && std::getenv("SM64DS_PC_TEST_SPINDRIFT_ALL_CHARACTERS") ? 280 : 390) &&
             player->mHorzSpeed>=6*4096) {
             launch=now;
             std::fprintf(stderr,"[native Spindrift replay] jump tick=%llu uid=%u distance=%.1f speed=%.1f\n",
@@ -9817,7 +9876,13 @@ static bool replay_course_route(const char *route_override=nullptr) {
                          (player->mPosY-target->mPosY)/4096.0,player->mVertSpeed/4096.0,
                          dx/4096.0,dz/4096.0,state);
         }
-        const int strength=launch ? (now-launch>=120 || distance<47 ? 0 : 22000) : 26000;
+        // The last Wario approach turns sharply at the marker. Slow the QA
+        // stick while turning so he does not pass the target before takeoff.
+        const bool turn_brake=snowfield_chain && x==500 && z==5400 &&
+            player->mCharacter==2 && !aligned && distance<600 &&
+            std::getenv("SM64DS_PC_TEST_SPINDRIFT_ALL_CHARACTERS");
+        const int strength=launch ? (now-launch>=120 || distance<47 ? 0 : 22000) :
+            (turn_brake ? 8000 : 26000);
         const double stick_angle=bearing-GetAngleToCamera(0)*angle_unit;
         const auto buttons=static_cast<uint16_t>(launch && now-launch<15 ? 2 : 0);
         ntr::input_test_controls(true,buttons,static_cast<int16_t>(std::sin(stick_angle)*strength),
@@ -13352,6 +13417,26 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     break;
                 }
             }
+            // QA-only: preserve the original ring-collection approach until
+            // the Star exists, then take the separate depth-staging route.
+            static bool spout_depth_stage_started=false;
+            const bool wait_for_spout_star=level==18 && x==7150 && y==-1776 && z==-250 &&
+                std::getenv("CODEX_DOCKS_DEPTH_STAGE") && !spout_depth_stage_started;
+            if(wait_for_spout_star) {
+                for(auto *star=dActor_c::FindWithActorID(178,nullptr);star;
+                    star=dActor_c::FindWithActorID(178,star)) {
+                    if(star->aliveState==1 && star->mAreaId==1 &&
+                       std::abs(star->mPosX-7150*4096)<150*4096 &&
+                       std::abs(star->mPosZ+250*4096)<150*4096) {
+                        spout_depth_stage_started=true;
+                        ++waypoint;
+                        std::fprintf(stderr,"[docks depth stage] Star spawned tick=%llu\n",
+                            static_cast<unsigned long long>(tick));
+                        ntr::input_test_controls(true,0,0,0);
+                        return true;
+                    }
+                }
+            }
             const short desired_yaw=static_cast<short>(std::atan2(dx,dz)*65536.0/6.283185307179586);
             const short delta=static_cast<short>(desired_yaw-player->mAngleY);
             const int steer=int(delta)-int(player->mAngleYSpeed)*6;
@@ -13407,7 +13492,7 @@ static bool replay_course_route(const char *route_override=nullptr) {
                     static_cast<int16_t>(std::sin(angle)*25000),static_cast<int16_t>(-std::cos(angle)*25000));
                 return true;
             }
-            if(!soaked_low_diamond && horizontal<=radius*4096.0 && std::abs(dy)<=120*4096.0) {
+            if(!wait_for_spout_star && !soaked_low_diamond && horizontal<=radius*4096.0 && std::abs(dy)<=120*4096.0) {
                 std::fprintf(stderr,"[native swim route] reached waypoint=%u tick=%llu\n",waypoint,static_cast<unsigned long long>(tick));
                 ++waypoint;
             }
@@ -14516,7 +14601,8 @@ static bool replay_course_route(const char *route_override=nullptr) {
         }
         // Exact input-only Docks stair markers. The upper step and platform
         // need takeoff before the preceding block ends, plus a held jump.
-        const bool docks_stair=level==18 && has_y && x==8900 && y==1753 && z==2100 &&
+        const bool docks_stair=level==18 && has_y &&
+            ((x==8900 && y==1753) || (x==8950 && y==1754)) && z==2100 &&
             std::getenv("SM64DS_PC_TEST_SWIM_ROUTE");
         const bool docks_platform=level==18 && has_y && x==8900 && y==2154 && z==1450 &&
             std::getenv("SM64DS_PC_TEST_SWIM_ROUTE");
@@ -21673,6 +21759,7 @@ static bool trace_script_progress(uint64_t)
             spiny_cycle_handled=replay_lava_bridge_lifecycle();
             if (replay_lava_bridge_reentered) spiny_cycle_done=true;
         }
+        if(!spiny_cycle_handled && !replay_route_menu_qa())
         if(!spiny_cycle_handled && !pc_replay_cv_switch())
         if(!spiny_cycle_handled && !dispatch_probe("replay_lakitu_near",replay_lakitu_near()))
         if(!replay_battlefield_rematch())
@@ -22014,6 +22101,29 @@ static bool trace_script_progress(uint64_t)
                     }
                 }
                 auto *player = static_cast<dActor_c *>(data_0209f394[0]);
+                // Optional read-only cylinder capture for the Docks spout replay.
+                if (const char *path=std::getenv("SM64DS_PC_STAR_COLLIDER_CAPTURE")) {
+                    static FILE *file=std::fopen(path,"w");
+                    static bool header=false;
+                    if(file && player && player->actorID==0xbf && data_0209f2f8==18) {
+                        auto *p=static_cast<Player *>(player);
+                        for(auto *a=dActor_c::FindWithActorID(178,nullptr);a;
+                            a=dActor_c::FindWithActorID(178,a)) {
+                            if(a->param1!=68)continue;
+                            auto *star=static_cast<daStar_c *>(a);
+                            const auto &pc=p->mdCcAcPos_c, &sc=star->mdCc_c;
+                            if(!header) {
+                                std::fputs("tick,player_x,player_y,player_z,player_radius,player_height,player_flags,player_vuln,star_x,star_y,star_z,star_radius,star_height,star_flags,star_vuln,star_state,star_hit,star_owner\n",file);
+                                header=true;
+                            }
+                            std::fprintf(file,"%llu,%d,%d,%d,%d,%d,%u,%u,%d,%d,%d,%d,%d,%u,%u,%d,%u,%u\n",
+                                static_cast<unsigned long long>(tick),pc.pos.x,pc.pos.y,pc.pos.z,
+                                pc.radius,pc.height,pc.flags,pc.vulnFlags,sc.pos.x,sc.pos.y,sc.pos.z,
+                                sc.radius,sc.height,sc.flags,sc.vulnFlags,star->mState,sc.hitFlags,sc.otherOwner);
+                        }
+                        std::fflush(file);
+                    }
+                }
                 if(goomba_file)std::fflush(goomba_file);
                 const ntr::InputState input = ntr::input_state();
                 uint32_t intro_flags;
@@ -22685,15 +22795,14 @@ namespace {
 struct EarlyIoStartup {
     EarlyIoStartup() {
         // Diagnostic-only collision injection, before any game state is created.
-        if (std::getenv("SM64DS_PC_TEST_IO_FORCE_COLLISION") &&
-            !GetEnvironmentVariableA("SM64DS_PC_IO_HANDOFF_COOKIE", nullptr, 0))
+        if (std::getenv("SM64DS_PC_TEST_IO_FORCE_COLLISION"))
             VirtualAlloc(reinterpret_cast<void *>(ntr::IO_BASE), ntr::IO_SIZE,
                          MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
         if (!ntr::io_init()) {
             std::fflush(stderr);
-            uint32_t result = 2;
-            ntr::io_relaunch_with_reservation(result);
-            ExitProcess(result);
+            std::fprintf(stderr, "[native startup] fixed address windows unavailable; startup stopped\n");
+            std::fflush(stderr);
+            ExitProcess(2);
         }
         if (std::getenv("SM64DS_PC_TEST_IO_STARTUP")) {
             std::fprintf(stderr, "[native startup] early mappings reserved\n");

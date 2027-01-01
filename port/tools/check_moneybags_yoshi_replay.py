@@ -27,6 +27,18 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
+def verify_seed_saves(case: Path, config: dict) -> None:
+    """When a seed is recorded, ensure the replay did not alter its saves."""
+    if not config.get("save_seed"):
+        return
+    seed = Path(config["save_seed"])
+    for name in ("slot1.sav", "slot1.sav.bak", "minigames.sav", "minigames.sav.bak"):
+        with (seed / name).open("rb") as original, (case / "saves" / name).open("rb") as saved:
+            require(hashlib.file_digest(original, "sha256").digest() ==
+                    hashlib.file_digest(saved, "sha256").digest(),
+                    f"replay changed isolated save {name}")
+
+
 def verify_castle_corner_progress(log: str) -> None:
     """Reject a replay that circles between the two castle corner markers."""
     markers = re.findall(
@@ -83,6 +95,7 @@ def valid_capture(path: Path) -> bool:
 
 def verify(case: Path) -> None:
     config = json.loads((case / "test-config.json").read_text(encoding="utf-8"))
+    verify_seed_saves(case, config)
     require(config.get("expected_level") == 19, "replay is not Snowman's Land")
     require(config.get("menu_mission") == 6, "replay did not select Moneybags mission 6")
     require(config.get("moneybags_combat") is True, "Moneybags combat replay was not enabled")

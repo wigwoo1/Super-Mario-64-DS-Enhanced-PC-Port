@@ -54,6 +54,16 @@ RANGES = {
         (0x021427ac,0x021427bc),(0x02142804,0x02142820)],
 }
 
+# Smart Ball's sprite pointers, shuffle table, file IDs and writable score
+# buffers. Keep the adjacent ARM RTTI/vtables outside the hosted data ranges.
+RANGES[6].extend([
+    (0x0213ec04, 0x0213ec10),
+    (0x0213ecb8, 0x0213eccc),  # localized result-screen descriptor pointers
+    (0x0213eed0, 0x0213eef4),
+    (0x0213ef8c, 0x0213f4fc),
+    (0x02142c1c, 0x02142cc0),
+])
+
 
 def region(ov,address):
     return next(((ov,a,b) for a,b in RANGES.get(ov,[]) if a<=address<b),None)
@@ -202,6 +212,15 @@ def inventory(root):
         entry = relocations.get((6, address))
         if not entry or entry[0] != 'data':
             raise ValueError(f'Jump sprite reference changed: {address:x}')
+    # Bingo Ball's result labels are selected by language at runtime. Each
+    # descriptor's +0x54 points to an OAM entry used by the results renderer.
+    for index in range(5):
+        address = 0x0213ecb8 + index * 4
+        entry = relocations.get((6, address))
+        target = struct.unpack_from('<I', image, address - 0x020bfec0)[0]
+        label = relocations.get((6, target + 0x54))
+        if not entry or entry[0] != 'data' or entry[2] != target or not label or label[0] != 'data':
+            raise ValueError(f'Bingo Ball result language descriptor changed: {address:x}')
     return labels,relocations
 
 

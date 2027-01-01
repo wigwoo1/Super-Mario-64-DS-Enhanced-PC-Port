@@ -1,10 +1,41 @@
 from pathlib import Path
 import sys,unittest
+import hashlib,json,tempfile
 import copy
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from native_kit_data import DATA_SOURCES,local_source,validate_generated_inputs,validate_manifest
+from native_kit_data import (DATA_SOURCES,local_source,validate_generated_inputs,validate_manifest,
+                             source_snapshot_digest,source_manifest_digest)
 
 class KitDataGuard(unittest.TestCase):
+    def test_source_snapshot_must_match_checkout_and_kit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'checkout'; snapshot=Path(tmp)/'snapshot'
+            root.mkdir(); snapshot.mkdir()
+            (root/'example.cpp').write_bytes(b'int value;\r\n')
+            (snapshot/'example.cpp').write_bytes(b'int value;\n')
+            digest=hashlib.sha256(b'int value;\n').hexdigest()
+            manifest={'files':[{'path':'example.cpp','sha256':digest}]}
+            (snapshot/'SOURCE-MANIFEST.json').write_text(json.dumps(manifest))
+            self.assertEqual(source_snapshot_digest(root,snapshot),source_manifest_digest(snapshot))
+            with self.assertRaisesRegex(ValueError,'inventory differs'):
+                source_snapshot_digest(root,snapshot,{'example.cpp','new.cpp'})
+            (root/'example.cpp').write_bytes(b'int changed;\n')
+            with self.assertRaisesRegex(ValueError,'differs from checkout'):
+                source_snapshot_digest(root,snapshot)
+            (snapshot/'example.cpp').write_bytes(b'int tampered;\n')
+            with self.assertRaisesRegex(ValueError,'snapshot hash mismatch'):
+                source_snapshot_digest(root,snapshot)
+
+    def test_boom_box_callback_tables_are_regenerated_locally(self):
+        origin='CMakeFiles/sm64ds_pc.dir/pc-boot-src/minigame/mg_sound_callbacks.cpp.obj'
+        self.assertEqual(local_source(origin),
+                         'build/port/pc-boot-src/minigame/mg_sound_callbacks.cpp')
+        metadata={'format':2,'local_objects':[{'source':source,'object':f'local-{i:04d}.obj',
+            'source_sha256':'a'*64} for i,source in enumerate(sorted(DATA_SOURCES))],
+            'prebuilt':[{'path':'.native-kit/objects/0001.obj','origin_object':origin}]}
+        with self.assertRaisesRegex(ValueError,'cannot be prebuilt'):
+            validate_manifest(metadata)
+
     def test_reviewed_generated_data_stays_local(self):
         for name in ('sound/stage_sound_data.asm','camera/camera_native_data.asm',
                      'camera/camera_native_data.cpp','minigame/minigame_resources.asm',

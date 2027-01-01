@@ -34,7 +34,7 @@ unsigned Menu::rows() const {
     if(page==Page::Screens) return 1;
     if(page==Page::Clothing) return 2;
     if(page==Page::Audio) return 2;
-    if(page==Page::Gameplay)return 6;
+    if(page==Page::Gameplay)return 7;
     if(page==Page::Controls)return 5;
     if(binding_page())return binding_offsets[binding_bank+1]-binding_offsets[binding_bank];
     return page==Page::Camera ? 4 : 3;
@@ -148,7 +148,8 @@ Action Menu::update(uint16_t keys, ntr::VideoSettings &s) {
         else if(row==2) s.always_run=!s.always_run;
         else if(row==3)s.camera_mode^=1;
         else if(row==4)s.pause_music_rec_room=!s.pause_music_rec_room;
-        else s.achievement_notifications=!s.achievement_notifications;
+        else if(row==5)s.achievement_notifications=!s.achievement_notifications;
+        else s.classic_physics=!s.classic_physics;
         break;
     case Page::Camera:
         if(row==0)s.camera_sensitivity=static_cast<uint16_t>(step(s.camera_sensitivity,25,25,300));
@@ -260,7 +261,8 @@ void Menu::line(unsigned i, const ntr::VideoSettings &s, char *out, size_t size)
         else if(i==2) std::snprintf(out,size,"ALWAYS RUN %s",s.always_run?on:off);
         else if(i==3)std::snprintf(out,size,"CAMERA %s",s.camera_mode?"FREE":"PRESET");
         else if(i==4)std::snprintf(out,size,"PAUSE MUSIC %s",s.pause_music_rec_room?"REC ROOM":"ORIGINAL");
-        else std::snprintf(out,size,"ACHIEVEMENT POPUPS %s",s.achievement_notifications?on:off);break;
+        else if(i==5)std::snprintf(out,size,"ACHIEVEMENT POPUPS %s",s.achievement_notifications?on:off);
+        else std::snprintf(out,size,"MARIO CLASSIC BETA %s",s.classic_physics?on:off);break;
     case Page::Camera:
         if(i==0)std::snprintf(out,size,"SENSITIVITY %u%%",unsigned(s.camera_sensitivity));
         else if(i==1)std::snprintf(out,size,"INVERT X %s",s.camera_invert_x?on:off);

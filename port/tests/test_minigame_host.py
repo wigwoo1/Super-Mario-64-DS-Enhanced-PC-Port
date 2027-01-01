@@ -8,9 +8,53 @@ sys.path.insert(0, str(ROOT / 'port/tools'))
 import minigame_host
 import minigame_data
 import snowball_host
+from check_minigame_native_data import check_cup_resource_handles
 
 
 class MinigameHostTests(unittest.TestCase):
+    def test_cup_resource_handle_catalog(self):
+        # Exercise the verifier against a temporary, synthetic catalog.
+        import csv
+        import re
+        source = (ROOT / 'src/actors/unit020bfec0.cpp').read_text()
+        constructor = re.search(
+            r'int func_ov006_020c33dc\(char \*t\)\s*\{(.*?)\n\}', source, re.S)[1]
+        calls = re.findall(
+            r'(func_02017acc|_ZN13SharedFilePtr9ConstructEj|SharedFilePtr_Construct_TexSeq)'
+            r'\(t \+ (0x[\da-f]+), (0x[\da-f]+)\)', constructor)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'build') as directory:
+            root = pathlib.Path(directory)
+            (root / 'src/actors').mkdir(parents=True)
+            (root / 'build/assets').mkdir(parents=True)
+            (root / 'src/actors/unit020bfec0.cpp').write_text(
+                'int func_ov006_020c33dc(char *t) {' + constructor + '\n}')
+            rows = []
+            for name, offset, handle in calls:
+                offset = int(offset, 16)
+                kind = ('model' if name == 'func_02017acc' else
+                        'texture-sequence' if name == 'SharedFilePtr_Construct_TexSeq'
+                        else 'animation')
+                stem = ('model' if kind == 'model' else
+                        f'pair{(offset - (0x140 if kind == "texture-sequence" else 0x100)) // 8}')
+                rows.append({'handle': int(handle, 16), 'kind': kind, 'path': stem + '.bin'})
+            catalog = root / 'build/assets/handles.tsv'
+            def write_catalog():
+                with catalog.open('w', newline='') as stream:
+                    writer = csv.DictWriter(stream, fieldnames=['handle', 'kind', 'path'], delimiter='\t')
+                    writer.writeheader()
+                    writer.writerows(rows)
+            write_catalog()
+            self.assertEqual(check_cup_resource_handles(root), 18)
+            rows[0]['kind'] = 'animation'
+            write_catalog()
+            with self.assertRaisesRegex(ValueError, 'does not resolve to model'):
+                check_cup_resource_handles(root)
+            rows[0]['kind'] = 'model'
+            rows[-1]['path'] = 'wrong.bin'
+            write_catalog()
+            with self.assertRaisesRegex(ValueError, 'pairs do not match'):
+                check_cup_resource_handles(root)
+
     def test_snowball_host_adapts_model_and_callbacks(self):
         source = (ROOT / 'src/actors/dScMgSnowball_c.cpp').read_text()
         native = snowball_host.transform(source)
@@ -94,6 +138,32 @@ class MinigameHostTests(unittest.TestCase):
         self.assertIn('pc_wanted_settings_reset();',native)
         self.assertEqual(native,minigame_host.transform(native))
 
+    def test_smartball_hitwing_native_vector(self):
+        original=(ROOT/'src/actors/dScMgSmartball_c.cpp').read_text()
+        native=minigame_host.transform(original)
+        self.assertIn('int v[2] = {src[0], src[1]};',native)
+        self.assertIn('::new (storage) dScMgSmartball_c',native)
+        self.assertIn('::new (static_cast<void *>(c)) cMgSmartball_ball_c;',native)
+        self.assertEqual(native.count('->RestoreInitial();'), 11)
+        self.assertEqual(native.count('->SaveSnapshot();'), 11)
+        self.assertNotIn('(**(VFunc**)o)(o);', native)
+        self.assertIn('[native Smart Ball spring] touch position=%d', native)
+        self.assertIn('[native Smart Ball spring] release position=%d', native)
+        self.assertIn('[native Smart Ball score] value=%d kind=%d effect=%d', native)
+        self.assertIn('[native Smart Ball serve]', native)
+        self.assertNotRegex(native, r'\*[^\n]* = \(int\)&_ZTV\d+cMgSmartball_')
+        self.assertIn('LoadCompressedFileAt(0x5b, _ZN3G2S12GetBG1ScrPtrEv());\n    return 0;',native)
+        self.assertEqual(native,minigame_host.transform(native))
+        with self.assertRaises(ValueError):
+            minigame_host.transform(original.replace('  struct V2 v;', '  struct Changed v;'))
+
+    def test_cup_draw_trace_is_opt_in(self):
+        original=(ROOT/'src/actors/dScMgCup_c.cpp').read_text()
+        native=minigame_host.transform(original)
+        self.assertIn('std::getenv("CODEX_CUP_DRAW_TRACE")',native)
+        self.assertIn('[native Cup draw] calls=%u state=%d',native)
+        self.assertEqual(native,minigame_host.transform(native))
+
     def test_native_tables_generated(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as directory:
             path = pathlib.Path(minigame_host.write_sources(ROOT, pathlib.Path(directory))[0])
@@ -114,8 +184,11 @@ class MinigameHostTests(unittest.TestCase):
 
     def test_resource_storage_and_relocations(self):
         labels, relocations = minigame_data.inventory(ROOT)
-        self.assertEqual(len(labels), 2255)
-        self.assertEqual(len(relocations), 1538)
+        self.assertEqual(len(labels), 2292)
+        self.assertEqual(len(relocations), 1546)
+        self.assertIn('data_ov006_02142c40', labels)
+        self.assertIn('data_ov006_0213ef8c', labels)
+        self.assertNotIn('data_ov006_0213eef8', labels)  # ARM vtable header.
         self.assertEqual(len(minigame_data.function_targets(ROOT)), 120)
         self.assertEqual(labels['data_ov006_0213ce70'], (6, 0x0213ce70))
         self.assertNotIn('data_ov006_0213cf10', labels)  # ROM vtable is never hosted.

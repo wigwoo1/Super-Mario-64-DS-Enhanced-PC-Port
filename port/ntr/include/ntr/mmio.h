@@ -32,11 +32,6 @@ constexpr uintptr_t OAM_BASE  = 0x07000000u, OAM_SIZE  = 0x00000800u;  // sprite
 
 // Bring every region up. Idempotent; false if any fixed mapping failed.
 bool io_init();
-#if defined(_WIN32)
-// On a pre-main collision, start a fresh native process with the required
-// address windows already reserved. The caller forwards its exit code.
-bool io_relaunch_with_reservation(uint32_t &exit_code);
-#endif
 
 // Host pointer to a DS address. Valid only inside a mapped region.
 inline void *host_ptr(uint32_t addr) { return reinterpret_cast<void *>(addr); }

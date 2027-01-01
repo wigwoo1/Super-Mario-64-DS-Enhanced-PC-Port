@@ -39,6 +39,7 @@ struct VideoSettings {
     uint8_t camera_acceleration = 1; // 0=off, 1=gentle, 2=smooth
     uint8_t left_stick_deadzone = 24; // radial deadzone as percent of full travel
     uint8_t right_stick_deadzone = 20; // free-camera axial deadzone as percent
+    bool classic_physics = false; // experimental Mario-only movement
     bool always_run = false; // digital movement; analog speed follows stick travel
     bool stay_in_stage_after_star = false; // retain original castle exit by default
     bool brain_rot_text = false; // opt-in dialogue replacement mode; missing entries fall back to original

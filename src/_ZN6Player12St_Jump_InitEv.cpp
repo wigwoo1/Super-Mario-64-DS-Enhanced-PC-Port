@@ -11,6 +11,14 @@
  * sharp turn, and zeroed if a ledge check fires.
  */
 #include "Player.h"
+#if defined(SM64DS_PLATFORM_PC) && defined(SM64DS_GAME_TARGET)
+#include "hal/classic_jump_motion.h"
+#include "hal/classic_settings.h"
+#include "ntr/video.h"
+#include <cmath>
+#include <cstdlib>
+#include <cstdio>
+#endif
 extern "C" {
 extern int func_ov002_020e2be4(void *c);
 extern int func_ov002_020e2b6c(void *c);
@@ -60,7 +68,22 @@ skipclear:
         mJumpComboStage = 0;
 
     if (mJumpComboStage == 2 && mHasWings == 0) {
-        if (mHorzSpeed <= Player_ScaleByCharFactor(this, 0x14000))
+        bool allowTriple = mHorzSpeed > Player_ScaleByCharFactor(this, 0x14000);
+#if defined(SM64DS_PLATFORM_PC) && defined(SM64DS_GAME_TARGET)
+        const bool classicMode = pc_classic::experiment_enabled("CODEX_CLASSIC_JUMP_EXPERIMENT", ntr::video_get_settings().classic_physics);
+        if (classicMode && mCharacter==0 &&
+            !mHeldObj && !mIsMega && !mIsUnderwater && mSinkDepth<=0x1000) {
+            const int target=Player_ScaleByCharFactor(this, 0x14000);
+            if (target>0) {
+                const bool nativeAllowed=allowTriple;
+                allowTriple=pc_classic::triple_jump_speed_allowed(mHorzSpeed,target);
+                if (std::getenv("CODEX_CLASSIC_JUMP_PROBE"))
+                    std::fprintf(stderr,"[classic triple gate] forward=%d target=%d native=%d classic=%d\n",
+                        mHorzSpeed,target,int(nativeAllowed),int(allowTriple));
+            }
+        }
+#endif
+        if (!allowTriple)
             mJumpComboStage = 0;
     }
 
@@ -98,6 +121,30 @@ skipclear:
     unk_6cc = 0;
     func_ov002_020e25f0(this, mJumpComboStage);
 
+
+#if defined(SM64DS_PLATFORM_PC) && defined(SM64DS_GAME_TARGET)
+    // Experimental launch velocities for the native jump-combo actions.
+    // The DS/N64 unit ratio is provisional. Leave special jumps and all
+    // other characters native, including the winged triple-jump action.
+    {
+        const bool mode=pc_classic::experiment_enabled("CODEX_CLASSIC_JUMP_EXPERIMENT", ntr::video_get_settings().classic_physics);
+        if (mode && mCharacter==0 && mJumpComboStage<=2 &&
+            !(mJumpComboStage==2 && mHasWings) &&
+            !mHeldObj && !mIsMega && !mIsUnderwater && mSinkDepth<=0x1000) {
+            const int target=Player_ScaleByCharFactor(this,0x14000);
+            if (target>0 && mHorzSpeed>=0) {
+                const float ratio=float(target)/32.0f;
+                const float forward=float(mHorzSpeed)/ratio;
+                const int original=mVertSpeed;
+                mVertSpeed=int(std::lround(pc_classic::jump_combo_velocity(
+                    mJumpComboStage,forward,false,0.0f)*ratio));
+                if (std::getenv("CODEX_CLASSIC_JUMP_PROBE"))
+                    std::fprintf(stderr,"[classic jump experiment] forward=%d target=%d native=%d launch=%d stage=%u\n",
+                        mHorzSpeed,target,original,mVertSpeed,unsigned(mJumpComboStage));
+            }
+        }
+    }
+#endif
     mHorzSpeed = (int)(((long long)mHorzSpeed * 0xccc + 0x800) >> 12);
 
     if (AngleDiff(mPrevAngleY, mAngleY) >= 0x4000) {

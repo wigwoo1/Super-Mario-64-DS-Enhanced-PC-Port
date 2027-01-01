@@ -1,7 +1,50 @@
 """Reviewed local-only native data recipes. No cartridge bytes are stored here."""
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import re
+
+
+def normalized_bytes(path):
+    return path.read_bytes().replace(b'\r\r\n', b'\n').replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+
+
+def source_manifest_digest(root):
+    return hashlib.sha256(normalized_bytes(root / 'SOURCE-MANIFEST.json')).hexdigest()
+
+
+def source_snapshot_digest(root, snapshot, expected_paths=None):
+    """Verify exported source against this checkout before attaching native objects."""
+    manifest = snapshot / 'SOURCE-MANIFEST.json'
+    raw = normalized_bytes(manifest)
+    records = json.loads(raw)['files']
+    seen = set()
+    for record in records:
+        name = record['path']
+        relative = Path(name)
+        if relative.is_absolute() or relative.drive or '\\' in name or ':' in name or '..' in relative.parts or name in seen:
+            raise ValueError('Invalid source snapshot path: ' + name)
+        seen.add(name)
+        exported = normalized_bytes(snapshot / relative)
+        if hashlib.sha256(exported).hexdigest() != record['sha256']:
+            raise ValueError('Source snapshot hash mismatch: ' + name)
+        # The exporter sanitizes documentation and appends ignore rules.
+        if relative.suffix.lower() == '.md' or name.startswith('port/docs/') or name == '.gitignore':
+            continue
+        original = root / relative
+        if not original.is_file():
+            raise ValueError('Source snapshot file missing from checkout: ' + name)
+        content = normalized_bytes(original)
+        if hashlib.sha256(content).hexdigest() != record['sha256']:
+            raise ValueError('Source snapshot differs from checkout: ' + name)
+    if not seen:
+        raise ValueError('Empty source snapshot')
+    if expected_paths is not None and seen != set(expected_paths):
+        missing = sorted(set(expected_paths) - seen)
+        extra = sorted(seen - set(expected_paths))
+        raise ValueError(f'Source snapshot inventory differs: missing={missing[:5]} extra={extra[:5]}')
+    return hashlib.sha256(raw).hexdigest()
 
 HOST_DATA = frozenset({
     'minigame_menu_data.asm', 'dsmt_data.asm', 'pc_link_data.cpp', 'romdata.c',
@@ -11,7 +54,7 @@ HOST_DATA = frozenset({
 BOOT_DATA = frozenset({
     'camera/camera_native_data.cpp', 'camera/camera_native_data.asm',
     'sound/stage_sound_data.asm', 'minigame/minigame_native_callbacks.cpp',
-    'minigame/minigame_resources.asm',
+    'minigame/minigame_resources.asm', 'minigame/mg_sound_callbacks.cpp',
 })
 DATA_SOURCES = frozenset({'build/port/host-src/'+p for p in HOST_DATA} |
                          {'build/port/pc-boot-src/'+p for p in BOOT_DATA})
@@ -92,6 +135,8 @@ def validate_generated_inputs(inputs):
 def validate_manifest(metadata):
     if metadata.get('format')!=2:
         raise ValueError('Use a corrected format-2 kit with all reviewed local data recipes')
+    if 'source_manifest_sha256' in metadata and not re.fullmatch(r'[0-9a-f]{64}', metadata['source_manifest_sha256']):
+        raise ValueError('Invalid source manifest digest')
     local=metadata['local_objects']
     if len(local)!=len(DATA_SOURCES) or {x['source'] for x in local}!=DATA_SOURCES:
         raise ValueError('Local reconstruction data roster differs from the reviewed inputs')
@@ -137,11 +182,12 @@ def actor_transform_args(root, relative, module, function, transformed):
 def generate(root):
     from importlib import import_module
     import boot_closure, hostgen
-    import camera_host,minigame_host,minigame_data,sound_host
+    import camera_host,minigame_host,minigame_data,mg_sound_host,sound_host
     directory=root/'build/port/pc-boot-src'
     paths=camera_host.write_sources(root,directory/'camera')
     paths+=minigame_host.write_sources(root,directory/'minigame')
     paths+=minigame_data.write_sources(root,directory/'minigame')
+    paths+=mg_sound_host.write_sources(root,directory/'minigame')
     paths+=sound_host.write_sources(root,directory/'sound')
     # These host adapters embed original tables in their native translation
     # units. Compile the complete units locally and keep their objects private.

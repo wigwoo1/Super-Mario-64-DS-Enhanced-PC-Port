@@ -37,6 +37,21 @@ def write_csv(path, rows):
 
 
 class MoneybagsEvidenceTests(unittest.TestCase):
+    def test_seed_save_changes_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed, saves = root / "seed", root / "saves"
+            seed.mkdir()
+            saves.mkdir()
+            for name in ("slot1.sav", "slot1.sav.bak", "minigames.sav", "minigames.sav.bak"):
+                (seed / name).write_bytes(b"original")
+                (saves / name).write_bytes(b"original")
+            config = {"save_seed": str(seed)}
+            checker.verify_seed_saves(root, config)
+            (saves / "slot1.sav").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "changed isolated save"):
+                checker.verify_seed_saves(root, config)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

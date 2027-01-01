@@ -15,6 +15,27 @@ add_test(NAME smoke_klepto_pillar_gate COMMAND smoke_klepto_pillar_gate)
 add_executable(smoke_ironball_encounter tests/smoke_ironball_encounter.cpp)
 add_test(NAME smoke_ironball_encounter COMMAND smoke_ironball_encounter)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+set(HUNDRED_COIN_TRIGGER_HEADER "${CMAKE_CURRENT_BINARY_DIR}/hundred_coin_trigger.h")
+add_custom_command(OUTPUT "${HUNDRED_COIN_TRIGGER_HEADER}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/extract_hundred_coin_trigger.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daCoin_c.cpp" "${HUNDRED_COIN_TRIGGER_HEADER}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daCoin_c.cpp" tools/extract_hundred_coin_trigger.py
+    VERBATIM)
+add_executable(smoke_hundred_coin_trigger tests/smoke_hundred_coin_trigger.cpp
+    "${CMAKE_CURRENT_SOURCE_DIR}/../src/GiveCoins.c"
+    "${HUNDRED_COIN_TRIGGER_HEADER}")
+target_include_directories(smoke_hundred_coin_trigger PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME smoke_hundred_coin_trigger COMMAND smoke_hundred_coin_trigger)
+set(MUGEN_BEHAVIOR_HEADER "${CMAKE_CURRENT_BINARY_DIR}/mugen_behavior.h")
+add_custom_command(OUTPUT "${MUGEN_BEHAVIOR_HEADER}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/extract_mugen_behavior.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daMugenBGM_c.cpp" "${MUGEN_BEHAVIOR_HEADER}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../src/actors/daMugenBGM_c.cpp" tools/extract_mugen_behavior.py
+    VERBATIM)
+add_executable(smoke_mugen_behavior tests/smoke_mugen_behavior.cpp "${MUGEN_BEHAVIOR_HEADER}")
+target_include_directories(smoke_mugen_behavior PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME smoke_mugen_behavior COMMAND smoke_mugen_behavior)
+
 add_test(NAME smoke_native_kit_dispatch
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_native_kit_dispatch.py")
 add_test(NAME smoke_link_data_dtcm
@@ -492,6 +513,10 @@ target_include_directories(smoke_touch_state PRIVATE "${PORT_REPO_ROOT_ABS}/incl
 target_link_libraries(smoke_touch_state PRIVATE ntr)
 target_compile_definitions(smoke_touch_state PRIVATE SM64DS_PLATFORM_PC)
 add_test(NAME smoke_touch_state COMMAND smoke_touch_state)
+add_executable(smoke_smartball_touch tests/smoke_smartball_touch.cpp)
+target_include_directories(smoke_smartball_touch PRIVATE "${PORT_REPO_ROOT_ABS}/include" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/ntr/include")
+target_compile_definitions(smoke_smartball_touch PRIVATE SM64DS_PLATFORM_PC)
+add_test(NAME smoke_smartball_touch COMMAND smoke_smartball_touch)
 set(REC_ROOM_TOUCH_GEN "${CMAKE_BINARY_DIR}/host-src/rec_room_touch_fixture.cpp")
 add_custom_command(OUTPUT "${REC_ROOM_TOUCH_GEN}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/rec_room_touch_fixture.py"
@@ -832,6 +857,15 @@ add_executable(smoke_modelanim tests/smoke_modelanim.cpp
     hal/model_host.cpp hal/frame_gx_bank_bridge.cpp hal/oam_state.cpp hal/gx_upload_bridge.cpp hal/ctor_bridge.cpp hal/mem_delete2.cpp hal/anim_bridge.cpp hal/anim_ctor_bridge.cpp
     ${SLICE2_SOURCES} ${SLICE3A_SOURCES} ${SLICE3B_SOURCES} ${SLICE4B_SOURCES}
     ${SLICE7_SOURCES} ${GATE4A_GEN} ${GATE4B_GEN} "${ROMDATA_C}")
+# Original texture sequence decoding used by the Cup resource regression.
+target_sources(smoke_modelanim PRIVATE
+    "${PORT_REPO_ROOT_ABS}/src/engine/model/TextureSequence.cpp"
+    "${PORT_REPO_ROOT_ABS}/src/_ZN15TextureSequence17UpdateFileOffsetsER8BTP_File.cpp"
+    "${PORT_REPO_ROOT_ABS}/src/unnamed/arm9/0204/func_02046bbc.c"
+    "${PORT_REPO_ROOT_ABS}/src/unnamed/arm9/0204/func_02046d50.c"
+    "${PORT_REPO_ROOT_ABS}/src/unnamed/arm9/0204/func_02047144.c"
+    "${PORT_REPO_ROOT_ABS}/src/unnamed/arm9/0204/func_02046590.c"
+    "${PORT_REPO_ROOT_ABS}/src/func_020471ac.c")
 target_include_directories(smoke_modelanim PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include")
@@ -1163,6 +1197,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/power_flower_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/feather_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_music_host.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/classic_motion_probe_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/hatena_switch_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/light_beam_host.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/ambient_sound_host.py"
@@ -1275,6 +1310,7 @@ if(NOT EXISTS "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/slot_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/snowball_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/esp_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/mg_sound_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/roulette_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/slot_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/snowball_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1351,6 +1387,7 @@ OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/knockdown_plank_host.py" IS_NEWER_THAN "${
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/power_flower_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/feather_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/player_music_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
+   OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/classic_motion_probe_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/hatena_switch_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/light_beam_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
    OR "${CMAKE_CURRENT_SOURCE_DIR}/tools/ambient_sound_host.py" IS_NEWER_THAN "${BOOT_CLOSURE_CMAKE}"
@@ -1968,3 +2005,20 @@ add_test(NAME smoke_esp_host
 
 add_executable(smoke_lz10_checked tests/smoke_lz10_checked.cpp)
 add_test(NAME smoke_lz10_checked COMMAND smoke_lz10_checked)
+
+add_test(NAME smoke_mg_sound_host
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mg_sound_host.py")
+
+add_executable(smoke_spout_transform tests/smoke_spout_transform.cpp
+    ../src/Matrix4x3_FromRotationY.c ../src/Matrix4x3_FromRotationX.c
+    ../src/Matrix4x3_ApplyInPlaceToRotationX.c
+    ../src/MulMat4x3Mat4x3.c ../src/MulVec3Mat4x3.c)
+add_test(NAME smoke_spout_transform COMMAND smoke_spout_transform)
+
+add_executable(smoke_classic_ground_motion tests/smoke_classic_ground_motion.cpp)
+add_test(NAME smoke_classic_ground_motion COMMAND smoke_classic_ground_motion)
+
+add_executable(smoke_classic_single_jump tests/smoke_classic_single_jump.cpp)
+target_include_directories(smoke_classic_single_jump PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME smoke_classic_single_jump COMMAND smoke_classic_single_jump)
+

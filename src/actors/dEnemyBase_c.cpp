@@ -1,3 +1,7 @@
+#if defined(SM64DS_PLATFORM_PC) && defined(SM64DS_GAME_TARGET)
+#include <cstdio>
+#include <cstdlib>
+#endif
 //cpp
 /**
  * Shared base for enemies and other actors that use the enemy collision,
@@ -174,6 +178,13 @@ void dEnemyBase_c::SpawnCoin()
                 (&data_ov002_020ff014)[*(u8 *)(t + 0x108) - 1],
                 0xf2, v, 0, *(s8 *)(t + 0xcc), -1);
             if (coin != 0) {
+#if defined(SM64DS_PLATFORM_PC) && defined(SM64DS_GAME_TARGET)
+                // Read-only QA attribution for a naturally defeated Swoop.
+                if (actorID == 237 && std::getenv("SM64DS_PC_AUTOMATION_ONLY") &&
+                    std::getenv("SM64DS_PC_TEST_SWOOP_STOMP"))
+                    std::fprintf(stderr, "[swoop coin native] uid=%u coin=%u pos=%d,%d,%d\n",
+                        unsigned(uniqueID),unsigned(coin->uniqueID),v.x,v.y,v.z);
+#endif
                 int rnd1 = RandomIntInternal(&data_0209e650);
                 int rnd2 = RandomIntInternal(&data_0209e650);
                 int a = (int)((u32)rnd1 >> 16 << 27) >> 16;

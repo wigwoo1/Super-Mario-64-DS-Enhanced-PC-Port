@@ -15,6 +15,7 @@ from penguin_host import owned_names as penguin_owned_names
 from racing_penguin_host import owned_names as racer_owned_names
 from game_over_host import pointer_table_specs as game_over_pointer_table_specs
 from esp_host import POINTER_TABLES as esp_pointer_tables
+from mg_sound_host import POINTER_TABLES as mg_sound_pointer_tables
 
 
 SYMBOL = re.compile(r"^(\S+) kind:(?:data\([^)]*\)|bss) addr:0x([0-9a-fA-F]+)")
@@ -421,6 +422,7 @@ def main() -> int:
     HAL_OWNED_DATA.update(callback_names(root))
     import mg_sound_host
     HAL_OWNED_DATA.update(mg_sound_host.tables(root))
+    HAL_OWNED_DATA.add(mg_sound_host.POP_SPRITE_TABLE)
     from minigame_data import owned_names as resource_names
     HAL_OWNED_DATA.update(resource_names(root))
     by_name = {}
@@ -594,6 +596,7 @@ def main() -> int:
             # The 3D guessing game deals from these native layout and
             # sprite-record tables. Their cartridge words are pointers.
             *esp_pointer_tables,
+            *mg_sound_pointer_tables,
             *game_over_pointer_table_specs(root)):
         if sequence_key not in selected:
             continue

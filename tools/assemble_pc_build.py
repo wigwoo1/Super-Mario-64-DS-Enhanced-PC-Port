@@ -81,8 +81,10 @@ def main():
     import ndspy.codeCompression
     metadata = json.loads((ROOT / '.native-kit/manifest.json').read_text())
     sys.path.insert(0,str(ROOT/'port/tools'))
-    from native_kit_data import validate_manifest
+    from native_kit_data import validate_manifest, source_manifest_digest
     validate_manifest(metadata)
+    if metadata.get('source_manifest_sha256') and source_manifest_digest(ROOT) != metadata['source_manifest_sha256']:
+        sys.exit('Source manifest does not match this native kit.')
     for item in metadata['prebuilt']:
         if sha(ROOT / item['path']) != item['sha256']:
             sys.exit('Build kit integrity check failed: ' + item['path'])
